@@ -5,9 +5,10 @@
 //   node tools/print-set/build.mjs [--month 2026-12] [--out print/noutore-reku-2026-12.pdf]
 // --month は塗り絵カレンダーの始まりの月と PDF の題（既定 2026-11）。--out の既定は print/noutore-reku-<月>.pdf。
 //
-// Playwright はこのリポジトリの依存に入れていない（公開物に入らない道具）。グローバルか、PLAYWRIGHT にパッケージの場所を渡す。
+// Playwright はこのリポジトリの依存に入れていない（公開物に入らない道具）。NODE_PATH が在ればそこから、無ければ %USERPROFILE%\.yorozu\pw\node_modules から読む（yorozu-plans D1182）。
 // 隣に otasuke・bingo・henkan の作業用クローンが要る（Claude\Projects の並び）。別の作業コピーから動かすときは PROJECTS にその場所を渡す。
 import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,7 @@ const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const PROJECTS = process.env.PROJECTS || path.resolve(ROOT, '..');
-const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const { chromium } = (process.env.NODE_PATH ? require : createRequire(path.join(homedir(), '.yorozu', 'pw', 'node_modules', 'x.js')))('playwright');
 const { PDFDocument } = require(path.join(PROJECTS, 'henkan/vendor/pdf-lib/pdf-lib.min.js'));
 
 const arg = (name, dflt) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : dflt);
