@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { latestChange, updateRows, fill, LIMIT, MAX_WHAT, UPDATES_ROWS } from '../tools/build-updates.mjs';
+import { latestChange, updateRows, fill, LIMIT, MAX_WHAT, UPDATES_ROWS, nextKaitei } from '../tools/build-updates.mjs';
 
 const guide = (...items) => `<article id="changelog"><h2>更新履歴</h2><ul>${items.map(([d, t]) => `<li><time datetime="${d}">${d}</time> ${t}</li>`).join('')}</ul></article>`;
 
@@ -67,5 +67,34 @@ test('配信の組み立て: build-updates.mjs が同じ回に、トップの to
     assert.equal(topRows.length, UPDATES_ROWS);
     assert.deepEqual(topRows, updRows.slice(0, UPDATES_ROWS));
     assert.deepEqual(topRows[0], ['2099-01-01', dir + 'guide.html', topRows[0][2], '試験の行']);
+  } finally { rmSync(dist, { recursive: true, force: true }); }
+});
+
+test('配信の組み立て: build-updates.mjs がトップの top:next の区間に、配信フォルダの seido-keisan/data/kaitei.json の今日（JST）より後の 3 件を入れる。repo の区間は空', () => {
+  const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+  assert.ok(readFileSync(join(ROOT, 'index.html'), 'utf8').includes('<!-- top:next:begin --><!-- top:next:end -->'), 'repo の index.html の区間は空（中身は build-updates.mjs が配信で入れる）');
+  const dist = mkdtempSync(join(tmpdir(), 'next-dist-'));
+  try {
+    copyFileSync(join(ROOT, 'index.html'), join(dist, 'index.html'));
+    mkdirSync(join(dist, 'seido-keisan', 'data'), { recursive: true });
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+    const y = Number(today.slice(0, 4));
+    const items = [
+      { date: '2000-01-01', title: '過去', url: 'https://yorozu-craft.com/seido-keisan/kaitei/#i-p' },
+      { date: today, title: '今日', url: 'https://yorozu-craft.com/seido-keisan/kaitei/#i-t' },
+      { date: `${y + 3}-04-01`, title: '丁', url: 'https://yorozu-craft.com/seido-keisan/kaitei/#i-d' },
+      { date: `${y + 1}-01-01`, title: '甲', url: 'https://yorozu-craft.com/seido-keisan/kaitei/#i-a' },
+      { date: `${y + 2}-01-01`, title: '乙', url: 'https://yorozu-craft.com/seido-keisan/kaitei/#i-b' },
+      { date: `${y + 2}-07-01`, title: '丙', url: 'https://yorozu-craft.com/seido-keisan/kaitei/#i-c' },
+    ];
+    writeFileSync(join(dist, 'seido-keisan', 'data', 'kaitei.json'), JSON.stringify({ items }));
+    execFileSync(process.execPath, [join(ROOT, 'tools', 'build-updates.mjs')], { env: { ...process.env, UPDATES_SITE_DIR: dist } });
+    const top = readFileSync(join(dist, 'index.html'), 'utf8');
+    const region = top.slice(top.indexOf('<!-- top:next:begin -->'), top.indexOf('<!-- top:next:end -->'));
+    assert.match(region, /<h2 id="up-h">これからの改定<\/h2>/);
+    const rows = [...region.matchAll(/<li><time datetime="([^"]+)">[^<]+<\/time> <a href="([^"]+)">([^<]+)<\/a><\/li>/g)].map((m) => [m[1], m[2], m[3]]);
+    assert.deepEqual(rows, [[`${y + 1}-01-01`, './seido-keisan/kaitei/#i-a', '甲'], [`${y + 2}-01-01`, './seido-keisan/kaitei/#i-b', '乙'], [`${y + 2}-07-01`, './seido-keisan/kaitei/#i-c', '丙']]);
+    assert.match(region, /<a href="\.\/seido-keisan\/kaitei\/">改定カレンダー<\/a>/);
+    assert.deepEqual(nextKaitei(items, new Date(today + 'T00:00:00+09:00')).map((x) => x.title), ['甲', '乙', '丙'], '日付は JST の今日で切る（当日は入れない）');
   } finally { rmSync(dist, { recursive: true, force: true }); }
 });

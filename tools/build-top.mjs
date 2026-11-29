@@ -6,7 +6,8 @@
 //   search   … 検索欄（端末の中だけで絞る。top.js）       season … いまの時期（作った日の月。ページを開いた月が違えば top.js が入れ替える）
 //   toc      … 節の目次（トップはスマホだけ、/all/ は全部）
 //   data     … 検索の一覧と季節表の JSON（top.js が読む）  new-tools … 新しいツール（英語トップだけ。公開日の新しい順に newCount 件）
-//   cards    … 札 7 枚 ＝ 節（data/pages.json の sections。層・柱の印・脚のリンク。行は priority の上位、残りは「ほかに N 件」）          next … これからの改定（../seido-keisan/data/kaitei.json の今日より後の 3 件。読めなければ段ごと出さない）
+//   cards    … 札 7 枚 ＝ 節（data/pages.json の sections。層・柱の印・脚のリンク。行は priority の上位、残りは「ほかに N 件」）
+//   next     … これからの改定。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が配信フォルダの seido-keisan/data/kaitei.json から今日より後の 3 件を入れる
 //   updates  … 更新の記録。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が /updates/ と同じ行の上から 5 件を入れる
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -152,36 +153,6 @@ function sectionBlockEn(s, base) {
     : '';
   const lead = s.lead ? `\n      <p class="yt-lead">${esc(s.lead)}</p>` : '';
   return `    <section class="yt-sec" id="${s.id}" aria-labelledby="${s.id}-h">\n      <h2 id="${s.id}-h">${esc(s.name)}</h2>${lead}\n      <ul class="yt-rows">\n${shown.map((r) => row(r, pad)).join('\n')}\n      </ul>${det}\n    </section>`;
-}
-
-// ---- これからの改定（seido-keisan の data/kaitei.json の items のうち、今日より後の 3 件。日付と題はそのまま）----
-// kaitei.json は隣のクローン（../seido-keisan/data/kaitei.json。KAITEI_JSON で変えられる）。読めなければ null（段ごと出さない）
-export function loadKaitei(root = ROOT) {
-  const f = process.env.KAITEI_JSON || join(root, '..', 'seido-keisan', 'data', 'kaitei.json');
-  try { const j = JSON.parse(readFileSync(f, 'utf8')); return Array.isArray(j.items) ? j.items : null; } catch { return null; }
-}
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-export function nextKaitei(items, date = new Date(), n = 3) {
-  if (!items) return [];
-  const today = ymd(date);
-  return items.filter((x) => x.date > today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(0, n);
-}
-export function nextHtml(items, date = new Date(), base = './') {
-  const rows = nextKaitei(items, date);
-  if (!rows.length) return '';
-  const li = rows.map((x) => {
-    const u = String(x.url || '').replace(/^https:\/\/yorozu-craft\.com\//, '');
-    return `          <li><time datetime="${x.date}">${x.date}</time> <a href="${base}${esc(u)}">${esc(x.title)}</a></li>`;
-  }).join('\n');
-  return `
-      <section class="yt-up" aria-labelledby="up-h">
-        <h2 id="up-h">これからの改定</h2>
-        <ul class="yt-urows">
-${li}
-        </ul>
-        <p class="yt-uf"><a href="${base}seido-keisan/kaitei/">改定カレンダー</a></p>
-      </section>
-      `;
 }
 
 // 英語トップの節（行は英語ページ。チップなし）
@@ -334,7 +305,7 @@ export function buildAll(data, season, date = new Date()) {
       h = replaceRegion(h, 'search', searchHtml('ja', './', 'yt-q', true), 'index.html');
       h = replaceRegion(h, 'toc', tocHtml(data), 'index.html');
       h = replaceRegion(h, 'cards', cardsHtml(data, season, date, './'), 'index.html');
-      h = replaceRegion(h, 'next', nextHtml(loadKaitei(), date, './'), 'index.html');
+      h = replaceRegion(h, 'next', '', 'index.html');      // 中身は配信で build-updates.mjs が入れる
       h = replaceRegion(h, 'updates', '', 'index.html');   // 中身は配信で build-updates.mjs が入れる
       return replaceRegion(h, 'data', dataHtml(data, season, 'ja', true), 'index.html');
     },
@@ -359,8 +330,7 @@ export function buildAll(data, season, date = new Date()) {
   };
 }
 // --check で月の違いを見ないように、いまの時期の欄を空にして比べる
-// 「これからの改定」（日付で変わる）も同じ扱い
-export const stripSeason = (h) => h.replace(/(<!-- top:(season|next):begin -->)[\s\S]*?(<!-- top:\2:end -->)/g, '$1$3');
+export const stripSeason = (h) => h.replace(/(<!-- top:season:begin -->)[\s\S]*?(<!-- top:season:end -->)/g, '$1$2');
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const data = loadPages(), season = loadSeason();
