@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTop, loadPages, loadSeason, buildAll, stripSeason, searchRows, seasonData, sectionsJa, cardsJa, cardTag, allRows, newest, nextKaitei, nextHtml } from '../tools/build-top.mjs';
-import { updatesSection, UPDATES_ROWS } from '../tools/build-updates.mjs';
+import { loadTop, loadPages, loadSeason, buildAll, stripSeason, searchRows, seasonData, sectionsJa, cardsJa, cardTag, allRows, newest } from '../tools/build-top.mjs';
+import { updatesSection, UPDATES_ROWS, nextKaitei, nextHtml } from '../tools/build-updates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');

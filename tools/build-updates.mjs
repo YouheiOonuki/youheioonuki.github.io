@@ -2,6 +2,7 @@
 // トップの区間（<!-- top:updates:begin --> 〜 end）は repo の index.html では空（build-top.mjs は印だけを書く）。中身はここで /updates/ と同じ行から入れる
 // 行は 2 種類: data/pages.json の公開日（「公開」）と、各ページの使い方（guide.html）の「更新履歴」（id="changelog"）の最新の 1 行。
 // 日付の新しい順に LIMIT 行。英語のページ（/en/ の下）は入れない。手で書いた行は持たない（どの道具の更新履歴が正本）。
+// 同じ回にトップの「これからの改定」（<!-- top:next:begin --> 〜 end。repo では空）も入れる: 配信フォルダの seido-keisan/data/kaitei.json の items のうち、今日（JST）より後の 3 件
 // build.ps1 が build-near.mjs と同じように呼ぶ: UPDATES_SITE_DIR=<dist> node tools/build-updates.mjs
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -76,6 +77,40 @@ export function fillTop(html, rows) {
   return html.slice(0, a + TOP_BEGIN.length) + updatesSection(rows.slice(0, UPDATES_ROWS), './') + html.slice(b);
 }
 
+// ---- トップの「これからの改定」（seido-keisan の data/kaitei.json の items のうち、今日より後の 3 件。日付と題はそのまま）----
+const NEXT_BEGIN = '<!-- top:next:begin -->';
+const NEXT_END = '<!-- top:next:end -->';
+const jstYmd = (d) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });   // YYYY-MM-DD
+export function nextKaitei(items, date = new Date(), n = 3) {
+  if (!items) return [];
+  const today = jstYmd(date);
+  return items.filter((x) => x.date > today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(0, n);
+}
+/** 行が無ければ ''（区間は空のまま。見出しも出さない） */
+export function nextHtml(items, date = new Date(), base = './') {
+  const rows = nextKaitei(items, date);
+  if (!rows.length) return '';
+  const li = rows.map((x) => {
+    const u = String(x.url || '').replace(/^https:\/\/yorozu-craft\.com\//, '');
+    return `          <li><time datetime="${x.date}">${x.date}</time> <a href="${base}${esc(u)}">${esc(x.title)}</a></li>`;
+  }).join('\n');
+  return `
+      <section class="yt-up" aria-labelledby="up-h">
+        <h2 id="up-h">これからの改定</h2>
+        <ul class="yt-urows">
+${li}
+        </ul>
+        <p class="yt-uf"><a href="${base}seido-keisan/kaitei/">改定カレンダー</a></p>
+      </section>
+      `;
+}
+/** トップ（index.html）の top:next の区間を、items の今日より後の 3 件で書き換える。items が null（kaitei.json が読めない）なら空 */
+export function fillNext(html, items, date = new Date()) {
+  const a = html.indexOf(NEXT_BEGIN), b = html.indexOf(NEXT_END);
+  if (a < 0 || b < a) throw new Error('index.html に ' + NEXT_BEGIN + ' 〜 ' + NEXT_END + ' が無い');
+  return html.slice(0, a + NEXT_BEGIN.length) + nextHtml(items, date, './') + html.slice(b);
+}
+
 export function fill(html, rows) {
   const a = html.indexOf(BEGIN), b = html.indexOf(END);
   if (a < 0 || b < a) throw new Error('updates/index.html に ' + BEGIN + ' 〜 ' + END + ' が無い');
@@ -94,6 +129,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`更新情報: ${rows.length} 行を /updates/ に差し込んだ（最新 ${rows[0]?.date ?? '—'}）`);
   } else console.log('更新情報: /updates/ が配信フォルダに無いので /updates/ は書かない');
   const top = join(site, 'index.html');
-  writeFileSync(top, fillTop(readFileSync(top, 'utf8'), rows));
+  const kf = join(site, 'seido-keisan', 'data', 'kaitei.json');
+  let items = null;
+  try { const j = JSON.parse(readFileSync(kf, 'utf8')); if (Array.isArray(j.items)) items = j.items; } catch { /* 読めなければ段ごと出さない */ }
+  writeFileSync(top, fillNext(fillTop(readFileSync(top, 'utf8'), rows), items));
   console.log(`更新の記録: 上から ${Math.min(rows.length, UPDATES_ROWS)} 行をトップに差し込んだ`);
+  console.log(items ? `これからの改定: ${nextKaitei(items).length} 件をトップに差し込んだ` : `これからの改定: ${kf} が読めないので段ごと出さない`);
 }
