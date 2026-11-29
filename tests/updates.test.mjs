@@ -1,8 +1,12 @@
 // QUEUE Q-018: /updates/ の一覧（公開日と各 guide の更新履歴の最新行、新しい順、英語は入れない）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { latestChange, updateRows, fill, LIMIT, MAX_WHAT } from '../tools/build-updates.mjs';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { latestChange, updateRows, fill, LIMIT, MAX_WHAT, UPDATES_ROWS } from '../tools/build-updates.mjs';
 
 const guide = (...items) => `<article id="changelog"><h2>更新履歴</h2><ul>${items.map(([d, t]) => `<li><time datetime="${d}">${d}</time> ${t}</li>`).join('')}</ul></article>`;
 
@@ -39,4 +43,29 @@ test('D411: /updates/ は案内のページ。トップの脚と sitemap に載�
   assert.match(footer, /<a href="https:\/\/lab\.yorozu-craft\.com\/">/); // D412
   assert.match(readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8'), /<loc>https:\/\/yorozu-craft\.com\/updates\/<\/loc>/);
   assert.match(readFileSync(new URL('../top.js', import.meta.url), 'utf8'), /var ROOT_DIRS = \[[^\]]*'updates'/);
+});
+
+test('配信の組み立て: build-updates.mjs が同じ回に、トップの top:updates の区間を /updates/ の上から 5 件と同じ行（日付・リンク先・名前・内容）で書き換える', () => {
+  const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const dist = mkdtempSync(join(tmpdir(), 'updates-dist-'));
+  try {
+    copyFileSync(join(ROOT, 'index.html'), join(dist, 'index.html'));
+    mkdirSync(join(dist, 'updates'));
+    copyFileSync(join(ROOT, 'updates', 'index.html'), join(dist, 'updates', 'index.html'));
+    // 公開の行より新しい更新履歴の行を 1 つ置く（トップの先頭に来るはず）
+    const { pages } = JSON.parse(readFileSync(join(ROOT, 'data', 'pages.json'), 'utf8'));
+    const p = pages.find((x) => !x.path.includes('/en/'));
+    const dir = p.path.endsWith('/') ? p.path : p.path.replace(/[^/]*$/, '');
+    mkdirSync(join(dist, ...dir.split('/').filter(Boolean)), { recursive: true });
+    writeFileSync(join(dist, ...dir.split('/').filter(Boolean), 'guide.html'), guide(['2099-01-01', '試験の行']));
+    execFileSync(process.execPath, [join(ROOT, 'tools', 'build-updates.mjs')], { env: { ...process.env, UPDATES_SITE_DIR: dist } });
+    const top = readFileSync(join(dist, 'index.html'), 'utf8');
+    const region = top.slice(top.indexOf('<!-- top:updates:begin -->'), top.indexOf('<!-- top:updates:end -->'));
+    const upd = readFileSync(join(dist, 'updates', 'index.html'), 'utf8');
+    const topRows = [...region.matchAll(/<li><time datetime="([^"]+)">[^<]+<\/time> <a href="\.([^"]+)">([^<]+)<\/a> <span class="yt-note">([^<]*)<\/span><\/li>/g)].map((m) => m.slice(1));
+    const updRows = [...upd.matchAll(/<li><time datetime="([^"]+)">[^<]+<\/time> <a href="([^"]+)">([^<]+)<\/a>: ([^<]*)<\/li>/g)].map((m) => m.slice(1));
+    assert.equal(topRows.length, UPDATES_ROWS);
+    assert.deepEqual(topRows, updRows.slice(0, UPDATES_ROWS));
+    assert.deepEqual(topRows[0], ['2099-01-01', dir + 'guide.html', topRows[0][2], '試験の行']);
+  } finally { rmSync(dist, { recursive: true, force: true }); }
 });

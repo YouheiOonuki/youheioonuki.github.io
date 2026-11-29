@@ -1,4 +1,5 @@
-// 更新情報（/updates/。yorozu-plans QUEUE Q-018）の一覧を、組み上がった配信フォルダから作って差し込む。
+// 更新情報（/updates/。yorozu-plans QUEUE Q-018）の一覧と、トップの「更新の記録」（その上から UPDATES_ROWS 件）を、組み上がった配信フォルダから作って差し込む。
+// トップの区間（<!-- top:updates:begin --> 〜 end）は repo の index.html では空（build-top.mjs は印だけを書く）。中身はここで /updates/ と同じ行から入れる
 // 行は 2 種類: data/pages.json の公開日（「公開」）と、各ページの使い方（guide.html）の「更新履歴」（id="changelog"）の最新の 1 行。
 // 日付の新しい順に LIMIT 行。英語のページ（/en/ の下）は入れない。手で書いた行は持たない（どの道具の更新履歴が正本）。
 // build.ps1 が build-near.mjs と同じように呼ぶ: UPDATES_SITE_DIR=<dist> node tools/build-updates.mjs
@@ -53,6 +54,28 @@ function updatesHtml(rows) {
   return `${BEGIN}\n      <ul class="updates-list">\n${li}\n      </ul>\n      ${END}`;
 }
 
+// ---- トップの「更新の記録」（/updates/ と同じ行の上から UPDATES_ROWS 件）----
+export const UPDATES_ROWS = 5;
+const TOP_BEGIN = '<!-- top:updates:begin -->';
+const TOP_END = '<!-- top:updates:end -->';
+export function updatesSection(rows, base = './') {
+  const li = rows.map((r) => `        <li><time datetime="${r.date}">${r.date}</time> <a href="${base}${esc(r.url.slice(1))}">${esc(r.name)}</a> <span class="yt-note">${esc(r.what)}</span></li>`).join('\n');
+  return `
+    <section class="yt-sec" id="new" aria-labelledby="new-h">
+      <div class="yt-head"><h2 id="new-h">更新の記録</h2><a href="${base}updates/">更新情報</a></div>
+      <ul class="yt-rows yt-log">
+${li}
+      </ul>
+    </section>
+    `;
+}
+/** トップ（index.html）の top:updates の区間を、rows の上から UPDATES_ROWS 件で書き換える */
+export function fillTop(html, rows) {
+  const a = html.indexOf(TOP_BEGIN), b = html.indexOf(TOP_END);
+  if (a < 0 || b < a) throw new Error('index.html に ' + TOP_BEGIN + ' 〜 ' + TOP_END + ' が無い');
+  return html.slice(0, a + TOP_BEGIN.length) + updatesSection(rows.slice(0, UPDATES_ROWS), './') + html.slice(b);
+}
+
 export function fill(html, rows) {
   const a = html.indexOf(BEGIN), b = html.indexOf(END);
   if (a < 0 || b < a) throw new Error('updates/index.html に ' + BEGIN + ' 〜 ' + END + ' が無い');
@@ -62,11 +85,15 @@ export function fill(html, rows) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const site = process.env.UPDATES_SITE_DIR;
   if (!site) { console.error('UPDATES_SITE_DIR（配信フォルダ）を指定してください'); process.exit(2); }
-  const target = join(site, 'updates', 'index.html');
-  if (!existsSync(target)) { console.log('更新情報: /updates/ が配信フォルダに無いので何もしない'); process.exit(0); }
   const { pages } = JSON.parse(readFileSync(join(ROOT, 'data', 'pages.json'), 'utf8'));
   const readGuide = (p) => { const f = join(site, ...p.split('/').filter(Boolean)); return existsSync(f) ? readFileSync(f, 'utf8') : null; };
   const rows = updateRows(pages, readGuide);
-  writeFileSync(target, fill(readFileSync(target, 'utf8'), rows));
-  console.log(`更新情報: ${rows.length} 行を /updates/ に差し込んだ（最新 ${rows[0]?.date ?? '—'}）`);
+  const target = join(site, 'updates', 'index.html');
+  if (existsSync(target)) {
+    writeFileSync(target, fill(readFileSync(target, 'utf8'), rows));
+    console.log(`更新情報: ${rows.length} 行を /updates/ に差し込んだ（最新 ${rows[0]?.date ?? '—'}）`);
+  } else console.log('更新情報: /updates/ が配信フォルダに無いので /updates/ は書かない');
+  const top = join(site, 'index.html');
+  writeFileSync(top, fillTop(readFileSync(top, 'utf8'), rows));
+  console.log(`更新の記録: 上から ${Math.min(rows.length, UPDATES_ROWS)} 行をトップに差し込んだ`);
 }

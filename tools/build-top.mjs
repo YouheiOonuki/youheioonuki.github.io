@@ -7,12 +7,11 @@
 //   toc      … 節の目次（トップはスマホだけ、/all/ は全部）
 //   data     … 検索の一覧と季節表の JSON（top.js が読む）  new-tools … 新しいツール（英語トップだけ。公開日の新しい順に newCount 件）
 //   cards    … 札 7 枚 ＝ 節（data/pages.json の sections。層・柱の印・脚のリンク。行は priority の上位、残りは「ほかに N 件」）          next … これからの改定（../seido-keisan/data/kaitei.json の今日より後の 3 件。読めなければ段ごと出さない）
-//   updates  … 更新の記録（build-updates.mjs の行の上から 5 件。各道具の guide.html は隣のクローンから）
+//   updates  … 更新の記録。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が /updates/ と同じ行の上から 5 件を入れる
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { updateRows } from './build-updates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // トップに載せないツール（sitemap には載る）。5000兆円欲しい館は AdSense の結果が出るまでトップの外（ROADMAP 7.46.1）。結果が出たら消して pages.json に足す。
@@ -185,29 +184,6 @@ ${li}
       `;
 }
 
-// ---- 更新の記録（/updates/ を作っている build-updates.mjs の行の上から 5 件。各道具の更新履歴の最新の行）----
-// 各道具の guide.html は、隣のクローン（../<道具>/guide.html）か、このリポジトリの中。読めなければ pages.json の「公開」の行だけになる
-export const UPDATES_ROWS = 5;
-export function updatesRows(data, root = ROOT) {
-  const readGuide = (p) => {
-    const segs = p.split('/').filter(Boolean);
-    for (const f of [join(root, '..', ...segs), join(root, ...segs)]) { if (existsSync(f)) return readFileSync(f, 'utf8'); }
-    return null;
-  };
-  return updateRows(data.pages, readGuide).slice(0, UPDATES_ROWS);
-}
-export function updatesSection(rows, base = './') {
-  const li = rows.map((r) => `        <li><time datetime="${r.date}">${r.date}</time> <a href="${base}${esc(r.url.slice(1))}">${esc(r.name)}</a> <span class="yt-note">${esc(r.what)}</span></li>`).join('\n');
-  return `
-    <section class="yt-sec" id="new" aria-labelledby="new-h">
-      <div class="yt-head"><h2 id="new-h">更新の記録</h2><a href="${base}updates/">更新情報</a></div>
-      <ul class="yt-rows yt-log">
-${li}
-      </ul>
-    </section>
-    `;
-}
-
 // 英語トップの節（行は英語ページ。チップなし）
 function sectionsEn(data) {
   const map = new Map(data.en.pages.map((p) => [p.path, p]));
@@ -359,7 +335,7 @@ export function buildAll(data, season, date = new Date()) {
       h = replaceRegion(h, 'toc', tocHtml(data), 'index.html');
       h = replaceRegion(h, 'cards', cardsHtml(data, season, date, './'), 'index.html');
       h = replaceRegion(h, 'next', nextHtml(loadKaitei(), date, './'), 'index.html');
-      h = replaceRegion(h, 'updates', updatesSection(updatesRows(data), './'), 'index.html');
+      h = replaceRegion(h, 'updates', '', 'index.html');   // 中身は配信で build-updates.mjs が入れる
       return replaceRegion(h, 'data', dataHtml(data, season, 'ja', true), 'index.html');
     },
     'en/index.html': (h) => {
@@ -383,8 +359,8 @@ export function buildAll(data, season, date = new Date()) {
   };
 }
 // --check で月の違いを見ないように、いまの時期の欄を空にして比べる
-// 「これからの改定」（日付で変わる）と「更新の記録」（隣のクローンの更新履歴が要る）も同じ扱い
-export const stripSeason = (h) => h.replace(/(<!-- top:(season|next|updates):begin -->)[\s\S]*?(<!-- top:\2:end -->)/g, '$1$3');
+// 「これからの改定」（日付で変わる）も同じ扱い
+export const stripSeason = (h) => h.replace(/(<!-- top:(season|next):begin -->)[\s\S]*?(<!-- top:\2:end -->)/g, '$1$3');
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const data = loadPages(), season = loadSeason();
