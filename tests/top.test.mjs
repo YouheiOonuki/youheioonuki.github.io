@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTop, loadPages, loadSeason, buildAll, stripSeason, searchRows, seasonData, sectionsJa, cardsJa, cardTag, allRows, newest, nextKaitei, nextHtml, updatesSection, UPDATES_ROWS } from '../tools/build-top.mjs';
+import { loadTop, loadPages, loadSeason, buildAll, stripSeason, searchRows, seasonData, sectionsJa, cardsJa, cardTag, allRows, newest, nextKaitei, nextHtml } from '../tools/build-top.mjs';
+import { updatesSection, UPDATES_ROWS } from '../tools/build-updates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
@@ -113,16 +114,14 @@ test('season.json: 各行のページが pages.json にあり、出典があり�
   }
 });
 
-test('更新の記録（v2）: 「新しいツール」の見出しは無く、/updates/ を作っている行の上から 5 件（日付・道具の名前・更新履歴の 1 行）。英語トップの新着は今のまま', () => {
+test('更新の記録（v2）: 「新しいツール」の見出しは無く、/updates/ を作っている行の上から 5 件（日付・道具の名前・更新履歴の 1 行）。repo の区間は空で、中身は配信で入る。英語トップの新着は今のまま', () => {
   const html = read('index.html');
   assert.ok(!html.includes('新しいツール') && !html.includes('最近の更新'));
-  const at = html.indexOf('<section class="yt-sec" id="new"');
-  const sec = html.slice(at, html.indexOf('</section>', at));
+  assert.ok(html.includes('<!-- top:updates:begin --><!-- top:updates:end -->'), 'repo の index.html の区間は空（中身は build-updates.mjs が配信で入れる）');
+  const rows = Array.from({ length: UPDATES_ROWS + 2 }, (_, i) => ({ date: `2026-11-${String(20 - i).padStart(2, '0')}`, url: `/t${i}/`, name: `道具${i}`, what: '公開' }));
+  const sec = updatesSection(rows.slice(0, UPDATES_ROWS));
   assert.match(sec, /<h2 id="new-h">更新の記録<\/h2><a href="\.\/updates\/">更新情報<\/a>/);
-  const rows = [...sec.matchAll(/<li><time datetime="(\d{4}-\d{2}-\d{2})">[^<]+<\/time> <a href="([^"]+)">([^<]+)<\/a> <span class="yt-note">([^<]+)<\/span><\/li>/g)];
-  assert.equal(rows.length, UPDATES_ROWS);
-  const dates = rows.map((m) => m[1]);
-  assert.deepEqual([...dates].sort().reverse(), dates, '新しい順');
+  assert.equal(sec.split('<li>').length - 1, UPDATES_ROWS);
   assert.match(updatesSection([{ date: '2026-11-22', url: '/x/guide.html', name: '道具', what: '直した' }]), /<time datetime="2026-11-22">2026-11-22<\/time> <a href="\.\/x\/guide\.html">道具<\/a> <span class="yt-note">直した<\/span>/);
   assert.equal(newest(data).length, 3);
   assert.match(read('en/index.html'), /class="yt-rows yt-new"/);
@@ -227,7 +226,7 @@ test('トップの構造（v3）: 札 7 → 日付の段（これからの改定
   const html = read('index.html');
   assert.ok(html.indexOf('class="yt-toc"') < html.indexOf('class="yt-cards"'));
   assert.ok(html.indexOf('class="yt-cards"') < html.indexOf('class="yt-dates"'));
-  assert.ok(html.indexOf('<section class="yt-sec" id="new"') > html.indexOf('id="oto" data-card'), '更新の記録は札の後');
+  assert.ok(html.indexOf('<!-- top:updates:begin -->') > html.indexOf('id="oto" data-card'), '更新の記録（中身は配信で入る）は札の後');
   assert.ok(html.indexOf('class="yt-dates"') < html.indexOf('<div class="yt-first">'));
   const toc = html.slice(html.indexOf('<nav class="yt-toc"'), html.indexOf('</nav>', html.indexOf('<nav class="yt-toc"')));
   assert.deepEqual([...toc.matchAll(/href="#([a-z]+)"/g)].map((m) => m[1]), ['okane', 'gakko', 'it', 'kazoku', 'atsumari', 'hoshi', 'oto']);
@@ -370,7 +369,7 @@ test('節の頭の 1 文（D865・v3）: lead は柱の 3 節とたのしみの�
   }
   assert.ok(html.includes('<li><a href="https://stopboard.yorozu-craft.com/"><span class="yt-cn">ストップボード</span> <span class="yt-cs">サービスの障害と休止の予定</span></a></li>'));
   assert.ok(html.includes('<li><a href="https://endboard.yorozu-craft.com/"><span class="yt-cn">エンドボード</span> <span class="yt-cs">サポート終了日</span></a></li>'));
-  assert.match(html, /<h2 id="new-h">更新の記録<\/h2><a href="\.\/updates\/">更新情報<\/a>/);
+  assert.match(updatesSection([]), /<h2 id="new-h">更新の記録<\/h2><a href="\.\/updates\/">更新情報<\/a>/);
 });
 
 test('D874・Q-1116: about の「このサイトについて」は節の名前を並べない。英語に確かめ方の節（日本語と同じ事実の 5 行）と、運営者の紹介の 4 文目', () => {
