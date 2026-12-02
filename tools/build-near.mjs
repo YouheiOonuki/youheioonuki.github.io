@@ -90,7 +90,7 @@ export function sectionFallback(path, pages, n = 2) {
 }
 
 /** 開きタグの <body …> に data-fullscreen が在るか（下へ送れない全画面のページの名乗り。yorozu-plans QUEUE 条件 28・Q-564） */
-export const isFullscreen = (html) => /<body\b[^>]*\sdata-fullscreen[\s=>/]/.test(html);
+const isFullscreen = (html) => /<body\b[^>]*\sdata-fullscreen[\s=>/]/.test(html);
 
 /** 道具の画面に欄を差し込む。全画面のページ（data-fullscreen）は下へ送っても欄に届かないので、入った物をそのまま返す */
 export function injectScreen(html, items, lang = 'ja') {
