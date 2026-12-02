@@ -215,8 +215,21 @@ test('トップの窓（D366）: 問いの見出し・例の一行を aria-descr
   assert.match(read('all/index.html'), /<label for="yt-q">道具を探す<\/label>/);
 });
 
+// 札の中のいまの時期は作った日の鍵（月・日付の窓）で入り、月が替われば top.js が入れ替える。
+// 比べる日は今日ではなく、置いてある index.html の data-season-key と同じ鍵になる日にする（Q-1518）
+function builtDate(html) {
+  const key = (html.match(/class="yt-cards" data-season-key="([^"]+)"/) || [])[1];
+  assert.ok(key, 'index.html の yt-cards に data-season-key が無い');
+  const m = Number(key.split(' ')[0]), sd = seasonData(data, season, 'ja'), y = new Date().getFullYear();
+  for (const yy of [y - 1, y, y + 1]) for (let d = 1; d <= 31; d++) {
+    const date = new Date(yy, m - 1, d, 12);
+    if (date.getMonth() === m - 1 && YT.seasonKey(sd, date) === key) return date;
+  }
+  assert.fail(`index.html の data-season-key="${key}" になる日が無い`);
+}
+
 test('作った欄が data と同じ（node tools/build-top.mjs 済み）', () => {
-  for (const [f, fn] of Object.entries(buildAll(data, season))) {
+  for (const [f, fn] of Object.entries(buildAll(data, season, builtDate(read('index.html'))))) {
     const html = read(f);
     assert.equal(stripSeason(fn(html)), stripSeason(html), `${f} が古い`);
   }
