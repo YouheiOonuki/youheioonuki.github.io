@@ -11,13 +11,13 @@
 // 「送らない」の字の後に「サーバー」の断りが在る頁（やさしい日本語・声の入力。yorozu-plans Q-1261 の 8 頁）は、断りを書いているので落とさない。
 
 /** 「送らない」と読める字（Q-1261 の測りの語と、WRITING 2.2 の置かない断りの例） */
-export const CLAIM_RE = /外に出ません|外に出しません|送信しません|送信されません|送りません|送られません|[Nn]ever leaves?\b/g;
+const CLAIM_RE = /外に出ません|外に出しません|送信しません|送信されません|送りません|送られません|[Nn]ever leaves?\b/g;
 /** 送ることの断り（サーバーで処理する・サーバーへ送る） */
-export const DISCLOSE_RE = /サーバー|Cloudflare の AI|\bservers?\b/i;
+const DISCLOSE_RE = /サーバー|Cloudflare の AI|\bservers?\b/i;
 
 /** 画面の字から「送らない」の語（重ねない） */
 export const claimsOf = (text) => [...new Set(text.match(CLAIM_RE) || [])];
-export const discloses = (text) => DISCLOSE_RE.test(text);
+const discloses = (text) => DISCLOSE_RE.test(text);
 
 /** JS のコメントを除く（check-site の usesStorage と同じ: 行のコメントが先） */
 export const stripComments = (code) => code.replace(/(^|[^:\\'"])\/\/.*$/gm, '$1').replace(/\/\*[\s\S]*?\*\//g, '');

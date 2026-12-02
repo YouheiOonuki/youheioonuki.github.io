@@ -71,7 +71,7 @@ ${li}
     `;
 }
 /** トップ（index.html）の top:updates の区間を、rows の上から UPDATES_ROWS 件で書き換える */
-export function fillTop(html, rows) {
+function fillTop(html, rows) {
   const a = html.indexOf(TOP_BEGIN), b = html.indexOf(TOP_END);
   if (a < 0 || b < a) throw new Error('index.html に ' + TOP_BEGIN + ' 〜 ' + TOP_END + ' が無い');
   return html.slice(0, a + TOP_BEGIN.length) + updatesSection(rows.slice(0, UPDATES_ROWS), './') + html.slice(b);
@@ -105,7 +105,7 @@ ${li}
       `;
 }
 /** トップ（index.html）の top:next の区間を、items の今日より後の 3 件で書き換える。items が null（kaitei.json が読めない）なら空 */
-export function fillNext(html, items, date = new Date()) {
+function fillNext(html, items, date = new Date()) {
   const a = html.indexOf(NEXT_BEGIN), b = html.indexOf(NEXT_END);
   if (a < 0 || b < a) throw new Error('index.html に ' + NEXT_BEGIN + ' 〜 ' + NEXT_END + ' が無い');
   return html.slice(0, a + NEXT_BEGIN.length) + nextHtml(items, date, './') + html.slice(b);

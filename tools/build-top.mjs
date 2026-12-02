@@ -59,7 +59,7 @@ export function newest(data) {
 
 // 新しいツール: 他の節と同じ行の形（アイコン・名前・一言。D360、7.100）。base はページから見たサイトの根（トップは ./）。
 // アイコンは日本語のページだけ（節の行と同じ。英語の名前は長く、アイコンを足すと 1 行に収まらない）
-export function newToolsHtml(data, base = './', rows = newest(data), icon = true) {
+function newToolsHtml(data, base = './', rows = newest(data), icon = true) {
   const items = rows.map((p) => `        <li><a class="yt-name" href="${base}${p.path.slice(1)}">${icon ? YT.iconHtml(p.path, base, true) : ''}${esc(p.short || shortTitle(p.title))}</a>${p.note ? ` <span class="yt-note">${esc(p.note)}</span>` : ''}</li>`);
   return `${BEGIN}\n      <ul class="yt-rows yt-new">\n${items.join('\n')}\n      </ul>\n      ${END}`;
 }
@@ -69,8 +69,8 @@ export function newToolsHtml(data, base = './', rows = newest(data), icon = true
 // 行の並び: pin を先に（柱の節は 2 件まで、ほかは 1 件まで）、priority の降順、同点は 入口ページ（/<ツール>/）＞ 子ページ、次に公開日の古い方（同じ日は pages.json の順。7.24.2 の 2）
 // 札に出す行: 柱の節（pages.json の sections の pillar）は VISIBLE.pillar、そのほかは VISIBLE.other（別館の行は数えない）。節に visible があればその数（情シス・PC は別館 2 行 ＋ 4 行）。スマホで見せる行は MOBILE（別館の行も数える。節に mobile があればその数）。節の who は名前の下の 1 行、ans は実際に出る答えの箱（入力の例・結果・リンク先）。
 // 残りは札の「ほかに N 件」の中に名前で全部（スマホで隠した行も入れる）。層（layer）は節の上の束。「用事」の層には見出しを置かない
-export const VISIBLE = { pillar: 5, other: 3 };
-export const MOBILE = { pillar: 3, other: 2 };
+const VISIBLE = { pillar: 5, other: 3 };
+const MOBILE = { pillar: 3, other: 2 };
 const rowName = (p) => p.name || label(p);
 const isEntry = (path) => /^\/[^/]+\/$/.test(path);
 export const order = (a, b) => (!!b.pin - !!a.pin) || (b.priority - a.priority) || (isEntry(b.path) - isEntry(a.path)) || (a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i);
@@ -117,7 +117,7 @@ export function cardTag(data, id) {
   return tag.join('・');
 }
 // 札 7 枚（用事の 5 つ、たのしみの見出し、たのしみの 2 つ）。いまの時期の行は札の頭に上がる
-export function cardsHtml(data, season, date = new Date(), base = './') {
+function cardsHtml(data, season, date = new Date(), base = './') {
   const sd = seasonData(data, season, 'ja');
   const items = YT.seasonFor(sd, date);
   const cards = new Map(cardsJa(data).map((c) => [c.id, c]));
@@ -181,7 +181,7 @@ export function allRows(data) {
   });
 }
 // 節の目次（/all/ の 1 画面目と、トップのスマホ。札にする節の名前。層が替わる所に層の名前）
-export function tocHtml(data) {
+function tocHtml(data) {
   const secs = data.sections.filter((s) => s.layer);
   let layer = secs[0].layer;
   const li = secs.map((s) => {
