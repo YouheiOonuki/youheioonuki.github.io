@@ -1,6 +1,6 @@
 // 試験が外へ fetch を出さない守り（yorozu-plans D1372・Q-1660）の正本 tools/common/no-net.mjs と写しの門:
 // (1) loopback（localhost・127.0.0.1・[::1]。ポートは問わない）への要求は元の fetch へ渡り、ほかは投げる。投げる字に宛先と方法が出る
-// (2) 写しは sync-common.mjs の WHOLE の表に在り、印のあるファイルを持たない Worker の repo の最上位でも --check が違いを出し、--write が正本に戻す
+// (2) 写しは sync-common.mjs の WHOLE と BARE の表に在り、印のあるファイルを持たない Worker の repo の最上位でも --check が違いを出し、--write が正本に戻す
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { WHOLE } from '../tools/sync-common.mjs';
+import { WHOLE, BARE } from '../tools/sync-common.mjs';
 
 const MASTER = fileURLToPath(new URL('../tools/common/no-net.mjs', import.meta.url));
 
@@ -60,9 +60,10 @@ test('元が本物の fetch なら、127.0.0.1 に立てた口へ実際に届く
 test('正本は、写しを手で直さないことと正本の在り処を頭に書き、WHOLE の表に在る', () => {
   assert.ok(readFileSync(MASTER, 'utf8').includes('正本は youheioonuki.github.io の tools/common/no-net.mjs'));
   assert.ok(WHOLE.includes('no-net.mjs'));
+  assert.deepEqual(BARE, ['no-net.mjs']);
 });
 
-test('sync-common.mjs: 印のあるファイルを持たない repo の最上位でも、tests/ と test/ の no-net.mjs を比べ（改行の形は問わない）、--write が正本に戻す。tests/ だけを渡すと今までどおり「なし」', () => {
+test('sync-common.mjs: 印のあるファイルを持たない repo の最上位でも、tests/ と test/ の no-net.mjs を比べ（改行の形は問わない）、--write が正本に戻す。ほかの WHOLE の名は見ない。tests/ だけを渡すと今までどおり「なし」', () => {
   const d = mkdtempSync(join(tmpdir(), 'yz-nonet-repo-'));
   try {
     const tool = fileURLToPath(new URL('../tools/sync-common.mjs', import.meta.url));
@@ -83,8 +84,13 @@ test('sync-common.mjs: 印のあるファイルを持たない repo の最上位
     const sub = run('--check', join(d, 'test'));
     assert.equal(sub.status, 1);
     assert.match(sub.stdout, /^なし /m);
+    // 印の無い repo の同じ名の別のファイル（shikumi の site/screen.js の形）は写しと見なさない（--write が置き換えない）
+    mkdirSync(join(d, 'site')); writeFileSync(join(d, 'site', 'screen.js'), '// この repo の画面\n');
     assert.equal(run('--write', d).status, 0);
     assert.equal(readFileSync(join(d, 'test', 'no-net.mjs'), 'utf8'), want);
+    assert.equal(readFileSync(join(d, 'site', 'screen.js'), 'utf8'), '// この repo の画面\n');
+    assert.doesNotMatch(run('--check', d).stdout, /screen\.js/);
+    rmSync(join(d, 'site'), { recursive: true });
     assert.equal(run('--check', d).status, 0);
     rmSync(join(d, 'tests'), { recursive: true }); rmSync(join(d, 'test'), { recursive: true });
     const none = run('--check', d);   // 写しも印も無い最上位は今までどおり「なし」
