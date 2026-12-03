@@ -4,11 +4,13 @@
 //   PC（1280×800）: 折りたたみを開かずに見える道具の入口の数（目標 40 以上）
 //   スマホ（390×844）: 1 画面目に見える入口の数（目標 10 以上）・ページの高さ（目標 2.5 画面以内）
 // 入口: main の中の、サイトの中のページ（./ で始まる）へのリンク。閉じた details・hidden・見えない要素の中は数えない。同じ先は 1 つ
-// Playwright はこのリポジトリの依存に入れていない。グローバルに入れたものか、PLAYWRIGHT にパッケージの場所を渡す
+// Playwright はこのリポジトリの依存に入れていない。NODE_PATH が在ればそこから、無ければ %USERPROFILE%\.yorozu\pw\node_modules から読む（yorozu-plans D1182）
 import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const { chromium } = (process.env.NODE_PATH ? require : createRequire(join(homedir(), '.yorozu', 'pw', 'node_modules', 'x.js')))('playwright');
 const url = process.argv[2] || 'https://yorozu-craft.com/';
 const GOALS = { pcVisible: 40, mobileFirst: 10, mobileScreens: 2.5 };
 

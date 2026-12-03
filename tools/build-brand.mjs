@@ -3,7 +3,7 @@
 //   node tools/build-brand.mjs --check <リポジトリのフォルダ ...>        … 文字のもの（theme-color・manifest の 2 色・favicon.svg）が生成物と同じか（違えば終了コード 1）
 //   node tools/build-brand.mjs --write <リポジトリのフォルダ ...>        … 文字のものを書き換え、favicon.svg が変わったリポジトリは PNG のアイコンも描き直す
 //   node tools/build-brand.mjs --write --png <リポジトリのフォルダ ...>  … PNG のアイコンと og-image.png を必ず描き直す
-// PNG を描くには playwright が要る（このリポジトリには置かない。NODE_PATH で既存の node_modules を指す）。
+// PNG を描くには playwright が要る（このリポジトリには置かない。NODE_PATH が在ればそこから、無ければ %USERPROFILE%\.yorozu\pw\node_modules から読む。yorozu-plans D1182）。
 // 値の正本は tools/common/v2/skin.css で、ここは読んで写すだけ（tokens() は build-404.mjs と同じ）。
 // 対象: 世界を持つリポジトリ（入口のページが data-skin="base"。D369）は丸ごと外す。本体（youheioonuki.github.io）は入口が土台でも対象。
 //   theme-color … 皮のページ（data-skin="base" でない）の既存の行だけ。v1 の色か皮の --bg 以外のトークンなら --bg の明暗 2 行に置き換える。自前の色は残して報告する
@@ -14,6 +14,7 @@
 //   og-image.png … 1200×630。皮の --bg に --text で題名の字だけ（絵・飾りなし）。題名は data/pages.json の入口の title（本体は manifest の name）
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, basename, resolve } from 'node:path';
+import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { tokens } from './build-404.mjs';
@@ -126,7 +127,7 @@ const pngWidth = (file) => readFileSync(file).readUInt32BE(16);
 
 async function render(jobs) {
   if (!jobs.length) return;
-  const { chromium } = createRequire(import.meta.url)('playwright');
+  const { chromium } = (process.env.NODE_PATH ? createRequire(import.meta.url) : createRequire(join(homedir(), '.yorozu', 'pw', 'node_modules', 'x.js')))('playwright');
   const b = await chromium.launch();
   const p = await b.newPage();
   for (const j of jobs) {

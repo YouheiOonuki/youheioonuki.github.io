@@ -157,7 +157,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
    - 結果（印刷物は印刷ボタン）が画面の外にあるときだけ、**上端**に 44px の固定バー（数字 1 つと「結果へ」）を出す。下端は AdSense のアンカー広告が使う。PC（900px 以上）の 2 カラムは制度の計算機だけ
    - 印刷では固定バーと広告を消す
    - 部品（CSS・`screen.js`・`index.html` の骨組み）は yorozu-template に入っている
-   - 公開前に `NODE_PATH=$(npm root -g) node yorozu-plans/tools/ui/measure_fold.cjs <ベース URL> --type seido|tool|print|download|play <パス>` を実行し、「要修正」が無いことを確かめる。上限（390×844 の画面数）は、結果か主なボタンが 制度 1.5・道具 1.0・印刷物 1.5・ダウンロード型 0.4、最初の操作が 0.6（ダウンロード型 0.4・遊び 0.5）、ページ全体が 4・3・3・2
+   - 公開前に `node yorozu-plans/tools/ui/measure_fold.cjs <ベース URL> --type seido|tool|print|download|play <パス>` を実行し、「要修正」が無いことを確かめる。上限（390×844 の画面数）は、結果か主なボタンが 制度 1.5・道具 1.0・印刷物 1.5・ダウンロード型 0.4、最初の操作が 0.6（ダウンロード型 0.4・遊び 0.5）、ページ全体が 4・3・3・2
 26. **作業と公開の決まり**（yorozu-plans の ROADMAP 7.8。2026-09-25）
     - 作業を始める前に必ず `git fetch` し、**最新の origin/main から枝を作る**（古い手元のコピーを土台にすると、公開済みの変更とぶつかる）
     - **CI（`.github/workflows/test.yml`）が通るまでマージしない**。PR の CI の結果を確かめてからマージする
