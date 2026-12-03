@@ -97,6 +97,36 @@ test('sync-common.mjs --check はフォルダの下の used.js も正本と比�
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
+test('sync-common.mjs --used: ファイル・無い道は例外でなく「なし」の 1 行と終了コード 1。フォルダには今までどおり置く（yorozu-plans D1384・Q-1668）', () => {
+  const d = mkdtempSync(join(tmpdir(), 'yz-used-'));
+  try {
+    const tool = fileURLToPath(new URL('../tools/sync-common.mjs', import.meta.url));
+    const run = (...a) => spawnSync(process.execPath, [tool, ...a], { encoding: 'utf8' });
+    const file = join(d, 'a.html'); writeFileSync(file, '<p>x</p>\n');
+    const f = run('--used', file);
+    assert.equal(f.status, 1);
+    assert.equal(f.stdout, `なし  ${file}（フォルダでない。--used はフォルダを渡す）\n`);
+    assert.equal(f.stderr, '');
+    assert.equal(readFileSync(file, 'utf8'), '<p>x</p>\n', 'ファイルは変えない');
+    const none = join(d, 'nai');
+    const n = run('--used', none);
+    assert.equal(n.status, 1);
+    assert.equal(n.stdout, `なし  ${none}（無い）\n`);
+    assert.equal(n.stderr, '');
+    assert.equal(existsSync(none), false, '無い道を作らない');
+    const ok = run('--used', d);
+    assert.equal(ok.status, 0);
+    assert.equal(ok.stdout, `追加  ${join(d, 'used.js')}\n`);
+    assert.equal(run('--used', d).stdout, `同じ  ${join(d, 'used.js')}\n`);
+    // 混ぜて渡すと、フォルダには置き、終了コードは 1
+    rmSync(join(d, 'used.js'));
+    const mix = run('--used', file, d);
+    assert.equal(mix.status, 1);
+    assert.equal(mix.stdout, `なし  ${file}（フォルダでない。--used はフォルダを渡す）\n追加  ${join(d, 'used.js')}\n`);
+    assert.equal(readFileSync(join(d, 'used.js'), 'utf8'), USED);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
 // --- (2) 送る画面の集合 ---
 // 送らないもの（yorozu-plans ROADMAP 7.182: 対象は種類で決め、広告の有無は見ない。結果を出す関数が複数ある画面は全部で呼ぶ）
 export const EXCLUDED = {

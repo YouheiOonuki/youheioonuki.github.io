@@ -4,7 +4,7 @@
 //   node tools/sync-common.mjs --write <リポジトリのフォルダかファイル ...>   … begin〜end と写しを正本で置き換える
 //   node tools/sync-common.mjs --insert <リポジトリのフォルダ ...> … 印の無い style.css の先頭（最初のコメントの後）に入れる
 //   node tools/sync-common.mjs --status <リポジトリのフォルダ ...>  … リポジトリごとに 済（同じ版）／古い／未（印なし）／枠の外（本館の配信に乗らない repo）を 1 行ずつ（配る前後の確認）
-//   node tools/sync-common.mjs --used <リポジトリのフォルダ ...>    … 渡したフォルダの直下に used.js（正本 tools/common/used.js の写し）を置く・同じにする（最上位かは見ない。ファイルは渡さない）
+//   node tools/sync-common.mjs --used <リポジトリのフォルダ ...>    … 渡したフォルダの直下に used.js（正本 tools/common/used.js の写し）を置く・同じにする（最上位かは見ない。ファイルや無い道を渡すと「なし」で終了コード 1。yorozu-plans Q-1668）
 // --check と --write が何を対象にするかは、渡した物で決まる（yorozu-plans Q-1650 で現物の動きに合わせた）:
 //   リポジトリの最上位 … その下（node_modules と . で始まる名を除く）の印のある .css・.html・sw.js、脚の印のある .html、下の WHOLE の写し（tests/ などの下も）、その repo の CALC の行
 //   下のフォルダ     … 同じく下を見るが、CALC の行は見ない
@@ -211,6 +211,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     if (mode === '--check' || mode === '--write') calcFiles(t);
     if (mode === '--used') {
+      // フォルダでない物（ファイル・無い道）には置かない。例外で落とさず「なし」で終える（yorozu-plans D1384・Q-1668）
+      if (!existsSync(t)) { console.log(`なし  ${t}（無い）`); bad++; continue; }
+      if (!statSync(t).isDirectory()) { console.log(`なし  ${t}（フォルダでない。--used はフォルダを渡す）`); bad++; continue; }
       const f = join(t, 'used.js');
       const had = existsSync(f) ? readFileSync(f, 'utf8') : null;
       if (had !== null && lf(had) === lf(used)) { console.log(`同じ  ${f}`); continue; }
