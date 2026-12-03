@@ -339,3 +339,28 @@ test('地域: japan に無い地域は otherRegions、japan の地域と地域�
   // 取り込みが古い間は、ほかの地域も出さない（機械で取る相手の行）
   assert.deepEqual(build([rg('far', 'xx-west-1')], { partners: [AW, SA], ing: '2026-11-23T17:00:00.000Z' }).now.otherRegions, []);
 });
+
+// 止まった単位（yorozu-plans QUEUE Q-1435、D1225・D1231）: units（名前の並び）・sites（拠点の数）を持つ区間だけ、符号の次に 2 つの欄。無い区間の行の形は変えない
+test('単位: units・sites を持つ区間だけ欄が付き、並びのまま。無い区間・空の並び・0 の拠点は欄を足さない', () => {
+  const u = (id, o) => inc({ service: 'sa', id, ...o });
+  const { now } = build([
+    u('one', { units: ['単位 1'] }),
+    u('two', { units: ['単位 2', '単位 1'], start: '2026-11-23T17:01:00.000Z' }),
+    u('site', { units: [], sites: 3, start: '2026-11-23T17:02:00.000Z' }),
+    u('mix', { units: ['単位 3', 7, ''], sites: 2, start: '2026-11-23T17:03:00.000Z' }),
+    u('none', { units: [], sites: 0, start: '2026-11-23T17:04:00.000Z' }),
+    u('bare', { start: '2026-11-23T17:05:00.000Z' }),
+  ], { partners: [SA] });
+  const rows = now.stopped;
+  assert.equal(rows.length, 6);
+  const pick = (start) => rows.find((x) => x.start === T.toJst(Date.parse(start)));
+  assert.deepEqual([pick('2026-11-23T17:00:00.000Z').units, pick('2026-11-23T17:00:00.000Z').sites], [['単位 1'], 0]);
+  assert.deepEqual(pick('2026-11-23T17:01:00.000Z').units, ['単位 2', '単位 1']);
+  assert.deepEqual([pick('2026-11-23T17:02:00.000Z').units, pick('2026-11-23T17:02:00.000Z').sites], [[], 3]);
+  assert.deepEqual([pick('2026-11-23T17:03:00.000Z').units, pick('2026-11-23T17:03:00.000Z').sites], [['単位 3'], 2]);
+  assert.ok(!('units' in pick('2026-11-23T17:04:00.000Z')) && !('sites' in pick('2026-11-23T17:04:00.000Z')));
+  assert.ok(!('units' in pick('2026-11-23T17:05:00.000Z')));
+  assert.deepEqual(Object.keys(pick('2026-11-23T17:00:00.000Z')).slice(4, 8), ['service', 'title', 'units', 'sites']);
+  // 単位を持たない区間の行は、前と 1 字も違わない
+  assert.ok(!('units' in build(SPANS_BUSY).now.stopped[0]));
+});

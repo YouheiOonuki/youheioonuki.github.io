@@ -14,9 +14,11 @@
 //     url は teishi.js が決めた行き先（台帳の deeplink。D752・Q-989）で、そのまま出す。http(s) でなければ相手の page
 //     'ledger' の相手の行には、行き先の種類 go を付ける（企画書 113 の 14.7・14.8。Q-1000）: 'notice'（行き先が page と違う = 告知の個別のページ）、
 //     'page'（行き先が page で、台帳の page_top が true = お知らせの一覧でない。D830）、'list'（ほか = お知らせの一覧）。'ledger' でない相手の行には付けない
-//   障害と予定メンテナンス（D618 の形）… { service: 相手, id: 障害の id, start, end|null, impact, title, url, kind?, serviceCode?, regionCode? }
+//   障害と予定メンテナンス（D618 の形）… { service: 相手, id: 障害の id, start, end|null, impact, title, url, kind?, serviceCode?, regionCode?, units?, sites? }
 //     kind は 'incident' か 'planned'。欄が無い物は 'incident' と読む
 //     serviceCode・regionCode は、公式が 1 件の鍵に書いたサービスと地域の符号（AWS の guid。yorozu-plans QUEUE Q-1289、D1142）。無い・字でない時は null
+//     units・sites は、statuspage の障害の止まった単位（yorozu-plans QUEUE Q-1435、D1225・D1231）。units は単位の名前の並び（公式の並びのまま）、
+//     sites は名前の代わりに数えた拠点の数。字でない名前・空の名前は落とす。sites は 1 以上の整数のほかは 0
 // 地域（yorozu-plans QUEUE Q-1289・Q-1257 の (4)(5)、D1095・D1106）: regionCode を持つ区間のうち、相手の行の japan（日本に当たる地域の符号の並び）に無い物は
 //   「ほかの地域」。now.json の stopped には出さず、otherRegions に同じ形で出す。regionCode の無い区間はいつも stopped の側。
 //   「発表なし」（none）と nothing は stopped の側だけで決める（既定の見え方の数）。version は変えない（本館の top-stop.js が version 1 と stopped を読む）
@@ -97,6 +99,8 @@
     var impact = !teishi && Object.prototype.hasOwnProperty.call(IMPACT_RANK, s.impact) ? s.impact : 'unknown';
     var code = function (v) { return !teishi && typeof v === 'string' && v ? v : null; };
     var region = code(s.regionCode);
+    var units = !teishi && Array.isArray(s.units) ? s.units.filter(function (u) { return typeof u === 'string' && u; }) : [];
+    var sites = !teishi && typeof s.sites === 'number' && s.sites % 1 === 0 && s.sites > 0 ? s.sites : 0;
     return {
       partner: p.row, ri: p.ri, kind: kind, s: st, e: en,
       service: teishi && typeof s.service === 'string' ? s.service : null,
@@ -109,6 +113,7 @@
       lastRead: p.lastRead,
       sid: teishi ? '' : String(s.id === undefined ? '' : s.id),
       serviceCode: code(s.serviceCode), regionCode: region,
+      units: units, sites: sites,
       // 既定の見え方か: 地域の無い区間と、相手の japan に当たる地域の区間
       home: region === null || (Array.isArray(p.row.japan) && p.row.japan.indexOf(region) >= 0)
     };
@@ -141,6 +146,8 @@
     var o = { id: p.id, name: p.name, column: p.column, field: p.field, service: a.service, title: a.title };
     // サービスと地域の符号は、符号を持つ区間だけ（題の次。Q-1289）。地域の無い件の regionCode は null
     if (a.serviceCode !== null || a.regionCode !== null) { o.serviceCode = a.serviceCode; o.regionCode = a.regionCode; }
+    // 止まった単位の名前と拠点の数は、単位を持つ区間だけ（符号の次。Q-1435）。どちらも無い行の形は変えない
+    if (a.units.length || a.sites) { o.units = a.units; o.sites = a.sites; }
     o.kind = a.kind; o.impact = a.impact; o.color = a.color; o.limited = a.limited; o.start = T.toJst(a.s); o.end = a.e === null ? null : T.toJst(a.e);
     o.url = a.url; o.checked = p.mode === 'ledger' ? p.checked : null; o.lastRead = a.lastRead;
     var go = goOf(p, a.url);
