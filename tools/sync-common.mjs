@@ -7,6 +7,7 @@
 //   node tools/sync-common.mjs --used <リポジトリのフォルダ ...>    … リポジトリの最上位に used.js（正本 tools/common/used.js の写し）を置く・同じにする
 // フォルダを渡すと、その下の .css と .html（node_modules・.git を除く）のうち印のあるものを対象にする。
 // 印: /* yorozu-common:begin … */ 〜 /* yorozu-common:end */。この間は手で直さない。ツール固有の上書きは end の後に書く
+// 頁の脚の「全頁で同じはずの所」は別の印: <!-- yorozu-foot:begin <言語> <名> --> 〜 <!-- yorozu-foot:end -->。--check と --write は .html のこの間を正本 tools/common/foot.json と比べる・置き換える（yorozu-plans D1345・Q-1625）
 // sw.js（Service Worker）も同じ印で囲める。枠の中は取り方（正本 tools/common/sw-frame.js）、キャッシュの名前と一覧は枠の外（yorozu-plans D667・D684・Q-860）
 // 枠を持たない sw.js は、頭に /* yorozu-common:sw-frameless — 〈訳〉 */ を 1 行置く。どちらも無い sw.js は tests/sw-frameless.test.mjs が名前を出して落とす（yorozu-plans D1333・Q-1588）
 // （後に書いた :root や規則が勝つので、入れるだけでは見た目は変わらない。トークンの重複は配ったあとに消してよい）
@@ -102,6 +103,34 @@ export const swMaster = () => [
   END,
 ].join('\n');
 const blockOf = (f) => (basename(f) === 'sw.js' ? swMaster() : master());
+// 脚の「全頁で同じはずの所」（運営者・プライバシーへの道・著作の字。yorozu-plans D1345・Q-1625）: 正本は tools/common/foot.json（日本語と英語の 2 組）。
+// 頁の <!-- yorozu-foot:begin <言語> <名> --> 〜 <!-- yorozu-foot:end --> の間だけを正本の字で置き換える。印の外は 1 バイトも変えない。印の無い頁には何もしない
+const FOOT_MARK = '<!-- yorozu-foot:begin';
+const FOOT_BEGIN = /<!-- yorozu-foot:begin ([a-z]+) ([a-z]+) -->/g;
+const FOOT_END = '<!-- yorozu-foot:end -->';
+export const footMaster = () => JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'common', 'foot.json'), 'utf8'));
+// 印の組を前から順に取り出す。形が崩れていれば（begin の形が違う・end が無い・end の前に次の begin・組の無い end・正本に無い言語か名）throw する
+export function footBlocks(text, m = footMaster()) {
+  const out = [];
+  for (const b of text.matchAll(FOOT_BEGIN)) {
+    const start = b.index + b[0].length;
+    const e = text.indexOf(FOOT_END, start);
+    if (e < 0) throw new Error(`yorozu-foot:begin ${b[1]} ${b[2]} に end が無い`);
+    if (text.slice(start, e).includes(FOOT_MARK)) throw new Error(`yorozu-foot:begin ${b[1]} ${b[2]} の end の前に次の begin`);
+    const want = m[b[1]] && Object.hasOwn(m[b[1]], b[2]) ? m[b[1]][b[2]] : null;
+    if (typeof want !== 'string') throw new Error(`正本 tools/common/foot.json に ${b[1]} ${b[2]} が無い`);
+    out.push({ lang: b[1], name: b[2], start, end: e, body: text.slice(start, e), want });
+  }
+  if (text.split(FOOT_MARK).length - 1 !== out.length) throw new Error('yorozu-foot:begin の形が「<!-- yorozu-foot:begin <言語> <名> -->」でない');
+  if (text.split(FOOT_END).length - 1 !== out.length) throw new Error('組の無い yorozu-foot:end');
+  return out;
+}
+// 印の間を正本の字にした全文（印の無い頁はそのまま返す）
+export function replaceFoot(text, m = footMaster()) {
+  let r = '', at = 0;
+  for (const x of footBlocks(text, m)) { r += text.slice(at, x.start) + x.want; at = x.end; }
+  return r + text.slice(at);
+}
 
 // begin から end までを取り出す（無ければ null）
 export function extract(text) {
@@ -188,8 +217,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     const all = walk(t);
     const files = all.filter(f => !wholeOf(f) && extract(readFileSync(f, 'utf8')));
-    if (!files.length && statSync(t).isDirectory() && FRAMELESS.includes(repoOf(t))) continue;   // 枠を持たない repo は計算の写しだけを見た
-    if (!files.length) { console.log(`なし  ${t}（印のあるファイルが無い）`); bad++; continue; }
+    const feet = all.filter(f => f.endsWith('.html') && readFileSync(f, 'utf8').includes(FOOT_MARK));   // 脚の印（Q-1625）のある頁
+    if (!files.length && !feet.length && statSync(t).isDirectory() && FRAMELESS.includes(repoOf(t))) continue;   // 枠を持たない repo は計算の写しだけを見た
+    if (!files.length && !feet.length) { console.log(`なし  ${t}（印のあるファイルが無い）`); bad++; continue; }
     for (const f of all.filter(wholeOf)) {
       const n = wholeOf(f), want = wholeMaster(n);
       if (lf(readFileSync(f, 'utf8')) === lf(want)) { console.log(`同じ  ${f}（${n}）`); continue; }
@@ -201,6 +231,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       if (lf(x.body) === lf(want)) { console.log(`同じ  ${f}（${version(s)}）`); continue; }   // 枠も改行の形（git の autocrlf）を問わず中身で比べる（Q-595）
       if (mode === '--write') { writeFileSync(f, replaceBlock(s, want)); console.log(`更新  ${f}（${version(s)} → ${version(want)}）`); }
       else { console.log(`違う  ${f}（${version(s)}。正本は ${version(want)}）`); bad++; }
+    }
+    if (feet.length) {
+      const fm = footMaster();
+      for (const f of feet) {
+        const s = readFileSync(f, 'utf8'); let r;
+        try { r = replaceFoot(s, fm); } catch (e) { console.log(`壊れ  ${f}（脚の印: ${e.message}）`); bad++; continue; }
+        if (r === s) { console.log(`同じ  ${f}（脚）`); continue; }
+        if (mode === '--write') { writeFileSync(f, r); console.log(`更新  ${f}（脚）`); }
+        else { console.log(`違う  ${f}（脚の印の間が正本 tools/common/foot.json と違う）`); bad++; }
+      }
     }
   }
   process.exit(bad ? 1 : 0);

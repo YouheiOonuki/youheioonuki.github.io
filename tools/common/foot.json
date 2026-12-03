@@ -1,0 +1,13 @@
+{
+  "_": "脚（<footer>）の「全頁で同じはずの所」の正本（yorozu-plans D1345・Q-1625）。tools/sync-common.mjs が、頁の <!-- yorozu-foot:begin <言語> <名> --> 〜 <!-- yorozu-foot:end --> の間をここの字で置き換える。字は Q-1582 の測りで最も頁の多い字のまま。道は頁の深さによらない絶対の URL。<li> などの入れ物は印の外に置く",
+  "ja": {
+    "about": "<a href=\"https://yorozu-craft.com/about.html\">運営者情報</a>",
+    "privacy": "<a href=\"https://yorozu-craft.com/privacy-policy.html\">プライバシーポリシー</a>",
+    "copy": "&copy; 2026 yorozu-craft. All rights reserved."
+  },
+  "en": {
+    "about": "<a href=\"https://yorozu-craft.com/en/about.html\">About</a>",
+    "privacy": "<a href=\"https://yorozu-craft.com/en/privacy-policy.html\">Privacy policy</a>",
+    "copy": "&copy; 2026 yorozu-craft. All rights reserved."
+  }
+}
