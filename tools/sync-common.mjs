@@ -1,11 +1,16 @@
 // 共通の土台と皮（tools/common/v2/base.css・skin.css、yorozu-plans DESIGN.md）を各ツールに配る・確かめる（企画書 59 の束 A で v1、企画書 98 の K192 段 3 で v2）
 // 使い方:
-//   node tools/sync-common.mjs --check <ファイルかフォルダ ...>   … 配った版と同じかを確かめる（違えば終了コード 1）
-//   node tools/sync-common.mjs --write <ファイルかフォルダ ...>   … begin〜end を正本で置き換える
+//   node tools/sync-common.mjs --check <リポジトリのフォルダかファイル ...>   … 配った版と同じかを確かめる（違えば終了コード 1）
+//   node tools/sync-common.mjs --write <リポジトリのフォルダかファイル ...>   … begin〜end と写しを正本で置き換える
 //   node tools/sync-common.mjs --insert <リポジトリのフォルダ ...> … 印の無い style.css の先頭（最初のコメントの後）に入れる
 //   node tools/sync-common.mjs --status <リポジトリのフォルダ ...>  … リポジトリごとに 済（同じ版）／古い／未（印なし）／枠の外（本館の配信に乗らない repo）を 1 行ずつ（配る前後の確認）
-//   node tools/sync-common.mjs --used <リポジトリのフォルダ ...>    … リポジトリの最上位に used.js（正本 tools/common/used.js の写し）を置く・同じにする
-// フォルダを渡すと、その下の .css と .html（node_modules・.git を除く）のうち印のあるものを対象にする。
+//   node tools/sync-common.mjs --used <リポジトリのフォルダ ...>    … 渡したフォルダの直下に used.js（正本 tools/common/used.js の写し）を置く・同じにする（最上位かは見ない。ファイルは渡さない）
+// --check と --write が何を対象にするかは、渡した物で決まる（yorozu-plans Q-1650 で現物の動きに合わせた）:
+//   リポジトリの最上位 … その下（node_modules と . で始まる名を除く）の印のある .css・.html・sw.js、脚の印のある .html、下の WHOLE の写し（tests/ などの下も）、その repo の CALC の行
+//   下のフォルダ     … 同じく下を見るが、CALC の行は見ない
+//   ファイル         … そのファイルの印（begin〜end か脚の印）だけ。WHOLE の写しのファイルを直に渡すと「なし」で何もしない
+// フォルダでも、その下に印のあるファイル（begin〜end か脚の印）が 1 つも無ければ「なし（印のあるファイルが無い）」で終わり、WHOLE の写しも見ない
+// （tests/ だけを渡すと写しは比べない・置き換えない。写しを配り直すときはリポジトリの最上位を渡す）。枠を持たない repo（FRAMELESS）の最上位だけは「なし」にせず CALC の行だけを見る
 // 印: /* yorozu-common:begin … */ 〜 /* yorozu-common:end */。この間は手で直さない。ツール固有の上書きは end の後に書く
 // 頁の脚の「全頁で同じはずの所」は別の印: <!-- yorozu-foot:begin <言語> <名> --> 〜 <!-- yorozu-foot:end -->。--check と --write は .html のこの間を正本 tools/common/foot.json と比べる・置き換える（yorozu-plans D1345・Q-1625）
 // sw.js（Service Worker）も同じ印で囲める。枠の中は取り方（正本 tools/common/sw-frame.js）、キャッシュの名前と一覧は枠の外（yorozu-plans D667・D684・Q-860）
@@ -22,7 +27,7 @@
 // answer-first.js〈型 A の試験の下ごしらえ。各 repo の tests/ か test/ に置き、頁と字は同じフォルダの answer-first-*.test.js だけが持つ。D1293・Q-1514〉・
 // skin-override.test.js〈皮の後ろに h1 の大きさ・太さの上書きが無いかのテストの本体。各 repo の tests/ か test/ に置き、repo の値は同じフォルダの skin-override.values.json だけが持つ。要る repo だけが alsoForbid〈禁じる字の足し〉・needEnd〈印の在る事〉を書く。D1316・Q-1556・D1344・Q-1624〉・
 // guide-sources.test.js〈使い方のページが挙げる外の出どころが constants.js の url にあるかのテストの本体。各 repo の tests/ に置く。repo の値は持たない。D1324・Q-1579〉）。
-// --check と --write はフォルダの下（tools/ などの下も）のその名のファイルも正本 tools/common/<名> と比べる・置き換える
+// --check と --write はフォルダの下（tools/ などの下も）のその名のファイルも正本 tools/common/<名> と比べる・置き換える（同じフォルダの下に印のあるファイルが在る時だけ。上の対象の表）
 //   node tools/sync-common.mjs --calc <リポジトリのフォルダ ...>    … 道具をまたいで使う計算（正本 tools/common/calc/、yorozu-plans D484）の写しを CALC の表の場所に置く・同じにする
 // 計算の写しは「先頭の 1 行（生成物の印）＋ 正本のまま」。--check と --write はリポジトリのフォルダ（git の最上位）を渡すと、その repo の CALC の行も比べる・置き換える。
 // 写しは 1 字も変えないので、正本の中の require('./…') と window の名は配り先の名のまま（例: pension.js は './kuriage-values.js' を読む）
