@@ -84,7 +84,7 @@ test('同値性: 正本の出力は、移す前の元のファイルの出力と
 });
 
 test('CALC の表: 正本はどれも表に行があり、表の正本はどれもある。配り先は repo の中で重ならない', () => {
-  const masters = ['loan.js', 'pension.js', 'pension-values.js', 'kaitei-data.js', 'gakunen.js', 'yakudoshi.js', 'teishi.js', 'infra-board.js'];
+  const masters = ['loan.js', 'pension.js', 'pension-values.js', 'kaitei-data.js', 'gakunen.js', 'yakudoshi.js', 'teishi.js', 'infra-board.js', 'infra-koyomi.js'];
   for (const m of masters) {
     assert.ok(existsSync(join(CALC_DIR, m)), m);
     assert.ok(CALC.some(c => c.master === m), m);
@@ -153,7 +153,7 @@ test('infra-dashboard（枠を持たない repo。Q-799）: --calc が site/calc
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
-test('yorozu-cron（枠を持たない repo。yorozu-plans Q-1011）: --calc が src/calc/ に 2 本を置き、写し同士で読み合え、--check は写しだけを見る', () => {
+test('yorozu-cron（枠を持たない repo。yorozu-plans Q-1011・Q-1707）: --calc が src/calc/ に 3 本を置き、写し同士で読み合え、--check は写しだけを見る', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'calc-'));
   try {
     const repo = join(tmp, 'yorozu-cron');
@@ -163,7 +163,7 @@ test('yorozu-cron（枠を持たない repo。yorozu-plans Q-1011）: --calc が
     const run = (...a) => spawnSync(process.execPath, [tool, ...a], { encoding: 'utf8' });
     let r = run('--calc', repo);
     assert.equal(r.status, 0, r.stdout + r.stderr);
-    for (const m of ['teishi.js', 'infra-board.js']) assert.equal(readFileSync(join(repo, 'src', 'calc', m), 'utf8'), calcCopy(m));
+    for (const m of ['teishi.js', 'infra-board.js', 'infra-koyomi.js']) assert.equal(readFileSync(join(repo, 'src', 'calc', m), 'utf8'), calcCopy(m));
     const B = createRequire(join(repo, 'src', 'calc', 'x.js'))('./infra-board.js');
     assert.equal(typeof B.build, 'function');
     r = run('--check', repo);

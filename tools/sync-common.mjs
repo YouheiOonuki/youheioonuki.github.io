@@ -68,6 +68,8 @@ export const CALC = [
   // infra-board.js は require('./teishi.js') なので同じフォルダ。src/calc/package.json が type: commonjs を持つ（yorozu-cron は type: module）
   { master: 'teishi.js', repo: 'yorozu-cron', to: 'src/calc/teishi.js' },
   { master: 'infra-board.js', repo: 'yorozu-cron', to: 'src/calc/infra-board.js' },
+  // infra-koyomi.js（相手ごとの暦。yorozu-plans Q-1707・D1408）も require('./teishi.js') なので同じフォルダ
+  { master: 'infra-koyomi.js', repo: 'yorozu-cron', to: 'src/calc/infra-koyomi.js' },
 ];
 // 本館（yorozu-craft.com）の配信に乗る repo: root の robots.txt の Sitemap 行（yorozu-plans の tools/deploy/sync.ps1 が配信の一覧として読む表。
 // 名前の表をここに 2 つ目として持たない。yorozu-plans D672・Q-870）。root 自身（/sitemap.xml）も乗る
