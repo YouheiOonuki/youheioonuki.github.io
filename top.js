@@ -1,7 +1,7 @@
 /* トップ・すべての道具・用途別の入口・英語トップで共有する部品（yorozu-plans ROADMAP 7.23「トップの構成」）
    - 検索: ページに埋めた一覧（<script type="application/json" id="yt-index">、tools/build-top.mjs が data/pages.json から作る）を
      端末の中だけで絞る。このファイルは通信を一切しない（<form> を使わない）。トップでは、Enter か「探す」を押した時だけ top-find.js が文を送る（D604）
-   - 札の中: 日本語のトップの札（節）の行は cardBodyHtml が作る。いまの時期の行は札の頭に上がる（埋めた id="yt-cards" の行の表と、季節表から。月が変われば入れ替える）
+   - 札の中: 日本語のトップの、看板の節の話題の札の行は topicBodyHtml、ほかの節の棚の行は cardBodyHtml が作る。いまの時期の行は札の頭に上がる（埋めた id="yt-cards" の行の表と、季節表から。月が変われば入れ替える）
    - いまの時期（英語のトップ）: 埋めた季節表（id="yt-season"、data/season.json から）から、今日の月の 3 枚を出す（日付の窓の間はその行と入れ替える。作った日と表が違えば入れ替える）
    tools/build-top.mjs とテスト（tests/top.test.mjs）も同じ関数を使う（node では vm で読む） */
 (function (root) {
@@ -104,7 +104,21 @@
       : '';
     return '\n        <ul class="yt-crows">\n' + li + '\n        </ul>' + det + '\n        ';
   }
-  var api = { norm: norm, search: search, seasonFor: seasonFor, seasonKey: seasonKey, seasonItemsHtml: seasonItemsHtml, cardBodyHtml: cardBodyHtml, iconHtml: iconHtml, esc: esc, ROOT_DIRS: ROOT_DIRS };
+  // 看板の節の話題の札の中。topic: { id, rows: [{ p, t, n }]（その話題の全行を並びの順で） }。全部の行を出す（「ほかに」は無い）
+  // items: いまの時期の行。その話題の行は頭に上がり、一言の代わりに理由を出す
+  function topicBodyHtml(topic, items, base) {
+    var mine = {};
+    topic.rows.forEach(function (r) { mine[r.p] = true; });
+    var sea = (items || []).filter(function (x) { return mine[x.page || x.path]; });
+    var seaPage = {};
+    sea.forEach(function (x) { seaPage[x.page || x.path] = true; });
+    var lines = sea.map(function (x) { return { h: base + x.path.slice(1), t: x.name, n: x.reason }; });
+    topic.rows.forEach(function (r) { if (!seaPage[r.p]) lines.push({ h: base + r.p.slice(1), t: r.t, n: r.n }); });
+    return '\n            <ul class="yt-crows">\n' + lines.map(function (l) {
+      return '              <li><a href="' + esc(l.h) + '"><span class="yt-cn">' + esc(l.t) + '</span> <span class="yt-cs">' + esc(l.n) + '</span></a></li>';
+    }).join('\n') + '\n            </ul>\n          ';
+  }
+  var api = { norm: norm, search: search, seasonFor: seasonFor, seasonKey: seasonKey, seasonItemsHtml: seasonItemsHtml, cardBodyHtml: cardBodyHtml, topicBodyHtml: topicBodyHtml, iconHtml: iconHtml, esc: esc, ROOT_DIRS: ROOT_DIRS };
   root.YorozuTop = api;
   if (typeof document === 'undefined') return;
 
@@ -135,9 +149,17 @@
     if (keyC !== cardsEl.getAttribute('data-season-key')) {
       var itemsC = seasonFor(season, nowC);
       if (itemsC.length) {
+        var baseC = cardsEl.getAttribute('data-base') || './';
         cards.forEach(function (c) {
+          if (c.topics) {
+            c.topics.forEach(function (t) {
+              var tb = cardsEl.querySelector('[data-card="' + c.id + '"] [data-topic="' + t.id + '"] .yt-cbody');
+              if (tb) tb.innerHTML = topicBodyHtml(t, itemsC, baseC);
+            });
+            return;
+          }
           var body = cardsEl.querySelector('[data-card="' + c.id + '"] .yt-cbody');
-          if (body) body.innerHTML = cardBodyHtml(c, itemsC, cardsEl.getAttribute('data-base') || './');
+          if (body) body.innerHTML = cardBodyHtml(c, itemsC, baseC);
         });
         cardsEl.setAttribute('data-season-key', keyC);
       }

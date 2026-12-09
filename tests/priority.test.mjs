@@ -29,12 +29,15 @@ test('pages.json: 全行に section・priority・aliases、related は無い（7
       assert.ok([...p.note].length <= 15, p.note);
     }
   }
-  // 札にする節（layer のある節）は、札の行に出せる一言つきの行が札の行数（柱 5・そのほか 3。情シス・PC は 4）以上ある
-  for (const c of cardsJa(data)) assert.ok(c.rows.filter((r) => r.n != null).length >= c.vis, `${c.id} の候補が ${c.vis} 未満`);
+  // 棚にする節は、棚の行に出せる一言つきの行が棚の行数（3。情シス・PC は別館 2 ＋ 1）以上ある。看板の節の話題の行は全部に一言
+  for (const c of cardsJa(data)) {
+    if (c.topics) { for (const t of c.topics) { assert.ok(t.rows.length >= 1, t.id); for (const r of t.rows) assert.ok(r.n != null, r.p); } continue; }
+    assert.ok(c.rows.filter((r) => r.n != null).length >= c.vis, `${c.id} の候補が ${c.vis} 未満`);
+  }
 });
 
 // 札のうち、札の行（別館の行は除く）の href
-const cardOf = (html, id) => { const i = html.indexOf(`<section class="yt-card`, html.indexOf(`id="${id}" data-card`) - 40); return html.slice(i, html.indexOf('</section>', i)); };
+const cardOf = (html, id) => { const i = html.lastIndexOf('<', html.indexOf(`id="${id}" data-card`)); return html.slice(i, html.startsWith('<div', i) ? html.indexOf('<h2 class="yt-layer"', i) : html.indexOf('</section>', i)); };
 const crows = (card) => [...card.split('<details')[0].matchAll(/<li(?: class="yt-mh")?><a href="([^"]+)"><span class="yt-cn">/g)].map((m) => m[1]);
 
 test('pin は柱の節だけ 2 件まで、ほかの節は 1 件まで（D1042）', () => {
@@ -62,10 +65,10 @@ test('情シス・PC の札は PAC ファイル テスターと ADSearch に pin
   assert.deepEqual(data.pages.filter((p) => p.pin && p.section === 'it').map((p) => p.path).sort(), ['/ADSearch/', '/pac-tester/']);
   const rows = sectionsJa(data).find((s) => s.id === 'it').rows.filter((r) => r.note != null);
   assert.deepEqual(rows.slice(0, 2).map((r) => r.path), ['/ADSearch/', '/pac-tester/']);
-  // 札の見える順: 別館 2 行、ADSearch、PAC、テキスト変換、PDF 結合・分割（vis 4。pin 2 件の中は priority の順。Q-1228 の weekly-tools の写しの後）。375 は mobile 4（別館 2 ＋ ADSearch ＋ PAC）
+  // 棚の見える順: 別館 2 行、ADSearch（vis 1。pin 2 件の中は priority の順）。PAC からは「ほかに」の中
   const html = read('index.html');
   const rowsHtml = crows(cardOf(html, 'it'));
-  assert.deepEqual(rowsHtml.filter((h) => h.startsWith('./')), ['./ADSearch/', './pac-tester/', './henkan/', './henkan/pdf/']);
+  assert.deepEqual(rowsHtml, ['https://stopboard.yorozu-craft.com/', 'https://endboard.yorozu-craft.com/', './ADSearch/']);
   assert.deepEqual(cardsJa(data).find((c) => c.id === 'it').rows.filter((r) => r.n != null).slice(0, 4).map((r) => r.p), ['/ADSearch/', '/pac-tester/', '/henkan/', '/henkan/pdf/']);
 });
 
@@ -74,6 +77,11 @@ test('札ごとの行が priority の上位 vis 件（pin が先、同点は入�
   const secs = new Map(sectionsJa(data).map((s) => [s.id, s]));
   for (const c of cardsJa(data)) {
     const s = secs.get(c.id);
+    if (c.topics) {   // 看板の節: 話題の札に、その話題の行が全部（並びの順）。いまの時期の行なしで比べる
+      for (const t of c.topics) assert.deepEqual([...YT.topicBodyHtml(t, [], './').matchAll(/<li><a href="\.\/([^"]+)"><span class="yt-cn">/g)].map((m) => '/' + m[1]), s.rows.filter((r) => r.topic === t.id).map((r) => r.path), t.id);
+      assert.equal(crows(cardOf(html, c.id)).length, s.rows.filter((r) => r.topic).length, '看板の HTML の行数');
+      continue;
+    }
     const cands = s.rows.filter((r) => r.note != null);
     // 季節の行なし: 上位 vis 件
     const bare = [...YT.cardBodyHtml(c, [], './').matchAll(/<li(?: class="yt-mh")?><a href="\.\/([^"]+)"><span class="yt-cn">/g)].map((m) => '/' + m[1]);
@@ -92,8 +100,10 @@ test('同じ札に同じページが 2 回出ない（行・「ほかに」。�
     const card = cardOf(html, s.id);
     const links = [...card.matchAll(/<li(?! class="yt-mo")[^>]*><a href="([^"]+)"/g)].map((m) => m[1]).filter((h) => h.startsWith('./'));
     assert.equal(new Set(links).size, links.length, `${s.id} の HTML に重複`);
-    assert.equal(links.length, s.rows.length, `${s.id}: 全行が 1 回ずつ`);
-    for (const r of s.rows) assert.ok(links.includes('./' + r.path.slice(1)) || links.some((l) => l.startsWith('./' + r.path.slice(1) + '#') || l === './' + r.path.slice(1)), `${s.id} ${r.path}`);
+    const rowsIn = s.rows.filter((r) => !s.kanban || r.topic);   // 看板の節の脚のページ（topic なし）は脚のリンクにだけ出る
+    for (const r of s.rows.filter((x) => s.kanban && !x.topic)) assert.ok(card.includes(`<p class="yt-cf"><a href="./${r.path.slice(1)}">`), r.path);
+    assert.equal(links.length, rowsIn.length, `${s.id}: 全行が 1 回ずつ`);
+    for (const r of rowsIn) assert.ok(links.includes('./' + r.path.slice(1)) || links.some((l) => l.startsWith('./' + r.path.slice(1) + '#') || l === './' + r.path.slice(1)), `${s.id} ${r.path}`);
   }
 });
 
@@ -191,9 +201,10 @@ test('同点の順: 入口ページ ＞ 子ページ、次に公開日の古い�
   assert.deepEqual(sectionsJa(d)[0].rows.map((r) => r.path), ['/hi/x/', '/k/', '/k/old/', '/k/new/']);
 });
 
-test('札の行は柱 5・そのほか 3（情シス・PC は別館 2 行 ＋ 4 行）。チップは無い（第 2 版 D323 の CHIP_ROWS は、札に替わって消えた）', () => {
+test('棚の行は 3（情シス・PC は別館 2 行 ＋ 1 行）。看板の節は話題 5 つ。チップは無い（第 2 版 D323 の CHIP_ROWS は、札に替わって消えた）', () => {
   const html = read('index.html');
-  assert.deepEqual(cardsJa(data).map((c) => [c.id, c.vis, c.mob]), [['okane', 5, 3], ['gakko', 5, 3], ['it', 4, 4], ['kazoku', 3, 2], ['atsumari', 3, 2], ['hoshi', 3, 2], ['oto', 3, 2]]);
+  assert.deepEqual(cardsJa(data).filter((c) => !c.topics).map((c) => [c.id, c.vis, c.mob]), [['gakko', 3, 3], ['it', 1, 3], ['kazoku', 3, 3], ['atsumari', 3, 3], ['hoshi', 3, 3], ['oto', 3, 3]]);
+  assert.deepEqual(cardsJa(data).filter((c) => c.topics).map((c) => [c.id, c.topics.map((t) => [t.id, t.rows.length])]), [['okane', [['nenmatsu', 6], ['juminzei', 3], ['kyufu', 6], ['kakei', 6], ['yotei', 3]]]]);
   assert.doesNotMatch(html, /yt-chips/);
 });
 

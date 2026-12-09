@@ -4,9 +4,9 @@
 // データ: data/pages.json（ページ・別名・用途の節・英語の行）と data/season.json（月 → 最大 3 ページと理由。日付の窓 windows はその間だけ 1 行を入れ替える）
 // 欄:
 //   search   … 検索欄（端末の中だけで絞る。top.js）       season … いまの時期（作った日の月。ページを開いた月が違えば top.js が入れ替える）
-//   toc      … 節の目次（トップはスマホだけ、/all/ は全部）
+//   toc      … 節の目次（/all/）。トップはスマホだけで、看板の話題と「ほかの道具」への目次
 //   data     … 検索の一覧と季節表の JSON（top.js が読む）  new-tools … 新しいツール（英語トップだけ。公開日の新しい順に newCount 件）
-//   cards    … 札 7 枚 ＝ 節（data/pages.json の sections。層・柱の印・脚のリンク。行は priority の上位、残りは「ほかに N 件」）
+//   cards    … 看板の節（kanban）は話題（topics）ごとの札、ほかの節は「ほかの道具」の 1 段（節 1 つが 1 行の棚。行は priority の上位、残りは「ほかに N 件」）
 //   next     … これからの改定。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が配信フォルダの seido-keisan/data/kaitei.json から今日より後の 3 件を入れる
 //   updates  … 更新の記録。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が /updates/ と同じ行の上から 5 件を入れる
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
@@ -67,10 +67,12 @@ function newToolsHtml(data, base = './', rows = newest(data), icon = true) {
 // ---- 節 ＝ 札（yorozu-plans docs/advice/2026-11-23_site-strategy-v2.md 3.1〜3.5）----
 // 1 ページ ＝ 1 用途。節（section）はページごとに持つ。note（一言）のあるページが札の行の候補。note の無いページは「ほかに N 件」と /all/ にだけ出る
 // 行の並び: pin を先に（柱の節は 2 件まで、ほかは 1 件まで）、priority の降順、同点は 入口ページ（/<ツール>/）＞ 子ページ、次に公開日の古い方（同じ日は pages.json の順。7.24.2 の 2）
-// 札に出す行: 柱の節（pages.json の sections の pillar）は VISIBLE.pillar、そのほかは VISIBLE.other（別館の行は数えない）。節に visible があればその数（情シス・PC は別館 2 行 ＋ 4 行）。スマホで見せる行は MOBILE（別館の行も数える。節に mobile があればその数）。節の who は名前の下の 1 行、ans は実際に出る答えの箱（入力の例・結果・リンク先）。
-// 残りは札の「ほかに N 件」の中に名前で全部（スマホで隠した行も入れる）。層（layer）は節の上の束。「用事」の層には見出しを置かない
-const VISIBLE = { pillar: 5, other: 3 };
-const MOBILE = { pillar: 3, other: 2 };
+// 看板の節（kanban。1 つで、先頭）: トップの最初の画面。話題（topics）ごとの札に、その話題のページ（page.topic）を全部並べる（「ほかに」は無い）。話題の wide は、PC で札を 2 つ分の幅にして行を 2 列に並べる印。節の脚（foot）のページだけは topic を持たなくてよい。
+//   ans は実際に出る答えの箱（入力の例・結果・リンク先）で、リンク先のページの話題の札に入る。who はトップの h1 の下の 1 行（index.html の頭に手で書いてあり、tests/top.test.mjs が同じ字かを見る）
+// ほかの節: 層の見出し「ほかの道具」の下の棚。棚に出す行は SHELF（別館の行は数えない。節に visible があればその数。情シス・PC は別館 2 行 ＋ 1 行）。スマホも同じ数（別館の行も数える）。
+// 残りは棚の「ほかに N 件」の中に名前で全部。層（layer）は節の上の束。先頭の層（看板）には見出しを置かない
+const SHELF = 3;
+const EN_ROWS = 5;   // 英語トップの節に出す行
 const rowName = (p) => p.name || label(p);
 const isEntry = (path) => /^\/[^/]+\/$/.test(path);
 export const order = (a, b) => (!!b.pin - !!a.pin) || (b.priority - a.priority) || (isEntry(b.path) - isEntry(a.path)) || (a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i);
@@ -85,7 +87,16 @@ function checkPages(data) {
       if (p.related) throw new Error(`${p.path} に related がある（7.98 で消した。近い道具は data/near.json）`);
     } else if (p.related || p.pin) throw new Error(`${p.path} に note が無いのに related か pin がある`);
   }
+  const kanban = data.sections.filter((s) => s.kanban);
+  if (kanban.length > 1 || (kanban.length && kanban[0] !== data.sections[0])) throw new Error('看板の節（kanban）は先頭の 1 つまで');
+  for (const p of data.pages) {
+    const s = data.sections.find((x) => x.id === p.section);
+    if (!s.kanban) { if (p.topic) throw new Error(`${p.path} に topic がある（話題は看板の節だけ）`); continue; }
+    if (p.topic ? !(s.topics || []).some((t) => t.id === p.topic) : !(s.foot || []).some((f) => f.href === p.path)) throw new Error(`${p.path} の topic「${p.topic}」が節 ${s.name} の topics に無い`);
+    if (p.topic && p.note == null) throw new Error(`${p.path} に note が無い（看板の札は全部の行に一言）`);
+  }
   for (const s of data.sections) {
+    if ((s.ans || s.who || s.topics) && !s.kanban) throw new Error(`節 ${s.name} に ans・who・topics がある（看板の節だけ）`);
     for (const a of s.ans || []) if (!data.pages.some((p) => p.path === a.href)) throw new Error(`節 ${s.name} の ans の href ${a.href} が pages に無い`);
     const pins = data.pages.filter((p) => p.section === s.id && p.pin);
     const max = s.pillar ? 2 : 1;   // 柱の節は 2 件まで、ほかの節は 1 件まで（D1042・Q-1218）
@@ -97,17 +108,16 @@ export function sectionsJa(data) {
   checkPages(data);
   const pages = data.pages.map((p, i) => ({ ...p, i }));
   return data.sections.map((s) => ({
-    id: s.id, name: s.name, layer: s.layer, pillar: !!s.pillar, visible: s.visible, mobile: s.mobile, who: s.who, ans: s.ans, lead: s.lead, annex: s.annex, foot: s.foot, tagFromLead: !!s.tagFromLead,
-    rows: pages.filter((p) => p.section === s.id).sort(order).map((p) => ({ path: p.path, name: rowName(p), note: p.note, date: p.date, priority: p.priority, pin: !!p.pin, i: p.i })),
+    id: s.id, name: s.name, layer: s.layer, kanban: !!s.kanban, pillar: !!s.pillar, visible: s.visible, who: s.who, ans: s.ans, topics: s.topics, lead: s.lead, annex: s.annex, foot: s.foot, tagFromLead: !!s.tagFromLead,
+    rows: pages.filter((p) => p.section === s.id).sort(order).map((p) => ({ path: p.path, name: rowName(p), note: p.note, date: p.date, priority: p.priority, pin: !!p.pin, i: p.i, ...(p.topic ? { topic: p.topic } : {}) })),
   }));
 }
-// top.js の cardBodyHtml に渡す形（ページに埋める id="yt-cards" も同じ）
+// top.js の topicBodyHtml（看板の節。topics を持つ）・cardBodyHtml（ほかの節）に渡す形（ページに埋める id="yt-cards" も同じ）
 export function cardsJa(data) {
-  return sectionsJa(data).filter((s) => s.layer).map((s) => ({
-    id: s.id, vis: s.visible || (s.pillar ? VISIBLE.pillar : VISIBLE.other), mob: s.mobile || (s.pillar ? MOBILE.pillar : MOBILE.other),
-    annex: (s.annex || []).map((x) => ({ h: x.href, t: x.name, n: x.note })),
-    rows: s.rows.map((r) => ({ p: r.path, t: r.name, ...(r.note != null ? { n: r.note } : {}) })),
-  }));
+  const row = (r) => ({ p: r.path, t: r.name, ...(r.note != null ? { n: r.note } : {}) });
+  return sectionsJa(data).filter((s) => s.layer).map((s) => s.kanban
+    ? { id: s.id, topics: s.topics.map((t) => ({ id: t.id, rows: s.rows.filter((r) => r.topic === t.id).map(row) })) }
+    : { id: s.id, vis: s.visible || SHELF, mob: SHELF, annex: (s.annex || []).map((x) => ({ h: x.href, t: x.name, n: x.note })), rows: s.rows.map(row) });
 }
 // 札の見出しの横の字: その節の lead の「令和 N 年分」「令和 N 年度」（どの年の制度で計算するか）
 export function cardTag(data, id) {
@@ -116,30 +126,42 @@ export function cardTag(data, id) {
   if (!tag.length) throw new Error(`節 ${id} の lead に「令和 N 年分・年度」が無い（札の見出しの横の字の元）`);
   return tag.join('・');
 }
-// 札 7 枚（用事の 5 つ、たのしみの見出し、たのしみの 2 つ）。いまの時期の行は札の頭に上がる
+// 看板の節は話題ごとの札（h2）と脚、「ほかの道具」の見出し（h2）、ほかの節は棚（h3）。いまの時期の行は、その話題の札・その棚の頭に上がる
 function cardsHtml(data, season, date = new Date(), base = './') {
   const sd = seasonData(data, season, 'ja');
   const items = YT.seasonFor(sd, date);
   const cards = new Map(cardsJa(data).map((c) => [c.id, c]));
   const url = (h) => (/^https?:/.test(h) ? h : base + h.slice(1));
-  const secs = sectionsJa(data).filter((s) => s.layer);
-  const first = secs[0].layer;
-  let layer = first;
+  const foot = (s, tag = '') => ((s.foot || []).length ? `<p class="yt-cf">${s.foot.map((f) => `<a href="${esc(url(f.href))}">${esc(f.name)}</a>`).join('')}${tag}</p>` : '');
   const out = [];
-  for (const s of secs) {
-    if (s.layer !== layer) { layer = s.layer; out.push(`      <h2 class="yt-layer">${esc(s.layer)}</h2>`); }
-    const tag = s.tagFromLead ? ` <span class="yt-tag">${cardTag(data, s.id).split('・').map((x) => `<span>${esc(x)}</span>`).join('・')}</span>` : '';
-    // 節の名前の下の 1 行（誰の棚か）と、実際に出る答えの箱（Q-1228。字は pages.json の who・ans。ans の href は pages.json に在るページ）
-    const who = s.who ? `
-        <p class="yt-who">${esc(s.who)}</p>` : '';
-    const ans = (s.ans || []).map((a) => `
-        <a class="yt-ans" href="${esc(url(a.href))}"><span class="yt-ai">${esc(a.in)}</span><span class="yt-ao">${esc(a.out)}</span><span class="yt-ag">${esc(a.go)}</span></a>`).join('');
-    const foot = (s.foot || []).length ? `\n        <p class="yt-cf">${s.foot.map((f) => `<a href="${esc(url(f.href))}">${esc(f.name)}</a>`).join('')}</p>` : '';
-    out.push(`      <section class="yt-card${s.pillar ? ' yt-pillar' : ''}" id="${s.id}" data-card="${s.id}" aria-labelledby="${s.id}-h">
-        <h2 id="${s.id}-h">${esc(s.name)}${tag}</h2>${who}${ans}
-        <div class="yt-cbody">${YT.cardBodyHtml(cards.get(s.id), items, base)}</div>${foot}
-      </section>`);
+  let layer = null, open = false;   // open: 棚の束（.yt-shelves）が開いている
+  for (const s of sectionsJa(data).filter((x) => x.layer)) {
+    if (s.kanban) {
+      // 答えの箱は、リンク先のページの話題の札に（Q-1228 の箱。字は pages.json の ans）
+      const topicOf = new Map(s.rows.map((r) => [r.path, r.topic]));
+      const ans = (id) => (s.ans || []).filter((a) => topicOf.get(a.href) === id).map((a) => `
+          <a class="yt-ans" href="${esc(url(a.href))}"><span class="yt-ai">${esc(a.in)}</span><span class="yt-ao">${esc(a.out)}</span><span class="yt-ag">${esc(a.go)}</span></a>`).join('');
+      const tag = s.tagFromLead ? `<span class="yt-tag">${cardTag(data, s.id).split('・').map((x) => `<span>${esc(x)}</span>`).join('・')}</span>` : '';
+      const topics = cards.get(s.id).topics.map((t, i) => `        <section class="yt-card yt-topic${s.topics[i].wide ? ' yt-wide' : ''}" id="${s.id}-${t.id}" data-topic="${t.id}" aria-labelledby="${s.id}-${t.id}-h">
+          <h2 id="${s.id}-${t.id}-h">${esc(s.topics[i].name)}</h2>${ans(t.id)}
+          <div class="yt-cbody">${YT.topicBodyHtml(t, items, base)}</div>
+        </section>`);
+      out.push(`      <div class="yt-kanban" id="${s.id}" data-card="${s.id}">\n${topics.join('\n')}\n        ${foot(s, tag)}\n      </div>`);
+      layer = s.layer;
+      continue;
+    }
+    if (s.layer !== layer) {
+      if (open) out.push('      </div>');
+      layer = s.layer; open = true;
+      out.push(`      <h2 class="yt-layer" id="hoka">${esc(s.layer)}</h2>\n      <div class="yt-shelves">`);
+    }
+    const f = foot(s);
+    out.push(`        <section class="yt-shelf" id="${s.id}" data-card="${s.id}" aria-labelledby="${s.id}-h">
+          <h3 id="${s.id}-h">${esc(s.name)}</h3>
+          <div class="yt-cbody">${YT.cardBodyHtml(cards.get(s.id), items, base)}</div>${f ? '\n          ' + f : ''}
+        </section>`);
   }
+  if (open) out.push('      </div>');
   return `<div class="yt-cards" data-season-key="${YT.seasonKey(sd, date)}" data-base="${base}">\n${out.join('\n')}\n      </div>`;
 }
 
@@ -147,7 +169,7 @@ function cardsHtml(data, season, date = new Date(), base = './') {
 function sectionBlockEn(s, base) {
   const pad = '        ';
   const row = (r, p) => `${p}<li><a class="yt-name" href="${base}${r.path.slice(1)}">${esc(r.name)}</a> <span class="yt-note">${esc(r.note)}</span></li>`;
-  const shown = s.rows.slice(0, VISIBLE.pillar), rest = s.rows.slice(VISIBLE.pillar);
+  const shown = s.rows.slice(0, EN_ROWS), rest = s.rows.slice(EN_ROWS);
   const det = rest.length
     ? `\n      <details>\n        <summary>${rest.length} more</summary>\n        <ul class="yt-rows">\n${rest.map((r) => row(r, pad + '  ')).join('\n')}\n        </ul>\n      </details>`
     : '';
@@ -190,6 +212,12 @@ function tocHtml(data) {
     return `${sep}<li><a href="#${s.id}">${esc(s.name)}</a></li>`;
   });
   return `<nav class="yt-toc" aria-label="節の目次"><ul>${li.join('')}</ul></nav>`;
+}
+// トップの目次（スマホだけ）: 看板の節の話題と、「ほかの道具」
+function tocTopHtml(data) {
+  const k = data.sections.find((s) => s.kanban), rest = data.sections.find((s) => s.layer && !s.kanban);
+  const li = k.topics.map((t) => `<li><a href="#${k.id}-${t.id}">${esc(t.name)}</a></li>`);
+  return `<nav class="yt-toc" aria-label="節の目次"><ul>${li.join('')}<li><a href="#hoka">${esc(rest.layer)}</a></li></ul></nav>`;
 }
 function allHtml(data, base = '../') {
   let layer = data.sections[0].layer;
@@ -303,7 +331,7 @@ export function buildAll(data, season, date = new Date()) {
   return {
     'index.html': (h) => {
       h = replaceRegion(h, 'search', searchHtml('ja', './', 'yt-q', true), 'index.html');
-      h = replaceRegion(h, 'toc', tocHtml(data), 'index.html');
+      h = replaceRegion(h, 'toc', tocTopHtml(data), 'index.html');
       h = replaceRegion(h, 'cards', cardsHtml(data, season, date, './'), 'index.html');
       h = replaceRegion(h, 'next', '', 'index.html');      // 中身は配信で build-updates.mjs が入れる
       h = replaceRegion(h, 'updates', '', 'index.html');   // 中身は配信で build-updates.mjs が入れる
