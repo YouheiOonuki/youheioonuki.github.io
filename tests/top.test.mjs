@@ -156,7 +156,18 @@ test('入口: h1 は何を計算するサイトか。看板の節（お金と制
     assert.deepEqual([...t.matchAll(/<li><a href="([^"]+)"><span class="yt-cn">/g)].map((m) => m[1]).sort(), want, id);
   }
   for (const p of data.pages.filter((x) => x.section === 'okane')) assert.ok(p.topic || p.path === '/seido-keisan/', p.path + ' に topic');
-  for (const p of data.pages.filter((x) => x.section !== 'okane')) assert.equal(p.topic, undefined, p.path);
+  // ほかの節で話題を持つのは gengo だけ（節は家族・介護のまま。D1610）。話題の札では看板の節の行の後、棚にも残る
+  assert.deepEqual(data.pages.filter((x) => x.section !== 'okane' && x.topic).map((p) => [p.path, p.section, p.topic]), [['/gengo/', 'kazoku', 'yotei']]);
+  const yotei = html.match(/<section class="yt-card yt-topic[^"]*" id="okane-yotei"[\s\S]*?<\/section>/)[0];
+  assert.equal([...yotei.matchAll(/<li><a href="([^"]+)"><span class="yt-cn">/g)].map((m) => m[1]).at(-1), './gengo/');
+  assert.ok(cardOf(html, 'kazoku').includes('<a href="./gengo/">'), '家族・介護の棚にも残る');
+  // 看板の topics に無い id はほかの節でも止まる。看板の節の頁は話題か脚が要る
+  const bad = structuredClone(data); bad.pages.find((p) => p.path === '/gengo/').topic = 'nai';
+  assert.throws(() => sectionsJa(bad), /topic「nai」が看板の節の topics に無い/);
+  const noNote = structuredClone(data); delete noNote.pages.find((p) => p.path === '/gengo/').note;
+  assert.throws(() => sectionsJa(noNote), /note が無い/);
+  const noTopic = structuredClone(data); delete noTopic.pages.find((p) => p.section === 'okane' && p.topic).topic;
+  assert.throws(() => sectionsJa(noTopic), /topic が無い/);
   // 看板の脚: 入口のページと、どの年の制度か
   assert.ok(kanban.includes('<p class="yt-cf"><a href="./seido-keisan/">制度の計算機</a><span class="yt-tag"><span>令和 8 年分</span>・<span>令和 9 年度</span></span></p>'));
   // 棚の脚は行き先のページの名前

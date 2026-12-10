@@ -67,7 +67,7 @@ function newToolsHtml(data, base = './', rows = newest(data), icon = true) {
 // ---- 節 ＝ 札（yorozu-plans docs/advice/2026-11-23_site-strategy-v2.md 3.1〜3.5）----
 // 1 ページ ＝ 1 用途。節（section）はページごとに持つ。note（一言）のあるページが札の行の候補。note の無いページは「ほかに N 件」と /all/ にだけ出る
 // 行の並び: pin を先に（柱の節は 2 件まで、ほかは 1 件まで）、priority の降順、同点は 入口ページ（/<ツール>/）＞ 子ページ、次に公開日の古い方（同じ日は pages.json の順。7.24.2 の 2）
-// 看板の節（kanban。1 つで、先頭）: トップの最初の画面。話題（topics）ごとの札に、その話題のページ（page.topic）を全部並べる（「ほかに」は無い）。話題の wide は、PC で札を 2 つ分の幅にして行を 2 列に並べる印。節の脚（foot）のページだけは topic を持たなくてよい。
+// 看板の節（kanban。1 つで、先頭）: トップの最初の画面。話題（topics）ごとの札に、その話題のページ（page.topic）を全部並べる（「ほかに」は無い）。topic はほかの節のページも持てる（節は変えずに札へ 1 行足す。看板の節の行の後に並ぶ。D1610）。話題の wide は、PC で札を 2 つ分の幅にして行を 2 列に並べる印。節の脚（foot）のページだけは topic を持たなくてよい。
 //   ans は実際に出る答えの箱（入力の例・結果・リンク先）で、リンク先のページの話題の札に入る。who はトップの h1 の下の 1 行（index.html の頭に手で書いてあり、tests/top.test.mjs が同じ字かを見る）
 // ほかの節: 層の見出し「ほかの道具」の下の棚。棚に出す行は SHELF（別館の行は数えない。節に visible があればその数。情シス・PC は別館 2 行 ＋ 1 行）。スマホも同じ数（別館の行も数える）。
 // 残りは棚の「ほかに N 件」の中に名前で全部。層（layer）は節の上の束。先頭の層（看板）には見出しを置かない
@@ -89,11 +89,13 @@ function checkPages(data) {
   }
   const kanban = data.sections.filter((s) => s.kanban);
   if (kanban.length > 1 || (kanban.length && kanban[0] !== data.sections[0])) throw new Error('看板の節（kanban）は先頭の 1 つまで');
+  // topic は看板の節の話題の id。看板の節の頁は topic か脚（foot）のどちらか。ほかの節の頁も topic を持てる
+  // （section はそのまま。/all/・検索・棚は section で並び、話題の札に行が 1 つ増えるだけ。D1610）
   for (const p of data.pages) {
     const s = data.sections.find((x) => x.id === p.section);
-    if (!s.kanban) { if (p.topic) throw new Error(`${p.path} に topic がある（話題は看板の節だけ）`); continue; }
-    if (p.topic ? !(s.topics || []).some((t) => t.id === p.topic) : !(s.foot || []).some((f) => f.href === p.path)) throw new Error(`${p.path} の topic「${p.topic}」が節 ${s.name} の topics に無い`);
-    if (p.topic && p.note == null) throw new Error(`${p.path} に note が無い（看板の札は全部の行に一言）`);
+    if (!p.topic) { if (s.kanban && !(s.foot || []).some((f) => f.href === p.path)) throw new Error(`${p.path} に topic が無い（看板の節の頁は話題か脚）`); continue; }
+    if (!kanban.length || !(kanban[0].topics || []).some((t) => t.id === p.topic)) throw new Error(`${p.path} の topic「${p.topic}」が看板の節の topics に無い`);
+    if (p.note == null) throw new Error(`${p.path} に note が無い（看板の札は全部の行に一言）`);
   }
   for (const s of data.sections) {
     if ((s.ans || s.who || s.topics) && !s.kanban) throw new Error(`節 ${s.name} に ans・who・topics がある（看板の節だけ）`);
@@ -113,10 +115,15 @@ export function sectionsJa(data) {
   }));
 }
 // top.js の topicBodyHtml（看板の節。topics を持つ）・cardBodyHtml（ほかの節）に渡す形（ページに埋める id="yt-cards" も同じ）
+// 話題の札の行: 看板の節の頁（並びの順）の後に、ほかの節で同じ topic を持つ頁（節の順、節の中は並びの順）。ほかの節の頁は自分の節の棚にも出る
+export function topicRows(secs, id) {
+  return [...secs.filter((s) => s.kanban), ...secs.filter((s) => !s.kanban)].flatMap((s) => s.rows.filter((r) => r.topic === id));
+}
 export function cardsJa(data) {
   const row = (r) => ({ p: r.path, t: r.name, ...(r.note != null ? { n: r.note } : {}) });
-  return sectionsJa(data).filter((s) => s.layer).map((s) => s.kanban
-    ? { id: s.id, topics: s.topics.map((t) => ({ id: t.id, rows: s.rows.filter((r) => r.topic === t.id).map(row) })) }
+  const secs = sectionsJa(data);
+  return secs.filter((s) => s.layer).map((s) => s.kanban
+    ? { id: s.id, topics: s.topics.map((t) => ({ id: t.id, rows: topicRows(secs, t.id).map(row) })) }
     : { id: s.id, vis: s.visible || SHELF, mob: SHELF, annex: (s.annex || []).map((x) => ({ h: x.href, t: x.name, n: x.note })), rows: s.rows.map(row) });
 }
 // 札の見出しの横の字: その節の lead の「令和 N 年分」「令和 N 年度」（どの年の制度で計算するか）
