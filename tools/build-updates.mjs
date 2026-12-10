@@ -117,9 +117,12 @@ function fillNext(html, items, date = new Date()) {
 // 入力は配信フォルダの /<群>/ の下（sync.ps1 が PC の main に合わせた写しを、build.ps1 が git archive で展開した物）。行は手で書かない。
 // 看板の群の道具の頁（data/pages.json に載る日本語の頁）が <script src> で読む同じ群の script を node:vm で動かし、書き出し（module.exports）の中から
 // 「url と確かめた日」の組を拾う。確かめた日は、その物の checked / CHECKED、無ければ上の段の CHECKED（XX_SOURCES には隣の XX_CHECKED）。
-// 1 行は「確かめた日・道具・出典」。書くのは「この日にこの出典を確かめた」だけで、値が変わったかは書かない。直近 CHECKED_MONTHS か月、日付の新しい順
+// 拾う組は「確かめた日・道具・出典」。表の 1 行は「日 × 道具」で、出典は行の中に名前を並べる（CHECKED_NAMES を越えた分は数。D1612・Q-1955）。
+// 書くのは「この日にこの出典を確かめた」だけで、値が変わったかは書かない。直近 CHECKED_MONTHS か月、日付の新しい順。
+// 載らない頁（看板の群の頁のうち、拾える組が無い物）と訳は README の「更新情報の『出典を確かめた日』」
 export const BOARD_REPOS = ['seido-keisan', 'gengo', 'loan-sim', 'lifeplan', 'shaho-check', 'denki-dai'];   // 看板の 6 群（D1600）
 export const CHECKED_MONTHS = 12;
+export const CHECKED_NAMES = 4;   // 1 行に名前を並べる出典の数。越えた分は「ほか N 件」（D1612）
 const CK_BEGIN = '<!-- checked:begin -->';
 const CK_END = '<!-- checked:end -->';
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -153,8 +156,12 @@ export function sourcesOf(mod) {
   return out;
 }
 
-/** 配信フォルダの中の script（サイトの中の道）を動かし、書き出し（module.exports）を返す。読めない・動かない物は null */
-export function loadExports(read, path, cache = new Map()) {
+/**
+ * 配信フォルダの中の script（サイトの中の道）を動かし、書き出し（module.exports）を返す。読めない・動かない物は null。
+ * 画面の script（module.exports を持たない。window・document を触る）が投げるのは当たり前なので数えない。
+ * module.exports を持つ script（Node でも読む作りの値のファイル・計算）が投げたら、fails に道 → 訳を残す（D1612: 黙って表から外さない）
+ */
+export function loadExports(read, path, cache = new Map(), fails = new Map()) {
   if (cache.has(path)) return cache.get(path);
   cache.set(path, null);
   const code = read(path);
@@ -164,13 +171,16 @@ export function loadExports(read, path, cache = new Map()) {
     module, exports: module.exports,
     console: { log() {}, warn() {}, error() {}, info() {} },
     require: (p) => {
-      const r = loadExports(read, posix.resolve(posix.dirname(path), p.endsWith('.js') ? p : p + '.js'), cache);
+      const r = loadExports(read, posix.resolve(posix.dirname(path), p.endsWith('.js') ? p : p + '.js'), cache, fails);
       if (r == null) throw new Error('require できない: ' + p);
       return r;
     },
   };
   vm.createContext(ctx);
-  try { vm.runInContext(code, ctx, { timeout: 2000 }); } catch { return null; }
+  try { vm.runInContext(code, ctx, { timeout: 2000 }); } catch (e) {
+    if (/\bmodule\.exports\b/.test(code)) fails.set(path, `${e?.name ?? 'Error'}: ${e?.message ?? e}`);
+    return null;
+  }
   cache.set(path, module.exports);
   return module.exports;
 }
@@ -193,6 +203,7 @@ export function checkedWindow(date = new Date(), months = CHECKED_MONTHS) {
 export function checkedRows(pages, read, date = new Date(), months = CHECKED_MONTHS) {
   const { from, to } = checkedWindow(date, months);
   const cache = new Map();
+  const fails = new Map();
   const rows = [];
   const seen = new Set();
   pages.forEach((p, order) => {
@@ -206,7 +217,7 @@ export function checkedRows(pages, read, date = new Date(), months = CHECKED_MON
       if (/^(https?:)?\/\//.test(m[1])) continue;
       const src = posix.resolve(posix.dirname(file), m[1].split(/[?#]/)[0]);
       if (!src.startsWith('/' + repo + '/')) continue;   // 同じ群の script だけ（ほかの群の値は、その群の頁の行で出る）
-      const mod = loadExports(read, src, cache);
+      const mod = loadExports(read, src, cache, fails);
       if (!mod) continue;
       for (const s of sourcesOf(mod)) {
         if (!/^https:\/\//.test(s.url) || !JA.test(s.name) || !(s.date > from && s.date <= to)) continue;
@@ -217,29 +228,44 @@ export function checkedRows(pages, read, date = new Date(), months = CHECKED_MON
       }
     }
   });
+  if (fails.size) {
+    const groups = [...new Set([...fails.keys()].map((f) => f.split('/')[1]))];
+    throw new Error(`出典を確かめた日: 値のファイルが動かない群がある（${groups.join('・')}）。黙って表から外さず止める（D1612）\n`
+      + [...fails].map(([f, why]) => `  ${f}: ${why}`).join('\n'));
+  }
   const idx = new Map(rows.map((r, i) => [r, i]));
   rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.order - b.order || idx.get(a) - idx.get(b)));
   return rows.map(({ order, ...r }) => r);
 }
 
-/** 区間の中身。行が無ければ ''（見出しも出さない）。同じ日は 1 つの tbody に、同じ日の同じ道具は 1 つのマスにまとめる */
+/** 組（checkedRows）を表の行「日 × 道具」[{ date, path, tool, sources: [{ name, url }] }] にまとめる（並びは組の順のまま） */
+export function checkedLines(rows) {
+  const lines = [];
+  const at = new Map();
+  for (const r of rows) {
+    const k = `${r.date} ${r.path}`;
+    let l = at.get(k);
+    if (!l) { at.set(k, (l = { date: r.date, path: r.path, tool: r.tool, sources: [] })); lines.push(l); }
+    l.sources.push({ name: r.name, url: r.url });
+  }
+  return lines;
+}
+
+/** 区間の中身。行が無ければ ''（見出しも出さない）。同じ日は 1 つの tbody に、1 行は「日 × 道具」で、出典は CHECKED_NAMES 個まで名前を並べ、残りは数 */
 export function checkedHtml(rows) {
   if (!rows.length) return '';
   const days = [];
-  for (const r of rows) {
+  for (const l of checkedLines(rows)) {
     let d = days[days.length - 1];
-    if (!d || d.date !== r.date) days.push((d = { date: r.date, tools: [] }));
-    let t = d.tools[d.tools.length - 1];
-    if (!t || t.path !== r.path) d.tools.push((t = { path: r.path, tool: r.tool, src: [] }));
-    t.src.push(r);
+    if (!d || d.date !== l.date) days.push((d = { date: l.date, lines: [] }));
+    d.lines.push(l);
   }
   const body = days.map((d) => {
     const trs = [`          <tr><th colspan="2" scope="colgroup"><time datetime="${d.date}">${d.date}</time></th></tr>`];
-    for (const t of d.tools) {
-      t.src.forEach((s, i) => {
-        const head = i === 0 ? `<th scope="row"${t.src.length > 1 ? ` rowspan="${t.src.length}"` : ''}><a href="${esc(t.path)}">${esc(t.tool)}</a></th>` : '';
-        trs.push(`          <tr>${head}<td><a href="${esc(s.url)}">${esc(s.name)}</a></td></tr>`);
-      });
+    for (const l of d.lines) {
+      const shown = l.sources.slice(0, CHECKED_NAMES).map((s) => `<a href="${esc(s.url)}">${esc(s.name)}</a>`).join('、');
+      const rest = l.sources.length - CHECKED_NAMES;
+      trs.push(`          <tr><th scope="row"><a href="${esc(l.path)}">${esc(l.tool)}</a></th><td>${shown}${rest > 0 ? `、ほか ${rest} 件` : ''}</td></tr>`);
     }
     return `        <tbody>\n${trs.join('\n')}\n        </tbody>`;
   }).join('\n');
@@ -276,7 +302,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const ck = checkedRows(pages, readGuide);   // readGuide は配信フォルダの中の道を読むだけ（guide.html に限らない）
     writeFileSync(target, fillChecked(fill(readFileSync(target, 'utf8'), rows), ck));
     console.log(`更新情報: ${rows.length} 行を /updates/ に差し込んだ（最新 ${rows[0]?.date ?? '—'}）`);
-    console.log(`出典を確かめた日: ${ck.length} 行・${new Set(ck.map((r) => r.date)).size} 日（${ck.at(-1)?.date ?? '—'} 〜 ${ck[0]?.date ?? '—'}）を /updates/ に差し込んだ`);
+    console.log(`出典を確かめた日: ${checkedLines(ck).length} 行（日 × 道具。出典 ${ck.length} 件）・${new Set(ck.map((r) => r.date)).size} 日（${ck.at(-1)?.date ?? '—'} 〜 ${ck[0]?.date ?? '—'}）を /updates/ に差し込んだ`);
   } else console.log('更新情報: /updates/ が配信フォルダに無いので /updates/ は書かない');
   const top = join(site, 'index.html');
   const kf = join(site, 'seido-keisan', 'data', 'kaitei.json');

@@ -1,8 +1,12 @@
 // QUEUE Q-1939: /updates/ の「出典を確かめた日」。看板の群の値のファイルから、行を手で書かずに作る
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { checkedRows, checkedHtml, fillChecked, sourcesOf, checkedWindow, BOARD_REPOS } from '../tools/build-updates.mjs';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { checkedRows, checkedLines, checkedHtml, fillChecked, sourcesOf, checkedWindow, BOARD_REPOS, CHECKED_NAMES } from '../tools/build-updates.mjs';
 
 const TODAY = new Date('2026-12-11T12:00:00+09:00');
 const EGOV = 'https://laws.e-gov.go.jp/law/';
@@ -106,19 +110,59 @@ test('checkedRows: 出典の URL は https:// で始まり、群の値のファ�
   assert.ok(rows.every((r) => !r.url.includes('/en')), '名前に日本語の字が無い出典（英語の頁のための物）は入れない');
 });
 
-test('checkedHtml: 同じ日は 1 つの tbody に、同じ日の同じ道具は 1 つのマスに。行が無ければ見出しも出さない', () => {
+test('checkedLines: 1 行は「日 × 道具」（同じ日の同じ頁の出典は 1 行にまとめる。D1612）', () => {
+  const rows = checkedRows(PAGES, read, TODAY);
+  const lines = checkedLines(rows);
+  assert.deepEqual(lines.map((l) => [l.date, l.path, l.sources.length]), [
+    ['2026-11-18', '/seido-keisan/a/', 1], ['2026-11-18', '/seido-keisan/b/', 1],
+    ['2026-11-13', '/seido-keisan/a/', 1], ['2026-11-13', '/seido-keisan/b/', 1],
+    ['2026-11-12', '/seido-keisan/a/', 1], ['2026-11-12', '/seido-keisan/b/', 1],
+    ['2026-09-24', '/gengo/', 1], ['2025-12-12', '/gengo/', 1],
+  ]);
+  assert.equal(lines.reduce((n, l) => n + l.sources.length, 0), rows.length, '出典の数は組の数と合う');
+});
+
+test('checkedHtml: 同じ日は 1 つの tbody に、1 行は「日 × 道具」。出典は 4 つまで名前を並べ、残りは数。行が無ければ見出しも出さない', () => {
   const rows = checkedRows(PAGES, read, TODAY);
   const html = checkedHtml(rows);
   assert.equal((html.match(/<tbody>/g) || []).length, new Set(rows.map((r) => r.date)).size);
-  assert.equal((html.match(/<td><a href="https:/g) || []).length, rows.length);
+  assert.equal((html.match(/<th scope="row">/g) || []).length, checkedLines(rows).length);
+  assert.equal((html.match(/<a href="https:/g) || []).length, rows.length);
   assert.match(html, /<th colspan="2" scope="colgroup"><time datetime="2026-11-18">2026-11-18<\/time><\/th>/);
   assert.match(html, /<th scope="row"><a href="\/seido-keisan\/a\/">A の道具<\/a><\/th><td><a href="https:\/\/laws\.e-gov\.go\.jp\/law\/123AC0000000001">No\.1211-1 住宅ローン控除<\/a><\/td>/);
-  const two = checkedHtml([
-    { date: '2026-11-12', path: '/t/', tool: 'T', name: '出典 1', url: 'https://x/1' },
-    { date: '2026-11-12', path: '/t/', tool: 'T', name: '出典 2', url: 'https://x/2' },
-  ]);
-  assert.match(two, /<tr><th scope="row" rowspan="2"><a href="\/t\/">T<\/a><\/th><td><a href="https:\/\/x\/1">出典 1<\/a><\/td><\/tr>\n\s*<tr><td><a href="https:\/\/x\/2">出典 2<\/a><\/td><\/tr>/);
+  assert.equal(CHECKED_NAMES, 4);
+  const many = (n) => Array.from({ length: n }, (_, i) => ({ date: '2026-11-12', path: '/t/', tool: 'T', name: `出典 ${i + 1}`, url: `https://x/${i + 1}` }));
+  const four = checkedHtml(many(4));
+  assert.equal((four.match(/<tr><th scope="row">/g) || []).length, 1);
+  assert.match(four, /<td><a href="https:\/\/x\/1">出典 1<\/a>、<a href="https:\/\/x\/2">出典 2<\/a>、<a href="https:\/\/x\/3">出典 3<\/a>、<a href="https:\/\/x\/4">出典 4<\/a><\/td>/);
+  assert.ok(!four.includes('ほか'));
+  const seven = checkedHtml(many(7));
+  assert.match(seven, /<a href="https:\/\/x\/4">出典 4<\/a>、ほか 3 件<\/td>/);
+  assert.ok(!seven.includes('https://x/5'), '5 つ目からは名前を出さない');
   assert.equal(checkedHtml([]), '');
+});
+
+test('値のファイル（module.exports を持つ script）が投げた群は、黙って外さず build を終了コード 1 で落とす（D1612）', () => {
+  // 関数: 投げた群と script の名前を添えて投げる。画面の script（module.exports が無い）が投げるのは数えない
+  const broken = { ...SITE, '/gengo/constants.js': umd(`  var V = { ROWS: [ { url: 'https://g.example/x', checked: '2026-11-01', label: NOT_DEFINED.x } ] };`) };
+  assert.throws(() => checkedRows(PAGES, (p) => broken[p] ?? null, TODAY), (e) => /gengo/.test(e.message) && /\/gengo\/constants\.js: ReferenceError/.test(e.message));
+  assert.doesNotThrow(() => checkedRows(PAGES, read, TODAY), '/seido-keisan/app.js（document を触る画面の script）は数えない');
+  // build: 配信フォルダの看板の頁が読む値のファイルが投げると、終了コード 1 で、/updates/ を書かない
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const tpl = readFileSync(join(root, 'updates', 'index.html'), 'utf8');
+  const site = mkdtempSync(join(tmpdir(), 'q1955-'));
+  try {
+    for (const d of ['updates', 'denki-dai']) mkdirSync(join(site, d));
+    writeFileSync(join(site, 'updates', 'index.html'), tpl);
+    writeFileSync(join(site, 'index.html'), '<!-- top:updates:begin --><!-- top:updates:end --><!-- top:next:begin --><!-- top:next:end -->');
+    writeFileSync(join(site, 'denki-dai', 'index.html'), '<script src="./constants.js"></script>');
+    writeFileSync(join(site, 'denki-dai', 'constants.js'), umd(`  var V = { SOURCES: [ { name: '出典', url: 'https://d.example/', checked: '2026-11-01' } ], X: undefined.y };`));
+    const r = spawnSync(process.execPath, [join(root, 'tools', 'build-updates.mjs')], { env: { ...process.env, UPDATES_SITE_DIR: site }, encoding: 'utf8' });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /denki-dai/);
+    assert.match(r.stderr, /\/denki-dai\/constants\.js: TypeError/);
+    assert.equal(readFileSync(join(site, 'updates', 'index.html'), 'utf8'), tpl, '/updates/ は書かない');
+  } finally { rmSync(site, { recursive: true, force: true }); }
 });
 
 test('fillChecked: repo の /updates/ の区間は空で、h1 の直後（今の字は表の下に残る）。印の間だけを書き換える', () => {
