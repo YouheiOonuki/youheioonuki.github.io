@@ -81,9 +81,12 @@
   }
   // 札の中（節 ＝ 札。yorozu-plans docs/advice/2026-11-23_site-strategy-v2.md 3.4・3.5）。静的な HTML（tools/build-top.mjs）と、月が変わったときの入れ替えで同じ形
   // card: { id, vis（札に出す行の数。別館の行は数えない）, mob（スマホで見せる行の数。別館の行も数える）, annex: [{ h, t, n }], rows: [{ p, t, n }]（その節の全行を並びの順で。n は一言で、無い行は「ほかに」にだけ出る） }
-  // items: いまの時期の行（seasonFor の答え）。その節の行は札の頭に上がり、一言の代わりに理由を出す
+  // items: いまの時期の行（seasonFor の答え）。その棚の行（card.rows にある頁）は棚の頭に上がり、一言の代わりに理由を出す。
+  //   話題の札に出した頁は card.rows に無いので、節が同じでも棚には上がらない（札の側だけに上がる。D1619）
   function cardBodyHtml(card, items, base) {
-    var sea = (items || []).filter(function (x) { return x.sec === card.id; }).slice(0, card.vis);
+    var own = {};
+    card.rows.forEach(function (r) { own[r.p] = true; });
+    var sea = (items || []).filter(function (x) { return x.sec === card.id && own[x.page || x.path]; }).slice(0, card.vis);
     var seaPage = {};
     sea.forEach(function (x) { seaPage[x.page || x.path] = true; });
     var lines = (card.annex || []).map(function (a) { return { h: a.h, t: a.t, n: a.n }; });

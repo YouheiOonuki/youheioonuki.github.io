@@ -83,7 +83,7 @@ test('札ごとの行が priority の上位 vis 件（pin が先、同点は入�
       assert.equal(crows(cardOf(html, c.id)).length, all.flatMap((x) => x.rows).filter((r) => r.topic).length, '看板の HTML の行数');
       continue;
     }
-    const cands = s.rows.filter((r) => r.note != null);
+    const cands = s.rows.filter((r) => r.note != null && !r.topic);   // 話題の札に出した頁は棚に出ない（D1619）
     // 季節の行なし: 上位 vis 件
     const bare = [...YT.cardBodyHtml(c, [], './').matchAll(/<li(?: class="yt-mh")?><a href="\.\/([^"]+)"><span class="yt-cn">/g)].map((m) => '/' + m[1]);
     assert.deepEqual(bare, cands.slice(0, c.vis).map((r) => r.path), c.id);
@@ -102,8 +102,8 @@ test('同じ札に同じページが 2 回出ない（行・「ほかに」。�
     const card = cardOf(html, s.id);
     const links = [...card.matchAll(/<li(?! class="yt-mo")[^>]*><a href="([^"]+)"/g)].map((m) => m[1]).filter((h) => h.startsWith('./'));
     assert.equal(new Set(links).size, links.length, `${s.id} の HTML に重複`);
-    // 看板の節の脚のページ（topic なし）は脚のリンクにだけ出る。ほかの節で topic を持つページは、看板の話題の札にも出る（D1610）
-    const rowsIn = s.kanban ? all.flatMap((x) => x.rows).filter((r) => r.topic) : s.rows;
+    // 看板の節の脚のページ（topic なし）は脚のリンクにだけ出る。ほかの節で topic を持つページは、看板の話題の札にだけ出て、自分の節の棚には出ない（D1610・D1619）
+    const rowsIn = s.kanban ? all.flatMap((x) => x.rows).filter((r) => r.topic) : s.rows.filter((r) => !r.topic);
     for (const r of s.rows.filter((x) => s.kanban && !x.topic)) assert.ok(card.includes(`<p class="yt-cf"><a href="./${r.path.slice(1)}">`), r.path);
     assert.equal(links.length, rowsIn.length, `${s.id}: 全行が 1 回ずつ`);
     for (const r of rowsIn) assert.ok(links.includes('./' + r.path.slice(1)) || links.some((l) => l.startsWith('./' + r.path.slice(1) + '#') || l === './' + r.path.slice(1)), `${s.id} ${r.path}`);
