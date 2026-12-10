@@ -188,9 +188,9 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 - 毎月（第 1 月曜の企画サイクル）`month` を当月にして再計算する。台帳の根拠が変わったら `ledger.mjs` を流し直す
 - 4 週後からは、検索の項を Cloudflare の「トップから移った先」の PV ＋ 表示回数の順位にする予定（7.24.1「4 週後の自動化」。式の 3 項は同じ）
 
-## 更新情報の「出典を確かめた日」（`/updates/`。yorozu-plans D1600・D1612）
+## 更新情報の「出典を確かめた日」（`/updates/`。yorozu-plans D1600・D1612・D1620）
 
-配信の build（`build.ps1` → `tools/build-updates.mjs`）が、看板の 6 群（seido-keisan・gengo・loan-sim・lifeplan・shaho-check・denki-dai）の日本語の道具の頁が `<script src>` で読む同じ群の script を node:vm で動かし、書き出しの中の「出典の URL と確かめた日」の組を拾って表にする。表の 1 行は「日 × 道具」で、出典は行の中に名前を並べ、4 つを越えた分は「ほか N 件」と数で書く。直近 12 か月、新しい順。手で書く行は無い。
+配信の build（`build.ps1` → `tools/build-updates.mjs`）が、看板の 6 群（seido-keisan・gengo・loan-sim・lifeplan・shaho-check・denki-dai）の日本語の道具の頁が `<script src>` で読む同じ群の script を node:vm で動かし、書き出しの中の「出典の URL と確かめた日」の組を拾って表にする。表の 1 行は「日 × 道具」で、出典は行の中に名前を並べ、4 つを越えた分は「ほか N 件」と数で書く。直近 12 か月、新しい順。手で書く行は無い。開いて出すのは新しい日から行の計が 20（`OPEN_LINES`）を越えない日まで（日の途中で切らない。最初の 1 日だけで越える時はその 1 日）で、それより前は月ごとの `<details>`（「2026年11月（N 日・M 行）」）に畳む。script は使わず、畳んだ中の字も HTML に在る（D1620）。
 
 `module.exports` を持つ script（値のファイル・計算）が node:vm で投げたら、その群を黙って表から外さず、build を終了コード 1 で止める（どの群のどの script が何を投げたかを出す）。画面の script（`window`・`document` を触る。`module.exports` を持たない）が投げるのは数えない。shaho-check の出典は `judge.js` から拾う（shaho-check に `constants.js` は無い）。
 

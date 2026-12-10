@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkedRows, checkedLines, checkedHtml, fillChecked, sourcesOf, checkedWindow, BOARD_REPOS, CHECKED_NAMES } from '../tools/build-updates.mjs';
+import { checkedRows, checkedLines, checkedDays, checkedHtml, OPEN_LINES, fillChecked, sourcesOf, checkedWindow, BOARD_REPOS, CHECKED_NAMES } from '../tools/build-updates.mjs';
 
 const TODAY = new Date('2026-12-11T12:00:00+09:00');
 const EGOV = 'https://laws.e-gov.go.jp/law/';
@@ -140,6 +140,35 @@ test('checkedHtml: 同じ日は 1 つの tbody に、1 行は「日 × 道具」
   assert.match(seven, /<a href="https:\/\/x\/4">出典 4<\/a>、ほか 3 件<\/td>/);
   assert.ok(!seven.includes('https://x/5'), '5 つ目からは名前を出さない');
   assert.equal(checkedHtml([]), '');
+});
+
+test('checkedDays / checkedHtml: 新しい日から行の計が 20 を越えない日までを開き、それより前は月ごとの <details> に畳む（D1620・Q-1965）', () => {
+  assert.equal(OPEN_LINES, 20);
+  // 日ごとの行の数（新しい順）: 12-11 は 2、12-05 は 8、11-30 は 9、11-20 は 3（ここで 22 になるので畳む側）、11-02 は 1、10-15 は 4
+  const plan = [['2026-12-11', 2], ['2026-12-05', 8], ['2026-11-30', 9], ['2026-11-20', 3], ['2026-11-02', 1], ['2026-10-15', 4]];
+  const rows = plan.flatMap(([date, n]) => Array.from({ length: n }, (_, i) => ({ date, path: `/t${i}/`, tool: `T${i}`, name: `出典 ${date}`, url: `https://x/${date}/${i}` })));
+  const { open, months } = checkedDays(rows);
+  assert.deepEqual(open.map((d) => [d.date, d.lines.length]), [['2026-12-11', 2], ['2026-12-05', 8], ['2026-11-30', 9]], '日の途中で切らない（19 行で止まる）');
+  assert.deepEqual(months.map((m) => [m.ym, m.days.map((d) => d.date)]), [['2026-11', ['2026-11-20', '2026-11-02']], ['2026-10', ['2026-10-15']]], '同じ月でも、開いた日より前は畳む側');
+  const html = checkedHtml(rows);
+  assert.equal((html.match(/<details class="ck-month">/g) || []).length, 2);
+  assert.match(html, /<summary id="ck-2026-11">2026年11月（2 日・4 行）<\/summary>/);
+  assert.match(html, /<summary id="ck-2026-10">2026年10月（1 日・4 行）<\/summary>/);
+  assert.ok(!/<script|<details[^>]*\bopen/.test(html), 'script は足さない。畳んだ側は閉じたまま');
+  assert.equal((html.match(/<a href="https:/g) || []).length, rows.length, '畳んだ中の字も HTML に在る');
+  assert.equal((html.match(/<tbody>/g) || []).length, plan.length, '表の中は今と同じく日ごとの tbody');
+  // 開いた表が先で、畳んだ月は新しい順
+  assert.ok(html.indexOf('2026-11-30') < html.indexOf('ck-2026-11') && html.indexOf('ck-2026-11') < html.indexOf('ck-2026-10'));
+  // 最初の 1 日だけで 20 を越える時は、その 1 日を開く
+  const big = Array.from({ length: 25 }, (_, i) => ({ date: '2026-12-11', path: `/b${i}/`, tool: 'B', name: '出典', url: `https://y/${i}` }))
+    .concat([{ date: '2026-12-10', path: '/c/', tool: 'C', name: '出典', url: 'https://y/c' }]);
+  const b = checkedDays(big);
+  assert.deepEqual(b.open.map((d) => [d.date, d.lines.length]), [['2026-12-11', 25]]);
+  assert.deepEqual(b.months.map((m) => m.ym), ['2026-12']);
+  // 20 行ちょうどまでは開く
+  const exact = checkedDays(plan.slice(0, 2).concat([['2026-11-30', 10]]).flatMap(([date, n]) => Array.from({ length: n }, (_, i) => ({ date, path: `/t${i}/`, tool: 'T', name: '出典', url: `https://x/${date}/${i}` }))));
+  assert.equal(exact.open.length, 3);
+  assert.equal(exact.months.length, 0);
 });
 
 test('値のファイル（module.exports を持つ script）が投げた群は、黙って外さず build を終了コード 1 で落とす（D1612）', () => {

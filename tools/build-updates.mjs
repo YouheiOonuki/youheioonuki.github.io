@@ -119,6 +119,7 @@ function fillNext(html, items, date = new Date()) {
 // 「url と確かめた日」の組を拾う。確かめた日は、その物の checked / CHECKED、無ければ上の段の CHECKED（XX_SOURCES には隣の XX_CHECKED）。
 // 拾う組は「確かめた日・道具・出典」。表の 1 行は「日 × 道具」で、出典は行の中に名前を並べる（CHECKED_NAMES を越えた分は数。D1612・Q-1955）。
 // 書くのは「この日にこの出典を確かめた」だけで、値が変わったかは書かない。直近 CHECKED_MONTHS か月、日付の新しい順。
+// 開いて出すのは新しい日から行の計が OPEN_LINES まで、それより前は月ごとの <details> に畳む（D1620・Q-1965）。
 // 載らない頁（看板の群の頁のうち、拾える組が無い物）と訳は README の「更新情報の『出典を確かめた日』」
 export const BOARD_REPOS = ['seido-keisan', 'gengo', 'loan-sim', 'lifeplan', 'shaho-check', 'denki-dai'];   // 看板の 6 群（D1600）
 export const CHECKED_MONTHS = 12;
@@ -251,30 +252,66 @@ export function checkedLines(rows) {
   return lines;
 }
 
-/** 区間の中身。行が無ければ ''（見出しも出さない）。同じ日は 1 つの tbody に、1 行は「日 × 道具」で、出典は CHECKED_NAMES 個まで名前を並べ、残りは数 */
-export function checkedHtml(rows) {
-  if (!rows.length) return '';
+export const OPEN_LINES = 20;   // 開いて出す行（日 × 道具）の計の上限。新しい日から、日の途中で切らずに（D1620・Q-1965）
+
+/** 行（checkedLines）を日ごとにまとめ、開いて出す日と、月ごとに畳む日に分ける。
+ * 開くのは新しい日から順に、行の計が OPEN_LINES を越えない日まで（最初の 1 日だけで越える時は、その 1 日）。それより前は月（YYYY-MM）ごと */
+export function checkedDays(rows) {
   const days = [];
   for (const l of checkedLines(rows)) {
     let d = days[days.length - 1];
     if (!d || d.date !== l.date) days.push((d = { date: l.date, lines: [] }));
     d.lines.push(l);
   }
+  const open = [];
+  let n = 0;
+  for (const d of days) {
+    if (open.length && n + d.lines.length > OPEN_LINES) break;
+    open.push(d);
+    n += d.lines.length;
+  }
+  const months = [];
+  for (const d of days.slice(open.length)) {
+    const ym = d.date.slice(0, 7);
+    let m = months[months.length - 1];
+    if (!m || m.ym !== ym) months.push((m = { ym, days: [] }));
+    m.days.push(d);
+  }
+  return { open, months };
+}
+
+/** 日ごとの tbody を並べた表。同じ日は 1 つの tbody に、1 行は「日 × 道具」で、出典は CHECKED_NAMES 個まで名前を並べ、残りは数 */
+function checkedTable(days, label, indent) {
   const body = days.map((d) => {
-    const trs = [`          <tr><th colspan="2" scope="colgroup"><time datetime="${d.date}">${d.date}</time></th></tr>`];
+    const trs = [`${indent}    <tr><th colspan="2" scope="colgroup"><time datetime="${d.date}">${d.date}</time></th></tr>`];
     for (const l of d.lines) {
       const shown = l.sources.slice(0, CHECKED_NAMES).map((s) => `<a href="${esc(s.url)}">${esc(s.name)}</a>`).join('、');
       const rest = l.sources.length - CHECKED_NAMES;
-      trs.push(`          <tr><th scope="row"><a href="${esc(l.path)}">${esc(l.tool)}</a></th><td>${shown}${rest > 0 ? `、ほか ${rest} 件` : ''}</td></tr>`);
+      trs.push(`${indent}    <tr><th scope="row"><a href="${esc(l.path)}">${esc(l.tool)}</a></th><td>${shown}${rest > 0 ? `、ほか ${rest} 件` : ''}</td></tr>`);
     }
-    return `        <tbody>\n${trs.join('\n')}\n        </tbody>`;
+    return `${indent}  <tbody>\n${trs.join('\n')}\n${indent}  </tbody>`;
   }).join('\n');
+  return `${indent}<table class="ck" aria-labelledby="${label}">
+${indent}  <thead><tr><th scope="col">道具</th><th scope="col">出典</th></tr></thead>
+${body}
+${indent}</table>`;
+}
+
+/** 区間の中身。行が無ければ ''（見出しも出さない）。新しい日は開いた表、それより前は月ごとの <details>（script は使わない。畳んだ中の字も HTML に在る） */
+export function checkedHtml(rows) {
+  if (!rows.length) return '';
+  const { open, months } = checkedDays(rows);
+  const folded = months.map((m) => {
+    const [y, mo] = m.ym.split('-').map(Number);
+    const lines = m.days.reduce((s, d) => s + d.lines.length, 0);
+    return `      <details class="ck-month">
+        <summary id="ck-${m.ym}">${y}年${mo}月（${m.days.length} 日・${lines} 行）</summary>
+${checkedTable(m.days, `ck-${m.ym}`, '        ')}
+      </details>`;
+  });
   return `
       <h2 id="checked-h">出典を確かめた日</h2>
-      <table class="ck" aria-labelledby="checked-h">
-        <thead><tr><th scope="col">道具</th><th scope="col">出典</th></tr></thead>
-${body}
-      </table>
+${[checkedTable(open, 'checked-h', '      '), ...folded].join('\n')}
       `;
 }
 
@@ -303,6 +340,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     writeFileSync(target, fillChecked(fill(readFileSync(target, 'utf8'), rows), ck));
     console.log(`更新情報: ${rows.length} 行を /updates/ に差し込んだ（最新 ${rows[0]?.date ?? '—'}）`);
     console.log(`出典を確かめた日: ${checkedLines(ck).length} 行（日 × 道具。出典 ${ck.length} 件）・${new Set(ck.map((r) => r.date)).size} 日（${ck.at(-1)?.date ?? '—'} 〜 ${ck[0]?.date ?? '—'}）を /updates/ に差し込んだ`);
+    const { open, months } = checkedDays(ck);
+    console.log(`  開いて出す: ${open.length} 日・${open.reduce((s, d) => s + d.lines.length, 0)} 行。畳む: ${months.map((m) => `${m.ym} ${m.days.length} 日・${m.days.reduce((s, d) => s + d.lines.length, 0)} 行`).join('、') || 'なし'}`);
   } else console.log('更新情報: /updates/ が配信フォルダに無いので /updates/ は書かない');
   const top = join(site, 'index.html');
   const kf = join(site, 'seido-keisan', 'data', 'kaitei.json');
