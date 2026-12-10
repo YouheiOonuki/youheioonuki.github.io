@@ -33,8 +33,8 @@
   }
   root.YorozuTopStop = { summarize: summarize, lines: lines, URL_NOW: URL_NOW, HREF: HREF, TIMEOUT_MS: TIMEOUT_MS };
   if (typeof document === 'undefined' || !root.fetch) return;
-  var who = document.querySelector('#it .yt-who');
-  if (!who || !who.parentNode) return;
+  var head = document.querySelector('#it h3');   // 情シス・PC の棚の名前。箱はその棚の中に足す
+  if (!head || !head.parentNode) return;
   var ac = root.AbortController ? new AbortController() : null;
   var timer = ac ? setTimeout(function () { ac.abort(); }, TIMEOUT_MS) : null;
   root.fetch(URL_NOW, { method: 'GET', mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: ac ? ac.signal : undefined })
@@ -52,7 +52,7 @@
         s.textContent = p[1];
         a.appendChild(s);
       });
-      who.parentNode.insertBefore(a, who.nextSibling);
+      head.parentNode.insertBefore(a, head.nextSibling);
     })
     .catch(function () { /* 取れなければ箱は出さない */ });
 })(typeof window !== 'undefined' ? window : globalThis);
