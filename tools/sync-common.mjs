@@ -28,6 +28,7 @@
 // answer-first.js〈型 A の試験の下ごしらえ。各 repo の tests/ か test/ に置き、頁と字は同じフォルダの answer-first-*.test.js だけが持つ。D1293・Q-1514〉・
 // skin-override.test.js〈皮の後ろに h1 の大きさ・太さの上書きが無いかのテストの本体。各 repo の tests/ か test/ に置き、repo の値は同じフォルダの skin-override.values.json だけが持つ。要る repo だけが alsoForbid〈禁じる字の足し〉・needEnd〈印の在る事〉を書く。D1316・Q-1556・D1344・Q-1624〉・
 // guide-sources.test.js〈使い方のページが挙げる外の出どころが constants.js の url にあるかのテストの本体。各 repo の tests/ に置く。repo の値は持たない。D1324・Q-1579〉・
+// guide-source-date.test.js〈使い方の頁の出典の行の確かめた日と、計算の画面の確認日の突き合わせのテストの本体。tests/guide-source-date.values.json を持つ repo の tests/ に置き、repo の値はその values.json だけが持つ。D1634・Q-1985〉・
 // no-net.mjs〈試験が外へ fetch を出さない守り。loopback だけ通す。Worker の repo の tests/ か test/ に置き、package.json の test が node --import で読む。D1372・Q-1660〉）。
 // --check と --write はフォルダの下（tools/ などの下も）のその名のファイルも正本 tools/common/<名> と比べる・置き換える（同じフォルダの下に印のあるファイルが在る時だけ。無くてもリポジトリの最上位なら BARE の名だけ。上の対象の表）
 //   node tools/sync-common.mjs --calc <リポジトリのフォルダ ...>    … 道具をまたいで使う計算（正本 tools/common/calc/、yorozu-plans D484）の写しを CALC の表の場所に置く・同じにする
@@ -43,7 +44,7 @@ const BEGIN = '/* yorozu-common:begin';
 const END = '/* yorozu-common:end */';
 const CARRY = '/* yorozu-v1-carry';
 // ファイルまるごとが正本の写し: 配り先のファイル名（正本は tools/common/<名>）。写しは印の行を持たない
-export const WHOLE = ['used.js', 'share-card.js', 'reset-storage.js', 'share-stub.mjs', 'make-share-og.mjs', 'zip.js', 'reset-storage.test.js', 'screen.js', 'guide-date.test.js', 'backup.test.js', 'answer-first.js', 'skin-override.test.js', 'guide-sources.test.js', 'no-net.mjs'];
+export const WHOLE = ['used.js', 'share-card.js', 'reset-storage.js', 'share-stub.mjs', 'make-share-og.mjs', 'zip.js', 'reset-storage.test.js', 'screen.js', 'guide-date.test.js', 'backup.test.js', 'answer-first.js', 'skin-override.test.js', 'guide-sources.test.js', 'no-net.mjs', 'guide-source-date.test.js'];
 // 印のある枠を持たない repo（Worker の repo）にも配る写し。印のあるファイルが無い repo の最上位では、WHOLE のうちこれだけを見る
 // （同じ名の別のファイル、例: shikumi の site/screen.js を写しと見なして置き換えない。yorozu-plans Q-1660）
 export const BARE = ['no-net.mjs'];
