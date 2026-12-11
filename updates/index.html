@@ -25,6 +25,14 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <style>body{margin:0}</style>
   <link rel="stylesheet" href="../legal.css">
+  <!-- このページだけの追加: 出典を確かめた日の表（中身は配信で tools/build-updates.mjs が入れる）。色は legal.css の共通の皮から -->
+  <style>
+    .ck { border-collapse: collapse; width: 100%; font-size: var(--fs-s); }
+    .ck th, .ck td { border-bottom: 1px solid var(--border); padding: 0.45rem 0.4rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .ck thead th { color: var(--muted); font-weight: 400; }
+    .ck th[scope="colgroup"] { padding-top: 1.2rem; }
+    .ck th[scope="row"] { width: 34%; }
+  </style>
 </head>
 <body>
 
@@ -33,6 +41,7 @@
   <main>
     <article>
       <h1>更新情報</h1>
+      <!-- checked:begin --><!-- checked:end -->
       <p>新しく公開した道具と、道具の使い方のページの「更新履歴」の最新の行を、日付の新しい順に並べています。税や制度の値を直したとき、計算を直したとき、使い方を書き足したときは、それぞれの道具の更新履歴に日付と内容を残しています。ここはその入口です。</p>
       <p>一覧は、配信のたびに各ページから自動で作り直しています。くわしい内容は、それぞれの道具の使い方のページの「更新履歴」をご覧ください。すべての道具は<a href="../all/">道具の一覧</a>にあります。</p>
       <!-- updates:begin -->
