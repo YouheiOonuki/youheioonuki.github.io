@@ -98,7 +98,7 @@
     {"path": "/seido-keisan/", "date": "2026-09-24", "title": "制度の計算機", "section": "okane", "priority": 7, "aliases": ["税金", "社会保険"], "name": "制度の計算機", "note": "税・保険・給付の計算"},
     {"path": "/pac-tester/", "date": "2026-09-24", "title": "PAC ファイル テスター", "section": "it", "priority": 4, "pin": true, "aliases": ["プロキシ", "proxy.pac"], "chip": "PAC テスター", "name": "PAC ファイル テスター", "note": "PAC を URL 一覧で評価"},
     {"path": "/md-viewer/", "date": "2026-09-24", "title": "Markdown＋Mermaid ビューア", "section": "it", "priority": 4, "aliases": ["マークダウン", "Mermaid"], "chip": "Markdown 表示", "name": "Markdown＋Mermaid", "note": "通信なしで読む"},
-    {"path": "/gengo/", "date": "2026-09-24", "title": "和暦・西暦 変換と年齢早見表", "section": "kazoku", "priority": 8, "aliases": ["和暦", "年齢", "令和", "昭和", "元号"], "chip": "和暦・西暦", "name": "元号・西暦・年齢", "note": "和暦と西暦、学年"},
+    {"path": "/gengo/", "date": "2026-09-24", "title": "和暦・西暦 変換と年齢早見表", "section": "kazoku", "topic": "yotei", "priority": 8, "aliases": ["和暦", "年齢", "令和", "昭和", "元号"], "chip": "和暦・西暦", "name": "元号・西暦・年齢", "note": "和暦と西暦、学年"},
     {"path": "/gakushu-print/", "date": "2026-09-24", "title": "学習プリントメーカー", "section": "gakko", "priority": 9, "aliases": ["プリント", "ドリル", "漢字", "計算プリント"], "chip": "学習プリント", "name": "学習プリントメーカー", "note": "計算・漢字・時計"},
     {"path": "/furigana/", "date": "2026-09-24", "title": "ふりがなメーカー", "section": "gakko", "priority": 6, "aliases": ["ルビ", "よみがな", "読み仮名"], "chip": "ふりがな", "name": "ふりがなメーカー", "note": "学年に合わせて振る"},
     {"path": "/filetime/", "date": "2026-09-24", "title": "FILETIME・LDAP タイムスタンプ変換", "section": "it", "priority": 6, "aliases": ["pwdLastSet", "lastLogonTimestamp"], "chip": "FILETIME", "name": "FILETIME・LDAP 時刻", "note": "18 桁の時刻を日時に"},

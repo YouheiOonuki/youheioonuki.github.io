@@ -91,10 +91,21 @@ test('いまの時期の日付の窓（Q-081）: 2027-01-20〜02-03 だけ 3 枠
   // 鍵が窓の出入りで変わる（top.js はこれで入れ替える）
   assert.notEqual(YT.seasonKey(sd, new Date(2027, 0, 19)), YT.seasonKey(sd, new Date(2027, 0, 20)));
   assert.notEqual(YT.seasonKey(sd, new Date(2027, 1, 3)), YT.seasonKey(sd, new Date(2027, 1, 4)));
-  // 静的な HTML も作った日で出る（恵方の行は、元の行 /gengo/ の節 ＝ 家族・介護の札の頭に、一言の代わりに理由で）
+  // 静的な HTML も作った日で出る。恵方の行（page /gengo/）は、/gengo/ を出している期限と予定の札の頭にだけ、一言の代わりに理由で。
+  // /gengo/ の節（家族・介護）の棚には上がらない（入口では 1 つの頁は 1 か所。D1619）
   const html = buildAll(data, season, new Date(2027, 0, 25))['index.html'](read('index.html'));
-  const card = html.slice(html.indexOf('id="kazoku" data-card'), html.indexOf('</section>', html.indexOf('id="kazoku" data-card')));
-  assert.match(card, /<ul class="yt-crows">\s*(?:<li[^>]*><a href="[^"]+"><span class="yt-cn">[^<]+<\/span>[^]*?<\/li>\s*)*?<li><a href="\.\/gengo\/guide\.html#q-eho"><span class="yt-cn">[^<]+<\/span> <span class="yt-cs">2027 年の恵方は北北西です。<\/span><\/a><\/li>/);
+  const at2 = (id) => html.slice(html.indexOf(id), html.indexOf('</section>', html.indexOf(id)));
+  assert.match(at2('id="okane-yotei"'), /<ul class="yt-crows">\s*<li><a href="\.\/gengo\/guide\.html#q-eho"><span class="yt-cn">[^<]+<\/span> <span class="yt-cs">2027 年の恵方は北北西です。<\/span><\/a><\/li>/);
+  assert.ok(!at2('id="kazoku" data-card').includes('./gengo/guide.html#q-eho'), '家族・介護の棚に恵方の行は無い');
+  const cardsPart = html.slice(html.indexOf('<!-- top:cards:begin -->'), html.indexOf('<!-- top:cards:end -->'));
+  assert.equal(cardsPart.split('href="./gengo/guide.html#q-eho"').length - 1, 1, '恵方の行は入口に 1 か所だけ');
+  assert.equal(cardsPart.split('href="./gengo/"').length - 1, 0, '窓の間は、ふだんの gengo の行が恵方の行に入れ替わる');
+  // top.js が開いた日に入れ替える時も同じ（棚の側は、自分の行に無い頁の季節の行を拾わない）
+  const items = YT.seasonFor(sd, new Date(2027, 0, 25));
+  const kz = cardsJa(data).find((c) => c.id === 'kazoku');
+  assert.ok(!YT.cardBodyHtml(kz, items, './').includes('q-eho'));
+  const yo = cardsJa(data).find((c) => c.topics).topics.find((t) => t.id === 'yotei');
+  assert.equal(YT.topicBodyHtml(yo, items, './').split('q-eho').length - 1, 1);
   // 英語の表には窓が無い
   assert.deepEqual(seasonData(data, season, 'en').windows, []);
 });
@@ -156,7 +167,29 @@ test('入口: h1 は何を計算するサイトか。看板の節（お金と制
     assert.deepEqual([...t.matchAll(/<li><a href="([^"]+)"><span class="yt-cn">/g)].map((m) => m[1]).sort(), want, id);
   }
   for (const p of data.pages.filter((x) => x.section === 'okane')) assert.ok(p.topic || p.path === '/seido-keisan/', p.path + ' に topic');
-  for (const p of data.pages.filter((x) => x.section !== 'okane')) assert.equal(p.topic, undefined, p.path);
+  // ほかの節で話題を持つのは gengo だけ（節は家族・介護のまま。D1610）。話題の札では看板の節の行の後。棚（「ほかに」も）からは外れ、入口に 1 か所だけ（D1619）
+  assert.deepEqual(data.pages.filter((x) => x.section !== 'okane' && x.topic).map((p) => [p.path, p.section, p.topic]), [['/gengo/', 'kazoku', 'yotei']]);
+  const yotei = html.match(/<section class="yt-card yt-topic[^"]*" id="okane-yotei"[\s\S]*?<\/section>/)[0];
+  assert.equal([...yotei.matchAll(/<li><a href="([^"]+)"><span class="yt-cn">/g)].map((m) => m[1]).at(-1), './gengo/');
+  assert.ok(!cardOf(html, 'kazoku').includes('href="./gengo/"'), '家族・介護の棚には出ない');
+  const cardsPart = html.slice(html.indexOf('<!-- top:cards:begin -->'), html.indexOf('<!-- top:cards:end -->'));
+  assert.equal(cardsPart.split('href="./gengo/"').length - 1, 1, 'gengo の href は入口に 1 つだけ');
+  // 話題の札に出した頁は、どの棚の行（id="yt-cards" の JSON も）にも無い。棚は 2 行以上残る
+  const topicPaths = new Set(data.pages.filter((p) => p.topic).map((p) => p.path));
+  for (const c of cardsJa(data).filter((x) => !x.topics)) {
+    assert.ok(!c.rows.some((r) => topicPaths.has(r.p)), c.id);
+    assert.ok((cardOf(html, c.id).split('<details')[0].match(/<li[ >]/g) || []).length >= 2, c.id + ' の棚の行が 2 つ以上');
+  }
+  // section・/all/・検索の節は変えない（gengo は家族・介護のまま）
+  assert.equal(searchRows(data).find((r) => r.p === '/gengo/').g, '家族・介護');
+  assert.ok(allRows(data).find((s) => s.id === 'kazoku').items.some((x) => x.page.path === '/gengo/'));
+  // 看板の topics に無い id はほかの節でも止まる。看板の節の頁は話題か脚が要る
+  const bad = structuredClone(data); bad.pages.find((p) => p.path === '/gengo/').topic = 'nai';
+  assert.throws(() => sectionsJa(bad), /topic「nai」が看板の節の topics に無い/);
+  const noNote = structuredClone(data); delete noNote.pages.find((p) => p.path === '/gengo/').note;
+  assert.throws(() => sectionsJa(noNote), /note が無い/);
+  const noTopic = structuredClone(data); delete noTopic.pages.find((p) => p.section === 'okane' && p.topic).topic;
+  assert.throws(() => sectionsJa(noTopic), /topic が無い/);
   // 看板の脚: 入口のページと、どの年の制度か
   assert.ok(kanban.includes('<p class="yt-cf"><a href="./seido-keisan/">制度の計算機</a><span class="yt-tag"><span>令和 8 年分</span>・<span>令和 9 年度</span></span></p>'));
   // 棚の脚は行き先のページの名前
@@ -263,12 +296,14 @@ test('トップの構造: 看板の札 → ほかの道具の棚 → 日付の�
   for (const s of sectionsJa(data).filter((x) => x.layer)) {
     const card = cardOf(html, s.id);
     assert.doesNotMatch(card, /yt-chips/, s.id);
-    for (const r of s.rows) assert.ok(card.includes('href="./' + r.path.slice(1) + '"') || card.includes('href="./' + r.path.slice(1) + '#'), s.id + ' ' + r.path + ' が札・棚か「ほかに」に無い');
+    // ほかの節の頁で話題の札に出したもの（topic を持つ頁）は、棚から外れて札にだけ出る（D1619）
+    const own = s.kanban ? s.rows : s.rows.filter((r) => !r.topic);
+    for (const r of own) assert.ok(card.includes('href="./' + r.path.slice(1) + '"') || card.includes('href="./' + r.path.slice(1) + '#'), s.id + ' ' + r.path + ' が札・棚か「ほかに」に無い');
     for (const r of s.rows.filter((x) => x.note != null)) assert.ok([...r.note].length <= 15, r.note);
     if (s.kanban) continue;
     const rest = card.includes('<details') ? Number(card.match(/<span class="yt-pc">ほかに (\d+) 件<\/span>/)[1]) : 0;
     const shown = (card.split('<details')[0].match(/<li><a /g) || []).length - (s.annex || []).length;
-    assert.equal(shown + rest, s.rows.length, s.id + ': 棚の行 ＋ ほかに ＝ その節の行');
+    assert.equal(shown + rest, own.length, s.id + ': 棚の行 ＋ ほかに ＝ その節の行（話題の札に出した頁を除く）');
   }
   assert.match(html, /<p class="yt-quick"><a href="\.\/line\/">LINE で聞く<\/a>/);
   assert.match(html, /<details class="yt-home">/);

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTop, loadPages, loadSeason, sectionsJa, cardsJa } from '../tools/build-top.mjs';
+import { loadTop, loadPages, loadSeason, sectionsJa, cardsJa, topicRows } from '../tools/build-top.mjs';
 import { terms, computeAll, ranksOf, ranksFrom, aggregate, demandPoints, rankPoints, rewrite, MIN_IMPRESSIONS, MIN_PV, WEEKS, OUTAGES, overlapsOutage } from '../tools/top/priority.mjs';
 import { parseLedger } from '../tools/top/ledger.mjs';
 
@@ -74,15 +74,16 @@ test('情シス・PC の札は PAC ファイル テスターと ADSearch に pin
 
 test('札ごとの行が priority の上位 vis 件（pin が先、同点は入口＞子ページ、次に公開日の古い方）。いまの時期の行は札の頭に上がる。HTML の札も同じ', () => {
   const html = read('index.html');
-  const secs = new Map(sectionsJa(data).map((s) => [s.id, s]));
+  const all = sectionsJa(data);
+  const secs = new Map(all.map((s) => [s.id, s]));
   for (const c of cardsJa(data)) {
     const s = secs.get(c.id);
-    if (c.topics) {   // 看板の節: 話題の札に、その話題の行が全部（並びの順）。いまの時期の行なしで比べる
-      for (const t of c.topics) assert.deepEqual([...YT.topicBodyHtml(t, [], './').matchAll(/<li><a href="\.\/([^"]+)"><span class="yt-cn">/g)].map((m) => '/' + m[1]), s.rows.filter((r) => r.topic === t.id).map((r) => r.path), t.id);
-      assert.equal(crows(cardOf(html, c.id)).length, s.rows.filter((r) => r.topic).length, '看板の HTML の行数');
+    if (c.topics) {   // 看板の節: 話題の札に、その話題の行が全部（看板の節の行を並びの順に、その後にほかの節の行。D1610）。いまの時期の行なしで比べる
+      for (const t of c.topics) assert.deepEqual([...YT.topicBodyHtml(t, [], './').matchAll(/<li><a href="\.\/([^"]+)"><span class="yt-cn">/g)].map((m) => '/' + m[1]), topicRows(all, t.id).map((r) => r.path), t.id);
+      assert.equal(crows(cardOf(html, c.id)).length, all.flatMap((x) => x.rows).filter((r) => r.topic).length, '看板の HTML の行数');
       continue;
     }
-    const cands = s.rows.filter((r) => r.note != null);
+    const cands = s.rows.filter((r) => r.note != null && !r.topic);   // 話題の札に出した頁は棚に出ない（D1619）
     // 季節の行なし: 上位 vis 件
     const bare = [...YT.cardBodyHtml(c, [], './').matchAll(/<li(?: class="yt-mh")?><a href="\.\/([^"]+)"><span class="yt-cn">/g)].map((m) => '/' + m[1]);
     assert.deepEqual(bare, cands.slice(0, c.vis).map((r) => r.path), c.id);
@@ -96,11 +97,13 @@ test('札ごとの行が priority の上位 vis 件（pin が先、同点は入�
 
 test('同じ札に同じページが 2 回出ない（行・「ほかに」。スマホ用の重ね（yt-mo）は数えない）。札の行 ＋ 「ほかに」で、その節の全行', () => {
   const html = read('index.html');
-  for (const s of sectionsJa(data).filter((x) => x.layer)) {
+  const all = sectionsJa(data);
+  for (const s of all.filter((x) => x.layer)) {
     const card = cardOf(html, s.id);
     const links = [...card.matchAll(/<li(?! class="yt-mo")[^>]*><a href="([^"]+)"/g)].map((m) => m[1]).filter((h) => h.startsWith('./'));
     assert.equal(new Set(links).size, links.length, `${s.id} の HTML に重複`);
-    const rowsIn = s.rows.filter((r) => !s.kanban || r.topic);   // 看板の節の脚のページ（topic なし）は脚のリンクにだけ出る
+    // 看板の節の脚のページ（topic なし）は脚のリンクにだけ出る。ほかの節で topic を持つページは、看板の話題の札にだけ出て、自分の節の棚には出ない（D1610・D1619）
+    const rowsIn = s.kanban ? all.flatMap((x) => x.rows).filter((r) => r.topic) : s.rows.filter((r) => !r.topic);
     for (const r of s.rows.filter((x) => s.kanban && !x.topic)) assert.ok(card.includes(`<p class="yt-cf"><a href="./${r.path.slice(1)}">`), r.path);
     assert.equal(links.length, rowsIn.length, `${s.id}: 全行が 1 回ずつ`);
     for (const r of rowsIn) assert.ok(links.includes('./' + r.path.slice(1)) || links.some((l) => l.startsWith('./' + r.path.slice(1) + '#') || l === './' + r.path.slice(1)), `${s.id} ${r.path}`);
@@ -204,7 +207,7 @@ test('同点の順: 入口ページ ＞ 子ページ、次に公開日の古い�
 test('棚の行は 3（情シス・PC は別館 2 行 ＋ 1 行）。看板の節は話題 5 つ。チップは無い（第 2 版 D323 の CHIP_ROWS は、札に替わって消えた）', () => {
   const html = read('index.html');
   assert.deepEqual(cardsJa(data).filter((c) => !c.topics).map((c) => [c.id, c.vis, c.mob]), [['gakko', 3, 3], ['it', 1, 3], ['kazoku', 3, 3], ['atsumari', 3, 3], ['hoshi', 3, 3], ['oto', 3, 3]]);
-  assert.deepEqual(cardsJa(data).filter((c) => c.topics).map((c) => [c.id, c.topics.map((t) => [t.id, t.rows.length])]), [['okane', [['nenmatsu', 6], ['juminzei', 3], ['kyufu', 6], ['kakei', 6], ['yotei', 3]]]]);
+  assert.deepEqual(cardsJa(data).filter((c) => c.topics).map((c) => [c.id, c.topics.map((t) => [t.id, t.rows.length])]), [['okane', [['nenmatsu', 6], ['juminzei', 3], ['kyufu', 6], ['kakei', 6], ['yotei', 4]]]]);   // 期限と予定は、家族・介護の節の gengo を足して 4（D1610）
   assert.doesNotMatch(html, /yt-chips/);
 });
 
