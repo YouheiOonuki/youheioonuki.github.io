@@ -53,7 +53,7 @@ test('何も止まっていない: stopped は空で nothing が真。区間の�
   // sa・sb・sc は 5 分前でなく 12 時から見て 9 時間前に読めた → 確かめられていない
   assert.deepEqual(now.unconfirmed.map(p => p.id), ['sa', 'sb', 'sc', 'ko']);
   assert.ok(!('link' in now) && !('link' in ahead));   // リンクだけの型は無くした（Q-1256）
-  assert.deepEqual(now.none, { count: 1, partners: [{ id: 'kn', name: '相手 N', column: 'kurashi', field: '銀行', url: 'https://example.invalid/kn', checked: '2026-11-19', url_lang: 'ja' }] });
+  assert.deepEqual(now.none, { count: 1, partners: [{ id: 'kn', name: '相手 N', column: 'kurashi', field: '銀行', mode: 'ledger', url: 'https://example.invalid/kn', checked: '2026-11-19', url_lang: 'ja' }] });
   assert.equal(ahead.items[0].start, '2026-11-24T23:30+09:00');
 });
 
@@ -265,7 +265,7 @@ test('英語の欄（Q-944・D725）: 台帳に在る時だけ行の末に通す
   assert.equal(ka.url_en, 'https://example.invalid/ka/en');
   assert.ok(ahead.items.filter(x => x.id === 'ka' && x.service === 'ネットバンキング').every(x => x.service_en === 'Online banking'));
   assert.deepEqual(now.none.partners.find(p => p.id === 'kn'),
-    { id: 'kn', name: '相手 N', column: 'kurashi', field: '銀行', url: 'https://example.invalid/kn', checked: '2026-11-19', field_en: 'bank', url_lang: 'ja' });
+    { id: 'kn', name: '相手 N', column: 'kurashi', field: '銀行', mode: 'ledger', url: 'https://example.invalid/kn', checked: '2026-11-19', field_en: 'bank', url_lang: 'ja' });
   assert.ok(ahead.partners.some(p => p.id === 'ka' && p.name_en === 'K Bank' && !('service_en' in p)));
   // しごとの行と、英語の欄を持たないくらしの行（url_lang だけ）
   const sa = now.stopped.find(x => x.id === 'sa');
@@ -314,6 +314,28 @@ test('field: 行と相手の 1 行の全部に、台帳の分野がそのまま�
     assert.equal(x.field, fieldOf[x.id], x.id);
     assert.deepEqual(Object.keys(x).slice(0, 4), ['id', 'name', 'column', 'field'], x.id);
   }
+});
+
+// 相手の 1 行の mode（yorozu-plans D1647・QUEUE Q-1994）: 台帳の値をそのまま field の次に。column と重ならない相手でも台帳の値。予定と障害の行には足さない
+test('mode: auto の相手と ledger の相手で、相手の 1 行の mode が台帳の値（field の次）。itemOut の行には無い', () => {
+  const KL = { ...auto('sl', '相手 L'), mode: 'ledger', checked: '2026-11-19' };   // しごとの台帳の相手（column と mode が今の並びと違う組）
+  const KM = { ...KN, id: 'km', name: '相手 M', mode: 'auto', checked: READ };     // くらしの機械で読む相手
+  const ps = [...PARTNERS, KL, KM];
+  const { now, ahead } = build(SPANS_BUSY, { partners: ps });
+  const modeOf = Object.fromEntries(ps.map((p) => [p.id, p.mode]));
+  const rows = [...ahead.partners, ...now.none.partners, ...now.unconfirmed, ...ahead.unconfirmed];
+  assert.ok(rows.some((x) => x.mode === 'auto') && rows.some((x) => x.mode === 'ledger'));
+  assert.ok(rows.some((x) => x.id === 'sl') && rows.some((x) => x.id === 'km'));
+  for (const x of rows) {
+    assert.equal(x.mode, modeOf[x.id], x.id);
+    assert.deepEqual(Object.keys(x).slice(0, 5), ['id', 'name', 'column', 'field', 'mode'], x.id);
+  }
+  assert.equal(rows.find((x) => x.id === 'sl').mode, 'ledger');
+  assert.equal(rows.find((x) => x.id === 'km').mode, 'auto');
+  const items = [...now.stopped, ...now.otherRegions, ...ahead.items];
+  assert.ok(items.length > 0 && items.every((x) => !('mode' in x)));
+  assert.equal(now.version, 1);
+  assert.equal(ahead.version, 1);
 });
 
 // 地域（yorozu-plans QUEUE Q-1289・Q-1257 の (4)(5)、D1095・D1106・D1142）: 相手の行の japan に無い地域の区間は stopped に出さず otherRegions へ。

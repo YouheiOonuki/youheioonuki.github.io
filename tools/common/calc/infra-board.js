@@ -155,8 +155,9 @@
     return enFields(o, p, a.service);
   }
   // 相手の 1 行。checked は渡された値をそのまま（'auto' は最後に読めた時刻、'ledger' は最後に確かめた日。欄が無ければ null。D660）
+  // mode は台帳の値（'auto'・'ledger'）をそのまま field の次に。板が「状態を機械で読んでいる相手か」を読む欄で、column で代えない（yorozu-plans D1647・Q-1994）。itemOut には足さない
   var partnerOut = function (p) {
-    return enFields({ id: p.id, name: p.name, column: p.column, field: p.field, url: pageOf(p), checked: p.checked === undefined ? null : p.checked }, p);
+    return enFields({ id: p.id, name: p.name, column: p.column, field: p.field, mode: p.mode, url: pageOf(p), checked: p.checked === undefined ? null : p.checked }, p);
   };
 
   // 入力を読み、確かめた相手と区間に分ける
