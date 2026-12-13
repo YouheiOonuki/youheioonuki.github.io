@@ -73,7 +73,7 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/loan-sim/', '/loan-sim/kinri/',
   '/nittei-kouho/',
   '/denki-dai/',
-  '/seido-keisan/nenmatsu/', '/seido-keisan/nenmatsu/hoken/', '/seido-keisan/gensen/', '/seido-keisan/juminzei/', '/seido-keisan/ikukyu/', '/seido-keisan/shobyo/', '/seido-keisan/iryohi/', '/seido-keisan/iryohi/meisai/', '/seido-keisan/koko-mushoka/', '/seido-keisan/lifeplan/', '/seido-keisan/dattai-ichiji/', '/seido-keisan/en/', '/seido-keisan/invoice/', '/seido-keisan/shienkin/', '/seido-keisan/yobosesshu/', '/seido-keisan/hikkoshi/',
+  '/seido-keisan/nenmatsu/', '/seido-keisan/nenmatsu/hoken/', '/seido-keisan/gensen/', '/seido-keisan/juminzei/', '/seido-keisan/ikukyu/', '/seido-keisan/shobyo/', '/seido-keisan/iryohi/', '/seido-keisan/iryohi/meisai/', '/seido-keisan/koko-mushoka/', '/seido-keisan/lifeplan/', '/seido-keisan/dattai-ichiji/', '/seido-keisan/en/', '/seido-keisan/invoice/', '/seido-keisan/shienkin/', '/seido-keisan/yobosesshu/', '/seido-keisan/hikkoshi/', '/seido-keisan/taishoku/',
   '/tabi-shiori/',
   '/gakushu-print/en/', '/gakushu-print/booklet/', '/gakushu-print/angou/',
   '/bingo/cards.html', '/bingo/en/cards.html',
