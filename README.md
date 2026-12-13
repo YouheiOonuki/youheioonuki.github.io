@@ -41,6 +41,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | https://yorozu-craft.com/henkan/ | [henkan](https://github.com/YouheiOonuki/henkan)（1 ファイル版 henkan.html あり） |
 | https://yorozu-craft.com/ai-log/ | [ai-log](https://github.com/YouheiOonuki/ai-log)（日英） |
 | https://yorozu-craft.com/ADSearch/ | [ADSearch](https://github.com/YouheiOonuki/ADSearch)（PowerShell ライブラリ。紹介ページは `docs/` から公開） |
+| https://yorozu-craft.com/infra-calc/ | [infra-calc](https://github.com/YouheiOonuki/infra-calc)（インフラの計算機） |
 
 ## ファイル
 
