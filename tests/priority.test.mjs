@@ -207,7 +207,7 @@ test('同点の順: 入口ページ ＞ 子ページ、次に公開日の古い�
 test('棚の行は 3（情シス・PC は別館 2 行 ＋ 1 行）。看板の節は話題 5 つ。チップは無い（第 2 版 D323 の CHIP_ROWS は、札に替わって消えた）', () => {
   const html = read('index.html');
   assert.deepEqual(cardsJa(data).filter((c) => !c.topics).map((c) => [c.id, c.vis, c.mob]), [['gakko', 3, 3], ['it', 1, 3], ['kazoku', 3, 3], ['atsumari', 3, 3], ['hoshi', 3, 3], ['oto', 3, 3]]);
-  assert.deepEqual(cardsJa(data).filter((c) => c.topics).map((c) => [c.id, c.topics.map((t) => [t.id, t.rows.length])]), [['okane', [['nenmatsu', 6], ['juminzei', 3], ['kyufu', 6], ['kakei', 6], ['yotei', 4]]]]);   // 期限と予定は、家族・介護の節の gengo を足して 4（D1610）
+  assert.deepEqual(cardsJa(data).filter((c) => c.topics).map((c) => [c.id, c.topics.map((t) => [t.id, t.rows.length])]), [['okane', [['nenmatsu', 7], ['juminzei', 3], ['kyufu', 6], ['kakei', 6], ['yotei', 4]]]]);   // 期限と予定は、家族・介護の節の gengo を足して 4（D1610）
   assert.doesNotMatch(html, /yt-chips/);
 });
 
