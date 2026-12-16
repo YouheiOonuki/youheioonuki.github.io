@@ -101,7 +101,7 @@ test('t が先の日時: その時点に止まっている物、「ほか N 件�
   assert.equal(nine.none.count, 5);
   assert.deepEqual(B.at(ahead, '2026-11-24T23:45', { column: 'shigoto' }).none.partners.map(p => p.id), ['sa', 'sb', 'sc']);
   const far = B.at(ahead, '2027-02-01T00:00');
-  assert.deepEqual(far, { inRange: false, stopped: [], none: null });
+  assert.deepEqual(far, { inRange: false, stopped: [], others: [], none: null });
   assert.equal(B.at(ahead, '2026-11-24T02:59').inRange, false);       // ahead の始まりより前
 });
 
@@ -385,4 +385,77 @@ test('単位: units・sites を持つ区間だけ欄が付き、並びのまま�
   assert.deepEqual(Object.keys(pick('2026-11-23T17:00:00.000Z')).slice(4, 8), ['service', 'title', 'units', 'sites']);
   // 単位を持たない区間の行は、前と 1 字も違わない
   assert.ok(!('units' in build(SPANS_BUSY).now.stopped[0]));
+});
+
+// 地域の並び regions（yorozu-plans QUEUE Q-2070、D1527・D1534・D1710・D1732）: 相手の行が japan を持つ時だけ、regions のどれか 1 つが日本に当たる区間を既定の見え方に。
+// 日本に当たる: code が japan に在る（Google Cloud）・code が 'global'・name が ', Japan - (' を含む（Cloudflare。japan は空の並び）。regions の無い区間はいつも既定の見え方
+const GC = { ...auto('gc', '相手 G'), field: 'クラウド・開発の基盤', japan: ['asia-northeast1', 'asia-northeast2'] };
+const CF = { ...auto('cf', '相手 F'), field: 'クラウド・開発の基盤', japan: [] };
+const ZM = auto('zm', '相手 Z');   // japan を持たない相手
+const R = {
+  tokyo: { code: 'asia-northeast1', name: 'Tokyo (asia-northeast1)' },
+  london: { code: 'europe-west2', name: 'London (europe-west2)' },
+  global: { code: 'global', name: 'Global' },
+  iowa: { code: 'us-central1', name: 'Iowa (us-central1)' },
+  osaka: { code: 'asia-northeast2', name: 'Osaka (asia-northeast2)' },
+  nrt: { code: 'NRT', name: 'Tokyo, Japan - (NRT)' },
+  hkg: { code: 'HKG', name: 'Hong Kong - (HKG)' },
+  fra: { code: 'FRA', name: 'Frankfurt, Germany - (FRA)' },
+};
+// 5 つの場合: 日本に当たる・当たらない・global・複数のうち 1 つが日本・regions 無し
+const CASES = [
+  ['jp', 'gc', [R.tokyo], true], ['far', 'gc', [R.london], false], ['glob', 'gc', [R.global], true],
+  ['multi', 'gc', [R.iowa, R.london, R.osaka], true], ['bare', 'gc', undefined, true],
+  ['cjp', 'cf', [R.nrt], true], ['cfar', 'cf', [R.hkg], false], ['cmulti', 'cf', [R.fra, R.nrt], true], ['cbare', 'cf', undefined, true],
+];
+const regionSpans = (kind, start, end) => CASES.map(([id, service, regions], i) =>
+  inc({ service, id, impact: 'minor', kind, start: new Date(Date.parse(start) + i * 60000).toISOString(), end, ...(regions ? { regions } : {}) }));
+const homeIds = CASES.filter((c) => c[3]).map((c) => c[0]);
+const farIds = CASES.filter((c) => !c[3]).map((c) => c[0]);
+const idsOf = (rows) => rows.map((x) => CASES[(Date.parse(x.start.replace("+09:00", ":00+09:00")) - Date.parse("2026-11-23T17:00:00.000Z")) / 60000][0]);
+
+test('地域の並び（いま・障害）: japan を持つ相手は、日本・global・複数のうち 1 つが日本・regions 無しが stopped、ほかは otherRegions', () => {
+  const { now } = build(regionSpans('incident', '2026-11-23T17:00:00.000Z', null), { partners: [GC, CF] });
+  assert.deepEqual(idsOf(now.stopped).sort(), [...homeIds].sort());
+  assert.deepEqual(idsOf(now.otherRegions).sort(), [...farIds].sort());
+  // regions は行に通す（単位の次。在る時だけ）。並びは公式のまま
+  const multi = now.stopped.find((x) => x.start === '2026-11-24T02:03+09:00');
+  assert.deepEqual(multi.regions, [R.iowa, R.london, R.osaka]);
+  assert.ok(!('regions' in now.stopped.find((x) => x.start === '2026-11-24T02:04+09:00')));
+  assert.deepEqual(Object.keys(multi).slice(4, 8), ['service', 'title', 'regions', 'kind']);
+});
+
+test('地域の並び（予定・ahead）: 同じ決まりで、既定の見え方の予定は items、ほかの地域の予定は otherRegions。at の others', () => {
+  const { now, ahead } = build(regionSpans('planned', '2026-11-25T17:00:00.000Z', '2026-11-25T20:00:00.000Z'), { partners: [GC, CF] });
+  const startOf = (x) => (Date.parse(x.start.replace('+09:00', ':00+09:00')) - Date.parse('2026-11-25T17:00:00.000Z')) / 60000;
+  assert.deepEqual(ahead.items.map((x) => CASES[startOf(x)][0]).sort(), [...homeIds].sort());
+  assert.deepEqual(ahead.otherRegions.map((x) => CASES[startOf(x)][0]).sort(), [...farIds].sort());
+  assert.deepEqual(Object.keys(ahead).slice(0, 7), ['version', 'from', 'until', 'ingestedAt', 'items', 'otherRegions', 'partners']);
+  assert.deepEqual(now.otherRegions, []);
+  // 日時で見る: ほかの地域の予定は others、stopped は既定の見え方だけ。「発表なし」は stopped の側だけで決める
+  const r = B.at(ahead, '2026-11-26T03:30');
+  assert.deepEqual(r.stopped.length, homeIds.length);
+  assert.deepEqual(r.others.length, farIds.length);
+  // ほかの地域の予定しかない相手は、既定の見え方では「発表なし」（いまの障害と同じ）
+  const far = build([inc({ service: 'cf', id: 'only', kind: 'planned', start: '2026-11-25T17:00:00.000Z', end: '2026-11-25T20:00:00.000Z', regions: [R.hkg] })], { partners: [CF] });
+  assert.deepEqual([far.ahead.items, far.ahead.otherRegions.length, far.now.none.partners.map((p) => p.id)], [[], 1, ['cf']]);
+});
+
+test('地域の並び: japan を持たない相手は regions が在っても今のまま出す。regions の形の崩れは落とし、名前が無ければ符号', () => {
+  const { now, ahead } = build([
+    inc({ service: 'zm', id: 'z1', regions: [R.hkg] }),
+    inc({ service: 'zm', id: 'z2', kind: 'planned', start: '2026-11-25T17:00:00.000Z', end: '2026-11-25T20:00:00.000Z', regions: [R.fra] }),
+  ], { partners: [ZM] });
+  assert.deepEqual([now.stopped.length, now.otherRegions.length, ahead.items.length, ahead.otherRegions.length], [1, 0, 1, 0]);
+  assert.deepEqual(now.stopped[0].regions, [R.hkg]);
+  const odd = build([inc({ service: 'gc', id: 'o1', regions: [null, { code: '' }, { code: 7 }, { code: 'asia-northeast1' }, 'x'] })], { partners: [GC] }).now;
+  assert.deepEqual(odd.stopped[0].regions, [{ code: 'asia-northeast1', name: 'asia-northeast1' }]);
+  // 形の崩れだけの並びは「regions 無し」と同じ（いつも出す）、空の並びも同じ
+  const junk = build([inc({ service: 'gc', id: 'o2', regions: [null, { name: 'x' }] }), inc({ service: 'gc', id: 'o3', start: '2026-11-23T17:01:00.000Z', regions: [] })], { partners: [GC] }).now;
+  assert.deepEqual([junk.stopped.length, junk.otherRegions.length], [2, 0]);
+  assert.ok(junk.stopped.every((x) => !('regions' in x)));
+  // regionCode 1 つの読み方（Q-1289）は、regions の無い区間でそのまま
+  const aw = { ...auto('aw', '相手 W'), japan: ['jp-east-1'] };
+  const q = build([inc({ service: 'aw', id: 'a', serviceCode: 's', regionCode: 'xx-west-1' })], { partners: [aw] }).now;
+  assert.deepEqual([q.stopped.length, q.otherRegions.length], [0, 1]);
 });
