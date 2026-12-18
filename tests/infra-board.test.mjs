@@ -338,6 +338,28 @@ test('mode: auto の相手と ledger の相手で、相手の 1 行の mode が�
   assert.equal(ahead.version, 1);
 });
 
+// 台帳の欄 no_ok（yorozu-plans D1780・QUEUE Q-2124）: true の相手の 1 行だけ mode の次に no_ok: true。欄の無い相手・true でない値の相手の 1 行は前と同じ。予定と障害の行には足さない
+test('no_ok: true の相手の 1 行だけ mode の次に no_ok: true。ほかの相手と区間の行はバイトまで前と同じ', () => {
+  const SN = { ...auto('sn', '相手 S'), no_ok: true };
+  const SF = { ...auto('sf', '相手 F'), no_ok: 'true' };   // true でない値は通さない
+  const busy = [...SPANS_BUSY, inc({ service: 'sn', id: 'n1', impact: 'unknown', title: 'Degraded' })];
+  for (const spans of [SPANS_BUSY, busy]) {
+    const a = build(spans, { partners: [...PARTNERS, SN, SF] });
+    const b = build(spans, { partners: [...PARTNERS, { ...SN, no_ok: undefined }, { ...SF, no_ok: undefined }] });
+    const rows = (d) => [...d.ahead.partners, ...d.now.none.partners, ...d.now.unconfirmed];
+    const sn = rows(a).filter((x) => x.id === 'sn');
+    assert.ok(sn.length > 0);
+    for (const x of sn) assert.deepEqual(Object.keys(x).slice(0, 7), ['id', 'name', 'column', 'field', 'mode', 'no_ok', 'url'], 'sn');
+    for (const x of sn) assert.equal(x.no_ok, true);
+    assert.ok(rows(a).filter((x) => x.id !== 'sn').every((x) => !('no_ok' in x)));
+    // no_ok の欄を外すと、2 つの JSON はバイトまで同じ（欄の無い相手の出力は変わらない）
+    const drop = (d) => JSON.parse(JSON.stringify(d), (k, v) => (k === 'no_ok' ? undefined : v));
+    assert.equal(B.toJson(drop(a.now)), B.toJson(b.now));
+    assert.equal(B.toJson(drop(a.ahead)), B.toJson(b.ahead));
+    assert.ok([...a.now.stopped, ...a.ahead.items].every((x) => !('no_ok' in x)));
+  }
+});
+
 // 地域（yorozu-plans QUEUE Q-1289・Q-1257 の (4)(5)、D1095・D1106・D1142）: 相手の行の japan に無い地域の区間は stopped に出さず otherRegions へ。
 // 地域の無い区間はいつも stopped。発表なし・nothing は stopped の側だけで決める。version は 1 のまま
 test('地域: japan に無い地域は otherRegions、japan の地域と地域の無い件は stopped。符号は題の次、version 1', () => {
