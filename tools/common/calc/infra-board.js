@@ -14,14 +14,21 @@
 //     url は teishi.js が決めた行き先（台帳の deeplink。D752・Q-989）で、そのまま出す。http(s) でなければ相手の page
 //     'ledger' の相手の行には、行き先の種類 go を付ける（企画書 113 の 14.7・14.8。Q-1000）: 'notice'（行き先が page と違う = 告知の個別のページ）、
 //     'page'（行き先が page で、台帳の page_top が true = お知らせの一覧でない。D830）、'list'（ほか = お知らせの一覧）。'ledger' でない相手の行には付けない
-//   障害と予定メンテナンス（D618 の形）… { service: 相手, id: 障害の id, start, end|null, impact, title, url, kind?, serviceCode?, regionCode?, units?, sites? }
+//   障害と予定メンテナンス（D618 の形）… { service: 相手, id: 障害の id, start, end|null, impact, title, url, kind?, serviceCode?, regionCode?, units?, sites?, regions? }
 //     kind は 'incident' か 'planned'。欄が無い物は 'incident' と読む
 //     serviceCode・regionCode は、公式が 1 件の鍵に書いたサービスと地域の符号（AWS の guid。yorozu-plans QUEUE Q-1289、D1142）。無い・字でない時は null
 //     units・sites は、statuspage の障害の止まった単位（yorozu-plans QUEUE Q-1435、D1225・D1231）。units は単位の名前の並び（公式の並びのまま）、
 //     sites は名前の代わりに数えた拠点の数。字でない名前・空の名前は落とす。sites は 1 以上の整数のほかは 0
+//     regions は、Google Cloud と Statuspage 型の区間の地域の並び [{ code, name }]（yorozu-cron の取り込み。yorozu-plans QUEUE Q-2069・Q-2070、D1527・D1534・D1710・D1732）。
+//     code が字でない・空の物は落とす。name が字でない・空なら code を name に。並びのまま、行の regions に通す（在る時だけ）
 // 地域（yorozu-plans QUEUE Q-1289・Q-1257 の (4)(5)、D1095・D1106）: regionCode を持つ区間のうち、相手の行の japan（日本に当たる地域の符号の並び）に無い物は
 //   「ほかの地域」。now.json の stopped には出さず、otherRegions に同じ形で出す。regionCode の無い区間はいつも stopped の側。
 //   「発表なし」（none）と nothing は stopped の側だけで決める（既定の見え方の数）。version は変えない（本館の top-stop.js が version 1 と stopped を読む）
+//   地域の並び regions（Q-2070）: 相手の行が japan を持ち、区間が regions を 1 つ以上持つ時だけ、regions で決める（japan を持たない相手は regions が在っても今のまま。D1732）。
+//     regions のどれか 1 つが日本に当たれば既定の見え方。日本に当たる地域は: code が 'global'（世界じゅう。地域の無い件と同じ。D1527）、
+//     code が相手の japan に在る（Google Cloud の asia-northeast1・asia-northeast2）、name が JAPAN_SITE を含む（Cloudflare の拠点。符号の表を持たない。D1534）。
+//     regions の無い・空の区間は、上の regionCode 1 つの読み方（Q-1289）のまま。
+//     予定（ahead）も同じ決まりで分ける: 既定の見え方の予定は items、ほかの地域の予定は otherRegions（items と同じ形）
 //   形は kind で分ける（'extra' なら止まる予定、ほかは障害と予定メンテナンス）
 //
 // 置かない区間（unplaced の数に入れる）: 一覧に無い相手・時刻が読めない・終わりが始まり以前・kind が知らない値
@@ -51,6 +58,8 @@
   var EVERY_TIMES = 3;          // 'auto' の線は読む間隔のこの回数ぶん（D619）
   var IMPACT_RANK = { critical: 4, major: 3, minor: 2, unknown: 1, none: 0 };
   var TEISHI_KINDS = ['extra'];
+  var GLOBAL = 'global';             // 世界じゅうに掛かる地域の符号（Google Cloud。D1527）
+  var JAPAN_SITE = ', Japan - (';    // 日本の拠点の名前の形（Cloudflare の 'Tokyo, Japan - (NRT)'。D1534）。決まりはここの 1 か所
 
   var cmp = function (a, b) { return a < b ? -1 : a > b ? 1 : 0; };
 
@@ -85,6 +94,21 @@
     return { ok: ok, un: un };
   }
 
+  // 区間の地域の並び: { code: 字, name: 字 } だけを並びのまま。name が無ければ code
+  function regionsOf(v) {
+    if (!Array.isArray(v)) return [];
+    return v.filter(function (r) { return r !== null && typeof r === 'object' && typeof r.code === 'string' && r.code; })
+      .map(function (r) { return { code: r.code, name: typeof r.name === 'string' && r.name ? r.name : r.code }; });
+  }
+  // 既定の見え方か（上の「地域」）: row は相手の行、region は regionCode、regions は regionsOf の並び
+  function homeOf(row, region, regions) {
+    var japan = Array.isArray(row.japan) ? row.japan : null;
+    if (japan !== null && regions.length) {
+      return regions.some(function (r) { return r.code === GLOBAL || japan.indexOf(r.code) >= 0 || r.name.indexOf(JAPAN_SITE) >= 0; });
+    }
+    return region === null || (japan !== null && japan.indexOf(region) >= 0);
+  }
+
   // 区間 1 つを、一覧の相手に当てて読む。置けなければ null
   function readSpan(s, byId) {
     if (!s || typeof s !== 'object') return null;
@@ -101,6 +125,7 @@
     var region = code(s.regionCode);
     var units = !teishi && Array.isArray(s.units) ? s.units.filter(function (u) { return typeof u === 'string' && u; }) : [];
     var sites = !teishi && typeof s.sites === 'number' && s.sites % 1 === 0 && s.sites > 0 ? s.sites : 0;
+    var regions = teishi ? [] : regionsOf(s.regions);
     return {
       partner: p.row, ri: p.ri, kind: kind, s: st, e: en,
       service: teishi && typeof s.service === 'string' ? s.service : null,
@@ -113,9 +138,9 @@
       lastRead: p.lastRead,
       sid: teishi ? '' : String(s.id === undefined ? '' : s.id),
       serviceCode: code(s.serviceCode), regionCode: region,
-      units: units, sites: sites,
-      // 既定の見え方か: 地域の無い区間と、相手の japan に当たる地域の区間
-      home: region === null || (Array.isArray(p.row.japan) && p.row.japan.indexOf(region) >= 0)
+      units: units, sites: sites, regions: regions,
+      // 既定の見え方か: 地域の無い区間と、日本に当たる地域の区間（homeOf）
+      home: homeOf(p.row, region, regions)
     };
   }
 
@@ -148,6 +173,8 @@
     if (a.serviceCode !== null || a.regionCode !== null) { o.serviceCode = a.serviceCode; o.regionCode = a.regionCode; }
     // 止まった単位の名前と拠点の数は、単位を持つ区間だけ（符号の次。Q-1435）。どちらも無い行の形は変えない
     if (a.units.length || a.sites) { o.units = a.units; o.sites = a.sites; }
+    // 地域の並びは、並びを持つ区間だけ（単位の次。Q-2070）。無い行の形は変えない
+    if (a.regions.length) o.regions = a.regions;
     o.kind = a.kind; o.impact = a.impact; o.color = a.color; o.limited = a.limited; o.start = T.toJst(a.s); o.end = a.e === null ? null : T.toJst(a.e);
     o.url = a.url; o.checked = p.mode === 'ledger' ? p.checked : null; o.lastRead = a.lastRead;
     var go = goOf(p, a.url);
@@ -199,7 +226,9 @@
     var current = pre.placed.filter(function (a) { return a.s <= n && (a.e === null || n < a.e); });
     current.sort(function (a, b) { return IMPACT_RANK[b.impact] - IMPACT_RANK[a.impact] || order(a, b); });
     // これから: 予定（止まる予定と予定メンテナンス）だけ。障害は終わりが決まらないので「いま」だけに出す（14.2）
-    var ahead = pre.placed.filter(function (a) { return a.kind === 'planned' && (a.e === null || a.e > n) && a.s < until; }).sort(order);
+    // 既定の見え方の予定だけを ahead（items）に。ほかの地域の予定は otherRegions へ（Q-2070）
+    var planned = pre.placed.filter(function (a) { return a.kind === 'planned' && (a.e === null || a.e > n) && a.s < until; }).sort(order);
+    var ahead = planned.filter(function (a) { return a.home; });
     var home = current.filter(function (a) { return a.home; });
     var busy = {};
     home.concat(ahead).forEach(function (a) { busy[a.partner.id] = true; });
@@ -213,6 +242,7 @@
       now: { version: 1, at: T.toJst(n), ingestedAt: ingOut, ingestOld: old, stopped: stopped, otherRegions: others, nothing: !old && !stopped.length,
         none: noneOf(pre.parts.ok, busy), unconfirmed: un, unplaced: pre.unplaced },
       ahead: { version: 1, from: T.toJst(n), until: T.toJst(until), ingestedAt: ingOut, items: ahead.map(itemOut),
+        otherRegions: planned.filter(function (a) { return !a.home; }).map(itemOut),
         partners: pre.parts.ok.map(partnerOut), unconfirmed: un, unplaced: pre.unplaced }
     };
   }
@@ -220,20 +250,21 @@
   // (c) ahead.json と日時 t から、t に止まっている物と「発表なし N 件」。端末の中だけで絞る
   //     返すのは予定（planned）だけ。いま続いている障害を t に持ち込まない。終わりが null の予定は、t が始まり以後なら返す
   //     opts.column: 'shigoto' か 'kurashi' で片方の列だけ。t が ahead の範囲の外なら inRange: false で、何も言わない
+  //     others は、ahead.otherRegions（ほかの地域の予定。Q-2070）のうち t に止まっている物。「発表なし」は stopped の側だけで決める
   function at(ahead, t, opts) {
     var tm = mustMs(t, '日時');
     var col = opts && opts.column;
     var inCol = function (x) { return !col || x.column === col; };
     var partners = (ahead.partners || []).filter(inCol);
     var f = toMs(ahead.from), u = toMs(ahead.until);
-    if (f === null || u === null || tm < f || tm >= u) return { inRange: false, stopped: [], none: null };
-    var stopped = (ahead.items || []).filter(function (x) {
-      return inCol(x) && x.kind === 'planned' && toMs(x.start) <= tm && (x.end === null || tm < toMs(x.end));
-    });
+    if (f === null || u === null || tm < f || tm >= u) return { inRange: false, stopped: [], others: [], none: null };
+    var on = function (x) { return inCol(x) && x.kind === 'planned' && toMs(x.start) <= tm && (x.end === null || tm < toMs(x.end)); };
+    var stopped = (ahead.items || []).filter(on);
+    var others = (ahead.otherRegions || []).filter(on);
     var busy = {};
     stopped.forEach(function (x) { busy[x.id] = true; });
     var list = partners.filter(function (p) { return !busy[p.id]; });
-    return { inRange: true, stopped: stopped, none: { count: list.length, partners: list } };
+    return { inRange: true, stopped: stopped, others: others, none: { count: list.length, partners: list } };
   }
 
   // 配る JSON の文字列（末尾に改行 1 つ）
