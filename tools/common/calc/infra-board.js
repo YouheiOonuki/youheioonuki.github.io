@@ -183,8 +183,13 @@
   }
   // 相手の 1 行。checked は渡された値をそのまま（'auto' は最後に読めた時刻、'ledger' は最後に確かめた日。欄が無ければ null。D660）
   // mode は台帳の値（'auto'・'ledger'）をそのまま field の次に。板が「状態を機械で読んでいる相手か」を読む欄で、column で代えない（yorozu-plans D1647・Q-1994）。itemOut には足さない
+  // no_ok は台帳の欄 no_ok が true の相手だけ、mode の次に true（区間が無い時を「正常」と読まない相手。板は状態の欄を「—」にする。yorozu-plans D1780・Q-2124）。
+  // 欄の無い相手の 1 行は前のまま（欄を足さない）
   var partnerOut = function (p) {
-    return enFields({ id: p.id, name: p.name, column: p.column, field: p.field, mode: p.mode, url: pageOf(p), checked: p.checked === undefined ? null : p.checked }, p);
+    var o = { id: p.id, name: p.name, column: p.column, field: p.field, mode: p.mode };
+    if (p.no_ok === true) o.no_ok = true;
+    o.url = pageOf(p); o.checked = p.checked === undefined ? null : p.checked;
+    return enFields(o, p);
   };
 
   // 入力を読み、確かめた相手と区間に分ける
