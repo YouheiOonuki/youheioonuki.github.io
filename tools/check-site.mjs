@@ -34,7 +34,8 @@ const BEACON_TOKEN = 'b79bf821e1fd4b6683866d493b1de426';
 import { META_ONLY_PAGES, META_ONLY_PREFIXES, isMetaOnly, CHILD_SCREEN_PAGES } from './ad-lists.mjs';   // 広告なしの画面の一覧（正本は ad-lists.mjs）
 import { ldBlocks, nameMismatches, faqDiff } from './jsonld.mjs';                     // JSON-LD と画面の突き合わせ（Q-074）
 import { judge as judgeSendClaim, groupEntries, stripComments } from './send-claim.mjs';   // 「送らない」の字と送る口（yorozu-plans D1017・Q-1212）
-import { REVIEW_HOLD_PAGES } from './ad-lists.mjs';   // 審査の間 広告 script を外すページ（正本は ad-lists.mjs。yorozu-plans の content-classes.csv も読む。Q-1118）
+import { REVIEW_HOLD_PAGES } from './ad-lists.mjs';
+import { hrefs, toolsOnTopOf, attr, RESET_TAG, resetListCheck } from './reset-list.mjs';   // 一括消去の一覧の決まり（Q-2148）   // 審査の間 広告 script を外すページ（正本は ad-lists.mjs。yorozu-plans の content-classes.csv も読む。Q-1118）
 // 日本語版の無い英語だけのページ（hreflang は en と x-default の自己参照だけ。D248）
 const EN_ONLY_PAGES = new Set([
   '/seido-keisan/en/moving-checklist/', '/seido-keisan/en/moving-checklist/guide.html',
@@ -122,7 +123,6 @@ async function pool(items, n, fn) {
 
 const path = u => new URL(u).pathname;
 const count = (s, re) => (s.match(re) || []).length;
-const hrefs = html => [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, '&'));
 // <link rel="alternate" hreflang="…" href="…"> を { 言語: href } にする（属性の順番は問わない）
 const alternates = html => {
   const out = {};
@@ -166,7 +166,7 @@ const top = await get(BASE);
 // サイト本体の中のページ（英語のトップ ./en/・すべての道具 ./all/・LINE 版の案内 ./line/）はツールではない。一覧は top.js の ROOT_DIRS
 const { loadTop, NOT_ON_TOP: NOT_ON_TOP_LIST, NOINDEX_ON_TOP: NOINDEX_ON_TOP_LIST, isToolPage } = await import('./build-top.mjs');
 const ROOT_DIRS = new Set(loadTop().ROOT_DIRS);
-const toolsOnTop = new Set(hrefs(top.body).map(h => h.match(/^\.\/([^/]+)\/$/)).filter(Boolean).map(m => m[1]).filter(t => !ROOT_DIRS.has(t)));
+const toolsOnTop = toolsOnTopOf(top.body, ROOT_DIRS);
 // ツールの sitemap は /<ツール>/sitemap.xml。ドメイン直下の /sitemap.xml（トップ自身）は除く
 const toolsInRobots = new Set(sitemaps.map(s => path(s).split('/').filter(Boolean)).filter(seg => seg.length >= 2).map(seg => seg[0]));
 for (const t of toolsOnTop) if (!toolsInRobots.has(t)) fail('robots.txt', `トップに載っている ${t} の Sitemap が無い`);
@@ -247,7 +247,6 @@ async function pageCode(html, url, skip = null) {
   return code;
 }
 const sendClaims = new Map(); // ページ → judgeSendClaim の結果（「送らない」の字と送る口。群の入口はあとでまとめて見る）
-const attr = (tag, name) => ((tag.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1] || '').split(/[\s,]+/).filter(Boolean);
 const resetButtons = []; // { p, prefixes, legacy }（ツールの画面の「保存した内容をすべて消す」）
 
 // 3. 各ページの中身
@@ -260,7 +259,7 @@ await pool([...pages], 6, async (url) => {
   const html = r.body;
   // ブラウザに保存するページには「保存した内容をすべて消す（初期状態に戻す）」ボタンがある（README「ツールを追加するとき」27。yorozu-plans K123）
   // ボタンは <button data-reset-storage="<接頭辞>"> と reset-storage.js。noindex のページも対象
-  const resetTag = (html.match(/<button\b[^>]*\sdata-reset-storage="[^"]*"[^>]*>/) || [])[0];
+  const resetTag = (html.match(RESET_TAG) || [])[0];
   if (await usesStorage(html, url)) {
     if (!resetTag) fail(p, 'ブラウザに保存する（localStorage を使う）のに、「保存した内容をすべて消す」ボタン（data-reset-storage）が無い');
     else if (!/reset-storage\.js["'?#]/.test(html)) fail(p, '「保存した内容をすべて消す」ボタンはあるが reset-storage.js を読み込んでいない');
@@ -497,27 +496,14 @@ notes.push(`YouTube の着地 /yt/: ${Object.keys(YT_PAGES).length} ページ`);
 // 5b. プライバシーポリシー 3 章の「このサイトのすべてのツールの保存内容を消す」が、各ツールの消すボタンのキーをすべて含むか（K123）
 // 全ツールが同じオリジンなので、接頭辞の一覧で全部消す。ツールを足して接頭辞が増えたら、ここで気づく
 {
-  const lists = [];
+  const pages = [];
   for (const c of ['/privacy-policy.html', '/en/privacy-policy.html']) {
     const r = await get(BASE + c.slice(1));
-    if (r.status !== 200) continue;
-    const tag = (r.body.match(/<button\b[^>]*\sdata-reset-storage="[^"]*"[^>]*>/) || [])[0];
-    if (!tag) { fail(c, '3 章に「このサイトのすべてのツールの保存内容を消す」ボタン（data-reset-storage）が無い'); continue; }
-    if (!/reset-storage\.js["'?#]/.test(r.body)) fail(c, 'reset-storage.js を読み込んでいない');
-    lists.push({ c, prefixes: attr(tag, 'data-reset-storage'), legacy: attr(tag, 'data-reset-legacy') });
+    if (r.status === 200) pages.push({ c, body: r.body });
   }
-  if (lists.length === 2 && (lists[0].prefixes.join(' ') !== lists[1].prefixes.join(' ') || lists[0].legacy.join(' ') !== lists[1].legacy.join(' '))) {
-    fail('/en/privacy-policy.html', '「すべてのツールの保存内容を消す」の接頭辞・旧キーが日本語版と違う');
-  }
-  const all = lists[0];
-  if (all) {
-    const covered = k => all.prefixes.some(x => k.startsWith(x)) || all.legacy.includes(k);
-    for (const b of resetButtons) {
-      for (const k of [...b.prefixes, ...b.legacy]) if (!covered(k)) fail(all.c, `${b.p} の消すボタンのキー ${k} が「すべてのツールの保存内容を消す」の一覧に無い`);
-    }
-    for (const t of toolsOnTop) if (!all.prefixes.includes(`${t}_`)) fail(all.c, `「すべてのツールの保存内容を消す」の一覧にツール ${t} の接頭辞 ${t}_ が無い`);
-    notes.push(`「保存した内容をすべて消す」ボタン: ${resetButtons.length} ページ（プライバシーポリシーの一括消去: 接頭辞 ${all.prefixes.length}・旧キー ${all.legacy.length}）`);
-  }
+  const { failures: resetFails, all } = resetListCheck(pages, resetButtons, toolsOnTop);   // 決まりは tools/reset-list.mjs の 1 か所（Q-2148。試験も同じ関数を呼ぶ）
+  for (const [where, what] of resetFails) fail(where, what);
+  if (all) notes.push(`「保存した内容をすべて消す」ボタン: ${resetButtons.length} ページ（プライバシーポリシーの一括消去: 接頭辞 ${all.prefixes.length}・旧キー ${all.legacy.length}）`);
 }
 
 // Q-019: 広告の条件の判定（/for/kaigo/ に載る道具も不可）。審査中なので結果は全部「不可」として扱い、内訳だけメモに出す
