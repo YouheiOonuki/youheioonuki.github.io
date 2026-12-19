@@ -36,3 +36,4 @@ Sitemap: https://yorozu-craft.com/henkan/sitemap.xml
 Sitemap: https://yorozu-craft.com/ai-log/sitemap.xml
 Sitemap: https://yorozu-craft.com/hade/sitemap.xml
 Sitemap: https://yorozu-craft.com/infra-calc/sitemap.xml
+Sitemap: https://yorozu-craft.com/shikumi/sitemap.xml

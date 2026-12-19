@@ -73,8 +73,9 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/loan-sim/', '/loan-sim/kinri/',
   '/nittei-kouho/',
   '/denki-dai/',
-  '/seido-keisan/nenmatsu/', '/seido-keisan/nenmatsu/hoken/', '/seido-keisan/gensen/', '/seido-keisan/juminzei/', '/seido-keisan/ikukyu/', '/seido-keisan/shobyo/', '/seido-keisan/iryohi/', '/seido-keisan/iryohi/meisai/', '/seido-keisan/koko-mushoka/', '/seido-keisan/lifeplan/', '/seido-keisan/dattai-ichiji/', '/seido-keisan/en/', '/seido-keisan/invoice/', '/seido-keisan/shienkin/', '/seido-keisan/yobosesshu/', '/seido-keisan/hikkoshi/', '/seido-keisan/taishoku/', '/seido-keisan/nenmatsu/jishin/',
+  '/seido-keisan/nenmatsu/', '/seido-keisan/nenmatsu/hoken/', '/seido-keisan/gensen/', '/seido-keisan/juminzei/', '/seido-keisan/ikukyu/', '/seido-keisan/shobyo/', '/seido-keisan/iryohi/', '/seido-keisan/iryohi/meisai/', '/seido-keisan/koko-mushoka/', '/seido-keisan/lifeplan/', '/seido-keisan/dattai-ichiji/', '/seido-keisan/en/', '/seido-keisan/invoice/', '/seido-keisan/shienkin/', '/seido-keisan/yobosesshu/', '/seido-keisan/hikkoshi/', '/seido-keisan/taishoku/', '/seido-keisan/nenmatsu/jishin/', '/seido-keisan/nenmatsu/kojin-nenkin/',
   '/infra-calc/', '/infra-calc/subnet/', '/infra-calc/kisuu/', '/infra-calc/ipv6/', '/infra-calc/ad-flags/', '/infra-calc/critical-path/', // Q-653 で本館に載せた（12-13）。本番の infra-calc は script を持たないので、ここもそれに合わせる
+  '/shikumi/', '/shikumi/dh/', '/shikumi/dns/', '/shikumi/kerberos/', // Q-2040 の枝（本館の入口に載せる）。shikumi の頁は AdSense の script を持たないので、ここもそれに合わせる
   '/tabi-shiori/',
   '/gakushu-print/en/', '/gakushu-print/booklet/', '/gakushu-print/angou/',
   '/bingo/cards.html', '/bingo/en/cards.html',
