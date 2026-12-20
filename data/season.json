@@ -3,7 +3,6 @@
   "checked": "2026-10-03",
   "months": {
     "1": [
-      {"path": "/gengo/yakudoshi/", "reason": "新しい年の厄年・還暦を早見表で。", "source": "MAINTENANCE L20（12 月に題名の年を翌年へ）"},
       {"path": "/quiz-hiroba/hyakunin/", "reason": "お正月のかるたに、読み上げを。", "source": "7.23 初版（季節の行事）"},
       {"path": "/seido-keisan/iryohi/", "reason": "確定申告の前に、去年の医療費を。", "source": "MAINTENANCE L37（9〜12 月に翌年分へ）"}
     ],
@@ -59,16 +58,14 @@
     ],
     "12": [
       {"path": "/seido-keisan/nenmatsu/", "reason": "年末調整の結果を確かめる。", "source": "MAINTENANCE L35"},
-      {"path": "/bingo/", "reason": "忘年会・クリスマス会のビンゴに。", "source": "7.23 初版（GROWTH 5-3 の忘年会は 11 月中旬の告知）"},
-      {"path": "/gengo/yakudoshi/", "reason": "来年の厄年・還暦を。", "source": "MAINTENANCE L20（12 月に翌年へ）"}
+      {"path": "/bingo/", "reason": "忘年会・クリスマス会のビンゴに。", "source": "7.23 初版（GROWTH 5-3 の忘年会は 11 月中旬の告知）"}
     ]
   },
   "windows": [
-    {"year": 2027, "from": "01-20", "to": "02-03", "replaces": {"1": "/quiz-hiroba/hyakunin/", "2": "/seido-keisan/koko-mushoka/"}, "page": "/gengo/", "path": "/gengo/guide.html#q-eho", "reason": "2027 年の恵方は北北西です。", "source": "ROADMAP 7.183 Q-081。方角は農林水産省「節分と恵方巻レシピ」の十干の組み合わせ（丁・壬の年は北北西）、2027 年の干支 丁未は国立天文台「六十干支」、節分 2 月 3 日は国立天文台「令和 9 年暦要項」（確認 2026-11-05）"}
   ],
   "en": {
     "1": [
-      {"path": "/gengo/en/", "reason": "New year: convert dates to the Reiwa era.", "source": "7.23 初版（季節の行事）"}
+      {"path": "/seido-keisan/en/moving-checklist/", "reason": "Moving in spring? Plan the paperwork.", "source": "7.23 初版（年度替わり）"}
     ],
     "2": [
       {"path": "/seido-keisan/en/moving-checklist/", "reason": "Moving in spring? Plan the paperwork.", "source": "7.23 初版（年度替わり）"}
@@ -107,8 +104,7 @@
       {"path": "/furigana/en/", "reason": "Read kanji with furigana before the JLPT.", "source": "JLPT FAQ https://www.jlpt.jp/e/faq/index.html（確認日 2026-10-03）"}
     ],
     "12": [
-      {"path": "/bingo/en/", "reason": "Year-end parties: bingo with printable cards.", "source": "7.23 初版（季節の行事）"},
-      {"path": "/gengo/en/", "reason": "Next year in the Reiwa era.", "source": "7.23 初版（季節の行事）"}
+      {"path": "/bingo/en/", "reason": "Year-end parties: bingo with printable cards.", "source": "7.23 初版（季節の行事）"}
     ]
   }
 }
