@@ -1,23 +1,6 @@
 {
  "about": "道具のページの近い道具（yorozu-ai scripts/near-tools.mjs が困りごと検索の索引から作る。手で直さない。D368）",
  "near": {
-  "/seido-keisan/lifeplan/": [
-   {
-    "url": "/seido-keisan/nenkin-kuriage/",
-    "title": "年金の繰上げ・繰下げの計算",
-    "note": "受け取る年齢で比べる"
-   },
-   {
-    "url": "/lifeplan/",
-    "title": "ライフプラン 簡易シミュレーション",
-    "note": "家計の先行きを試算"
-   },
-   {
-    "url": "/gengo/nenpyo/",
-    "title": "家族の年表",
-    "note": ""
-   }
-  ],
   "/seido-keisan/gensen/": [
    {
     "url": "/seido-keisan/nenmatsu/",
@@ -82,11 +65,6 @@
     "url": "/loan-sim/",
     "title": "住宅ローン 返済シミュレーター",
     "note": "金利の上昇と繰上返済"
-   },
-   {
-    "url": "/seido-keisan/lifeplan/",
-    "title": "人生の数字を1枚に（住宅ローンと年金の時間軸）",
-    "note": "ローンと年金を1本に"
    },
    {
     "url": "/otasuke/kenshin/",
@@ -200,11 +178,6 @@
     "note": ""
    },
    {
-    "url": "/seido-keisan/lifeplan/",
-    "title": "人生の数字を1枚に（住宅ローンと年金の時間軸）",
-    "note": "ローンと年金を1本に"
-   },
-   {
     "url": "/gakko-keisan/atonannichi/",
     "title": "○○まであと何日",
     "note": ""
@@ -235,11 +208,6 @@
    }
   ],
   "/otasuke/kenshin/": [
-   {
-    "url": "/seido-keisan/lifeplan/",
-    "title": "人生の数字を1枚に（住宅ローンと年金の時間軸）",
-    "note": "ローンと年金を1本に"
-   },
    {
     "url": "/lifeplan/",
     "title": "ライフプラン 簡易シミュレーション",
@@ -504,11 +472,6 @@
    }
   ],
   "/seido-keisan/nenkin-kuriage/": [
-   {
-    "url": "/seido-keisan/lifeplan/",
-    "title": "人生の数字を1枚に（住宅ローンと年金の時間軸）",
-    "note": "ローンと年金を1本に"
-   },
    {
     "url": "/seido-keisan/dattai-ichiji/",
     "title": "脱退一時金の計算",
