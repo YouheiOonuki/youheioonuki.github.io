@@ -14,22 +14,22 @@ const TOP = () => toolsOnTopOf(read('index.html'), new Set(loadTop().ROOT_DIRS))
 test('手元の main: トップに載るツールの接頭辞が日英の一覧に全部在り、日英の一覧が同じ', () => {
   const top = TOP();
   assert.ok(top.size > 10, `トップのツールが読めていない（${top.size}）`);
-  assert.ok(top.has('shikumi'), 'トップに shikumi が在る（12-19 に載せた）');
+  assert.ok(top.has('infra-calc'), 'トップに infra-calc が在る');
   const { failures, all } = resetListCheck(PAGES(), [], top);
   assert.deepEqual(failures, []);
   assert.ok(all.prefixes.length >= top.size);
 });
 
-test('一覧から shikumi_ を抜いた見本（日英とも）では、check-site と同じ字で落ちる', () => {
-  const cut = PAGES().map(({ c, body }) => ({ c, body: body.replace(/(data-reset-storage="[^"]*?)\bshikumi_ /, '$1') }));
+test('一覧から infra-calc_ を抜いた見本（日英とも）では、check-site と同じ字で落ちる', () => {
+  const cut = PAGES().map(({ c, body }) => ({ c, body: body.replace(/(data-reset-storage="[^"]*?)\binfra-calc_ /, '$1') }));
   assert.notEqual(cut[0].body, PAGES()[0].body, '見本が作れていない');
   const { failures } = resetListCheck(cut, [], TOP());
-  assert.deepEqual(failures, [['/privacy-policy.html', '「すべてのツールの保存内容を消す」の一覧にツール shikumi の接頭辞 shikumi_ が無い']]);
+  assert.deepEqual(failures, [['/privacy-policy.html', '「すべてのツールの保存内容を消す」の一覧にツール infra-calc の接頭辞 infra-calc_ が無い']]);
 });
 
 test('日本語版だけから抜くと、日英が違うとも言う', () => {
   const p = PAGES();
-  p[0] = { ...p[0], body: p[0].body.replace(/(data-reset-storage="[^"]*?)\bshikumi_ /, '$1') };
+  p[0] = { ...p[0], body: p[0].body.replace(/(data-reset-storage="[^"]*?)\binfra-calc_ /, '$1') };
   const { failures } = resetListCheck(p, [], TOP());
   assert.deepEqual(failures.map(([w]) => w).sort(), ['/en/privacy-policy.html', '/privacy-policy.html']);
 });
