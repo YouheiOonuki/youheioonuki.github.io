@@ -173,7 +173,9 @@ for (const t of toolsOnTop) if (!toolsInRobots.has(t)) fail('robots.txt', `ト�
 const NOT_ON_TOP = new Set(NOT_ON_TOP_LIST);
 const NOINDEX_ON_TOP = new Set(NOINDEX_ON_TOP_LIST);
 for (const t of toolsOnTop) if (NOT_ON_TOP.has(t)) fail('index.html', `${t} は AdSense の結果が出るまでトップに載せない（NOT_ON_TOP）`);
-for (const t of toolsInRobots) if (!toolsOnTop.has(t) && !NOT_ON_TOP.has(t)) fail('index.html', `robots.txt にある ${t} がトップのツール一覧に無い`);
+// 入口の頁を持たないツール（gengo は /gengo/gakunen/ と /gengo/nenpyo/ だけ）は、その下の頁へのリンクで載っていると数える
+const linkedUnder = t => hrefs(top.body).some(h => h.startsWith(`./${t}/`));
+for (const t of toolsInRobots) if (!toolsOnTop.has(t) && !linkedUnder(t) && !NOT_ON_TOP.has(t)) fail('index.html', `robots.txt にある ${t} がトップのツール一覧に無い`);
 
 // 2b. 英語のトップ（/en/）の一覧と、sitemap に英語ページ（/<ツール>/en/）を載せているツールが一致しているか（README「ツールを追加するとき」23）
 // ルートの sitemap.xml に /en/ が載っているときだけ確かめる（英語のトップを公開する前の本番でも通るように）
