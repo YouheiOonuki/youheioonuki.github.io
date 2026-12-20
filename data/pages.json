@@ -8,7 +8,6 @@
     {"path": "/infra-calc/kisuu/", "date": "2026-11-22", "title": "2進数・10進数・16進数の変換", "section": "it", "priority": 3, "aliases": ["2進数", "16進数", "8進数", "2の補数"]},
     {"path": "/infra-calc/ipv6/", "date": "2026-11-22", "title": "IPv6 アドレスの省略と展開、IPv4 からの変換", "section": "it", "priority": 3, "aliases": ["IPv6", "IPv4 射影", "NAT64", "6to4", "リンクローカルアドレス"]},
     {"path": "/infra-calc/", "date": "2026-11-22", "title": "インフラの計算機", "section": "it", "priority": 3, "aliases": ["ネットワーク", "Windows", "AD"]},
-    {"path": "/seido-keisan/taishoku/", "date": "2026-11-22", "title": "退職金の税金と手取りの計算", "section": "okane", "topic": "nenmatsu", "priority": 7, "aliases": ["退職所得控除", "退職所得", "勤続年数"], "chip": "退職金の税金", "name": "退職金の税金", "note": "税金の内訳と手取り"},
     {"path": "/seido-keisan/gensen/", "date": "2026-11-03", "title": "源泉徴収票の見方と手取り（令和8年分）", "section": "okane", "topic": "nenmatsu", "priority": 7, "aliases": ["源泉徴収票", "年収", "手取り", "ふるさと納税 上限"], "chip": "源泉徴収票", "name": "源泉徴収票の見方", "note": "年収・手取り・所得税"},
     {"path": "/seido-keisan/shobyo/", "date": "2026-11-03", "title": "傷病手当金の計算", "section": "okane", "topic": "kyufu", "priority": 7, "aliases": ["病気で休職", "けがで休む", "協会けんぽ"], "chip": "傷病手当金", "name": "傷病手当金", "note": "1日あたりと支給額"},
     {"path": "/easy-split/quick/", "date": "2026-10-11", "title": "割り勘（スマホ版）", "section": "atsumari", "priority": 8, "aliases": ["割り勘 スマホ", "1人いくら"], "name": "割り勘（スマホ版）", "note": "合計と人数だけで 1 人いくら"},
@@ -76,8 +75,6 @@
     {"path": "/henkan/diff/", "date": "2026-09-25", "title": "テキスト差分（比較）", "section": "it", "priority": 7, "aliases": ["比較", "diff"], "chip": "差分"},
     {"path": "/henkan/csv/", "date": "2026-09-25", "title": "CSV 整形・変換", "section": "it", "priority": 7, "aliases": ["CSV"], "chip": "CSV 整形"},
     {"path": "/henkan/", "date": "2026-09-25", "title": "テキスト変換", "section": "it", "priority": 7, "aliases": ["テキスト"], "chip": "テキスト変換", "name": "テキスト変換", "note": "差分・JSON・CSV"},
-    {"path": "/gengo/yakudoshi/", "date": "2026-09-25", "title": "厄年・還暦 早見表（男女・生まれ年）", "section": "kazoku", "priority": 9, "aliases": ["還暦", "厄年", "厄払い"], "name": "厄年・還暦", "note": "生まれ年から早見"},
-    {"path": "/gengo/kaiki/", "date": "2026-09-25", "title": "回忌の計算（一周忌〜五十回忌・四十九日）", "section": "kazoku", "priority": 9, "aliases": ["法事", "一周忌", "法要", "四十九日"], "chip": "回忌", "name": "回忌の計算", "note": "一周忌〜五十回忌の年"},
     {"path": "/gengo/gakunen/", "date": "2026-09-25", "title": "学年早見表（生年月日・和暦・年齢）", "section": "gakko", "priority": 8, "aliases": ["何年生", "早生まれ"], "name": "学年早見表", "note": "生年月日から学年"},
     {"path": "/gakushu-print/romaji/", "date": "2026-09-25", "title": "ローマ字タイピング", "section": "gakko", "priority": 8, "aliases": ["タイピング"], "chip": "ローマ字"},
     {"path": "/gakushu-print/kuku/", "date": "2026-09-25", "title": "九九ゲーム（タイムアタック）", "section": "gakko", "priority": 8, "aliases": ["九九"], "name": "九九", "note": "段ごとのタイムアタック"},
@@ -106,7 +103,6 @@
     {"path": "/seido-keisan/", "date": "2026-09-24", "title": "制度の計算機", "section": "okane", "priority": 7, "aliases": ["税金", "社会保険"], "name": "制度の計算機", "note": "税・保険・給付の計算"},
     {"path": "/pac-tester/", "date": "2026-09-24", "title": "PAC ファイル テスター", "section": "it", "priority": 4, "pin": true, "aliases": ["プロキシ", "proxy.pac"], "chip": "PAC テスター", "name": "PAC ファイル テスター", "note": "PAC を URL 一覧で評価"},
     {"path": "/md-viewer/", "date": "2026-09-24", "title": "Markdown＋Mermaid ビューア", "section": "it", "priority": 4, "aliases": ["マークダウン", "Mermaid"], "chip": "Markdown 表示", "name": "Markdown＋Mermaid", "note": "通信なしで読む"},
-    {"path": "/gengo/", "date": "2026-09-24", "title": "和暦・西暦 変換と年齢早見表", "section": "kazoku", "topic": "yotei", "priority": 8, "aliases": ["和暦", "年齢", "令和", "昭和", "元号"], "chip": "和暦・西暦", "name": "元号・西暦・年齢", "note": "和暦と西暦、学年"},
     {"path": "/gakushu-print/", "date": "2026-09-24", "title": "学習プリントメーカー", "section": "gakko", "priority": 9, "aliases": ["プリント", "ドリル", "漢字", "計算プリント"], "chip": "学習プリント", "name": "学習プリントメーカー", "note": "計算・漢字・時計"},
     {"path": "/furigana/", "date": "2026-09-24", "title": "ふりがなメーカー", "section": "gakko", "priority": 6, "aliases": ["ルビ", "よみがな", "読み仮名"], "chip": "ふりがな", "name": "ふりがなメーカー", "note": "学年に合わせて振る"},
     {"path": "/filetime/", "date": "2026-09-24", "title": "FILETIME・LDAP タイムスタンプ変換", "section": "it", "priority": 6, "aliases": ["pwdLastSet", "lastLogonTimestamp"], "chip": "FILETIME", "name": "FILETIME・LDAP 時刻", "note": "18 桁の時刻を日時に"},
@@ -143,7 +139,6 @@
       {"path": "/seido-keisan/en/childcare-leave/", "date": "2026-10-03", "title": "Japan Childcare Leave Benefit Calculator", "note": "Pay on maternity and childcare leave", "aliases": ["parental leave", "maternity"]},
       {"path": "/seido-keisan/en/high-cost-medical/", "date": "2026-10-03", "title": "Japan High-Cost Medical Expense Benefit Calculator", "note": "Monthly limit on medical costs", "aliases": ["medical bills", "hospital"]},
       {"path": "/seido-keisan/en/moving-checklist/", "date": "2026-10-03", "title": "Japan Moving Checklist for Foreign Residents", "note": "What to do when you move", "aliases": ["moving", "address change"]},
-      {"path": "/gengo/en/", "date": "2026-09-24", "title": "Japanese Year Converter", "note": "Reiwa, Heisei and Shōwa years", "aliases": ["Reiwa", "wareki", "age"]},
       {"path": "/gengo/en/school-grades/", "date": "2026-10-01", "title": "Japan School Grades by Age", "note": "Grade from birth date", "aliases": ["school year", "April 2 cutoff", "gakunen"]},
       {"path": "/seido-keisan/en/", "date": "2026-10-03", "title": "Japan Tax and Benefit Calculators", "note": "All calculators in English", "aliases": ["Japan tax", "social insurance", "benefits"]},
       {"path": "/hoshizora-sanpo/en/", "date": "2026-09-24", "title": "Web Planetarium", "note": "Tonight’s sky for your city", "aliases": ["stars", "constellations", "night sky"]},
@@ -162,7 +157,7 @@
       {"path": "/ai-log/en/", "date": "2026-10-01", "title": "AI Chat Log to Markdown", "note": "Chat exports to Markdown", "aliases": ["ChatGPT", "Claude", "Obsidian"]}
     ],
     "sections": [
-      {"id": "life", "name": "Living in Japan", "rows": ["/seido-keisan/en/", "/seido-keisan/en/take-home-pay/", "/seido-keisan/en/residence-tax/", "/seido-keisan/en/pension-refund/", "/seido-keisan/en/childcare-leave/", "/seido-keisan/en/high-cost-medical/", "/seido-keisan/en/moving-checklist/", "/gengo/en/", "/gengo/en/school-grades/", "/hoshizora-night/en/", "/hoshizora-sanpo/en/", "/hoshizora-sanpo/en/planisphere/", "/hoshizora-sanpo/en/calendar/"]},
+      {"id": "life", "name": "Living in Japan", "rows": ["/seido-keisan/en/", "/seido-keisan/en/take-home-pay/", "/seido-keisan/en/residence-tax/", "/seido-keisan/en/pension-refund/", "/seido-keisan/en/childcare-leave/", "/seido-keisan/en/high-cost-medical/", "/seido-keisan/en/moving-checklist/", "/gengo/en/school-grades/", "/hoshizora-night/en/", "/hoshizora-sanpo/en/", "/hoshizora-sanpo/en/planisphere/", "/hoshizora-sanpo/en/calendar/"]},
       {"id": "learn", "name": "Learning Japanese", "rows": ["/gakushu-print/en/", "/furigana/en/", "/bingo/en/", "/toban/en/", "/unplugged/en/"]},
       {"id": "it", "name": "Sysadmin tools", "rows": ["/pac-tester/en/", "/ADSearch/en/", "/filetime/en/", "/fitbit-export/en/", "/ai-log/en/"]}
     ]

@@ -17,8 +17,6 @@ const NO_AD_SCREENS = [
   '/quiz-hiroba/mainichi/', // 毎日 1 問（こどもも遊ぶ画面。D246）
   '/bingo/en/',            // 同上の英語版
   '/hoshizora-sanpo/en/',  // プラネタリウムの全画面の本体（英語版）
-  '/gengo/kaiki/',         // 回忌の計算（遺族が使う。広告なし: D118・D119）
-  '/gengo/kaiki/guide.html',
   '/quiz-hiroba/',         // クイズ広場の入口と遊ぶ画面（D122: 広告は使い方ページだけ）
   '/quiz-hiroba/genso/',
   '/quiz-hiroba/nengo/',
@@ -73,13 +71,13 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/loan-sim/', '/loan-sim/kinri/',
   '/nittei-kouho/',
   '/denki-dai/',
-  '/seido-keisan/nenmatsu/', '/seido-keisan/nenmatsu/hoken/', '/seido-keisan/gensen/', '/seido-keisan/juminzei/', '/seido-keisan/ikukyu/', '/seido-keisan/shobyo/', '/seido-keisan/iryohi/', '/seido-keisan/iryohi/meisai/', '/seido-keisan/koko-mushoka/', '/seido-keisan/dattai-ichiji/', '/seido-keisan/en/', '/seido-keisan/invoice/', '/seido-keisan/shienkin/', '/seido-keisan/yobosesshu/', '/seido-keisan/hikkoshi/', '/seido-keisan/taishoku/', '/seido-keisan/nenmatsu/jishin/', '/seido-keisan/nenmatsu/kojin-nenkin/',
+  '/seido-keisan/nenmatsu/', '/seido-keisan/nenmatsu/hoken/', '/seido-keisan/gensen/', '/seido-keisan/juminzei/', '/seido-keisan/ikukyu/', '/seido-keisan/shobyo/', '/seido-keisan/iryohi/', '/seido-keisan/iryohi/meisai/', '/seido-keisan/koko-mushoka/', '/seido-keisan/dattai-ichiji/', '/seido-keisan/en/', '/seido-keisan/invoice/', '/seido-keisan/shienkin/', '/seido-keisan/yobosesshu/', '/seido-keisan/hikkoshi/', '/seido-keisan/nenmatsu/jishin/', '/seido-keisan/nenmatsu/kojin-nenkin/',
   '/infra-calc/', '/infra-calc/subnet/', '/infra-calc/kisuu/', '/infra-calc/ipv6/', '/infra-calc/ad-flags/', '/infra-calc/critical-path/', // Q-653 で本館に載せた（12-13）。本番の infra-calc は script を持たないので、ここもそれに合わせる
   '/tabi-shiori/',
   '/gakushu-print/en/', '/gakushu-print/booklet/', '/gakushu-print/angou/',
   '/bingo/cards.html', '/bingo/en/cards.html',
   '/filetime/', '/filetime/en/',
-  '/gengo/', '/gengo/en/', '/gengo/gakunen/', '/gengo/gakunen/rireki.html', '/gengo/yakudoshi/', '/gengo/en/school-grades/', '/gengo/nenpyo/',
+  '/gengo/gakunen/', '/gengo/en/school-grades/', '/gengo/nenpyo/',
   '/furigana/', '/furigana/en/',
   '/toban/', '/toban/group/', '/toban/kondate/',
   '/gakko-keisan/', '/gakko-keisan/naishin/', '/gakko-keisan/hensachi/', '/gakko-keisan/shusseki/',

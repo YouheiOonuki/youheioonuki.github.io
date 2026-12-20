@@ -42,7 +42,6 @@ const EN_ONLY_PAGES = new Set([
 ]);
 // 高齢者向け（D118）の広告なしページ。META_ONLY に入っている事を見る（下の R12 の突き合わせ。定型文は要るとしない。Q-1235・D1012）
 const ELDERLY_PAGES = new Set([
-  '/gengo/kaiki/', '/gengo/kaiki/guide.html',
   '/quiz-hiroba/showa/', '/quiz-hiroba/showa/guide.html',
   '/tameshite/roogan/', '/tameshite/roogan/guide.html',
   '/seido-keisan/nenkin-kuriage/', '/seido-keisan/nenkin-kuriage/guide.html',
