@@ -14,7 +14,7 @@ import vm from 'node:vm';
 const MASTER = readFileSync(new URL('../tools/common/screen.js', import.meta.url), 'utf8');
 
 // 固定バーの見本。height はバーの実の高さ（下の線を含む）で、隠れている間の offsetHeight は 0（display: none と同じ）
-function setup(height) {
+function setup(height, classes = []) {
   const seen = [];   // バーが描かれる形で見えたとき（visibility が hidden でない間に hidden が false になったとき）の字
   const textEl = { textContent: '' };
   const bar = {
@@ -25,7 +25,13 @@ function setup(height) {
     get offsetHeight() { return this._hidden ? 0 : height; },
     setAttribute() {},
     addEventListener() {},
+    classList: {
+      set: new Set(classes),
+      contains(c) { return this.set.has(c); },
+      toggle(c, on) { if (on) this.set.add(c); else this.set.delete(c); },
+    },
   };
+  if (classes.includes('fixbar-inflow')) bar._hidden = false;   // 場所を取るバーは hidden を付けない（is-off で消す）
   const els = { fixbar: bar, print: {}, 'fixbar-text': textEl };
   let observe, options;
   const timers = [];
@@ -60,6 +66,20 @@ for (const h of [44, 45]) {
     assert.equal(s.bar.style.visibility, '');
   });
 }
+
+test('fixbar-inflow のバーは hidden を使わず is-off で消す・出す（場所を取ったまま。yorozu-plans Q-2194）', () => {
+  const s = setup(44, ['fixed-bar', 'fixbar-inflow', 'is-off']);
+  assert.equal(s.options().rootMargin, '-44px 0px 0px 0px');
+  s.fb.set('例 加入の対象です');
+  assert.equal(s.bar.classList.contains('is-off'), true, '結果が見えている間は消えたまま');
+  s.scrollOut();
+  assert.equal(s.bar.classList.contains('is-off'), false);
+  assert.equal(s.bar.hidden, false);
+  assert.equal(s.textEl.textContent, '例 加入の対象です');
+  s.fb.set('');
+  assert.equal(s.bar.classList.contains('is-off'), true);
+  assert.equal(s.bar.hidden, false);
+});
 
 test('正本は高さの数を持たない（高さは style.css だけ。BAR_H の定数をやめた。D667）', () => {
   assert.doesNotMatch(MASTER, /BAR_H/);
