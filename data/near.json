@@ -233,13 +233,6 @@
     "note": ""
    }
   ],
-  "/gakushu-print/tokei/": [
-   {
-    "url": "/quiz-hiroba/hayaoshi/",
-    "title": "早押しボタン",
-    "note": "1 台で 2〜4 人の早押し"
-   }
-  ],
   "/gakushu-print/anki/": [
    {
     "url": "/gakushu-print/angou/",
@@ -363,11 +356,6 @@
     "url": "/tameshite/",
     "title": "ためして（耳・反射・目）",
     "note": "音・反射・記憶の目安"
-   },
-   {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
    }
   ],
   "/tameshite/hansha/": [
@@ -409,11 +397,6 @@
     "url": "/hoshizora-sanpo/shinwa/seiza/",
     "title": "星座の由来",
     "note": ""
-   },
-   {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
    }
   ],
   "/seido-keisan/shienkin/": [
@@ -531,11 +514,6 @@
   ],
   "/quiz-hiroba/hayaoshi/": [
    {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
-   },
-   {
     "url": "/sekigae/",
     "title": "座席表を作る・席替え",
     "note": "前回と同じ席を避ける"
@@ -566,11 +544,6 @@
    }
   ],
   "/otasuke/tokei/": [
-   {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
-   },
    {
     "url": "/otasuke/",
     "title": "くらしのおたすけ（親・シニア向け）",
@@ -748,29 +721,7 @@
     "note": ""
    }
   ],
-  "/gakushu-print/romaji/": [
-   {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
-   },
-   {
-    "url": "/gakushu-print/kuku/",
-    "title": "九九ゲーム（タイムアタック）",
-    "note": "段ごとのタイムアタック"
-   }
-  ],
   "/gakushu-print/kuku/": [
-   {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
-   },
-   {
-    "url": "/gakushu-print/romaji/",
-    "title": "ローマ字タイピング",
-    "note": ""
-   },
    {
     "url": "/tameshite/doutai/",
     "title": "動体視力テスト",
@@ -1072,11 +1023,6 @@
     "url": "/gakushu-print/angou/",
     "title": "暗号メーカー",
     "note": ""
-   },
-   {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
    }
   ],
   "/furigana/": [
@@ -1084,11 +1030,6 @@
     "url": "/gakushu-print/",
     "title": "学習プリントメーカー",
     "note": "計算・漢字・時計"
-   },
-   {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
    },
    {
     "url": "/gengo/nenpyo/",
@@ -1198,11 +1139,6 @@
     "url": "/bingo/",
     "title": "大人数ビンゴ抽選",
     "note": "大画面とカード印刷"
-   },
-   {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
    }
   ],
   "/web-metronome/": [
