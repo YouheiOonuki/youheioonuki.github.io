@@ -97,7 +97,6 @@ const PAGES = {
     { path: '/d/', title: 'D', section: 'it', priority: 5, note: 'd' },
     { path: '/c/', title: 'C', section: 'it', priority: 5, note: 'c' },
     { path: '/easy-split/quick/', title: 'Q', section: 'it', priority: 9 },
-    { path: '/hade/', title: 'H', section: 'it', priority: 9 },
     { path: '/z/', title: 'Z', section: 'oya', priority: 9 },
     { path: '/k/', title: 'K', section: 'kurashi', priority: 3 },
     { path: '/r/', title: 'R', section: 'it', priority: 1 },
@@ -127,7 +126,7 @@ test('使い方のファイルは同じフォルダの guide.html と guide-*.ht
   for (const f of ['index.html', 'guidebook.html', 'guide-.html', 'my-guide.html', 'guide.htm']) assert.ok(!isGuideFile(f), f);
 });
 
-test('同じ repo の道具が無ければ、同じ節・同じ言語の道具を priority の高い順に 2 つ（同点は path の順）。自分・NOINDEX_ON_TOP・NOT_ON_TOP は入れない', () => {
+test('同じ repo の道具が無ければ、同じ節・同じ言語の道具を priority の高い順に 2 つ（同点は path の順）。自分と NOINDEX_ON_TOP は入れない', () => {
   assert.deepEqual(sectionFallback('/a/', PAGES), [{ url: '/b/', title: 'B', note: '' }, { url: '/c/', title: 'C', note: 'c' }]);
   assert.deepEqual(urls(sectionFallback('/b/', PAGES)), ['/a/', '/c/']);
 });
