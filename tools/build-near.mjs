@@ -50,7 +50,7 @@ export const isGuideFile = (name) => /^guide(?:-[^/]+)?\.html$/.test(name);
 // 0 個の行でも同じ節から入れない道具（D905）。この 3 行は欄を出さない
 export const NO_SECTION_FALLBACK = [
   '/post/',            // 投書の口で、道具でない
-  '/todofuken-quiz/',  // 同じ repo の道具が無く、節の上の 2 つ（内申点・偏差値）がこどもの画面に合わない
+  '/todofuken-quiz/',  // 同じ repo の道具が無く、節の上の 2 つのうち 1 つ（内申点）がこどもの画面に合わない
   '/shaho-check/',     // 同じ repo の道具が無く、節の上の 2 つのうち 1 つ（高校無償化）が合わない
 ];
 

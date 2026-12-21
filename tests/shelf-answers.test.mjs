@@ -44,12 +44,12 @@ test('Q-1228: 棚の見える行は 3（PC もスマホも同じ。情シス・P
   assert.deepEqual(cards.filter((c) => !c.topics).map((c) => [c.id, c.mob]), [['gakko', 3], ['it', 3], ['kazoku', 3], ['atsumari', 3], ['hoshi', 3], ['oto', 3]]);
 });
 
-// Q-1239: 学校の札の見える行に出席日数（答えの箱が指す先）。pin は学校でこの 1 件だけ。偏差値・内申点は priority のまま
+// Q-1239: 学校の札の見える行に出席日数（答えの箱が指す先）。pin は学校でこの 1 件だけ。内申点は priority のまま
 test('Q-1239: 学校の棚の頭の行は出席日数（pin）。棚の 3 行の中に入り、pin は学校でこの 1 件だけ', () => {
   const c = card('gakko');
   const rows = [...c.split('<details')[0].matchAll(/<li><a href="([^"]*)"><span class="yt-cn">([^<]*)/g)].map((m) => ({ href: m[1], name: m[2] }));
   assert.equal(rows.length, 3);
   assert.deepEqual(rows[0], { href: './gakko-keisan/shusseki/', name: '出席日数・欠課時数' });
   assert.deepEqual(data.pages.filter((p) => p.section === 'gakko' && p.pin).map((p) => p.path), ['/gakko-keisan/shusseki/']);
-  for (const p of ['/gakko-keisan/naishin/', '/gakko-keisan/hensachi/']) assert.equal(data.pages.find((x) => x.path === p).pin, undefined, p + ' は pin にしない');
+  assert.equal(data.pages.find((x) => x.path === '/gakko-keisan/naishin/').pin, undefined, '/gakko-keisan/naishin/ は pin にしない');
 });

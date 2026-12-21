@@ -252,11 +252,6 @@
   ],
   "/gakushu-print/tokei/": [
    {
-    "url": "/gakko-keisan/timer/",
-    "title": "宿題タイマー",
-    "note": ""
-   },
-   {
     "url": "/quiz-hiroba/hyakunin/",
     "title": "百人一首 読み上げ",
     "note": ""
@@ -408,11 +403,6 @@
     "url": "/tameshite/kioku/",
     "title": "記憶力テスト（数字）",
     "note": ""
-   },
-   {
-    "url": "/gakko-keisan/hensachi/",
-    "title": "偏差値の計算（順位の目安・5教科）",
-    "note": "点数から偏差値と順位"
    }
   ],
   "/tameshite/doutai/": [
@@ -661,11 +651,6 @@
   ],
   "/otasuke/tokei/": [
    {
-    "url": "/gakko-keisan/timer/",
-    "title": "宿題タイマー",
-    "note": ""
-   },
-   {
     "url": "/gakushu-print/tokei/",
     "title": "時計の読み方 練習",
     "note": "時計の読み方プリント"
@@ -809,11 +794,6 @@
     "url": "/henkan/",
     "title": "テキスト変換",
     "note": "差分・JSON・CSV"
-   },
-   {
-    "url": "/gakko-keisan/hensachi/",
-    "title": "偏差値の計算（順位の目安・5教科）",
-    "note": "点数から偏差値と順位"
    }
   ],
   "/henkan/csv/": [
@@ -915,23 +895,6 @@
     "note": "印刷して組み立てる"
    }
   ],
-  "/gakko-keisan/timer/": [
-   {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
-   },
-   {
-    "url": "/gakko-keisan/atonannichi/",
-    "title": "○○まであと何日",
-    "note": ""
-   },
-   {
-    "url": "/tameshite/kioku/",
-    "title": "記憶力テスト（数字）",
-    "note": ""
-   }
-  ],
   "/gakko-keisan/shusseki/": [
    {
     "url": "/gakko-keisan/atonannichi/",
@@ -953,12 +916,7 @@
    {
     "url": "/gakko-keisan/",
     "title": "学校の計算機",
-    "note": "内申点・偏差値・出席"
-   },
-   {
-    "url": "/gakko-keisan/hensachi/",
-    "title": "偏差値の計算（順位の目安・5教科）",
-    "note": "点数から偏差値と順位"
+    "note": "内申点・出席日数"
    },
    {
     "url": "/seido-keisan/koko-mushoka/",
@@ -966,32 +924,10 @@
     "note": "授業料の自己負担"
    }
   ],
-  "/gakko-keisan/hensachi/": [
-   {
-    "url": "/tameshite/hansha/",
-    "title": "反射神経テスト",
-    "note": ""
-   },
-   {
-    "url": "/henkan/diff/",
-    "title": "テキスト差分（比較）",
-    "note": ""
-   },
-   {
-    "url": "/easy-split/",
-    "title": "easy-split",
-    "note": "係数つきの割り勘"
-   }
-  ],
   "/gakko-keisan/atonannichi/": [
    {
     "url": "/gengo/nenpyo/",
     "title": "家族の年表",
-    "note": ""
-   },
-   {
-    "url": "/gakko-keisan/timer/",
-    "title": "宿題タイマー",
     "note": ""
    },
    {
@@ -1365,11 +1301,6 @@
     "url": "/easy-split/quick/",
     "title": "割り勘（スマホ版）",
     "note": "合計と人数だけで 1 人いくら"
-   },
-   {
-    "url": "/gakko-keisan/hensachi/",
-    "title": "偏差値の計算（順位の目安・5教科）",
-    "note": "点数から偏差値と順位"
    },
    {
     "url": "/lifeplan/",

@@ -27,8 +27,8 @@ test('Q-1219: /for/teachers/ の「授業」の末尾に星座早見盤と天文
   const html = read('for/teachers/index.html');
   const sec = html.slice(html.indexOf('<h3 id="jugyo">授業</h3>'), html.indexOf('<h3 id="tanoshimi">'));
   const lis = sec.match(/<li>.*<\/li>/g);
-  assert.equal(lis.length, 5);
-  for (const [i, path] of [[3, '/hoshizora-sanpo/hayamiban/'], [4, '/hoshizora-sanpo/calendar/']]) {
+  assert.equal(lis.length, 4);
+  for (const [i, path] of [[2, '/hoshizora-sanpo/hayamiban/'], [3, '/hoshizora-sanpo/calendar/']]) {
     const r = row(path);
     assert.equal(lis[i], `<li><a class="go" href="../..${path}"><strong>${r.name}</strong><span>${r.note}。</span></a></li>`);
     assert.ok(r, path);
