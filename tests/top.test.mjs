@@ -405,10 +405,10 @@ test('D874・Q-1116: about の「このサイトについて」は節の名前�
   assert.match(en, /How the figures are checked is described <a href="#check">below<\/a>\.<\/p>/);
 });
 
-test('冷蔵庫に貼る紙の枚数は、どの頁・どのデータでも同じ 5 枚（道具が刷る用紙の数。Q-2258）', () => {
+test('冷蔵庫に貼る紙の数は、どの頁・どのデータでも同じ 4 種類（道具で選べる種類の数。Q-2258）', () => {
   for (const f of ['data/pages.json', 'data/near.json', 'index.html', 'all/index.html', 'for/kaigo/index.html', 'for/it/index.html', 'for/teachers/index.html']) {
-    const ns = [...read(f).matchAll(/冷蔵庫に貼る紙 (\d+) 枚/g)].map((m) => m[1]);
+    const ns = [...read(f).matchAll(/冷蔵庫に貼る紙 (\d+ ?(?:枚|種類))/g)].map((m) => m[1]);
     assert.ok(ns.length > 0, f);
-    assert.deepEqual([...new Set(ns)], ['5'], f);
+    assert.deepEqual([...new Set(ns)], ['4 種類'], f);
   }
 });
