@@ -71,3 +71,8 @@
 /tameshite/doutai/guide /tameshite/ 301
 /tameshite/doutai/ /tameshite/ 301
 /tameshite/doutai /tameshite/ 301
+# 原点の問い直しで畳んだ 2 本（yorozu-plans GENTEN・Q-2249）。2進・10進・16進の変換とクリティカルパスの計算はインフラの計算機へ
+/infra-calc/kisuu/ /infra-calc/ 301
+/infra-calc/kisuu /infra-calc/ 301
+/infra-calc/critical-path/ /infra-calc/ 301
+/infra-calc/critical-path /infra-calc/ 301
