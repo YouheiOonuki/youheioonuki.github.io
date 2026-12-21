@@ -3,7 +3,6 @@
   "checked": "2026-10-03",
   "months": {
     "1": [
-      {"path": "/quiz-hiroba/hyakunin/", "reason": "お正月のかるたに、読み上げを。", "source": "7.23 初版（季節の行事）"},
       {"path": "/seido-keisan/iryohi/", "reason": "確定申告の前に、去年の医療費を。", "source": "MAINTENANCE L37（9〜12 月に翌年分へ）"}
     ],
     "2": [

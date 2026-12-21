@@ -96,23 +96,6 @@
     "note": "変則拍子と裏拍"
    }
   ],
-  "/quiz-hiroba/mainichi/": [
-   {
-    "url": "/quiz-hiroba/",
-    "title": "クイズ広場",
-    "note": "国旗・元素・百人一首"
-   },
-   {
-    "url": "/quiz-hiroba/shuto/",
-    "title": "世界の首都クイズ（191か国）",
-    "note": ""
-   },
-   {
-    "url": "/tameshite/kioku/",
-    "title": "記憶力テスト（数字）",
-    "note": ""
-   }
-  ],
   "/easy-split/kakeibo/": [
    {
     "url": "/gengo/nenpyo/",
@@ -252,11 +235,6 @@
   ],
   "/gakushu-print/tokei/": [
    {
-    "url": "/quiz-hiroba/hyakunin/",
-    "title": "百人一首 読み上げ",
-    "note": ""
-   },
-   {
     "url": "/quiz-hiroba/hayaoshi/",
     "title": "早押しボタン",
     "note": "1 台で 2〜4 人の早押し"
@@ -292,7 +270,6 @@
    }
   ],
   "/web-roulette/odai/": [],
-  "/web-roulette/dice/": [],
   "/web-roulette/amida/": [
    {
     "url": "/sekigae/",
@@ -521,18 +498,6 @@
     "note": "いくら戻るかの目安"
    }
   ],
-  "/quiz-hiroba/shuto/": [
-   {
-    "url": "/quiz-hiroba/kokki/",
-    "title": "国旗クイズ（196か国）",
-    "note": "196 か国の旗"
-   },
-   {
-    "url": "/quiz-hiroba/mainichi/",
-    "title": "毎日 1 問",
-    "note": ""
-   }
-  ],
   "/quiz-hiroba/showa/": [
    {
     "url": "/gakushu-print/anki/",
@@ -555,57 +520,13 @@
     "url": "/quiz-hiroba/kokki/",
     "title": "国旗クイズ（196か国）",
     "note": "196 か国の旗"
-   },
-   {
-    "url": "/quiz-hiroba/kimariji/",
-    "title": "百人一首 決まり字クイズ",
-    "note": ""
    }
   ],
   "/quiz-hiroba/kokki/": [
    {
-    "url": "/quiz-hiroba/shuto/",
-    "title": "世界の首都クイズ（191か国）",
-    "note": ""
-   },
-   {
     "url": "/quiz-hiroba/nengo/",
     "title": "歴史年号クイズ（日本の歴史）",
     "note": ""
-   }
-  ],
-  "/quiz-hiroba/kimariji/": [
-   {
-    "url": "/quiz-hiroba/hyakunin/",
-    "title": "百人一首 読み上げ",
-    "note": ""
-   },
-   {
-    "url": "/quiz-hiroba/nengo/",
-    "title": "歴史年号クイズ（日本の歴史）",
-    "note": ""
-   },
-   {
-    "url": "/tameshite/",
-    "title": "ためして（耳・反射・目）",
-    "note": "音・反射・記憶の目安"
-   }
-  ],
-  "/quiz-hiroba/hyakunin/": [
-   {
-    "url": "/gakushu-print/tokei/",
-    "title": "時計の読み方 練習",
-    "note": "時計の読み方プリント"
-   },
-   {
-    "url": "/quiz-hiroba/kimariji/",
-    "title": "百人一首 決まり字クイズ",
-    "note": ""
-   },
-   {
-    "url": "/quiz-hiroba/hayaoshi/",
-    "title": "早押しボタン",
-    "note": "1 台で 2〜4 人の早押し"
    }
   ],
   "/quiz-hiroba/hayaoshi/": [
@@ -629,15 +550,10 @@
    {
     "url": "/quiz-hiroba/",
     "title": "クイズ広場",
-    "note": "国旗・元素・百人一首"
+    "note": "国旗・元素・昭和"
    }
   ],
   "/quiz-hiroba/": [
-   {
-    "url": "/quiz-hiroba/mainichi/",
-    "title": "毎日 1 問",
-    "note": ""
-   },
    {
     "url": "/quiz-hiroba/kokki/",
     "title": "国旗クイズ（196か国）",

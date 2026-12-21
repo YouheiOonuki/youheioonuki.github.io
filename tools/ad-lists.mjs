@@ -14,16 +14,11 @@ const NO_AD_SCREENS = [
   '/seido-keisan/en/high-cost-medical/', '/seido-keisan/en/high-cost-medical/guide.html', // 高額療養費の英語版（日本語版に合わせて広告なし）
   '/lifeplan/',             // ライフプランの画面（D258。使い方ページは広告あり）
   '/web-metronome/drum/',  // ドラムマシン（ピアノと同じ扱い。D233）
-  '/quiz-hiroba/mainichi/', // 毎日 1 問（こどもも遊ぶ画面。D246）
   '/bingo/en/',            // 同上の英語版
   '/hoshizora-sanpo/en/',  // プラネタリウムの全画面の本体（英語版）
   '/quiz-hiroba/',         // クイズ広場の入口と遊ぶ画面（D122: 広告は使い方ページだけ）
   '/quiz-hiroba/genso/',
   '/quiz-hiroba/nengo/',
-  '/quiz-hiroba/hyakunin/', // 百人一首の読み上げ画面（D131）
-  '/quiz-hiroba/hyakunin/guide.html', // 介護向けの入口に載せる道具なので使い方ページも広告なし（D191）
-  '/quiz-hiroba/kimariji/', // 決まり字クイズ（遊ぶ画面。D191 で確認: 専用の使い方ページは無く、使い方は /quiz-hiroba/guide.html）
-  '/quiz-hiroba/shuto/',
   '/quiz-hiroba/kokki/',   // 国旗クイズ（遊ぶ画面）
   '/quiz-hiroba/hayaoshi/', // 早押しボタン（D157: 広告は使い方ページだけ）
   '/quiz-hiroba/showa/',   // 昭和クイズ・回想法カード（高齢者向け D118・D155: 使い方ページも広告なし）
@@ -63,7 +58,7 @@ export const isMetaOnly = (p) => META_ONLY_PAGES.has(p) || META_ONLY_PREFIXES.so
 // 広告 script の数（下の「script が 0 か 1 か」）だけでこの集合を「script 0」とみなす。「広告なし」の定型文・高齢者・子どもの外部リンクの判定には混ぜない
 export const REVIEW_HOLD_PAGES = new Set([
   '/for/teachers/', '/for/it/',
-  '/web-roulette/', '/web-roulette/amida/', '/web-roulette/dice/',
+  '/web-roulette/', '/web-roulette/amida/',
   '/easy-split/', '/easy-split/kakeibo/',
   '/web-metronome/', '/web-metronome/capo/',
   '/hoshizora-sanpo/zukan/', '/hoshizora-sanpo/zukan/leo.html', '/hoshizora-sanpo/zukan/vir.html', '/hoshizora-sanpo/zukan/uma.html', '/hoshizora-sanpo/zukan/boo.html', '/hoshizora-sanpo/zukan/lib.html', '/hoshizora-sanpo/zukan/sco.html', '/hoshizora-sanpo/zukan/sgr.html', '/hoshizora-sanpo/zukan/cyg.html', '/hoshizora-sanpo/zukan/lyr.html', '/hoshizora-sanpo/zukan/aql.html', '/hoshizora-sanpo/zukan/oph.html', '/hoshizora-sanpo/zukan/crb.html', '/hoshizora-sanpo/zukan/her.html', '/hoshizora-sanpo/zukan/dra.html', '/hoshizora-sanpo/zukan/cap.html', '/hoshizora-sanpo/zukan/aqr.html', '/hoshizora-sanpo/zukan/psc.html', '/hoshizora-sanpo/zukan/ari.html', '/hoshizora-sanpo/zukan/peg.html', '/hoshizora-sanpo/zukan/and.html', '/hoshizora-sanpo/zukan/per.html', '/hoshizora-sanpo/zukan/ori.html', '/hoshizora-sanpo/zukan/tau.html', '/hoshizora-sanpo/zukan/gem.html', '/hoshizora-sanpo/zukan/cnc.html', '/hoshizora-sanpo/zukan/cma.html', '/hoshizora-sanpo/zukan/cmi.html', '/hoshizora-sanpo/zukan/aur.html', '/hoshizora-sanpo/zukan/umi.html', '/hoshizora-sanpo/zukan/cas.html', '/hoshizora-sanpo/zukan/cru.html', '/hoshizora-sanpo/zukan/cen.html', '/hoshizora-sanpo/shinwa/seiza/', '/hoshizora-sanpo/hayamiban/', '/hoshizora-sanpo/tsuki/', '/hoshizora-sanpo/en/planisphere/',
@@ -80,7 +75,6 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/furigana/', '/furigana/en/',
   '/toban/', '/toban/group/', '/toban/kondate/',
   '/gakko-keisan/', '/gakko-keisan/naishin/', '/gakko-keisan/shusseki/',
-  '/quiz-hiroba/mainichi/guide.html',
   '/fitbit-export/', '/fitbit-export/en/',
   '/tameshite/',
   '/unplugged/', '/unplugged/en/',
