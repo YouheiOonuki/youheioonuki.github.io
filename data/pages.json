@@ -94,7 +94,7 @@
     {"path": "/seido-keisan/", "date": "2026-09-24", "title": "制度の計算機", "section": "okane", "priority": 7, "aliases": ["税金", "社会保険"], "name": "制度の計算機", "note": "税・保険・給付の計算"},
     {"path": "/pac-tester/", "date": "2026-09-24", "title": "PAC ファイル テスター", "section": "it", "priority": 4, "pin": true, "aliases": ["プロキシ", "proxy.pac"], "chip": "PAC テスター", "name": "PAC ファイル テスター", "note": "PAC を URL 一覧で評価"},
     {"path": "/md-viewer/", "date": "2026-09-24", "title": "Markdown＋Mermaid ビューア", "section": "it", "priority": 4, "aliases": ["マークダウン", "Mermaid"], "chip": "Markdown 表示", "name": "Markdown＋Mermaid", "note": "通信なしで読む"},
-    {"path": "/gakushu-print/", "date": "2026-09-24", "title": "学習プリントメーカー", "section": "gakko", "priority": 9, "aliases": ["プリント", "ドリル", "漢字", "計算プリント"], "chip": "学習プリント", "name": "学習プリントメーカー", "note": "計算・漢字・時計"},
+    {"path": "/gakushu-print/", "date": "2026-09-24", "title": "学習プリントメーカー", "section": "gakko", "priority": 9, "aliases": ["プリント", "ドリル", "漢字", "計算プリント", "時計プリント", "とけい", "ローマ字"], "chip": "学習プリント", "name": "学習プリントメーカー", "note": "計算・漢字・時計"},
     {"path": "/furigana/", "date": "2026-09-24", "title": "ふりがなメーカー", "section": "gakko", "priority": 6, "aliases": ["ルビ", "よみがな", "読み仮名"], "chip": "ふりがな", "name": "ふりがなメーカー", "note": "学年に合わせて振る"},
     {"path": "/filetime/", "date": "2026-09-24", "title": "FILETIME・LDAP タイムスタンプ変換", "section": "it", "priority": 6, "aliases": ["pwdLastSet", "lastLogonTimestamp"], "chip": "FILETIME", "name": "FILETIME・LDAP 時刻", "note": "18 桁の時刻を日時に"},
     {"path": "/denki-dai/", "date": "2026-09-24", "title": "家電の電気代・節約額シミュレーター", "section": "okane", "topic": "kakei", "priority": 3, "aliases": ["電気代", "節電", "買い替え"], "chip": "電気代", "name": "家電の電気代", "note": "買い替えの元が取れる年"},
