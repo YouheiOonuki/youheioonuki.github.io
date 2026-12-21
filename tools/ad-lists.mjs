@@ -10,7 +10,6 @@ const NO_AD_SCREENS = [
   '/bingo/',               // 会場で大画面に映す抽選画面（広告はカード印刷・使い方のページ）
   '/easy-split/quick/',    // 割り勘のスマホ版（K176）。縦 1 画面（390×844）に収める画面なので広告を置かない。広告はいつもの版・使い方のページ
   '/gakushu-print/anki/',  // 暗記カード（作る・めくるが同じ画面。D201。広告は使い方ページ）
-  '/gakushu-print/tokei/', // 時計の読み方（こどもが遊ぶ画面）
   '/seido-keisan/en/high-cost-medical/', '/seido-keisan/en/high-cost-medical/guide.html', // 高額療養費の英語版（日本語版に合わせて広告なし）
   '/lifeplan/',             // ライフプランの画面（D258。使い方ページは広告あり）
   '/web-metronome/drum/',  // ドラムマシン（ピアノと同じ扱い。D233）
@@ -33,7 +32,6 @@ const NO_AD_SCREENS = [
   '/gakko-keisan/atonannichi/',
   '/web-metronome/piano/', // 全画面の鍵盤（弾く画面。広告は使い方ページだけ）
   '/gakushu-print/kuku/',  // 子どもが遊ぶ画面（D140: 広告は使い方ページだけ）
-  '/gakushu-print/romaji/',
   '/seido-keisan/nenkin-kuriage/', // 高齢者向け（D118・D146: 広告なし）
   '/seido-keisan/nenkin-kuriage/guide.html',
   '/seido-keisan/kogaku-ryoyohi/',
