@@ -46,7 +46,7 @@ export const META_ONLY_PAGES = new Set(NO_AD_SCREENS);
 // 上の一覧の使い方ページ以外（D882・Q-1119）
 export const CHILD_SCREEN_PAGES = new Set(NO_AD_SCREENS.filter((p) => !p.endsWith('guide.html')));
 // 配下のページをすべて meta だけにするパス（高齢者・親向けは広告なし: yorozu-plans D118）
-export const META_ONLY_PREFIXES = ['/otasuke/', '/hoshizora-night/', '/hade/']; // hoshizora-night はフル版で全ページ広告なし（7.15 の 2）。hade はド派手版で、偽の警告の演出は AdSense の規約に触れるので全ページ広告なし（D303）
+export const META_ONLY_PREFIXES = ['/otasuke/', '/hoshizora-night/']; // hoshizora-night はフル版で全ページ広告なし（7.15 の 2）
 export const isMetaOnly = (p) => META_ONLY_PAGES.has(p) || META_ONLY_PREFIXES.some((x) => p.startsWith(x));
 
 // 下は check-site.mjs から移した（Q-1118。yorozu-plans の content-classes.csv の「広告」列が、check-site と同じ集合の全部を読むため。D882）。

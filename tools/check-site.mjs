@@ -607,8 +607,6 @@ for (const url of pages) {
 // pages.json は「トップから届く道具と子ページ」なので、道具でないページだけを理由つきでここに挙げる（黙って外さない）
 const NOT_TOOL_SCREENS = {
   '/': 'トップ', '/en/': '英語のトップ', '/all/': 'すべての道具（一覧）', '/updates/': '更新情報', '/print/': '印刷物の一覧', '/api/': 'API の案内',
-  // 別館（K170・K180）。D348: AdSense の結果が出るまでトップ・pages.json に載せない。結果が出たら pages.json に行を起こしてこの 2 行を消す
-  '/hade/': '別館（D348: AdSense の結果まで pages.json に載せない）', '/hade/roulette/': '別館（D348: AdSense の結果まで pages.json に載せない）',
 };
 {
   const { readFileSync } = await import('node:fs');
@@ -655,7 +653,7 @@ const NOT_TOOL_SCREENS = {
     marked.set(toolOf(u), (marked.get(toolOf(u)) || 0) + 1);
     if (x.body === want) same++; else fail(path(u), '共通の土台と皮（yorozu-common:begin〜end）が正本（root の tools/common/v2）と違う。sync-common.mjs --write で配り直す');
   }
-  // sitemap に 1 ページも無いツール（全ページ noindex。/hade/ は yorozu-plans D877・Q-1099）は、巡回するページが無いので数えない
+  // sitemap に 1 ページも無いツール（全ページ noindex）は、巡回するページが無いので数えない
   const withPages = new Set([...pages].map(toolOf));
   for (const t of [...toolsInRobots, '(トップ)']) if (withPages.has(t) && !marked.has(t)) fail(t, '共通の土台と皮（yorozu-common:begin〜end）が配られていない');
   notes.push(`共通の土台と皮: 印のあるファイル ${total} 件のうち正本と同じ ${same} 件（${marked.size} 個のツールとトップ）`);
