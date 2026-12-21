@@ -62,7 +62,7 @@ test('いまの時期: 日付で月が切り替わる', () => {
   const oct = YT.seasonFor(sd, new Date(2026, 9, 3)).map((x) => x.path);
   assert.deepEqual([...oct], ['/seido-keisan/nenmatsu/', '/gakko-keisan/naishin/', '/seido-keisan/koko-mushoka/']);
   const jan = YT.seasonFor(sd, new Date(2027, 0, 1)).map((x) => x.path);
-  assert.equal(jan[0], '/quiz-hiroba/hyakunin/');
+  assert.equal(jan[0], '/seido-keisan/iryohi/');
   const nov30 = YT.seasonFor(sd, new Date(2026, 10, 30)).map((x) => x.path);
   const dec1 = YT.seasonFor(sd, new Date(2026, 11, 1)).map((x) => x.path);
   assert.notDeepEqual([...nov30], [...dec1]);
