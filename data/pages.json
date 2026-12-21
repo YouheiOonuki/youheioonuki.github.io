@@ -109,7 +109,7 @@
     {"path": "/hoshizora-sanpo/zukan/", "date": "2026-09-23", "title": "星座図鑑", "section": "hoshi", "priority": 9, "aliases": ["星座の一覧"], "chip": "星座図鑑"},
     {"path": "/hoshizora-sanpo/calendar/", "date": "2026-09-23", "title": "天文カレンダー 2026–2027", "section": "hoshi", "priority": 9, "aliases": ["流星群", "月食", "天体"], "name": "天文カレンダー", "note": "流星群と月食の日"},
     {"path": "/hoshizora-sanpo/", "date": "2026-07-11", "title": "ほしぞらさんぽ", "section": "hoshi", "priority": 9, "aliases": ["星座", "プラネタリウム", "星空"], "chip": "星空さんぽ", "name": "ほしぞらさんぽ", "note": "今夜の星空と星座"},
-    {"path": "/web-roulette/", "date": "2026-03-22", "title": "あみだくじ・お題の一覧", "section": "atsumari", "priority": 6, "aliases": ["くじ引き"], "chip": "あみだくじ・お題", "name": "あみだくじ・お題", "note": "あみだくじとお題の入口"},
+    {"path": "/web-roulette/", "date": "2026-03-22", "title": "無料ルーレット・くじ引きアプリ", "section": "atsumari", "priority": 6, "aliases": ["くじ引き", "抽選"], "chip": "ルーレット", "name": "ルーレット・くじ引き", "note": "回して決める"},
     {"path": "/web-metronome/", "date": "2026-03-22", "title": "無料オンラインメトロノーム", "section": "oto", "priority": 7, "aliases": ["テンポ", "BPM"], "chip": "メトロノーム", "name": "メトロノーム・ピアノ", "note": "変則拍子と裏拍"},
     {"path": "/easy-split/", "date": "2026-03-22", "title": "easy-split", "section": "atsumari", "priority": 10, "aliases": ["割り勘", "精算", "飲み会"], "chip": "割り勘", "name": "傾斜割り勘・清算", "note": "係数つきの割り勘"}
   ],
