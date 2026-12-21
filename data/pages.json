@@ -39,7 +39,6 @@
     {"path": "/tameshite/mimi/", "date": "2026-09-25", "title": "モスキート音テスト", "section": "oto", "priority": 6, "aliases": ["耳年齢"], "chip": "モスキート音", "name": "モスキート音テスト", "note": "聞こえる高さの目安"},
     {"path": "/tameshite/kioku/", "date": "2026-09-25", "title": "記憶力テスト（数字）", "section": "oto", "priority": 6, "aliases": ["記憶力"], "chip": "記憶力"},
     {"path": "/tameshite/hansha/", "date": "2026-09-25", "title": "反射神経テスト", "section": "oto", "priority": 6, "aliases": ["反射"], "chip": "反射神経"},
-    {"path": "/tameshite/doutai/", "date": "2026-09-25", "title": "動体視力テスト", "section": "oto", "priority": 6, "aliases": ["動体視力"], "chip": "動体視力"},
     {"path": "/tameshite/", "date": "2026-09-25", "title": "ためして（耳・反射・目）", "section": "oto", "priority": 5, "aliases": ["テスト"], "name": "ためして", "note": "音・反射・記憶の目安"},
     {"path": "/seido-keisan/shienkin/", "date": "2026-09-25", "title": "子ども・子育て支援金 いくら引かれる", "section": "okane", "topic": "juminzei", "priority": 8, "aliases": ["支援金", "健康保険料"], "chip": "子育て支援金", "name": "子育て支援金", "note": "保険料への上乗せ額"},
     {"path": "/seido-keisan/nenkin-kuriage/", "date": "2026-09-25", "title": "年金の繰上げ・繰下げの計算", "section": "okane", "topic": "kyufu", "priority": 9, "aliases": ["繰下げ受給", "年金"], "chip": "年金の受け取り", "name": "年金の繰上げ・繰下げ", "note": "受け取る年齢で比べる"},
