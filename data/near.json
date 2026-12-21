@@ -278,8 +278,8 @@
    },
    {
     "url": "/web-roulette/",
-    "title": "無料ルーレット・くじ引きアプリ",
-    "note": "回して決める"
+    "title": "あみだくじ・お題の一覧",
+    "note": "あみだくじを作る"
    },
    {
     "url": "/gakushu-print/angou/",
@@ -550,7 +550,7 @@
    {
     "url": "/quiz-hiroba/",
     "title": "クイズ広場",
-    "note": "国旗・元素・百人一首"
+    "note": "国旗・元素・昭和"
    }
   ],
   "/quiz-hiroba/": [
@@ -1117,8 +1117,8 @@
    },
    {
     "url": "/web-roulette/",
-    "title": "無料ルーレット・くじ引きアプリ",
-    "note": "回して決める"
+    "title": "あみだくじ・お題の一覧",
+    "note": "あみだくじを作る"
    },
    {
     "url": "/otasuke/notore/",
