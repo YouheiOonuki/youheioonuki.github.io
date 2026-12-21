@@ -335,11 +335,6 @@
     "note": ""
    },
    {
-    "url": "/tameshite/doutai/",
-    "title": "動体視力テスト",
-    "note": ""
-   },
-   {
     "url": "/tameshite/hansha/",
     "title": "反射神経テスト",
     "note": ""
@@ -348,11 +343,6 @@
   "/tameshite/mimi/": [],
   "/tameshite/kioku/": [
    {
-    "url": "/tameshite/doutai/",
-    "title": "動体視力テスト",
-    "note": ""
-   },
-   {
     "url": "/tameshite/",
     "title": "ためして（耳・反射・目）",
     "note": "音・反射・記憶の目安"
@@ -360,31 +350,9 @@
   ],
   "/tameshite/hansha/": [
    {
-    "url": "/tameshite/doutai/",
-    "title": "動体視力テスト",
-    "note": ""
-   },
-   {
     "url": "/tameshite/kioku/",
     "title": "記憶力テスト（数字）",
     "note": ""
-   }
-  ],
-  "/tameshite/doutai/": [
-   {
-    "url": "/tameshite/kioku/",
-    "title": "記憶力テスト（数字）",
-    "note": ""
-   },
-   {
-    "url": "/tameshite/hansha/",
-    "title": "反射神経テスト",
-    "note": ""
-   },
-   {
-    "url": "/gakushu-print/kuku/",
-    "title": "九九ゲーム（タイムアタック）",
-    "note": "段ごとのタイムアタック"
    }
   ],
   "/tameshite/": [
@@ -721,13 +689,7 @@
     "note": ""
    }
   ],
-  "/gakushu-print/kuku/": [
-   {
-    "url": "/tameshite/doutai/",
-    "title": "動体視力テスト",
-    "note": ""
-   }
-  ],
+  "/gakushu-print/kuku/": [],
   "/gakushu-print/booklet/": [
    {
     "url": "/tabi-shiori/",

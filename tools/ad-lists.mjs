@@ -24,7 +24,6 @@ const NO_AD_SCREENS = [
   '/quiz-hiroba/showa/guide.html',
   '/tameshite/mimi/',       // ためして: 測る画面（D158: 広告は使い方ページと一覧だけ）
   '/tameshite/hansha/',
-  '/tameshite/doutai/',
   '/tameshite/kioku/',
   '/tameshite/roogan/',     // 老眼チェック（高齢者向け D118・D159: 使い方ページも広告なし）
   '/tameshite/roogan/guide.html',

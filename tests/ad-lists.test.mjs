@@ -21,8 +21,8 @@ test('審査員の目で外した 16 枚は待ちの集合（REVIEW_HOLD）に�
   }
 });
 
-test('子どもの画面の集合は 31 枚（16 枚を待ちへ移しても変わらない）', () => {
-  assert.equal(CHILD_SCREEN_PAGES.size, 31);
+test('子どもの画面の集合は 30 枚（16 枚を待ちへ移しても変わらない）', () => {
+  assert.equal(CHILD_SCREEN_PAGES.size, 30);
   assert.deepEqual([...CHILD_SCREEN_PAGES].sort(), [...META_ONLY_PAGES].filter((p) => !p.endsWith('guide.html')).sort());
   for (const p of ['/hoshizora-sanpo/', '/easy-split/quick/', '/quiz-hiroba/showa/', '/for/kaigo/', '/updates/']) assert.ok(CHILD_SCREEN_PAGES.has(p), p);
 });
