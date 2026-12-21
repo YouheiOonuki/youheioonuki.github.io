@@ -35,7 +35,6 @@ const NO_AD_SCREENS = [
   '/tameshite/roogan/',     // 老眼チェック（高齢者向け D118・D159: 使い方ページも広告なし）
   '/tameshite/roogan/guide.html',
   '/unplugged/try.html',    // 子どもがロボットを動かす画面（D164）
-  '/gakko-keisan/timer/',  // 子どもが使う画面（D138: 広告は使い方ページだけ）
   '/gakko-keisan/atonannichi/',
   '/web-metronome/piano/', // 全画面の鍵盤（弾く画面。広告は使い方ページだけ）
   '/gakushu-print/kuku/',  // 子どもが遊ぶ画面（D140: 広告は使い方ページだけ）
@@ -80,7 +79,7 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/gengo/gakunen/', '/gengo/en/school-grades/', '/gengo/nenpyo/',
   '/furigana/', '/furigana/en/',
   '/toban/', '/toban/group/', '/toban/kondate/',
-  '/gakko-keisan/', '/gakko-keisan/naishin/', '/gakko-keisan/hensachi/', '/gakko-keisan/shusseki/',
+  '/gakko-keisan/', '/gakko-keisan/naishin/', '/gakko-keisan/shusseki/',
   '/quiz-hiroba/mainichi/guide.html',
   '/fitbit-export/', '/fitbit-export/en/',
   '/tameshite/',

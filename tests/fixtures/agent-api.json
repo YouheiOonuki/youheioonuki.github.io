@@ -474,28 +474,6 @@
         "page": "https://yorozu-craft.com/gakko-keisan/atonannichi/"
       },
       {
-        "name": "hensachi",
-        "url": "https://yorozu-api.oonuki-youhei.workers.dev/v1/hensachi",
-        "mcp_tool": "calc_deviation_score",
-        "title": "偏差値（点数・平均点・標準偏差から）",
-        "description": {
-          "ja": "点数・平均点・標準偏差から偏差値（50＋10×（点数−平均点）÷標準偏差）を計算します。人数を入れると、点数が正規分布に従うと仮定した上位の割合と順位の目安も返します。実際の分布とはずれます。",
-          "en": "The deviation score (50 + 10 x (score - mean) / standard deviation) from a score, the mean and the standard deviation. With the number of test takers it also gives the share above you and a rank estimate, assuming the scores follow a normal distribution; real distributions differ."
-        },
-        "params": {
-          "score": "点数",
-          "mean": "平均点",
-          "sd": "標準偏差（0 より大きい）",
-          "n": "受けた人数（任意。順位の目安を出す）"
-        },
-        "required": [
-          "score",
-          "mean",
-          "sd"
-        ],
-        "page": "https://yorozu-craft.com/gakko-keisan/hensachi/"
-      },
-      {
         "name": "loan",
         "url": "https://yorozu-api.oonuki-youhei.workers.dev/v1/loan",
         "mcp_tool": "calc_mortgage_repayment",
@@ -1435,39 +1413,6 @@
         },
         "required": [
           "date"
-        ],
-        "additionalProperties": true
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "openWorldHint": false,
-        "idempotentHint": true
-      }
-    },
-    {
-      "name": "calc_deviation_score",
-      "title": "偏差値（点数・平均点・標準偏差から）",
-      "description": "点数・平均点・標準偏差から偏差値（50＋10×（点数−平均点）÷標準偏差）を計算します。人数を入れると、点数が正規分布に従うと仮定した上位の割合と順位の目安も返します。実際の分布とはずれます。\nThe deviation score (50 + 10 x (score - mean) / standard deviation) from a score, the mean and the standard deviation. With the number of test takers it also gives the share above you and a rank estimate, assuming the scores follow a normal distribution; real distributions differ.\n入力 / Inputs: score = 点数; mean = 平均点; sd = 標準偏差（0 より大きい）; n = 受けた人数（任意。順位の目安を出す）",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "score": {
-            "description": "点数"
-          },
-          "mean": {
-            "description": "平均点"
-          },
-          "sd": {
-            "description": "標準偏差（0 より大きい）"
-          },
-          "n": {
-            "description": "受けた人数（任意。順位の目安を出す）"
-          }
-        },
-        "required": [
-          "score",
-          "mean",
-          "sd"
         ],
         "additionalProperties": true
       },
