@@ -3,10 +3,10 @@
 // 1 枚目はスマホでかざす QR の紙（冷蔵庫に貼る紙の生成器 /otasuke/reizoko/ の「QR の紙」）。脳トレの答えは末尾にまとめる。問題は毎回ちがうので、出来た PDF をそのままコミットする。
 //
 //   node tools/print-set/build.mjs [--month 2026-12] [--out print/noutore-reku-2026-12.pdf]
-// --month は塗り絵カレンダーの始まりの月・季語の季節（month.mjs）・PDF の題（既定 2026-11）。--out の既定は print/noutore-reku-<月>.pdf。
+// --month は塗り絵カレンダーの始まりの月・季語の季節・載せる行事の語・冷蔵庫の予定表の日付（month.mjs）・PDF の題（既定 2026-11）。--out の既定は print/noutore-reku-<月>.pdf。
 //
 // Playwright はこのリポジトリの依存に入れていない（公開物に入らない道具）。NODE_PATH が在ればそこから、無ければ %USERPROFILE%\.yorozu\pw\node_modules から読む（yorozu-plans D1182）。
-// 隣に otasuke・bingo・henkan の作業用クローンが要る（Claude\Projects の並び）。別の作業コピーから動かすときは PROJECTS にその場所を渡す。
+// 隣に otasuke・bingo・henkan・nittei-kouho（祝日の表）の作業用クローンが要る（Claude\Projects の並び）。別の作業コピーから動かすときは PROJECTS にその場所を渡す。
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import http from 'node:http';
@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { servePath } from './serve-path.mjs';
-import { kigoSheets, clockOf, hasHole } from './month.mjs';
+import { kigoSheets, clockOf, firstDay, holidayMarks, WORD_TABLES } from './month.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -27,6 +27,9 @@ const arg = (name, dflt) => (process.argv.includes(name) ? process.argv[process.
 const MONTH = arg('--month', '2026-11');
 const out = path.join(ROOT, arg('--out', `print/noutore-reku-${MONTH}.pdf`));
 const PORT = 8790;
+// 語の表は、その月に来ない行事の語を外して読ませる
+const words = Object.fromEntries(WORD_TABLES.map(({ file, name, filter }) => [`/otasuke/${file}`, `window.${name} = ${JSON.stringify(filter(require(path.join(PROJECTS, 'otasuke', file)), MONTH))};`]));
+const marks = holidayMarks(MONTH, require(path.join(PROJECTS, 'nittei-kouho/constants.js')));
 
 // /<リポジトリ>/… を Claude\Projects\<リポジトリ>\… に。配るのは使う 3 つのリポジトリの中だけで、待つのは 127.0.0.1 だけ
 // （K191 段 2: 全部の口で待ち、Projects の全体と ../ の先まで配っていたので、組み立ての間は LAN から鍵や私的な repo が読めた）
@@ -49,7 +52,12 @@ async function pdfOf(url, setup, clock) {
   if (clock) await page.clock.setFixedTime(clock);
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e)));
-  await page.route('**/*', (r) => (r.request().url().startsWith(BASE) ? r.continue() : r.abort()));
+  await page.route('**/*', (r) => {
+    const u = r.request().url();
+    if (!u.startsWith(BASE)) return r.abort();
+    const js = words[new URL(u).pathname];
+    return js ? r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: js }) : r.continue();
+  });
   await page.goto(BASE + url);
   if (setup) await setup(page);
   await page.waitForTimeout(600);
@@ -65,18 +73,15 @@ const radio = (p, name, value) => p.evaluate(([n, v]) => { const e = document.qu
 /** 欄に値を入れる（見えなくても）。input と change を起こす */
 const setVal = (p, sel, value) => p.evaluate(([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, value]);
 
-/** クロスワードは、字のますに囲まれた空きが無い盤が出るまで「別の問題」を押す（otasuke/notore/gen.js は空きを塗らないので、囲まれた空きは紙で書くますに見える） */
-async function rerollCross(p) {
-  for (let i = 0; i < 500; i++) {
-    const boards = await p.$$eval('#sheets [data-answer="0"] svg.nt-cross', (els) => els.map((e) => [...e.querySelectorAll('rect')].map((r) => {
-      const w = Number(r.getAttribute('width')); return [Math.round((r.getAttribute('y') - 0.5) / w), Math.round((r.getAttribute('x') - 0.5) / w)];
-    })));
-    if (boards.length !== 2) throw new Error('クロスワードの盤が 2 つでない: ' + boards.length);
-    if (!boards.some(hasHole)) return;
-    await p.evaluate(() => document.getElementById('reroll').click());
+/** 予定表の曜日の欄に、祝日の印を足す */
+const markHolidays = (p) => p.evaluate((m) => {
+  for (const tr of document.querySelectorAll('#sheets .cal tbody tr')) {
+    const k = m[tr.cells[0].textContent];
+    if (!k) continue;
+    tr.cells[1].style.whiteSpace = 'nowrap';
+    tr.cells[1].insertAdjacentHTML('beforeend', `<span style="font-size:min(1em,11pt);margin-left:1pt">${k}</span>`);
   }
-  throw new Error('囲まれた空きの無いクロスワードが出なかった');
-}
+}, marks);
 
 // 脳トレ: 種類ごとに 2 枚、答えつき。答えのページ（3 枚目以降）は末尾へ。塗り絵カレンダーは MONTH から 2 か月
 const NOTORE = [
@@ -90,7 +95,6 @@ for (const [kind, month] of NOTORE) {
     if (month) { await setVal(p, '#month', month); }
     await setVal(p, '#pages', '2');
     if (await p.isVisible('#answers')) await p.check('#answers');
-    if (kind === 'cross') await rerollCross(p);
   });
   parts.notore.push([doc, [0, 1]]);
   const rest = doc.getPageIndices().slice(2);
@@ -102,10 +106,14 @@ parts.bingo = await pdfOf('/bingo/cards.html', async (p) => { await setVal(p, '#
 for (const [season, form] of kigoSheets(MONTH)) {
   parts.season.push(await pdfOf('/otasuke/kigo/', async (p) => { await radio(p, 'season', season); await radio(p, 'form', form); await radio(p, 'size', 'large'); }, clockOf(MONTH)));
 }
-// 冷蔵庫の紙: 救急情報（シートと「冷蔵庫にあります」の貼り紙で 2 枚）・服薬 1 週間・服薬 4 週間・血圧（空欄のまま）
+// 冷蔵庫の紙: 救急情報（シートと「冷蔵庫にあります」の貼り紙で 2 枚。空欄のまま）・服薬 1 週間・服薬 4 週間・血圧 2 週間（その月の 1 日から）
 // 使う紙は 30 枚（脳トレ 10・ビンゴ 10・季節 5・冷蔵庫 5）。その前に QR の紙、後ろに答え
 for (const [kind, days] of [['kyukyu'], ['fukuyaku', '7'], ['fukuyaku', '28'], ['ketsuatsu']]) {
-  parts.reizoko.push(await pdfOf('/otasuke/reizoko/', async (p) => { await radio(p, 'kind', kind); if (days) await radio(p, 'days', days); }));
+  parts.reizoko.push(await pdfOf('/otasuke/reizoko/', async (p) => {
+    await radio(p, 'kind', kind);
+    if (days) await radio(p, 'days', days);
+    if (kind !== 'kyukyu') { await setVal(p, '#start', firstDay(MONTH)); await markHolidays(p); }
+  }));
 }
 
 // つなぐ: QR → 脳トレの問題 → ビンゴ → 季節 → 冷蔵庫 → 脳トレの答え
