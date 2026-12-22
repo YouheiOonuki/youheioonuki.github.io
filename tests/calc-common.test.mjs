@@ -43,19 +43,30 @@ const withoutSourceOf = (V) => { const m = { ...V.mangaku }; for (const k of ['s
 // 改定カレンダーに移した後で足したもの（行・ツール・出典の where の書き足し）は外して比べる。今ある行の値は 1 つも変えていない。
 // 足すたびにここへ書き、where は移す前の文で始まることを確かめてから移す前の文に戻す（2026-11-12、Q-196 ふるさと納税の上限）
 const KAITEI_ADDED = {
-  items: ['2027-01-furusato'],
+  items: ['2027-01-furusato', '2027-01-kyugen', '2027-04-shokuhin'],
   tools: ['gensen'],
+  sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw'],
+  // 法律の成立で書き換えた出典と、施行日の決まった行へ移した案（2026-12-22、Q-2281 飲食料品の消費税1%）は、移す前の字に戻して比べる
+  sourceBefore: {
+    hikisage: { where: '「飲食料品に係る２年間の消費税率引下げ」／「なお、内容については、今後、法案が国会に提出され、審議を経た上で可決・成立した場合のものです。」' },
+    hikisageLeaflet: { label: '国税庁 リーフレット「飲食料品に係る２年間の消費税率引下げについて」（令和８年９月、PDF）', where: '飲食料品の税率を令和9年4月1日から令和11年3月31日まで1%にする案。「法案が国会に提出され、審議を経た上で可決・成立した場合のもの」' },
+  },
+  pendingBefore: [
+    { status: '法案（未成立）', cat: 'zei', title: '飲食料品の消費税率を1%に（2027年4月1日〜2029年3月31日の案）', what: '2026年9月15日に大綱が閣議決定された段階で、法律は成立していない', tools: [{ key: 'invoice', note: '飲食料品（軽減税率）は扱っていない' }], src: ['hikisage', 'hikisageLeaflet'] },
+  ],
   whereBefore: { chiho2027: '292条 同一生計配偶者・扶養親族の合計所得金額 58万円→62万円以下' },
 };
 const withoutAddedKaitei = (V) => ({
   ...V,
-  SOURCES: V.SOURCES.map((s) => {
+  SOURCES: V.SOURCES.filter((s) => !KAITEI_ADDED.sources.includes(s.key)).map((s) => {
+    if (KAITEI_ADDED.sourceBefore[s.key]) { const { checked, ...rest } = s; return { ...rest, ...KAITEI_ADDED.sourceBefore[s.key] }; }
     const w = KAITEI_ADDED.whereBefore[s.key];
     if (w === undefined) return s;
     assert.ok(s.where.startsWith(w), `${s.key} の where が移す前の文で始まらない`);
     return { ...s, where: w };
   }),
   TOOLS: Object.fromEntries(Object.entries(V.TOOLS).filter(([k]) => !KAITEI_ADDED.tools.includes(k))),
+  PENDING: [...KAITEI_ADDED.pendingBefore, ...V.PENDING],
   ITEMS: V.ITEMS.filter((i) => !KAITEI_ADDED.items.includes(i.id))
     .map((i) => ({ ...i, tools: i.tools.filter((t) => !KAITEI_ADDED.tools.includes(t.key)) })),
 });
