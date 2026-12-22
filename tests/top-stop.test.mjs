@@ -85,13 +85,8 @@ test('棚（#it の h3）が無いページでは、取りにも行かない', a
   assert.equal(t.calls.length, 0);
 });
 
-test('トップは top-stop.js を読み、箱の場所は html に先に無い（棚の中だけで動く）。情シスの棚の静的な答えの箱は 0', () => {
-  const html = read('index.html');
-  assert.match(html, /<script src="\.\/top-stop\.js" defer><\/script>/);
-  assert.doesNotMatch(html, /stopboard\.yorozu-craft\.com\/now\.json/);
-  const it = html.match(/<section class="yt-shelf" id="it"[\s\S]*?<\/section>/)[0];
-  assert.doesNotMatch(it, /class="yt-ans"/);
-  assert.match(it, /<details class="yt-fold"><summary><h3 id="it-h">情シス・PC<\/h3><\/summary>\n          <div class="yt-cbody">/);
+test('トップと情シス・PC のトップは、開いただけではストップボードの口（now.json）を読まない', () => {
+  for (const f of ['index.html', 'it/index.html', 'it/it.js']) assert.doesNotMatch(read(f), /top-stop\.js|stopboard\.yorozu-craft\.com\/now\.json/, f);
 });
 
 test('top.js は今も通信をしない（通信は top-stop.js に分けた）', () => {

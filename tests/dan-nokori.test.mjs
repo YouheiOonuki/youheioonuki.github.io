@@ -36,10 +36,11 @@ test('Q-1235: check-site は広告なしのページに定型文を要るとし�
   assert.ok(src.includes('があるのに META_ONLY_PAGES・META_ONLY_PREFIXES に無い'));
 });
 
-test('Q-1235: エンドボードの一言は「サポート終了日」で、トップ・/for/it/ も同じ字', () => {
+test('Q-1235: エンドボードの一言は「サポート終了日」で、情シス・PC のトップ・/all/・/for/it/ も同じ字', () => {
   const annex = data.sections.find((s) => s.id === 'it').annex;
   assert.equal(annex.find((a) => a.name === 'エンドボード').note, 'サポート終了日');
-  assert.ok(read('index.html').includes('<span class="yt-cs">サポート終了日</span>'));
+  assert.ok(read('it/index.html').includes('エンドボード</a><small>サポート終了日</small>'));
+  assert.ok(read('all/index.html').includes('エンドボード（サポート終了日）'));
   assert.ok(read('for/it/index.html').includes('<strong>エンドボード</strong><span>サポート終了日。</span>'));
-  for (const f of ['index.html', 'for/it/index.html', 'data/pages.json']) assert.ok(!read(f).includes('サポートが切れる日'), f);
+  for (const f of ['index.html', 'it/index.html', 'all/index.html', 'for/it/index.html', 'data/pages.json']) assert.ok(!read(f).includes('サポートが切れる日'), f);
 });

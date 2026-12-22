@@ -44,7 +44,7 @@ export function it({ shell, link, board, jstNow }) {
         <label class="it-in"><span>FILETIME・Unix 秒</span><input type="text" inputmode="numeric" value="${at}" autocomplete="off" spellcheck="false"></label>
         <dl aria-live="polite"><div><dt>日本時間</dt><dd data-f="jst">${jst}</dd></div><div><dt>UTC</dt><dd data-f="utc">${utc}</dd></div><div><dt>16 進</dt><dd data-f="hex">${C.toHex64(at)}</dd></div><div><dt>Unix 秒</dt><dd data-f="unix">${C.ticksToUnixSeconds(at)}</dd></div></dl></section>
     </div>
-    <section class="it-list" aria-label="ほかの道具"><table><thead><tr><th scope="col">道具<th scope="col">入力<th scope="col">結果</thead><tbody>${rows.map((x) => `<tr><th scope="row">${link(b, x[0])}<td>${esc(x[1])}<td>${esc(x[2])}`).join('')}</tbody></table></section>` });
+    <section class="it-list" aria-label="ほかの道具"><table><thead><tr><th scope="col">道具<th scope="col">入力<th scope="col">結果</thead><tbody>${rows.map((x) => `<tr><th scope="row">${link(b, x[0])}<td>${esc(x[1])}<td>${esc(x[2])}`).join('')}</tbody></table><p>${link(b, '/infra-calc/')}</p></section>` });
 }
 
 /** 集まり: 宴会の卓。主役は、途中まで進んだビンゴ（1 回の抽選で、球・番号の板・3 枚のカードが動く） */
@@ -94,7 +94,7 @@ export function gakko({ shell, link, page, parts, L }) {
   const Q = ['7×8', '6×7', '4×8', '8×6', '9×7', '7×4', '3×9', '8×9', '6×4', '7×7', '9×6', '8×3'];
   const total = 70, absent = 5, r = S.limit({ total, absent, ratio: S.ratioOf('2/3') }), g = S.grid(r);
   const sq = [...Array(g.size)].map((_, i) => `<i${i < g.absent ? ' class="is-off"' : i < g.absent + g.remain ? ' class="is-left"' : ''}></i>`).join('');
-  const more = ['/gakushu-print/', '/quiz-hiroba/genso/', '/quiz-hiroba/nengo/', '/furigana/', '/gengo/gakunen/', '/gakko-keisan/naishin/', '/gakko-keisan/atonannichi/', '/gakushu-print/anki/', '/gakushu-print/booklet/', '/gakushu-print/angou/', '/unplugged/', '/sekigae/'];
+  const more = ['/gakushu-print/', '/quiz-hiroba/', '/gakko-keisan/', '/quiz-hiroba/genso/', '/quiz-hiroba/nengo/', '/furigana/', '/gengo/gakunen/', '/gakko-keisan/naishin/', '/gakko-keisan/atonannichi/', '/gakushu-print/anki/', '/gakushu-print/booklet/', '/gakushu-print/angou/', '/unplugged/', '/sekigae/'];
   return shell({ id: 'gakko', dir: 'gakko', title: '学校', css: ['gakko/gakko.css'], js: ['gakko/gakko.js'], main: `    <section class="gk-sheet" aria-labelledby="k-kuku"><div class="gk-top"><h1>学校</h1><h2 id="k-kuku">${link(b, '/gakushu-print/kuku/')}</h2><p class="gk-score" aria-live="polite"><b></b><span>点</span><small></small></p></div>
       <ol class="gk-q">${Q.map((x, i) => `<li><label><span>${x.replace('×', ' × ')} ＝</span><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${x} の答え"></label><i aria-hidden="true"></i></li>`).join('')}</ol>
       <p class="gk-act"><button type="button" class="gk-btn" id="mark">まるつけ</button></p></section>
@@ -154,5 +154,6 @@ export function tamesu({ shell, link }) {
       <div class="tm-waves">${T.TEST_FREQS.map((f) => `<button type="button" data-f="${f}" aria-label="${hz(f)} Hz を鳴らす">${strip(f)}<span>${f / 1000}k</span></button>`).join('')}</div>
       <p class="tm-top" aria-live="polite">押している間だけ鳴る</p></section>
     <section class="tm-eye" aria-labelledby="k-eye"><div class="tm-row"><h2 id="k-eye">${link(b, '/tameshite/roogan/')}</h2><p class="tm-read" aria-live="polite">読める一番小さい行は？</p></div>
-      <div class="tm-chart">${T.ROOGAN_SIZES.map((mm) => `<button type="button" data-mm="${mm}" aria-label="${mm} mm の行"><span style="--k:${(mm * T.CSS_PX_PER_MM / 40).toFixed(4)}">あさひ 3869</span><small>${mm} mm</small></button>`).join('')}</div></section>` });
+      <div class="tm-chart">${T.ROOGAN_SIZES.map((mm) => `<button type="button" data-mm="${mm}" aria-label="${mm} mm の行"><span style="--k:${(mm * T.CSS_PX_PER_MM / 40).toFixed(4)}">あさひ 3869</span><small>${mm} mm</small></button>`).join('')}</div>
+      <p class="tm-hub"><a href="${b}tameshite/">ためして</a></p></section>` });
 }

@@ -44,6 +44,7 @@ html[data-genre="tamesu"] main h2 { font-size: 24px; }
 .tm-chart span { position: absolute; left: 50%; top: 50%; font-size: 40px; line-height: 1; letter-spacing: 0.3em; white-space: nowrap; transform: translate(-50%, -50%) scale(var(--k)); }   /* 端末の「最小の字」の設定で大きくならないよう、40px の字を縮めて出す */
 .tm-chart small { position: absolute; right: 8px; font-size: 16px; }
 @media (hover: hover) { .tm-chart button:hover { background: #f1f3f4; } }
+.tm-hub { margin-top: 14px; } .tm-hub a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 20px; font-weight: 700; }
 .tm-chart .is-on { background: var(--hit); }
 
 @media (max-width: 800px) {

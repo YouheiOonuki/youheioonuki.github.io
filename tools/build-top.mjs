@@ -4,18 +4,16 @@
 // データ: data/pages.json（ページ・別名・用途の節・英語の行）と data/season.json（月 → 最大 3 ページと理由。日付の窓 windows はその間だけ 1 行を入れ替える）
 // 欄:
 //   search   … 検索欄（端末の中だけで絞る。top.js）       season … いまの時期（作った日の月。ページを開いた月が違えば top.js が入れ替える）
-//   toc      … 節の目次（/all/）
-//   now      … トップの例の面 3 つ（data/top-examples.json。node tools/top/examples.mjs が、その頁の開いた時の例と同じ入力・同じ関数で作る）
+//   nav      … ジャンルの帯    live … 総合のトップの 8 つの節（tools/top/genre.mjs）    toc … 節の目次（/all/）    all … すべての道具の行
+//   「税とお金」の節の例の数字は data/top-examples.json（node tools/top/examples.mjs が、その頁の開いた時の例と同じ入力・同じ関数で作る）
 //   ほかに search-index.json（検索の一覧。道具の頁の頭の探す窓が、触った時に読む。screen-v3.js）
 //   data     … 検索の一覧と季節表の JSON（top.js が読む）  new-tools … 新しいツール（英語トップだけ。公開日の新しい順に newCount 件）
-//   cards    … 看板の節（kanban）は話題（topics）ごとの札、ほかの節は「ほかの道具」の 1 段（節 1 つが 1 行の棚。行は priority の上位、残りは「ほかに N 件」）
-//   next     … これからの改定。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が配信フォルダの seido-keisan/data/kaitei.json から今日より後の 3 件を入れる
-//   updates  … 更新の記録。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が /updates/ と同じ行の上から 5 件を入れる
+//   updates  … 更新情報。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が入れる（使える事が増えた・計算が替わった行の新しい順に 5 件）
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { topHtml, navHtml, nextHtml } from './top/genre.mjs';
+import { topHtml, navHtml, nextHtml, GENRES } from './top/genre.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // トップに載せないツール（sitemap には載る）。今は 0。足すときは理由をここに書く
@@ -25,8 +23,10 @@ export const NOT_ON_TOP = [];
 // スマホ版の割り勘は 90 日の表示が 0 なので索引から外し、トップからは行けるまま（D417）。check-site.mjs と tests/reach.test.mjs がここを読む
 export const NOINDEX_ON_TOP = ['/easy-split/quick/'];
 // sitemap の URL のうち、data/pages.json に 1 行ずつ載せる道具のページ: /<ツール>/ と、その下 2 段までのフォルダ（/seido-keisan/iryohi/meisai/ など）。
-// 英語（/en/ を含む。英語は pages.json の en.pages）・印刷の着地（/print/）・共有の着地（/s/）・サイト本体の案内（/for/ /api/ /yt/ /all/ /updates/）・.html の頁（使い方・読み物）は数えない
-export const isToolPage = (p) => /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
+// 英語（/en/ を含む。英語は pages.json の en.pages）・印刷の着地（/print/）・共有の着地（/s/）・サイト本体の案内（/for/ /api/ /yt/ /all/ /updates/）・ジャンルのトップ（/hoshi/ など 7 つ）・.html の頁（使い方・読み物）は数えない
+export const isToolPage = (p) => /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates|hoshi|ongaku|atsumari|tamesu|gakko|kazoku|it)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
+// ジャンルのトップのフォルダ（税とお金は seido-keisan の repo に在るので入れない）
+export const GENRE_DIRS = GENRES.map((g) => g[2].slice(0, -1)).filter((d) => d !== 'seido-keisan');
 const BEGIN = '<!-- new-tools:begin -->';
 const END = '<!-- new-tools:end -->';
 
@@ -68,14 +68,11 @@ function newToolsHtml(data, base = './', rows = newest(data), icon = true) {
   return `${BEGIN}\n      <ul class="yt-rows yt-new">\n${items.join('\n')}\n      </ul>\n      ${END}`;
 }
 
-// ---- 節 ＝ 札（yorozu-plans docs/advice/2026-11-23_site-strategy-v2.md 3.1〜3.5）----
-// 1 ページ ＝ 1 用途。節（section）はページごとに持つ。note（一言）のあるページが札の行の候補。note の無いページは「ほかに N 件」と /all/ にだけ出る
+// ---- 節（yorozu-plans docs/advice/2026-11-23_site-strategy-v2.md 3.1〜3.5）----
+// 1 ページ ＝ 1 用途。節（section）はページごとに持つ。note は一言（検索の候補・税の入口の話題の行）
 // 行の並び: pin を先に（柱の節は 2 件まで、ほかは 1 件まで）、priority の降順、同点は 入口ページ（/<ツール>/）＞ 子ページ、次に公開日の古い方（同じ日は pages.json の順。7.24.2 の 2）
-// 看板の節（kanban。1 つで、先頭）: トップの最初の画面。話題（topics）ごとの札に、その話題のページ（page.topic）を全部並べる（「ほかに」は無い）。topic はほかの節のページも持てる（節は変えずに札へ移す。看板の節の行の後に並ぶ。D1610。自分の節の棚からは外れる。D1619）。話題の wide は、PC で札を 2 つ分の幅にして行を 2 列に並べる印。節の脚（foot）のページだけは topic を持たなくてよい。
+// 看板の節（kanban。1 つで、先頭）: 話題（topics）ごとに、そのページ（page.topic）を税の入口（/seido-keisan/）に全部並べる。topic はほかの節のページも持てる（節は変えない）
 //   field は分野の色（skin-v3.css の data-field。yorozu-plans DESIGN 3.4）
-// ほかの節: 層の見出し「ほかの道具」の下の棚。棚に出す行は SHELF（別館の行は数えない。節に visible があればその数。情シス・PC は別館 2 行 ＋ 1 行）。スマホも同じ数（別館の行も数える）。
-// 残りは棚の「ほかに N 件」の中に名前で全部。層（layer）は節の上の束。先頭の層（看板）には見出しを置かない
-const SHELF = 3;
 const EN_ROWS = 5;   // 英語トップの節に出す行
 const rowName = (p) => p.name || label(p);
 const isEntry = (path) => /^\/[^/]+\/$/.test(path);
@@ -113,67 +110,14 @@ export function sectionsJa(data) {
   checkPages(data);
   const pages = data.pages.map((p, i) => ({ ...p, i }));
   return data.sections.map((s) => ({
-    id: s.id, name: s.name, layer: s.layer, kanban: !!s.kanban, pillar: !!s.pillar, visible: s.visible, topics: s.topics, lead: s.lead, annex: s.annex, foot: s.foot, tagFromLead: !!s.tagFromLead,
+    id: s.id, name: s.name, layer: s.layer, kanban: !!s.kanban, pillar: !!s.pillar, topics: s.topics, lead: s.lead, annex: s.annex, foot: s.foot, tagFromLead: !!s.tagFromLead,
     rows: pages.filter((p) => p.section === s.id).sort(order).map((p) => ({ path: p.path, name: rowName(p), note: p.note, date: p.date, priority: p.priority, pin: !!p.pin, i: p.i, ...(p.topic ? { topic: p.topic } : {}) })),
   }));
 }
-// top.js の topicBodyHtml（看板の節。topics を持つ）・cardBodyHtml（ほかの節）に渡す形（ページに埋める id="yt-cards" も同じ）
 // 話題の札の行: 看板の節の頁（並びの順）の後に、ほかの節で同じ topic を持つ頁（節の順、節の中は並びの順）
 export function topicRows(secs, id) {
   return [...secs.filter((s) => s.kanban), ...secs.filter((s) => !s.kanban)].flatMap((s) => s.rows.filter((r) => r.topic === id));
 }
-// 入口では 1 つの頁は 1 か所にだけ出す: 話題の札に出した頁（topic を持つ頁）は、自分の節の棚の行（「ほかに N 件」も）から外す。
-// 外すのは入口（index.html と id="yt-cards"）だけで、section・/all/・検索の節は動かさない（D1619）
-export function cardsJa(data) {
-  const row = (r) => ({ p: r.path, t: r.name, ...(r.note != null ? { n: r.note } : {}) });
-  const secs = sectionsJa(data);
-  return secs.filter((s) => s.layer).map((s) => s.kanban
-    ? { id: s.id, topics: s.topics.map((t) => ({ id: t.id, rows: topicRows(secs, t.id).map(row) })) }
-    : { id: s.id, vis: s.visible || SHELF, mob: SHELF, annex: (s.annex || []).map((x) => ({ h: x.href, t: x.name, n: x.note })), rows: s.rows.filter((r) => !r.topic).map(row) });
-}
-// 札の見出しの横の字: その節の lead の「令和 N 年分」「令和 N 年度」（どの年の制度で計算するか）
-export function cardTag(data, id) {
-  const lead = (data.sections.find((x) => x.id === id) || {}).lead || '';
-  const tag = [...lead.matchAll(/令和 \d+ 年[分度]/g)].map((m) => m[0]);
-  if (!tag.length) throw new Error(`節 ${id} の lead に「令和 N 年分・年度」が無い（札の見出しの横の字の元）`);
-  return tag.join('・');
-}
-// 看板の節は話題ごとの札（h2）と脚、「ほかの道具」の見出し（h2）、ほかの節は棚（h3）。いまの時期の行は、その話題の札・その棚の頭に上がる
-function cardsHtml(data, season, date = new Date(), base = './') {
-  const sd = seasonData(data, season, 'ja');
-  const items = YT.seasonFor(sd, date);
-  const cards = new Map(cardsJa(data).map((c) => [c.id, c]));
-  const url = (h) => (/^https?:/.test(h) ? h : base + h.slice(1));
-  const foot = (s, tag = '') => ((s.foot || []).length ? `<p class="yt-cf">${s.foot.map((f) => `<a href="${esc(url(f.href))}">${esc(f.name)}</a>`).join('')}${tag}</p>` : '');
-  const out = [];
-  let layer = null, open = false;   // open: 棚の束（.yt-shelves）が開いている
-  for (const s of sectionsJa(data).filter((x) => x.layer)) {
-    if (s.kanban) {
-      const tag = s.tagFromLead ? `<span class="yt-tag">${cardTag(data, s.id).split('・').map((x) => `<span>${esc(x)}</span>`).join('・')}</span>` : '';
-      const topics = cards.get(s.id).topics.map((t, i) => `        <section class="yt-topic" id="${s.id}-${t.id}" data-topic="${t.id}" data-field="${s.topics[i].field}" aria-labelledby="${s.id}-${t.id}-h">
-          <h2 id="${s.id}-${t.id}-h">${esc(s.topics[i].name)}</h2>
-          <div class="yt-cbody">${YT.topicBodyHtml(t, items, base)}</div>${i === 0 ? '\n          ' + foot(s, tag) : ''}
-        </section>`);
-      out.push(`      <div class="yt-kanban" id="${s.id}" data-card="${s.id}">\n        <div class="v3-idx">\n${topics.join('\n')}\n        </div>\n      </div>`);
-      layer = s.layer;
-      continue;
-    }
-    if (s.layer !== layer) {
-      if (open) out.push('      </div>');
-      layer = s.layer; open = true;
-      out.push(`      <h2 class="yt-layer" id="hoka">${esc(s.layer)}</h2>\n      <div class="yt-shelves">`);
-    }
-    const f = foot(s);
-    out.push(`        <section class="yt-shelf" id="${s.id}" data-card="${s.id}" aria-labelledby="${s.id}-h">
-          <details class="yt-fold"><summary><h3 id="${s.id}-h">${esc(s.name)}</h3></summary>
-          <div class="yt-cbody">${YT.cardBodyHtml(cards.get(s.id), items, base)}</div>${f ? '\n          ' + f : ''}
-          </details>
-        </section>`);
-  }
-  if (open) out.push('      </div>');
-  return `<div class="yt-cards" data-season-key="${YT.seasonKey(sd, date)}" data-base="${base}">\n${out.join('\n')}\n      </div>`;
-}
-
 // ---- 税・社会保険・給付金の入口（seido-keisan の index.html）: 例の源泉徴収票と 5 分野の一覧 ----
 // node tools/build-top.mjs --zei <seido-keisan の場所> が、その index.html の top:zei の区間に入れる
 // 票の初めの値は、頁のつまみと同じ関数（seido-keisan の hyo.js と lib）で出す。手で書かない
@@ -199,10 +143,10 @@ function hyoHtml(dir) {
     </section>`;
 }
 export function zeiHtml(data, dir) {
-  const s = data.sections[0], t = cardsJa(data)[0].topics;
+  const s = data.sections[0], secs = sectionsJa(data), t = s.topics.map((x) => ({ id: x.id, rows: topicRows(secs, x.id).map((r) => ({ p: r.path, t: r.name, n: r.note })) }));
   const topics = t.map((x, i) => `        <section id="${x.id}" data-field="${s.topics[i].field}" aria-labelledby="${x.id}-h">
           <h2 id="${x.id}-h">${esc(s.topics[i].name)}</h2>
-          ${YT.topicBodyHtml(x, [], '../').trim()}
+          ${YT.topicBodyHtml(x, '../').trim()}
         </section>`).join('\n');
   return `${hyoHtml(dir)}
     <div class="yt-cards">
@@ -310,9 +254,9 @@ function searchHtml(lang = 'ja', base = './', id = 'yt-q', top = false) {
         <p class="yt-empty" hidden>${t.empty}<a href="${base}${t.allHref}">${t.all}</a></p>
       </div>`;
 }
-// トップの例の面 3 つ（DESIGN 4.2）。値は手で書かない（data/top-examples.json）
-function nowHtml(data, base = './', only = '') {
-  const li = loadExamples().filter((x) => !only || x.href === only).map((x) => {
+// トップの「税とお金」の例（DESIGN 4.2）。値は手で書かない（data/top-examples.json）
+function nowHtml(data, base = './') {
+  const li = loadExamples().map((x) => {
     if (!data.pages.some((p) => p.path === x.href)) throw new Error(`例の面の href ${x.href} が pages に無い`);
     return `      <a href="${esc(base + x.href.slice(1))}" data-field="${esc(x.field)}"><b>${esc(x.name)}</b> <span class="v3-if">${esc(x.if).replace('%で', '%&#8288;で')}</span> <span class="v3-n">${esc(x.value)}<small>円</small></span> <span class="v3-go">${esc(x.go)}</span></a>`;
   });
@@ -356,10 +300,9 @@ function seasonHtml(data, season, lang = 'ja', base = './', date = new Date()) {
   return `<ul class="yt-season" data-season-month="${m}" data-season-key="${YT.seasonKey(sd, date)}" data-base="${base}"${icons ? ' data-icons' : ''}>${YT.seasonItemsHtml(YT.seasonFor(sd, date), base, icons)}</ul>`;
 }
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
-function dataHtml(data, season, lang = 'ja', cards = false) {
+function dataHtml(data, season, lang = 'ja') {
   const s = season ? `\n  <script type="application/json" id="yt-season">${json(seasonData(data, season, lang))}</script>` : '';
-  const c = cards ? `\n  <script type="application/json" id="yt-cards">${json(cardsJa(data))}</script>` : '';
-  return `<script type="application/json" id="yt-index">${json({ rows: searchRows(data, lang) })}</script>${s}${c}`;
+  return `<script type="application/json" id="yt-index">${json({ rows: searchRows(data, lang) })}</script>${s}`;
 }
 
 // ---- 書き換え ----
@@ -377,7 +320,7 @@ export function buildAll(data, season, date = new Date()) {
     'index.html': (h) => {
       h = replaceRegion(h, 'search', searchHtml('ja', './', 'yt-q', true), 'index.html');
       h = replaceRegion(h, 'nav', navHtml('', './'), 'index.html');
-      h = replaceRegion(h, 'live', topHtml(nowHtml(data, './', '/seido-keisan/juminzei/')), 'index.html');
+      h = replaceRegion(h, 'live', topHtml(nowHtml(data, './')), 'index.html');
       h = replaceRegion(h, 'updates', '', 'index.html');   // 中身は配信で build-updates.mjs が入れる
       return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), 'index.html');
     },

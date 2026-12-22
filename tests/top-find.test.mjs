@@ -120,14 +120,16 @@ test('D604: 打つだけでは送らない（待ちのタイマーも打つた�
   assert.equal(t.calls.length, 2);
 });
 
-test('D604: トップの箱は「探す」のボタンを持つ（送ることの 1 行は Q-1207 で外した。送る内容は privacy-policy.html の 7.11。すべての道具・使う人からの箱は今のまま）', () => {
+test('D604: トップとすべての道具の箱は「探す」のボタンを持つ（送ることの 1 行は Q-1207 で外した。送る内容は privacy-policy.html の 7.11。使う人からの箱は「探す」を持たない）', () => {
   const top = read('index.html');
-  assert.match(top, /<div class="yt-row"><input id="yt-q"[^>]*placeholder="親の医療費が高い、年末調整"[^>]*><button type="button" class="yt-go">探す<\/button><\/div>/);
+  assert.match(top, /<div class="yt-row"><input id="yt-q"[^>]*placeholder="今夜の星座、年末調整"[^>]*><button type="button" class="yt-go">探す<\/button><\/div>/);
   assert.doesNotMatch(top, /yt-send|入れた文は、探すためにサーバーへ送ります/, "Q-1207: 検索の箱の下の 1 行は外した（条件 107: 送る物・残る所は privacy-policy.html の 7.11）");
   assert.match(read('top.css'), /\.yt-search \.yt-go \{[^}]*min-height: 52px; min-width: var\(--tap\);/);
   assert.doesNotMatch(top, /\.yt-search \.yt-go \{/, '押す所の形は top.css の 1 か所だけ');
   assert.match(read('top.js'), /goBtn\.addEventListener\('click'/);
-  for (const f of ['all/index.html', 'for/it/index.html']) assert.doesNotMatch(read(f), /yt-go|yt-send/, f);
+  assert.match(read('all/index.html'), /<button type="button" class="yt-go">探す<\/button>/);
+  assert.doesNotMatch(read('all/index.html'), /yt-send/);
+  assert.doesNotMatch(read('for/it/index.html'), /yt-go|yt-send/);
 });
 
 test('D625: 英語のトップの箱も Search のボタンと送ることの 1 行を持ち、押した時だけ送る（lead は今のまま）', () => {
