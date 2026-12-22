@@ -1,0 +1,69 @@
+/* 家族・介護の頁: 壁の日めくり。この頁だけ、本文の字が 22px から始まる。段は 1 列 */
+html[data-genre="kazoku"] { --ink: #0b6b3a; --red: #c4231b; --bar: #0b6b3a; --leaf: #ffffff; --wall: #dfe9e2; }
+@media (prefers-color-scheme: dark) { html[data-genre="kazoku"] { color-scheme: dark; --bg: #0c1510; --bg-2: #16221b; --card: #0c1510; --text: #ffffff; --muted: #b7c7bd; --border: #37463d; --input-border: #7f9487; --field-ink: #ffffff; --ink: #7fd3a2; --red: #ff9a8c; --bar: #1f5a3a; --leaf: #16221b; --wall: #0c1510; } }
+main h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
+html[data-genre="kazoku"] main h2 { font-size: 28px; }
+html[data-genre="kazoku"] main { font-size: 22px; }
+.kz-wall { overflow: hidden; padding: 20px var(--gut) 34px; background: var(--wall); }
+.kz-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 36px; }
+.kz-head h1 { margin-right: auto; font-size: 60px; line-height: 1.3; }
+.kz-pad { position: relative; margin-top: 14px; border-top: 34px solid var(--bar); perspective: 1800px; }
+.kz-pad::before { content: ""; position: absolute; left: 50%; top: -26px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--wall); }
+.kz-leaf { display: grid; grid-template: "ym d w" 1fr "kigo d w" auto / minmax(0, 1fr) auto auto; gap: 0 36px; align-items: center; min-height: 440px; padding: 20px 44px 24px; background: var(--leaf); color: var(--ink); transform-origin: 50% 0; }
+.kz-pad .kz-old { position: absolute; inset: 0; z-index: 2; backface-visibility: hidden; }
+.kz-leaf.is-red .kz-d, .kz-leaf.is-red .kz-w, .kz-leaf.is-red .kz-ym { color: var(--red); }
+.kz-ym { grid-area: ym; font-size: 30px; } .kz-ym b { display: block; font-size: 88px; white-space: nowrap; line-height: 1.15; }
+.kz-d { grid-area: d; font-size: 400px; font-weight: 700; line-height: 0.95; white-space: nowrap; letter-spacing: -0.07em; text-indent: -0.05em; }
+.kz-w { grid-area: w; min-width: 182px; font-size: 58px; font-weight: 700; } .kz-w small { display: block; min-height: 1.5em; font-size: 28px; }
+.kz-kigo { grid-area: kigo; color: var(--text); } .kz-kigo ruby { font-size: 48px; font-weight: 700; line-height: 1.7; } .kz-kigo rt { font-size: 19px; font-weight: 400; } .kz-kigo span { display: block; font-size: 21px; line-height: 1.6; }
+.kz-act { display: flex; align-items: center; gap: 28px; margin-top: 22px; }
+.kz-btn { min-width: 200px; min-height: 68px; border: 0; border-radius: 0; background: var(--bar); color: #ffffff; font-size: 26px; font-weight: 700; cursor: pointer; }
+.kz-sub { min-height: var(--tap); padding: 0; border: 0; background: none; color: inherit; font-size: 22px; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.kz-sub[hidden] { display: none; }
+
+.kz-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 32px; }
+.kz-find { padding: 24px var(--gut) 34px; background: var(--bar); color: #ffffff; }
+.kz-left { font-size: 26px; } .kz-left b { font-size: 60px; line-height: 1.1; }
+.kz-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 10px; }
+.kz-pair svg { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; }
+.kz-pair .hit { fill: none; stroke: #d7281f; stroke-width: 2.6; }
+.kz-pair .miss { stroke: #d7281f; stroke-width: 2; stroke-linecap: round; }
+.kz-find .kz-btn { background: #ffffff; color: #0b6b3a; }
+.kz-time { white-space: nowrap; font-size: 32px; font-weight: 700; }
+
+.kz-kenshin { padding: 24px var(--gut) 30px; }
+.kz-bp { margin-top: 4px; } .kz-bp :is(b, output) { font-size: 76px; line-height: 1.15; } .kz-bp b { margin-left: 12px; }
+.kz-chart svg { display: block; width: 100%; height: auto; } .kz-chart.is-slim { display: none; }
+.kz-kenshin input { display: block; width: 100%; height: 56px; margin: 8px 0; accent-color: var(--ink); cursor: pointer; }
+.kz-kenshin .k-grid { stroke: var(--border); stroke-width: 0.8; } .kz-kenshin .k-frame { fill: none; stroke: var(--border); }
+.kz-kenshin .k-muted { fill: var(--muted); } .kz-kenshin .k-linelabel { fill: var(--red); }
+.kz-kenshin .k-line { stroke: var(--red); stroke-width: 2.6; }
+.kz-kenshin .k-data { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; } .kz-kenshin .k-pt { fill: var(--ink); }
+.kz-kenshin .k-val { fill: var(--text); font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.kz-key { display: flex; flex-wrap: wrap; gap: 4px 40px; font-size: 20px; }
+.kz-key span::before { content: ""; display: inline-block; width: 46px; margin-right: 12px; border-top: 4px solid var(--red); vertical-align: middle; } .kz-key .is-guide::before { border-top-style: dashed; }
+
+.kz-more { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.kz-more li { border-bottom: 1px solid var(--border); }
+.kz-more a { display: flex; align-items: center; min-height: 66px; padding: 6px var(--gut); font-size: 26px; font-weight: 700; }
+html[data-genre="kazoku"] .g-next a { font-size: 24px; }
+
+@media (max-width: 1180px) and (min-width: 801px) { .kz-d { font-size: 300px; } .kz-leaf { min-height: 330px; gap: 0 24px; padding: 16px 24px; } .kz-ym b { font-size: 72px; } .kz-w { font-size: 40px; } }
+@media (max-width: 800px) {
+  .kz-wall { padding: 8px var(--gut) 24px; }
+  .kz-head { gap: 0 24px; } .kz-head h1 { width: 100%; font-size: 40px; }
+  html[data-genre="kazoku"] main h2 { font-size: 23px; } html[data-genre="kazoku"] main { font-size: 20px; }
+  .kz-pad { margin-top: 6px; border-top-width: 26px; } .kz-pad::before { top: -20px; width: 14px; height: 14px; }
+  .kz-leaf { grid-template: "ym w" auto "d d" auto "kigo kigo" auto / 1fr auto; gap: 0; min-height: 0; padding: 12px 18px 16px; align-items: start; }
+  .kz-ym { font-size: 20px; } .kz-ym b { font-size: 44px; }
+  .kz-w { min-width: 0; font-size: 34px; text-align: right; padding-top: 26px; } .kz-w small { font-size: 20px; min-height: 1.4em; }
+  .kz-d { font-size: 232px; text-align: center; }
+  .kz-kigo { min-height: 146px; margin-top: 14px; } .kz-kigo ruby { font-size: 36px; } .kz-kigo rt { font-size: 16px; } .kz-kigo span { font-size: 20px; }
+  .kz-btn { min-width: 160px; min-height: 60px; font-size: 24px; } .kz-act { flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; } .kz-sub { font-size: 20px; }
+  .kz-find { padding: 14px var(--gut) 24px; } .kz-left { font-size: 22px; } .kz-left b { font-size: 44px; }
+  .kz-pair { grid-template-columns: minmax(0, 1fr); gap: 12px; } .kz-time { font-size: 24px; }
+  .kz-kenshin { padding: 14px var(--gut) 22px; } .kz-bp :is(b, output) { font-size: 60px; } .kz-bp b { margin-left: 0; } .kz-bp label { display: block; }
+  .kz-chart.is-wide { display: none; } .kz-chart.is-slim { display: block; }
+  .kz-kenshin .k-data { stroke-width: 3.5; } .kz-key { font-size: 18px; }
+  .kz-more a { min-height: 60px; font-size: 22px; }
+}

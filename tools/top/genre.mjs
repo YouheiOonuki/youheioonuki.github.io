@@ -1,4 +1,4 @@
-// ジャンルで分けるトップ（試し）: ジャンルの帯・総合のトップ・星空（/hoshi/）・音楽（/ongaku/）・残りの 5 つの下絵（/genre-sketch.html）
+// ジャンルで分けるトップ: ジャンルの帯・総合のトップ・星空（/hoshi/）・音楽（/ongaku/）。残りの 5 つ（/it/ /atsumari/ /gakko/ /kazoku/ /tamesu/）の中身は five.mjs
 // 使い方: node tools/top/genre.mjs … 星空・音楽・下絵の頁を書く。総合のトップと税の入口は node tools/build-top.mjs がここの関数で作る
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -17,8 +17,8 @@ const link = (base, path, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="
 
 // 並びはどの頁でも同じ。頁がまだ無いジャンルは /all/ の節へ
 export const GENRES = [
-  ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', '集まり', 'atsumari/'], ['tamesu', 'ためす', 'all/#tamesu'],
-  ['gakko', '学校', 'gakko/'], ['kazoku', '家族・介護', 'all/#kazoku'], ['it', '情シス・PC', 'it/'], ['okane', '税とお金', 'seido-keisan/'],
+  ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', '集まり', 'atsumari/'], ['tamesu', 'ためす', 'tamesu/'],
+  ['gakko', '学校', 'gakko/'], ['kazoku', '家族・介護', 'kazoku/'], ['it', '情シス・PC', 'it/'], ['okane', '税とお金', 'seido-keisan/'],
 ];
 // 名前に添える小さい字（何を試すか）
 const SUB = { tamesu: '耳・目・反射' };
@@ -49,7 +49,7 @@ const BIT = {
   okane: '<svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg>',
 };
 /** ジャンルの帯。どの頁にも同じ形で置く。cur は今いるジャンル（総合は ''） */
-export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span>${n}${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
+export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span>${n}${SUB[id] ? `<br><small>${SUB[id]}</small>` : ''}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
 
 // 結果が出た後に目立つ、次の道具（反応の後・旗の後）
 const THEN = ['/tameshite/mimi/', '/todofuken-quiz/'];
@@ -70,7 +70,7 @@ const ioHtml = (b) => `<table class="g-io"><tbody>${dated('end', 'https://endboa
 /** 総合のトップの 8 つの面。now は例の面 3 つの HTML */
 export function topHtml(now) {
   const L = loadLive(), b = './';
-  const g = (id, live, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</h2>
+  const g = (id, live, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<br><small>${SUB[id]}</small>` : ''}</h2>
         ${live}
         ${names(b, list)}</section>`; };
   return `<div class="g-all">
@@ -171,36 +171,10 @@ function ongaku() {
     </div>` });
 }
 
-// ---- 残りの 5 つの下絵 ----
-function sketch() {
-  const L = loadLive(), b = './', P = createRequire(join(SIBLINGS, 'x.js'));
-  void P;
-  const chip = (list, font) => `<p class="sk-chip">${list.map((c) => `<span><i style="background:${c}"></i>${c}</span>`).join('')}<span>${font}</span></p>`;
-  const tools = (sec, n) => pages.filter((p) => p.section === sec && p.note).sort((x, y) => y.priority - x.priority).slice(0, n);
-  const wheelTools = ['/web-roulette/', '/bingo/', '/easy-split/', '/web-roulette/amida/', '/toban/', '/quiz-hiroba/hayaoshi/', '/nittei-kouho/', '/tabi-shiori/'];
-  const COL = ['#e79a86', '#8fb8dc', '#93c79f', '#f4efe2', '#bda9d6', '#eaae6e', '#6fc3d4', '#ffffff'];
-  const big = wheelTools.map((p, i) => { const deg = (i + 0.5) * 45 - 90, left = Math.cos(deg * Math.PI / 180) < -0.01; return `<a href="${b}${p.slice(1)}"><path fill="${COL[i]}" d="${wedge(i, 8, 100)}"/><text transform="rotate(${left ? deg + 180 : deg})" x="${left ? -93 : 93}" dy="0.36em" text-anchor="${left ? 'start' : 'end'}">${esc(name(p).replace(/・.*/, ''))}</text></a>`; }).join('');
-  const LV = [[5, 52], [5, 38], [5, 28], [6, 20], [7, 14], [8, 9]];
-  let y = 0; const rings = LV.map(([n, r], k) => { y += r + (k ? LV[k - 1][1] + 26 : 6); return [...Array(n)].map((_, i) => ring(60 + (i + 0.5) * (620 / n), y, r, [0, 90, 180, 270, 90, 0, 270, 180][(i * 3 + k) % 8])).join(''); }).join('');
-  const it = [['FILETIME・LDAP 時刻', '/filetime/', '<span data-ft>134424444000000000</span>', '<span data-now>2026-12-23 09:00:00</span>'], [null, '/infra-calc/subnet/', '192.168.10.0/26', '62 台'], [null, '/infra-calc/ad-flags/', '66050', '無効・パスワード無期限'], [null, '/henkan/zenkaku/', 'ＡＢＣ－１２３', 'ABC-123'], ['ストップボード', null, '各社の公式発表', '障害と休止の予定'], ['エンドボード', null, 'Windows 10 22H2', '2025-10-14 終了']];
-  const now = `<ol class="sk-q">
-        <li><h3>${link(b, '/quiz-hiroba/kokki/')}</h3>${parts.flag(L, b)}</li>
-        <li><h3>${link(b, '/gakushu-print/kuku/')}</h3><p class="sk-eq">7 × 8 ＝ <span class="sk-ok">56</span></p></li>
-        <li><h3>${link(b, '/gakko-keisan/shusseki/')}</h3><p class="sk-eq">35 時間のうち、あと <span class="sk-box"></span> 時間</p></li>
-        <li><h3>${link(b, '/gakushu-print/')}</h3><p class="sk-eq">次の漢字を書きなさい。</p><p class="sk-ji"><span>星</span><span>空</span><span></span><span></span></p></li></ol>`;
-  return shell({ id: 'sketch', dir: '', title: '残りの 5 つの下絵', css: ['sketch.css'], js: ['sketch.js'], main: `    <h1 class="visually-hidden">残りの 5 つの下絵</h1>
-    <section class="sk sk-gakko"><div class="sk-name"><h2>学校</h2><p>名前<span></span></p></div>${now}${chip(['#ffffff', '#14181b', '#d7281f'], 'Klee One（学習プリントの字）')}</section>
-    <section class="sk sk-it"><h2>情シス・PC</h2><table><thead><tr><th>道具<th>入れた物<th>出た物</thead><tbody>${it.map((r) => `<tr><th>${r[1] ? `<a href="${b}${r[1].slice(1)}">${esc(r[0] || name(r[1]).replace(/（.*/, ''))}</a>` : `<a href="https://${r[0] === 'ストップボード' ? 'stop' : 'end'}board.yorozu-craft.com/">${r[0]}</a>`}<td>${r[2]}<td${/終了/.test(r[3]) ? ' class="is-stop"' : ''}>${r[3]}`).join('')}</tbody></table>${chip(['#dfe5e1', '#14181b', '#b3261e'], '等幅（BIZ UDGothic）')}</section>
-    <section class="sk sk-kazoku"><div class="sk-hi"><p data-ym>12月</p><p class="sk-big" data-d>23</p><p data-w>水曜日</p></div><div class="sk-r"><h2>家族・介護</h2>${parts.clock()}<ul>${['/otasuke/tokei/', '/otasuke/notore/', '/otasuke/kenshin/', '/quiz-hiroba/showa/', '/otasuke/reizoko/'].map((p) => `<li>${link(b, p)}</li>`).join('')}</ul></div>${chip(['#ffffff', '#0b6b3a', '#c8161d', '#14181b'], '700、名前は 28px')}</section>
-    <section class="sk sk-atsumari"><svg class="sk-wheel" viewBox="-104 -104 208 208"><g>${big}</g><circle r="102" fill="none" stroke="#14181b" stroke-width="4"/><circle r="9" fill="#f0c95a" stroke="#14181b" stroke-width="4"/><path class="sk-pin" transform="rotate(45)" d="M103 -9v18l-24 -9z"/></svg><div class="sk-r"><h2>集まり</h2><p class="sk-hit" aria-live="polite"></p><button type="button" class="lv-btn">回す</button><ul>${wheelTools.map((p) => `<li>${link(b, p)}</li>`).join('')}</ul></div>${chip(['#f0c95a', '#14181b', ...COL.slice(0, 3)], '700、扇形に沿う')}</section>
-    <section class="sk sk-tamesu"><div class="sk-sig">${parts.react(L, b)}</div><div class="sk-eye"><h2>ためす</h2><svg viewBox="40 0 660 462">${rings}</svg><ul>${['/tameshite/hansha/', '/tameshite/roogan/', '/tameshite/mimi/'].map((p) => `<li>${link(b, p)}</li>`).join('')}</ul></div>${chip(['#1f7a3a', '#7a2e22', '#ffffff', '#14181b'], '700、字は少なく')}</section>` });
-}
-
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(ROOT, 'hoshi/index.html'), hoshi());
   writeFileSync(join(ROOT, 'ongaku/index.html'), ongaku());
   const L = loadLive(), kit = { shell, link, name, page, parts, L, wedge, ring, board: BOARD, jstNow };
   for (const d of Object.keys(five)) { mkdirSync(join(ROOT, d), { recursive: true }); writeFileSync(join(ROOT, d, 'index.html'), five[d](kit)); }
-  writeFileSync(join(ROOT, 'genre-sketch.html'), sketch());
-  console.log('書いた: hoshi/ ongaku/ genre-sketch.html');
+  console.log(`書いた: ${['hoshi', 'ongaku', ...Object.keys(five)].join('/ ')}/`);
 }

@@ -110,3 +110,49 @@ export function gakko({ shell, link, page, parts, L }) {
     </div>
     <ul class="gk-more">${more.map((p) => `<li>${link(b, p)}</li>`).join('')}</ul>` });
 }
+
+/** 家族・介護: 壁の日めくり。主役は、めくれる今日の 1 枚（季語つき）。段は 1 列で、字がいちばん大きい頁 */
+export function kazoku({ shell, link, jstNow }) {
+  const C = req('./otasuke/constants.js'), S = req('./otasuke/kigo/sheet.js'), DATA = req('./otasuke/kigo/kigo-data.js'), H = req('./seido-keisan/lib/holidays-values.js').HOLIDAYS;
+  const N = req('./otasuke/notore/gen.js'), K = req('./otasuke/kenshin/kenshin-calc.js');
+  const t0 = Date.parse(jstNow().slice(0, 10)), days = [...Array(21)].map((_, i) => {
+    const iso = new Date(t0 + i * 864e5).toISOString().slice(0, 10), k = S.today(iso, DATA, C.sekki.table).pick[0];
+    return [iso, H[iso] || '', k[1], k[2], k[3]].join('|');
+  });
+  const [iso, hol, w, y, d] = days[0].split('|'), wd = new Date(t0).getUTCDay();
+  const m = N.machigai('easy', N.makeRng(3, 300)), who = K.viewOf({ people: [] }).person, item = K.itemOf('sbp'), pts = K.series(who, 'sbp'), last = pts[pts.length - 1].y;
+  const chart = (w, h, font) => K.chartSVG({ item, points: pts, lines: K.linesFor(item, who, pts), years: K.yearRange(who), w, h, font, labels: 'all' });
+  const more = ['/otasuke/yasashii/', '/otasuke/honmono/', '/otasuke/tejun/', '/otasuke/reizoko/', '/quiz-hiroba/showa/', '/gengo/nenpyo/', '/otasuke/daicho/', '/otasuke/shakyo/', '/otasuke/', '/line/'];
+  return shell({ id: 'kazoku', dir: 'kazoku', title: '家族・介護', css: ['kazoku/kazoku.css'], js: ['kazoku/kazoku.js'], main: `    <section class="kz-wall" aria-labelledby="k-cal" data-days="${esc(days.join('\n'))}">
+      <div class="kz-head"><h1>家族・介護</h1><h2 id="k-cal">${link(b, '/otasuke/tokei/')}</h2><h2>${link(b, '/otasuke/kigo/')}</h2></div>
+      <div class="kz-pad"><div class="kz-leaf${wd === 0 || hol ? ' is-red' : ''}" aria-live="polite"><p class="kz-ym"><span>${+iso.slice(0, 4)}年</span> <b>${+iso.slice(5, 7)}月</b></p><p class="kz-d">${+iso.slice(8)}</p><p class="kz-w">${'日月火水木金土'[wd]}曜日<small>${hol}</small></p>
+        <p class="kz-kigo"><ruby>${w}<rt>${y === w ? '' : y}</rt></ruby><span>${d}</span></p></div></div>
+      <p class="kz-act"><button type="button" class="kz-btn" id="turn">めくる</button><button type="button" class="kz-sub" id="today" hidden>今日に戻る</button></p></section>
+    <section class="kz-find" aria-labelledby="k-find" data-hit="${m.diffs.map((x) => x.i).join()}" data-seed="3"><div class="kz-row"><h2 id="k-find">${link(b, '/otasuke/notore/')}</h2><p class="kz-left" aria-live="polite">間違い探し　あと <b>${m.diffs.length}</b> つ</p></div>
+      <div class="kz-pair"><div>${N.machigaiPanelSvg(m, m.top, 'a', false)}</div><div>${N.machigaiPanelSvg(m, m.bottom, 'b', false)}</div></div>
+      <p class="kz-act"><button type="button" class="kz-btn" id="next">次の問題</button><span class="kz-time" aria-live="polite"></span></p></section>
+    <section class="kz-kenshin" aria-labelledby="k-ken"><div class="kz-row"><h2 id="k-ken">${link(b, '/otasuke/kenshin/')}</h2><p>見本</p></div>
+      <p class="kz-bp"><label for="bp">収縮期血圧 2024年6月</label> <b><output for="bp">${last}</output></b> mmHg</p>
+      <div class="kz-chart is-wide">${chart(1168, 420, 22)}</div><div class="kz-chart is-slim">${chart(358, 330, 15)}</div>
+      <input type="range" id="bp" min="100" max="180" value="${last}">
+      <p class="kz-key"><span class="is-refer">受診勧奨判定値 140 以上</span><span class="is-guide">保健指導判定値 130 以上</span></p></section>
+    <ul class="kz-more">${more.map((p) => `<li>${link(b, p)}</li>`).join('')}</ul>` });
+}
+
+/** ためす: 合図の灯。頁の頭が全部 1 つのボタンで、赤茶から緑に変わる。下は、押している間だけ鳴る波の帯と、字の表 */
+export function tamesu({ shell, link }) {
+  const T = req('./tameshite/calc.js'), X = 100, Y = 240;
+  // 波の数は、音の高さ（8,000〜20,000 Hz）にそのまま比例する
+  const strip = (f) => { const n = f / 1000, d = []; for (let i = 0; i <= n * 12; i++) d.push(`${(X / 2 + 34 * Math.sin(i / 6 * Math.PI)).toFixed(1)} ${(i / (n * 12) * Y).toFixed(1)}`); return `<svg viewBox="0 0 ${X} ${Y}" preserveAspectRatio="none" aria-hidden="true"><path d="M${d.join('L')}"/></svg>`; };
+  const hz = (f) => f.toLocaleString('ja-JP');
+  return shell({ id: 'tamesu', dir: 'tamesu', title: 'ためす（耳・目・反射）', css: ['tamesu/tamesu.css'], js: ['tamesu/tamesu.js'], main: `    <section class="tm-go" aria-labelledby="k-go">
+      <button type="button" class="tm-hit" aria-describedby="tm-sub"><span class="tm-big">スタート</span><span class="tm-sub" id="tm-sub">緑になったら押す</span></button>
+      <div class="tm-head"><h1>ためす<small>耳・目・反射</small></h1><h2 id="k-go">${link(b, '/tameshite/hansha/')}</h2></div>
+      <div class="tm-scale"><div class="tm-line">${[100, 200, 300, 400, 500].map((m) => `<i style="left:${(m - 100) / 4}%">${m}</i>`).join('')}</div><p class="tm-best" aria-live="polite">&nbsp;</p></div></section>
+    <section class="tm-ear" aria-labelledby="k-ear"><div class="tm-row"><h2 id="k-ear">${link(b, '/tameshite/mimi/')}</h2><p>音量は小さめに</p></div>
+      <p class="tm-hz"><b>${hz(T.TEST_FREQS[0])}</b> Hz<button type="button" class="tm-yes" disabled>聞こえた</button></p>
+      <div class="tm-waves">${T.TEST_FREQS.map((f) => `<button type="button" data-f="${f}" aria-label="${hz(f)} Hz を鳴らす">${strip(f)}<span>${f / 1000}k</span></button>`).join('')}</div>
+      <p class="tm-top" aria-live="polite">押している間だけ鳴る</p></section>
+    <section class="tm-eye" aria-labelledby="k-eye"><div class="tm-row"><h2 id="k-eye">${link(b, '/tameshite/roogan/')}</h2><p class="tm-read" aria-live="polite">読める一番小さい行は？</p></div>
+      <div class="tm-chart">${T.ROOGAN_SIZES.map((mm) => `<button type="button" data-mm="${mm}" aria-label="${mm} mm の行"><span style="--k:${(mm * T.CSS_PX_PER_MM / 40).toFixed(4)}">あさひ 3869</span><small>${mm} mm</small></button>`).join('')}</div></section>` });
+}

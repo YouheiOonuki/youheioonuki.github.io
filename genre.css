@@ -18,7 +18,7 @@ html .g-nav a { display: flex; align-items: center; justify-content: space-betwe
 html .g-nav a:first-child { padding-left: var(--gut); }
 .g-nav :is(.g-gakko, .g-kazoku) { border-left: 1px solid var(--rule); }
 .g-nav .g-it { font-family: "BIZ UDGothic", Consolas, monospace; }
-.g-nav small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; }
+.g-nav small { display: inline-block; margin-top: 2px; font-size: 14px; font-weight: 400; }
 .g-nav a[aria-current] { height: 68px; margin-bottom: -12px; position: relative; z-index: 2; border-bottom: 0; }
 html .g-nav a[aria-current] span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 @media (hover: hover) { html .g-nav a:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; } }
