@@ -89,3 +89,14 @@ test('帯: 2 つ目の字はいつも帯の下で、下の余白も割合で変�
   assert.match(print, /\.v3-top \.yt-first \{ display: none; \}/);
   assert.match(print, /\.v3-opt:is\(\.is-none, \.print-state\) > :not\(summary\) \{ display: none !important; \}/);
 });
+
+test('例のままの値の字（--ex）は、明るい地・暗い地のどちらでも 4.5 以上で、墨の字よりうすい。印は ScreenV3.example が付け外しする', () => {
+  const ex = [...css.matchAll(/--ex: (#[0-9a-f]{6})/g)].map((m) => m[1]);
+  assert.equal(ex.length, 3);   // 明るい側・暗い側・印刷
+  for (const [c, bg, ink] of [[ex[0], '#ffffff', '#14181b'], [ex[1], '#15191d', '#e8ecef'], [ex[2], '#ffffff', '#14181b']]) {
+    assert.ok(Number(ratio(c, bg)) >= 4.5, c);
+    assert.ok(Number(ratio(c, bg)) < Number(ratio(ink, bg)) / 2, c);
+  }
+  assert.match(css, /html \.v3-tool input\.is-ex \{ color: var\(--ex\); \}/);
+  assert.match(read('tools/common/v3/screen-v3.js'), /api\.example = function \(id, on\)/);
+});
