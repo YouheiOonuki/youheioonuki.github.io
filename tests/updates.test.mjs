@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { latestChange, updateRows, fill, LIMIT, MAX_WHAT, UPDATES_ROWS, nextKaitei } from '../tools/build-updates.mjs';
+import { latestChange, updateRows, fill, MIN_ROWS, MAX_WHAT, UPDATES_ROWS, nextKaitei } from '../tools/build-updates.mjs';
 
 const guide = (...items) => `<article id="changelog"><h2>更新履歴</h2><ul>${items.map(([d, t]) => `<li><time datetime="${d}">${d}</time> ${t}</li>`).join('')}</ul></article>`;
 
@@ -28,12 +28,29 @@ test('updateRows: 公開と更新履歴を新しい順に。英語と、公開�
   assert.equal([...rows[0].what].length, MAX_WHAT + 1);
 });
 
-test('fill: 印の間だけを書き換える。ひな形に印があり、行数の上限は intro 型に収まる数', () => {
+test('updateRows: 組み立ての日（JST）から 30 日以内の行は 12 行を超えても全部。足りない時だけ古い行で 12 行まで（D1959）', () => {
+  const make = (dates) => dates.map((d, i) => ({ path: `/t${String(i).padStart(2, '0')}/`, date: d, name: 'T' + i }));
+  const none = () => null;
+  const noon = new Date('2026-12-22T12:00:00+09:00');
+  const days = (rows) => rows.map((r) => r.date);
+  // 同じ日に 20 本 + 30 日前 1 本は全部。31 日前は、12 行に足りているので入らない
+  const many = make([...Array(20).fill('2026-12-22'), '2026-11-22', '2026-11-21']);
+  assert.deepEqual(days(updateRows(many, none, noon)), [...Array(20).fill('2026-12-22'), '2026-11-22']);
+  assert.deepEqual(updateRows(many, none, noon).slice(0, 20).map((r) => r.url), many.slice(0, 20).map((p) => p.path), '同じ日は道の順');
+  // 最近が 2 本なら、古い行で 12 行まで。全部で 12 行に満たなければ在るだけ
+  const few = make(['2026-12-22', '2026-12-01', ...Array(20).fill('2026-01-05')]);
+  assert.equal(updateRows(few, none, noon).length, MIN_ROWS);
+  assert.equal(updateRows(few.slice(0, 5), none, noon).length, 5);
+  // 日の切れ目は日本時間（UTC ではまだ前の日の 0:30 JST）
+  assert.equal(updateRows(many, none, new Date('2026-12-23T00:30:00+09:00')).length, 20);
+  assert.equal(updateRows(many, none, new Date('2026-12-22T23:30:00+09:00')).length, 21);
+});
+
+test('fill: 印の間だけを書き換える。ひな形に印がある', () => {
   const tpl = readFileSync(new URL('../updates/index.html', import.meta.url), 'utf8');
   const out = fill(tpl, [{ date: '2026-10-23', url: '/x/', name: '<X>', what: '公開' }]);
   assert.match(out, /<li><time datetime="2026-10-23">2026-10-23<\/time> <a href="\/x\/">&lt;X&gt;<\/a>: 公開<\/li>/);
   assert.equal(out.replace(/<!-- updates:begin -->[\s\S]*<!-- updates:end -->/, ''), tpl.replace(/<!-- updates:begin -->[\s\S]*<!-- updates:end -->/, ''));
-  assert.ok(LIMIT <= 12);
 });
 
 test('D411: /updates/ は案内のページ。トップの脚と sitemap に載り、サイト本体のフォルダ（ROOT_DIRS）なので道具として数えない', () => {
