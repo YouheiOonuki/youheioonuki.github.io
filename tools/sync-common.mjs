@@ -44,11 +44,13 @@ const BEGIN = '/* yorozu-common:begin';
 const END = '/* yorozu-common:end */';
 const CARRY = '/* yorozu-v1-carry';
 // ファイルまるごとが正本の写し: 配り先のファイル名（正本は tools/common/<名>）。写しは印の行を持たない
-export const WHOLE = ['used.js', 'share-card.js', 'reset-storage.js', 'share-stub.mjs', 'make-share-og.mjs', 'zip.js', 'reset-storage.test.js', 'screen.js', 'guide-date.test.js', 'backup.test.js', 'answer-first.js', 'skin-override.test.js', 'guide-sources.test.js', 'no-net.mjs', 'guide-source-date.test.js'];
+export const WHOLE = ['used.js', 'share-card.js', 'reset-storage.js', 'share-stub.mjs', 'make-share-og.mjs', 'zip.js', 'reset-storage.test.js', 'screen.js', 'guide-date.test.js', 'backup.test.js', 'answer-first.js', 'skin-override.test.js', 'guide-sources.test.js', 'no-net.mjs', 'guide-source-date.test.js', 'skin-v3.css', 'screen-v3.js'];
+// v3 の皮（yorozu-plans DESIGN 1 章・4.2）の正本は tools/common/v3/ に在る。写しを <link>・<script> で読む頁だけが v3 になる
+const V3_FILES = ['skin-v3.css', 'screen-v3.js'];
 // 印のある枠を持たない repo（Worker の repo）にも配る写し。印のあるファイルが無い repo の最上位では、WHOLE のうちこれだけを見る
 // （同じ名の別のファイル、例: shikumi の site/screen.js を写しと見なして置き換えない。yorozu-plans Q-1660）
 export const BARE = ['no-net.mjs'];
-const wholeMaster = (name) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'common', name), 'utf8');
+const wholeMaster = (name) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'common', ...(V3_FILES.includes(name) ? ['v3'] : []), name), 'utf8');
 const lf = (t) => t.replace(/\r\n/g, '\n');   // 枠・まるごとの写し・計算の写しは、改行の形（git の autocrlf）を問わず中身で比べる
 const CALC_DIR = join(dirname(fileURLToPath(import.meta.url)), 'common', 'calc');
 // 計算の正本 → 配り先（repo の名とその中の場所）。repo の名は git の本体のフォルダの名（worktree でも同じ）

@@ -13,8 +13,8 @@ import { WHOLE } from '../tools/sync-common.mjs';
 const MASTER = readFileSync(new URL('../tools/common/share-card.js', import.meta.url), 'utf8');
 
 test('WHOLE の表: まるごとの写しは used.js と share-card.js と reset-storage.js と share-stub.mjs と make-share-og.mjs と zip.js と reset-storage.test.js と screen.js と guide-date.test.js と backup.test.js と answer-first.js と skin-override.test.js と guide-sources.test.js と no-net.mjs と guide-source-date.test.js で、どれも正本が tools/common に在る', () => {
-  assert.deepEqual(WHOLE, ['used.js', 'share-card.js', 'reset-storage.js', 'share-stub.mjs', 'make-share-og.mjs', 'zip.js', 'reset-storage.test.js', 'screen.js', 'guide-date.test.js', 'backup.test.js', 'answer-first.js', 'skin-override.test.js', 'guide-sources.test.js', 'no-net.mjs', 'guide-source-date.test.js']);
-  for (const n of WHOLE) assert.ok(existsSync(new URL('../tools/common/' + n, import.meta.url)), n);
+  assert.deepEqual(WHOLE, ['used.js', 'share-card.js', 'reset-storage.js', 'share-stub.mjs', 'make-share-og.mjs', 'zip.js', 'reset-storage.test.js', 'screen.js', 'guide-date.test.js', 'backup.test.js', 'answer-first.js', 'skin-override.test.js', 'guide-sources.test.js', 'no-net.mjs', 'guide-source-date.test.js', 'skin-v3.css', 'screen-v3.js']);
+  for (const n of WHOLE) assert.ok(existsSync(new URL('../tools/common/' + (/-v3\./.test(n) ? 'v3/' : '') + n, import.meta.url)), n);
 });
 
 test('sync-common.mjs --check はフォルダの下の share-card.js も正本と比べ（改行の形は問わない）、--write が正本に戻す', () => {
