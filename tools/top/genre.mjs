@@ -5,6 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { parts, loadLive, SIBLINGS } from './live.mjs';
+import * as five from './five.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -17,7 +18,7 @@ const link = (base, path, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="
 // 並びはどの頁でも同じ。頁がまだ無いジャンルは /all/ の節へ
 export const GENRES = [
   ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', '集まり', 'all/#atsumari'], ['tamesu', 'ためす', 'all/#tamesu'],
-  ['gakko', '学校', 'all/#gakko'], ['kazoku', '家族・介護', 'all/#kazoku'], ['it', '情シス・PC', 'all/#it'], ['okane', '税とお金', 'seido-keisan/'],
+  ['gakko', '学校', 'all/#gakko'], ['kazoku', '家族・介護', 'all/#kazoku'], ['it', '情シス・PC', 'it/'], ['okane', '税とお金', 'seido-keisan/'],
 ];
 // 名前に添える小さい字（何を試すか）
 const SUB = { tamesu: '耳・目・反射' };
@@ -196,9 +197,10 @@ function sketch() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  for (const d of ['hoshi', 'ongaku']) mkdirSync(join(ROOT, d), { recursive: true });
   writeFileSync(join(ROOT, 'hoshi/index.html'), hoshi());
   writeFileSync(join(ROOT, 'ongaku/index.html'), ongaku());
+  const L = loadLive(), kit = { shell, link, name, page, parts, L, wedge, ring, board: BOARD, jstNow };
+  for (const d of Object.keys(five)) { mkdirSync(join(ROOT, d), { recursive: true }); writeFileSync(join(ROOT, d, 'index.html'), five[d](kit)); }
   writeFileSync(join(ROOT, 'genre-sketch.html'), sketch());
   console.log('書いた: hoshi/ ongaku/ genre-sketch.html');
 }
