@@ -227,10 +227,10 @@ if (pages.has(BASE + 'en/')) {
   }
 }
 
-// ブラウザに保存するページか（インラインと同じオリジンの <script src> に localStorage・indexedDB がある。コメントの中の語は数えない）
+// ブラウザに保存するページか（インラインと同じオリジンの <script src> に localStorage・indexedDB がある。コメントの中の語と、読むだけの localStorage.getItem は数えない）
 // 消すボタンの部品 reset-storage.js 自身は数えない
 async function usesStorage(html, url) {
-  return /\blocalStorage\b|\bindexedDB\b/.test(stripComments(await pageCode(html, url, /reset-storage\.js$/)));
+  return /\blocalStorage\b(?!\.getItem\()|\bindexedDB\b/.test(stripComments(await pageCode(html, url, /reset-storage\.js$/)));
 }
 // ページのコード: インラインの script と、同じオリジンの <script src> の中身をつないだもの（skip に当たる src は読まない）
 async function pageCode(html, url, skip = null) {
