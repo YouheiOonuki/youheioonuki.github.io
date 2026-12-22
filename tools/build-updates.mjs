@@ -1,7 +1,7 @@
 // 更新情報（/updates/。yorozu-plans QUEUE Q-018）の一覧と、トップの「更新の記録」（その上から UPDATES_ROWS 件）を、組み上がった配信フォルダから作って差し込む。
 // トップの区間（<!-- top:updates:begin --> 〜 end）は repo の index.html では空（build-top.mjs は印だけを書く）。中身はここで /updates/ と同じ行から入れる
 // 行は 2 種類: data/pages.json の公開日（「公開」）と、各ページの使い方（guide.html）の「更新履歴」（id="changelog"）の最新の 1 行。
-// 日付の新しい順に LIMIT 行。英語のページ（/en/ の下）は入れない。手で書いた行は持たない（どの道具の更新履歴が正本）。
+// 日付の新しい順に、組み立ての日（JST）から RECENT_DAYS 日以内の行を全部。それが MIN_ROWS 行に足りない時だけ、古い行で MIN_ROWS 行まで足す（yorozu-plans D1959）。英語のページ（/en/ の下）は入れない。手で書いた行は持たない（どの道具の更新履歴が正本）。
 // 同じ回にトップの「これからの改定」（<!-- top:next:begin --> 〜 end。repo では空）も入れる: 配信フォルダの seido-keisan/data/kaitei.json の items のうち、今日（JST）より後の 3 件
 // 同じ回に /updates/ の「出典を確かめた日」（<!-- checked:begin --> 〜 end。repo では空）も入れる: 看板の 6 群の値のファイルが持つ「確かめた日・出典の URL」から（QUEUE Q-1939、D1600、企画書 124 の 4 章の 2）
 // build.ps1 が build-near.mjs と同じように呼ぶ: UPDATES_SITE_DIR=<dist> node tools/build-updates.mjs
@@ -12,7 +12,8 @@ import vm from 'node:vm';
 import { esc } from './common/share-stub.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const LIMIT = 12;   // intro 型の 600 字（QUEUE Q-018）に地の文と合わせて収まる行数
+export const RECENT_DAYS = 30;
+export const MIN_ROWS = 12;
 const BEGIN = '<!-- updates:begin -->';
 const END = '<!-- updates:end -->';
 export const MAX_WHAT = 40;   // 1 行の内容の字数（超えたら …。くわしくはリンク先の更新履歴）
@@ -31,8 +32,8 @@ export function latestChange(html) {
   return best;
 }
 
-/** 一覧の行（新しい順、LIMIT 行）。pages: data/pages.json の pages。readGuide(path) → guide.html の中身か null */
-export function updateRows(pages, readGuide) {
+/** 一覧の行（新しい順。date から RECENT_DAYS 日以内は全部、足りなければ MIN_ROWS 行まで）。pages: data/pages.json の pages。readGuide(path) → guide.html の中身か null */
+export function updateRows(pages, readGuide, date = new Date()) {
   const rows = [];
   const seenGuide = new Set();
   for (const p of pages) {
@@ -49,7 +50,8 @@ export function updateRows(pages, readGuide) {
     if (c && !(c.date === p.date && /^公開/.test(c.text))) rows.push({ date: c.date, url: guide, name, what: cut(c.text) });
   }
   rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.url.localeCompare(b.url)));
-  return rows.slice(0, LIMIT);
+  const from = new Date(Date.parse(jstYmd(date)) - RECENT_DAYS * 86400000).toISOString().slice(0, 10);
+  return rows.slice(0, Math.max(MIN_ROWS, rows.filter((r) => r.date >= from).length));
 }
 
 function updatesHtml(rows) {
