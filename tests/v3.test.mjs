@@ -55,7 +55,7 @@ test('search-index.json は、トップに埋めた検索の一覧と同じ', ()
 
 test('screen-v3.js: 答えの数字の段（7 字まで・8〜9 字・10 字以上・数字でない）。触るまで何も読まない', () => {
   const V = createRequire(import.meta.url)('../tools/common/v3/screen-v3.js');
-  assert.deepEqual(['84,686', '116,500', '1,704,000', '12,345,678', '対象外', '—'].map(V.lenOf), ['s', 's', 'm', 'l', 't', 't']);
+  assert.deepEqual(['84,686', '116,500', '1,704,000', '12,345,678', '約345', '対象外', '—'].map(V.lenOf), ['s', 's', 'm', 'l', 's', 't', 't']);
   const js = read('tools/common/v3/screen-v3.js');
   assert.equal((js.match(/fetch\(/g) || []).length, 1);
   assert.match(js, /fetch\('\/search-index\.json'\)/);
@@ -97,6 +97,6 @@ test('例のままの値の字（--ex）は、明るい地・暗い地のどち�
     assert.ok(Number(ratio(c, bg)) >= 4.5, c);
     assert.ok(Number(ratio(c, bg)) < Number(ratio(ink, bg)) / 2, c);
   }
-  assert.match(css, /html \.v3-tool input\.is-ex \{ color: var\(--ex\); \}/);
+  assert.match(css, /html \.v3-tool :is\(input, select\)\.is-ex \{ color: var\(--ex\); \}/);
   assert.match(read('tools/common/v3/screen-v3.js'), /api\.example = function \(id, on\)/);
 });
