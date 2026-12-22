@@ -7,7 +7,7 @@
   var loaded = {};
   function load(src) { return loaded[src] || (loaded[src] = new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = '../web-metronome/' + src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); })); }
   var stopOther = null;   // 鳴り続ける物は 1 つだけ
-  function press(b, on) { b.setAttribute('aria-pressed', on); b.textContent = on ? '止める' : '鳴らす'; }
+  function press(b, on) { b.setAttribute('aria-pressed', on); b.textContent = on ? '停止' : '再生'; }
 
   // ---- 譜面。最初はきらきら星（フランスの古い歌）の頭 ----
   var staff = $('.on-staff'), piano = $('.lv-piano'), notes = [60, 60, 67, 67, 69, 69, 67, 0, 65, 65, 64, 64, 62, 62, 60, 0], mine = false, playing = 0, marks = [];
@@ -23,7 +23,8 @@
       var s = STEP[m % 12] + (Math.floor(m / 12) - 5) * 7, y = base - (s - 2) * g, x = x0 + k * dx, up = s < 6, p = el('g', {}, staff);
       for (var q = 0; q >= s; q -= 2) el('line', { x1: x - g * 2, x2: x + g * 2, y1: base - (q - 2) * g, y2: base - (q - 2) * g }, p);
       for (q = 12; q <= s; q += 2) el('line', { x1: x - g * 2, x2: x + g * 2, y1: base - (q - 2) * g, y2: base - (q - 2) * g }, p);
-      el('ellipse', { cx: x, cy: y, rx: g * 1.28, ry: g * 0.92, transform: 'rotate(-20 ' + x + ' ' + y + ')', class: 'nh' }, p);
+      var half = !mine && !notes[from + k + 1] && k < 15;   // 次が休みの音は 2 分音符
+      el('ellipse', { cx: x, cy: y, rx: g * 1.28, ry: g * 0.92, transform: 'rotate(-20 ' + x + ' ' + y + ')', class: half ? 'nh is-half' : 'nh' }, p);
       el('line', { x1: x + (up ? 1 : -1) * g * 1.15, x2: x + (up ? 1 : -1) * g * 1.15, y1: y, y2: y + (up ? -1 : 1) * g * 6.4, 'stroke-width': 2 }, p);
       if (SHARP.indexOf(m % 12) >= 0) el('text', { x: x - g * 3.5, y: y + g, 'font-size': g * 3 }, p, '♯');
       marks.push(p);
@@ -47,17 +48,17 @@
       marks.forEach(function (p) { if (p) p.classList.remove('is-now'); });
       if (i >= marks.length) { replayStop(); return; }
       var m = notes[marks.from + i];
-      if (m) { if (marks[i]) marks[i].classList.add('is-now'); piano.play(m, 380); }
+      if (m) { if (marks[i]) marks[i].classList.add('is-now'); piano.play(m, notes[marks.from + i + 1] === 0 ? 820 : 380); }
       i++; setTimeout(next, 440);
     })();
   });
   new ResizeObserver(drawStaff).observe(staff);
 
-  // ---- 打ち込み。升目を押すと、鳴る・鳴らない ----
+  // ---- 打ち込み。マスを押すと、鳴る・鳴らない ----
   var drum = $('.on-drum'), sets = JSON.parse(drum.dataset.sets), pads = all('.on-row button'), bpm = sets[0].bpm, go = $('#drum'), dc = null;
   function flip(b, v) { b.setAttribute('aria-pressed', v !== '.'); if (v === 'o') b.setAttribute('data-soft', ''); else b.removeAttribute('data-soft'); }
   pads.forEach(function (b) { b.addEventListener('click', function () { flip(b, b.getAttribute('aria-pressed') === 'true' ? '.' : 'x'); if (dc && !dc.on && b.getAttribute('aria-pressed') === 'true') { dc.ctx.resume(); window.DrumSynth.hit(dc.ctx, dc.out, dc.noise, b.dataset.t, dc.ctx.currentTime, 1); } }); });
-  // 升目はひとまとまり: Tab で 1 回入り、矢印で動く（左右は升、上下は音）
+  // マスはひとまとまり: Tab で 1 回入り、矢印で動く（左右はマス、上下は音）
   pads.forEach(function (b, i) { b.tabIndex = i ? -1 : 0; });
   $('.on-pads').addEventListener('focusin', function (e) { if (pads.indexOf(e.target) >= 0) pads.forEach(function (p) { p.tabIndex = p === e.target ? 0 : -1; }); });
   $('.on-pads').addEventListener('keydown', function (e) {

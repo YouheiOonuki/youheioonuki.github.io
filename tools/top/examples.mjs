@@ -30,7 +30,7 @@ const ROWS = [
   { href: '/seido-keisan/juminzei/', field: 'jumin', name: '住民税', go: '自分の数字で計算する', of(dir) {
     const d = join(dir, 'seido-keisan'), ex = exampleOf(readFileSync(join(d, 'juminzei', 'app.js'), 'utf8').replace(/\r/g, ''), new Date());
     const J = require(join(d, 'lib', 'juminzei.js')), V = require(join(d, 'lib', 'juminzei-values.js'));
-    return { if: `給与${man(ex.income)}なら、年`, value: comma(J.calc(J.normalizeInput(ex), V.CURRENT).total) };
+    return { if: `年収${man(ex.income)}なら、年`, value: comma(J.calc(J.normalizeInput(ex), V.CURRENT).total) };
   } },
   { href: '/seido-keisan/nenkin-kuriage/', field: 'kyufu', name: '年金の繰下げ', go: '受け取る年齢で比べる', of(dir) {
     const now = new Date(), ex = exampleOf(readFileSync(join(dir, 'seido-keisan', 'nenkin-kuriage', 'app.js'), 'utf8').replace(/\r/g, ''), now);

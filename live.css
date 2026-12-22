@@ -60,9 +60,7 @@
 .lv-ans button:not(.lv-next) { position: relative; height: 52px; padding: 0 34px 0 0; line-height: 1.25; }
 .lv-ans .lv-next { visibility: hidden; height: 44px; min-height: 44px; }
 .lv-ans.is-done .lv-next { visibility: visible; }
-.lv-then { visibility: hidden; min-height: var(--tap); display: flex; align-items: center; font-size: 17px; }
-.lv-then.is-on { visibility: visible; }
-.lv-then a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 700; }
+html .lv-then.is-on a { min-height: 32px; margin: 6px 0; background: var(--t); color: var(--g); box-shadow: 8px 0 var(--t), -8px 0 var(--t); text-decoration: none; }
 .lv-ans .is-off, .lv-ans .is-ng { color: var(--muted); font-weight: 400; }
 .lv-ans .is-ng { text-decoration: line-through; }
 .lv-ans .is-ok i { position: absolute; right: 4px; top: 50%; width: 24px; height: 21px; margin-top: -11px; border: 3px solid var(--ok); border-radius: 50%; transform: rotate(-14deg); }

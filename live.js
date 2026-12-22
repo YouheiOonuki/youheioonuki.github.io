@@ -20,6 +20,69 @@
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
   var setup = {};
 
+  // 四角（r = [左, 上, 幅, 高さ]）と点・線分。tests/sky-names.test.mjs が、この印の間を読んで確かめる
+  // geo:begin
+  function inside(p, r) { return p[0] > r[0] && p[0] < r[0] + r[2] && p[1] > r[1] && p[1] < r[1] + r[3]; }
+  function cross(a, b, r) {   // 線分が四角に触れるか
+    var t0 = 0, t1 = 1, dx = b[0] - a[0], dy = b[1] - a[1];
+    return [[-dx, a[0] - r[0]], [dx, r[0] + r[2] - a[0]], [-dy, a[1] - r[1]], [dy, r[1] + r[3] - a[1]]].every(function (q) {
+      if (!q[0]) return q[1] >= 0;
+      var t = q[1] / q[0]; if (q[0] < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+      return t0 <= t1;
+    });
+  }
+  function gap(a, b, r) {   // 線分から四角までのいちばん短い間
+    var out = Math.max(Math.min(a[0], b[0]) - r[0] - r[2], r[0] - Math.max(a[0], b[0]), Math.min(a[1], b[1]) - r[1] - r[3], r[1] - Math.max(a[1], b[1]));
+    if (out > 60) return out;   // 遠い時は、だいたいで足りる
+    if (cross(a, b, r)) return 0;
+    var d = 1e9, dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1;
+    [a, b].forEach(function (p) { d = Math.min(d, Math.hypot(Math.max(r[0] - p[0], 0, p[0] - r[0] - r[2]), Math.max(r[1] - p[1], 0, p[1] - r[1] - r[3]))); });
+    [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0], r[1] + r[3]], [r[0] + r[2], r[1] + r[3]]].forEach(function (p) {
+      var t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)); d = Math.min(d, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy));
+    });
+    return d;
+  }
+  /** 星座の名の置き場。自分の線のすぐ脇（20px まで）で、ほかの星座の線からはその倍より離れた所だけ。無ければ出さない。own[i] = 星座 i の線 */
+  function conNames(cons, S, own, view, used, width, kept) {
+    var out = [], h = 18, taken = used.slice();
+    cons.forEach(function (c, ci) {
+      var mine = own[ci], pts = [], x = 0, y = 0, best = null, low = 1e9;
+      for (var k = c[1]; k < c[1] + c[2]; k++) if (S[k].p) { pts.push([S[k].p[0], S[k].p[1], k]); x += S[k].p[0]; y += S[k].p[1]; }
+      if (!mine.length || pts.length < Math.max(2, c[2] * 0.6)) return;
+      x /= pts.length; y /= pts.length;
+      mine.forEach(function (q) { pts.push([(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2, 1000 + q[2]]); });
+      var w = width(c[0]), was = kept['c' + ci];
+      if (view.quick && was === undefined) return;
+      var all = mine.reduce(function (o, q) { return o.concat(q); }, []);
+      // 見るのは、この星座のまわりの線と星だけ（名の幅 ＋ 線から離す間の分）
+      var xs = all.map(function (p) { return p[0]; }), ys = all.map(function (p) { return p[1]; }), m = w + 70;
+      var L = Math.min.apply(0, xs) - m, Q = Math.max.apply(0, xs) + m, T = Math.min.apply(0, ys) - m, B = Math.max.apply(0, ys) + m, others = [];
+      own.forEach(function (list, i) { if (i !== ci) list.forEach(function (q) { if (Math.max(q[0][0], q[1][0]) > L && Math.min(q[0][0], q[1][0]) < Q && Math.max(q[0][1], q[1][1]) > T && Math.min(q[0][1], q[1][1]) < B) others.push(q); }); });
+      var stars = S.filter(function (s) { return s.p && s.p[0] > L && s.p[0] < Q && s.p[1] > T && s.p[1] < B; });
+      pts.concat([[x, y, -1]]).forEach(function (p) {
+        [[0, 9], [0, -9 - h], [8 + w / 2, -h / 2], [-8 - w / 2, -h / 2], [6 + w / 2, 6], [-6 - w / 2, 6], [6 + w / 2, -6 - h], [-6 - w / 2, -6 - h]].forEach(function (o, oi) {
+          var id = p[2] * 8 + oi; if (view.quick && id !== was) return;
+          var r = [p[0] + o[0] - w / 2, p[1] + o[1], w, h], pad = [r[0] - 3, r[1] - 1, w + 6, h + 2], near = 1e9, bad;
+          if (r[0] < 4 || r[0] + w > view.w - 4 || r[1] < 4 || r[1] + h > view.h) return;
+          if (taken.some(function (u) { return r[0] < u[0] + u[2] + 6 && u[0] < r[0] + w + 6 && r[1] < u[1] + u[3] + 2 && u[1] < r[1] + h + 2; })) return;
+          mine.forEach(function (q) { near = Math.min(near, gap(q[0], q[1], r)); });
+          if (near > 20) return;
+          var need = Math.max(near * 2, near + 14);
+          bad = near * 0.15 + Math.hypot(r[0] + w / 2 - x, r[1] + h / 2 - y) * 0.03;
+          if (bad - 2 >= low || others.some(function (q) { return gap(q[0], q[1], r) < need; })) return;
+          stars.forEach(function (s) { if (inside(s.p, pad)) bad += s.m < 3 ? 6 : s.m < 4 ? 3 : 1; });
+          mine.forEach(function (q) { if (cross(q[0], q[1], pad)) bad += 4; });
+          if (was === id) bad -= 2;
+          if (bad < low) { low = bad; best = { t: c[0], r: r, c: ci, id: id }; }
+        });
+      });
+      if (!best || low > 7) { kept['c' + ci] = undefined; return; }
+      kept['c' + ci] = best.id; taken.push(best.r); out.push(best);
+    });
+    return out;
+  }
+  // geo:end
+
   // ---- 今夜の空。東京の、今夜 18 時〜翌 5 時。横へ引くと向き、つまみで時刻 ----
   setup.sky = function (box) {
     near(box, function () {
@@ -55,16 +118,10 @@
     var PNAME = { mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星' };
     var DIR = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
     var kept = {}, W = 0, H = 0, az0 = aim(), font = getComputedStyle(document.body).fontFamily;
-    function inside(p, r) { return p[0] > r[0] && p[0] < r[0] + r[2] && p[1] > r[1] && p[1] < r[1] + r[3]; }
-    function cross(a, b, r) {   // 線分が四角に触れるか
-      var t0 = 0, t1 = 1, dx = b[0] - a[0], dy = b[1] - a[1];
-      return [[-dx, a[0] - r[0]], [dx, r[0] + r[2] - a[0]], [-dy, a[1] - r[1]], [dy, r[1] + r[3] - a[1]]].every(function (q) {
-        if (!q[0]) return q[1] >= 0;
-        var t = q[1] / q[0]; if (q[0] < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
-        return t0 <= t1;
-      });
-    }
-    function draw() {
+    // 動かしている間は、出ている星座の名をそのまま連れていき、0.3 秒ごとと止まった時に置き場を選び直す
+    var full = 0, rest = 0;
+    function draw(moving) {
+      var quick = moving && Date.now() - full < 300; if (!quick) full = Date.now();
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -86,8 +143,10 @@
       var shun = box.querySelector('[data-shun]') || box.parentNode.querySelector('[data-shun]'), hole = shun ? [shun.offsetLeft - 10, shun.offsetTop - 10, shun.offsetWidth + 20, shun.offsetHeight + 20] : null, segs = [];
       S.forEach(function (s) { var q = eq(s); s.p = q[0] > 0 ? put(q[0], q[1]) : null; if (s.p && (s.p[0] < -40 || s.p[0] > W + 40 || s.p[1] < -40 || (hole && inside(s.p, hole)))) s.p = null; });
       g.strokeStyle = 'rgba(150,190,232,' + 0.6 * bright + ')'; g.lineWidth = 1; g.beginPath();
-      data.cons.forEach(function (c) {
-        for (var k = 0; k < c[3].length; k += 2) { var a = S[c[1] + c[3][k]].p, b = S[c[1] + c[3][k + 1]].p; if (a && b && !(hole && cross(a, b, hole))) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); segs.push([a, b]); } }
+      var own = data.cons.map(function (c) {
+        var mine = [];
+        for (var k = 0; k < c[3].length; k += 2) { var a = S[c[1] + c[3][k]].p, b = S[c[1] + c[3][k + 1]].p; if (a && b && !(hole && cross(a, b, hole))) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); segs.push([a, b]); mine.push([a, b, k]); } }
+        return mine;
       });
       g.stroke();
       S.forEach(function (s) {
@@ -129,6 +188,7 @@
         g.fillStyle = '#f7f3e2'; g.beginPath(); g.arc(0, 0, R, -Math.PI / 2, Math.PI / 2); g.ellipse(0, 0, ex, R, 0, Math.PI / 2, k < 0.5 ? -Math.PI / 2 : Math.PI * 1.5, k < 0.5); g.fill();
         g.restore();
         name('月', 16, '#ffffff', round(mp, R + 1, '月', 16), 99);
+        used.push([mp[0] - R, mp[1] - R, R * 2, R * 2]);
       }
       PLANET_IDS.forEach(function (id) {
         var q = planet(id, ms, prec), a = altAz(Math.sin(q.dec), Math.cos(q.dec), q.ra, lst, sinLat, cosLat), p = a[0] > 0 ? put(a[0], a[1]) : null;
@@ -136,12 +196,9 @@
         g.fillStyle = '#ffe2a8'; g.beginPath(); g.arc(p[0], p[1], Math.max(2.4, 4.2 - q.mag * 0.6) * big, 0, TAU); g.fill();
         name(PNAME[id], 16, '#ffe9bf', round(p, 6, PNAME[id], 16), 99);
       });
-      data.cons.forEach(function (c) {
-        var x = 0, y = 0, n = 0, L = 1e9, T = 1e9, Q = -1e9, B = -1e9;
-        for (var k = c[1]; k < c[1] + c[2]; k++) if (S[k].p) { var q = S[k].p; x += q[0]; y += q[1]; n++; L = Math.min(L, q[0]); Q = Math.max(Q, q[0]); T = Math.min(T, q[1]); B = Math.max(B, q[1]); }
-        if (n < Math.max(2, c[2] * 0.6)) return;
-        g.font = '700 15px ' + font; var hw = g.measureText(c[0]).width / 2 + 8; x /= n; y /= n;
-        name(c[0], 15, 'rgba(255,255,255,' + (0.55 + 0.4 * bright) + ')', [[x, B + 8], [x, T - 26], [Q + hw, y - 9], [L - hw, y - 9], [x, y - 9], [x - 40, B + 8], [x + 40, B + 8], [Q + hw, T], [L - hw, T], [Q + hw, B - 18], [L - hw, B - 18]], 5);
+      g.font = '700 15px ' + font;
+      conNames(data.cons, S, own, { w: W, h: H - foot, quick: quick }, used, function (t) { return g.measureText(t).width; }, kept).forEach(function (o) {
+        used.push(o.r); g.fillStyle = 'rgba(255,255,255,' + (0.55 + 0.4 * bright) + ')'; g.fillText(o.t, o.r[0], o.r[1] + 15);
       });
       Object.keys(data.n).forEach(function (k) { var p = S[k].p; if (p) name(data.n[k], 13, 'rgba(214,226,246,0.9)', round(p, 6, data.n[k], 13), 4); });
       // 地平線（この狭さでは直線で足りないので、円のまま）と方角
@@ -163,7 +220,7 @@
       return p ? Math.atan2(p[1] - mp[1], p[0] - mp[0]) : 0;
     }
     var raf = 0;
-    function ask() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); }
+    function ask() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(true); }); clearTimeout(rest); rest = setTimeout(draw, 180); }
     new ResizeObserver(function () { W = cv.clientWidth; H = cv.clientHeight; ask(); }).observe(cv);
     range.value = Math.round((ms - from) / 60000);
     range.addEventListener('input', function () { ms = from + range.value * 60000; ask(); });
@@ -247,16 +304,16 @@
     function set(s, x, y) { st = s; if (after) after.classList.toggle('is-on', s === 'done'); b.dataset.st = s; big.textContent = x; sub.textContent = y; }
     function press(e) {
       var t = e.timeStamp > 0 && e.timeStamp <= performance.now() + 1 ? e.timeStamp : performance.now();
-      if (st === 'wait') { clearTimeout(timer); set('', '早すぎました', 'もう一度'); return; }
+      if (st === 'wait') { clearTimeout(timer); set('', 'フライング', 'もう一度'); return; }
       if (st === 'go') {
         var j = C.hanshaJudge(t0, t);
-        if (j.kind === 'ok') { set('done', Math.round(j.ms), 'もう一度'); big.insertAdjacentHTML('beforeend', '<small>ミリ秒</small>'); } else set('', '早すぎました', 'もう一度');
+        if (j.kind === 'ok') { set('done', Math.round(j.ms), 'もう一度'); big.insertAdjacentHTML('beforeend', '<small>ミリ秒</small>'); } else set('', 'フライング', 'もう一度');
         return;
       }
       set('wait', '待って', '緑になったら押す');
       load(b.dataset.base + 'tameshite/calc.js').then(function () {
         C = window.Calc;
-        timer = setTimeout(function () { requestAnimationFrame(function (ts) { if (st === 'wait') { set('go', '今', '\u00a0'); t0 = ts; } }); }, C.hanshaWait(Math.random()));
+        timer = setTimeout(function () { requestAnimationFrame(function (ts) { if (st === 'wait') { set('go', '押す', '\u00a0'); t0 = ts; } }); }, C.hanshaWait(Math.random()));
       }, function () { location.href = b.dataset.base + 'tameshite/hansha/'; });
     }
     b.addEventListener('pointerdown', function (e) { if (!e.button) press(e); });
@@ -289,7 +346,7 @@
         });
         ans.appendChild(b);
       });
-      var next = document.createElement('button'); next.type = 'button'; next.className = 'lv-next'; next.textContent = '次の旗';
+      var next = document.createElement('button'); next.type = 'button'; next.className = 'lv-next'; next.textContent = '次の問題';
       next.addEventListener('click', function () { ask(); ans.firstChild.focus({ preventScroll: true }); });
       ans.appendChild(next);
     }
@@ -312,6 +369,11 @@
     nowEl.textContent = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), function (el) { if (setup[el.dataset.live]) setup[el.dataset.live](el); });
+  // 日付つきの行: 過ぎていない最初の 1 件を出す。全部過ぎたら、日付の無い行（リンクだけ）になる
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dated]'), function (tr) {
+    var now = new Date(Date.now() + 9 * 3600e3).toISOString(), hit = JSON.parse(tr.dataset.dated).filter(function (x) { return x[0] > now; })[0], td = tr.querySelectorAll('td');
+    if (hit) { td[0].textContent = hit[1]; td[1].textContent = hit[2]; } else { td[0].textContent = ''; td[1].remove(); }
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-day]'), function (e) { e.textContent = new Date().getDate(); });
   if (ticks.length) (function tick() { var d = new Date(); ticks.forEach(function (f) { f(d); }); setTimeout(tick, 1000 - d.getMilliseconds() + 5); })();
 })();

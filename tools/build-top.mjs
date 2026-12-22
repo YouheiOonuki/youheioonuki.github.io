@@ -186,13 +186,13 @@ function hyoHtml(dir) {
   const cell = (cls, name, k, href) => `<div class="hy-c ${cls}"><b>${href ? `<a href="${href}">${name}</a>` : name}</b>${k ? yen(k) : ''}</div>`;
   const out = (name, sub, k, href) => `<li><a href="${href}">${name}</a><small>${sub}</small>${yen(k)}</li>`;
   return `<section class="hy" aria-label="源泉徴収票の例">
-      <label class="hy-in"><span>給与</span><output><b data-man>${ZEI_GROSS / 10000}</b>万円</output><input type="range" min="100" max="1500" step="10" value="${ZEI_GROSS / 10000}" aria-valuetext="${ZEI_GROSS / 10000}万円"></label>
+      <label class="hy-in"><span>年収</span><output><b data-man>${ZEI_GROSS / 10000}</b>万円</output><input type="range" min="100" max="1500" step="10" value="${ZEI_GROSS / 10000}" aria-valuetext="${ZEI_GROSS / 10000}万円"></label>
       <div class="hy-paper">
-        <p class="hy-cap"><span>令和8年分</span> <span>給与所得の源泉徴収票</span><em>例</em></p>
+        <p class="hy-cap"><span>令和8年分</span> <span>給与所得の源泉徴収票</span><em>見本</em></p>
         <div class="hy-g">
           <div class="hy-c c-shu"><b>種別</b><span class="hy-v">給料</span></div>${cell('c-shi', '支払金額', 'gross')}${cell('c-kyu', '給与所得控除後の金額', 'kyuyo')}${cell('c-kojo', '所得控除の額の合計額', 'kojo')}${cell('c-zei', '源泉徴収税額', 'nenzei', './nenmatsu/')}
           ${cell('c-sha', '社会保険料等の金額', 'si')}${cell('c-sei', '生命保険料の控除額', '', './nenmatsu/hoken/')}${cell('c-jis', '地震保険料の控除額', '', './nenmatsu/jishin/')}${cell('c-kis', '基礎控除の額', 'kiso')}
-          <p class="hy-c c-teki"><b>摘要</b>東京、40歳未満、ひとり、賞与なし</p>
+          <p class="hy-c c-teki"><b>摘要</b>東京、40歳未満、扶養なし、賞与なし</p>
         </div>
       </div>
       <ul class="hy-out">${out('住民税', '令和9年度の1年分', 'jumin', './juminzei/')}${out('手取り', '1年', 'net', './gensen/')}${out('高額療養費', '医療費100万円の月の上限', 'kogaku', './kogaku-ryoyohi/')}${out('傷病手当金', '休んだ1日あたり', 'shobyo', './shobyo/')}</ul>
@@ -260,12 +260,13 @@ function tocHtml(data) {
 function allHtml(data, base = '../') {
   return byGenre(allRows(data)).map((s) => {
     const sec = data.sections.find((x) => x.id === s.id);
-    const li = s.items.map(({ page, kids }) => {
+    const annex = (sec.annex || []).map((x) => `        <li><a class="yt-name is-annex" href="${esc(x.href)}">${esc(x.name)}（${esc(x.note)}）</a></li>\n`).join('');
+    const li = annex + s.items.map(({ page, kids }) => {
       const sub = kids.length ? `\n          <ul>${kids.map((k) => `<li><a href="${base}${k.path.slice(1)}">${esc(k.title)}</a></li>`).join('')}</ul>` : '';
       return `        <li><a class="yt-name" href="${base}${page.path.slice(1)}">${YT.iconHtml(page.path, base, true)}${esc(page.title)}</a>${sub}</li>`;
     }).join('\n');
     const lead = sec.lead ? `\n      <p class="yt-lead">${esc(sec.lead)}</p>` : '';
-    return `    <section class="yt-sec g-${s.id === 'oto' ? 'ongaku' : s.id}" id="${s.id}" aria-labelledby="${s.id}-h">\n      <div class="yt-head"><h2 id="${s.id}-h">${esc(s.name)}</h2>${lead}</div>\n      <ul class="yt-all">\n${li}\n      </ul>\n    </section>`;
+    return `    <section class="yt-sec g-${s.id === 'oto' ? 'ongaku' : s.id}" id="${s.id}" aria-labelledby="${s.id}-h">\n      <div class="yt-head"><h2 id="${s.id}-h">${esc(s.name).replace(/（.+）$/, '<span class="yt-sub">$&</span>')}</h2>${lead}</div>\n      <ul class="yt-all">\n${li}\n      </ul>\n    </section>`;
   }).join('\n');
 }
 

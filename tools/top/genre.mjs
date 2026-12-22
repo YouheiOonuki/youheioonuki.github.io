@@ -50,15 +50,25 @@ const BIT = {
 /** ジャンルの帯。どの頁にも同じ形で置く。cur は今いるジャンル（総合は ''） */
 export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span>${n}${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
 
-const names = (base, list) => `<ul class="lv-names">${list.map((p) => `<li>${link(base, p)}</li>`).join('')}</ul>`;
-// 情シスの面の、日付つきの実例。別館は別の host なので、この頁からは読まない
-// e-Tax: https://www.e-tax.nta.go.jp/topics/2026/topics_20261204_nozeitetsuzuki.htm（ストップボードの公開データで 2026-12-23 に確認）
-// Windows 10 Enterprise LTSC 2021: エンドボードの公開データで 2026-12-23 に確認
-const IO = [['https://endboard.yorozu-craft.com/', 'エンドボード', 'Windows 10 Enterprise LTSC 2021', '2027-01-12 サポート終了', 'is-end'], ['https://stopboard.yorozu-craft.com/', 'ストップボード', 'e-Tax', '2026-12-28 17:15 〜 12-29 0:00 休止', '']];
-const ioHtml = (b) => `<table class="g-io"><tbody>${IO.map(([u, n, a, z, c]) => `<tr><th scope="row"><a href="${u}">${n}</a><td>${a}<td${c ? ` class="${c}"` : ''}>${z}`).join('')}<tr><th scope="row">${link(b, '/filetime/')}<td data-ft>&nbsp;<td data-now>&nbsp;</tbody></table>`;
+// 結果が出た後に目立つ、次の道具（反応の後・旗の後）
+const THEN = ['/tameshite/mimi/', '/todofuken-quiz/'];
+const names = (base, list) => `<ul class="lv-names">${list.map((p) => `<li${THEN.includes(p) ? ' class="lv-then"' : ''}>${link(base, p)}</li>`).join('')}</ul>`;
+// 情シスの面の、日付つきの 2 行（data/top-board.json）。別館は別の host なので、この頁からは読まない。組んだ時点の次の 1 件を焼き、開いた時に live.js が選び直す
+const BOARD = JSON.parse(readFileSync(join(ROOT, 'data/top-board.json'), 'utf8'));
+const jstNow = () => new Date(Date.now() + 9 * 3600e3).toISOString();
+const span = (s, e) => `${s.slice(0, 10)} ${s.slice(11).replace(/^0/, '')} 〜 ${s.slice(0, 10) === e.slice(0, 10) ? '' : (s.slice(0, 4) === e.slice(0, 4) ? e.slice(5, 10) : e.slice(0, 10)) + ' '}${e.slice(11).replace(/^0/, '')}`;
+export const boardRows = {
+  end: BOARD.end.map((x) => [x.end + 'T24:00', x.name, `${x.end} サポート終了`]),
+  stop: BOARD.stop.map((x) => [x.end, x.name, `${span(x.start, x.end)} ${x.kind}`]),
+};
+const dated = (kind, url, n) => {
+  const list = boardRows[kind], hit = list.find((x) => x[0] > jstNow());
+  return `<tr data-dated="${esc(JSON.stringify(list))}"><th scope="row"><a href="${url}">${n}</a><td>${hit ? esc(hit[1]) : ''}${hit ? `<td${kind === 'end' ? ' class="is-end"' : ''}>${esc(hit[2])}` : ''}`;
+};
+const ioHtml = (b) => `<table class="g-io"><tbody>${dated('end', 'https://endboard.yorozu-craft.com/', 'エンドボード')}${dated('stop', 'https://stopboard.yorozu-craft.com/', 'ストップボード')}<tr><th scope="row">${link(b, '/filetime/')}<td data-ft>&nbsp;<td data-now>&nbsp;</tbody></table>`;
 /** 総合のトップの 8 つの面。now は例の面 3 つの HTML */
 export function topHtml(now) {
-  const L = loadLive(), b = './', then = (p) => `<p class="lv-then">次に&ensp;${link(b, p)}</p>`;
+  const L = loadLive(), b = './';
   const g = (id, live, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</h2>
         ${live}
         ${names(b, list)}</section>`; };
@@ -66,8 +76,8 @@ export function topHtml(now) {
 ${g('hoshi', parts.sky(L, b), ['/hoshizora-sanpo/', '/hoshizora-sanpo/zukan/', '/hoshizora-sanpo/calendar/'])}
 ${g('ongaku', parts.piano(L, b), ['/web-metronome/', '/web-metronome/piano/', '/web-metronome/drum/', '/web-metronome/capo/'])}
 ${g('atsumari', parts.wheel(L, b), ['/web-roulette/', '/bingo/', '/easy-split/'])}
-${g('tamesu', parts.react(L, b) + then('/tameshite/mimi/'), ['/tameshite/hansha/', '/tameshite/mimi/', '/tameshite/roogan/'])}
-${g('gakko', parts.flag(L, b) + then('/todofuken-quiz/'), ['/quiz-hiroba/kokki/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
+${g('tamesu', parts.react(L, b), ['/tameshite/hansha/', '/tameshite/mimi/', '/tameshite/roogan/'])}
+${g('gakko', parts.flag(L, b), ['/quiz-hiroba/kokki/', '/todofuken-quiz/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
 ${g('kazoku', parts.clock(), ['/otasuke/tokei/', '/otasuke/notore/', '/otasuke/kenshin/'])}
 ${g('it', ioHtml(b), ['/pac-tester/', '/ADSearch/', '/henkan/'])}
 ${g('okane', now, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-keisan/ikukyu/'])}
@@ -76,7 +86,7 @@ ${g('okane', now, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-k
 
 // ジャンルのトップの終わりに置く、場面が続く隣（2 つまで）。[ジャンル, 道具]
 const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/mimi/']], okane: [['kazoku', '/otasuke/yasashii/']] };
-export const nextHtml = (id, base) => `<nav class="g-next" aria-label="隣のジャンル">${NEXT[id].map(([g, p]) => { const [, n, href] = GENRES.find((x) => x[0] === g); return `<div class="g-${g}"><a class="g-to" href="${base}${href}"><i aria-hidden="true">${BIT[g]}</i>${n}</a>${link(base, p)}</div>`; }).join('')}</nav>`;
+export const nextHtml = (id, base) => `<nav class="g-next" aria-label="隣のジャンル">${NEXT[id].map(([g, p]) => { const [, n, href] = GENRES.find((x) => x[0] === g); return `<div class="g-${g}"><a class="g-to" href="${base}${href}"><i aria-hidden="true">${BIT[g]}</i>${n}${SUB[g] ? `<small>${SUB[g]}</small>` : ''}</a>${link(base, p)}</div>`; }).join('')}</nav>`;
 
 // ---- 頁の型（頭・帯・脚は同じ） ----
 const top = readFileSync(join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
@@ -140,22 +150,22 @@ function ongaku() {
   const pads = TR.map((t) => `<div class="on-row" role="group" aria-label="${t.name}"><b>${t.name}</b>${[...sets[0].rows[t.id]].map((c, i) => `<button type="button" data-t="${t.id}" data-i="${i}" data-q="${Math.floor(i / 4)}" style="--c:${2 + i + Math.floor(i / 4)}" aria-label="${i + 1}" aria-pressed="${c !== '.'}"${c === 'o' ? ' data-soft' : ''}></button>`).join('')}</div>`).join('\n        ');
   const table = C.compute('B♭ Gm E♭ F', {}).capoTable.slice(0, 8), best = 3;
   const line = (a) => a.map((x) => `<span>${esc(x)}</span>`).join('');
-  return shell({ id: 'ongaku', dir: 'ongaku', title: '音楽', css: ['ongaku/ongaku.css'], js: ['ongaku/ongaku.js'], main: `    <section class="on-piano" aria-labelledby="o-piano"><div class="on-top"><h1>音楽</h1><h2 id="o-piano">${link(b, '/web-metronome/piano/')}</h2><button type="button" class="on-btn" id="replay">鳴らす</button></div>
+  return shell({ id: 'ongaku', dir: 'ongaku', title: '音楽', css: ['ongaku/ongaku.css'], js: ['ongaku/ongaku.js'], main: `    <section class="on-piano" aria-labelledby="o-piano"><div class="on-top"><h1>音楽</h1><h2 id="o-piano">${link(b, '/web-metronome/piano/')}</h2><button type="button" class="on-btn" id="replay">再生</button></div>
       <svg class="on-staff" role="img" aria-label="弾いた音の譜面"></svg>
       ${parts.piano(L, b)}</section>
     <section class="on-drum" aria-labelledby="o-drum" data-sets="${esc(JSON.stringify(sets.map((s) => ({ bpm: s.bpm, rows: s.rows }))))}"><div class="on-top"><h2 id="o-drum">${link(b, '/web-metronome/drum/')}</h2>
         <div class="on-set" role="group" aria-label="見本">${sets.map((s, i) => `<button type="button" data-set="${i}" aria-pressed="${i === 0}">${esc(s.name.replace(/（.*/, ''))}</button>`).join('')}</div>
-        <button type="button" class="on-btn" id="drum">鳴らす</button></div>
+        <button type="button" class="on-btn" id="drum">再生</button></div>
       <div class="on-pads">
         ${pads}
       </div></section>
     <div class="on-two">
-      <section class="on-metro" aria-labelledby="o-metro"><div class="on-top"><h2 id="o-metro">${link(b, '/web-metronome/')}</h2><button type="button" class="on-btn" id="metro">鳴らす</button></div>
-        <p class="on-bpm"><b id="bpm">120</b><small>拍 / 分</small></p>
+      <section class="on-metro" aria-labelledby="o-metro"><div class="on-top"><h2 id="o-metro">${link(b, '/web-metronome/')}</h2><button type="button" class="on-btn" id="metro">再生</button></div>
+        <p class="on-bpm"><b id="bpm">120</b><small>BPM</small></p>
         <div class="on-beat" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <label class="on-tempo"><span class="visually-hidden">テンポ</span><input type="range" min="40" max="220" value="120"></label></section>
       <section class="on-capo" aria-labelledby="o-capo" data-shapes="${esc(table.map((r) => r.shapes.join(' ')).join('|'))}"><div class="on-top"><h2 id="o-capo">${link(b, '/web-metronome/capo/')}</h2></div>
-        <dl><dt>鳴る音</dt><dd>${line(table[0].shapes)}</dd><dt>押さえる形</dt><dd class="on-shape" aria-live="polite">${line(table[best].shapes)}</dd></dl>
+        <dl><dt>実際のコード</dt><dd>${line(table[0].shapes)}</dd><dt>押さえるコード</dt><dd class="on-shape" aria-live="polite">${line(table[best].shapes)}</dd></dl>
         <div class="on-neck" role="radiogroup" aria-label="カポの位置">${table.map((r, i) => `<button type="button" role="radio" aria-checked="${i === best}" tabindex="${i === best ? 0 : -1}">${i || 'なし'}</button>`).join('')}</div></section>
     </div>` });
 }

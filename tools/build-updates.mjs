@@ -69,7 +69,7 @@ export function updatesSection(rows, base = './') {
   const li = rows.map((r) => `        <li><time datetime="${r.date}">${r.date}</time> <a href="${base}${esc(r.url.slice(1))}">${esc(r.name)}</a> <span class="yt-note">${esc(r.what)}</span></li>`).join('\n');
   return `
     <section class="yt-sec" id="new" aria-labelledby="new-h">
-      <div class="yt-head"><h2 id="new-h">更新の記録</h2><a href="${base}updates/">更新情報</a></div>
+      <div class="yt-head"><h2 id="new-h">更新情報</h2><a href="${base}updates/">すべて見る</a></div>
       <ul class="yt-rows yt-log">
 ${li}
       </ul>

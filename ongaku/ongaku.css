@@ -13,6 +13,7 @@ html[data-genre="ongaku"] { color-scheme: dark; --bg: #1b1c1e; --bg-2: #2a2c2f; 
 .on-staff { display: block; width: 100%; height: 190px; }
 .on-staff line { stroke: #14181b; stroke-width: 1.4; }
 .on-staff .nh { fill: #14181b; }
+.on-staff .nh.is-half { fill: none; stroke: #14181b; stroke-width: 2.4; }
 .on-staff text { fill: #14181b; }
 .on-staff .is-now * { fill: #d1500a; stroke: #d1500a; }
 .on-piano .lv-piano { height: 270px; }
