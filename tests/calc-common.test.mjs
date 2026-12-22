@@ -83,7 +83,9 @@ test('同値性: 正本の出力は、移す前の元のファイルの出力と
     pension: Object.assign({}, load('pension.js'), { __values: withoutSourceOf(load('pension-values.js')) }),
     // 改定カレンダーの CHECKED は .ics の DTSTAMP などに出るので、読み込む前に移す前の値に置く（2026-11-12、Q-169）
     // 移した後に足した行などは withoutAddedKaitei で外す（Q-196）
-    kaitei: withoutAddedKaitei(load('kaitei-data.js', new Map(), (t) => t.replace(/var CHECKED = '[^']*'/, `var CHECKED = '${CHECKED_BEFORE}'`))),
+    kaitei: withoutAddedKaitei(load('kaitei-data.js', new Map(), (t) => t.replace(/var CHECKED = '[^']*'/, `var CHECKED = '${CHECKED_BEFORE}'`)
+      // 道具の名（ページの h1 と揃える）も値ではないので、移す前の名に置いて比べる
+      .replace("invoice: { name: 'インボイスの消費税（2割特例の後）'", "invoice: { name: '2割特例の終了後の消費税'"))),
     // 修業年限の checked も出典の欄で値ではないので、移す前の値に置いて比べる（条文を開き直すたびに変わる。2026-11-21、Q-623）
     gakunen: Object.assign({}, G, { __K: { ...G.VALUES,
       schoolLength: { ...G.VALUES.schoolLength, checked: CHECKED_BEFORE },

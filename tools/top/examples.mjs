@@ -12,13 +12,17 @@ import { projectsOf } from '../sync-common.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const FILE = join(ROOT, 'data', 'top-examples.json');
 const require = createRequire(import.meta.url);
-const comma = (n) => Math.round(n).toLocaleString('ja-JP');
+const comma = (n) => {
+  if (!Number.isFinite(n)) throw new Error('トップの例の答えが数にならない（例の値の読み取りを確かめる）');
+  return Math.round(n).toLocaleString('ja-JP');
+};
 const man = (n) => (n / 10000).toLocaleString('ja-JP') + '万円';
-// 画面の script の「var EXAMPLE = {…};」を値にする（now は開いた日）
+// 画面の script の「var EXAMPLE = {…};」と、続く「EXAMPLE.欄 = 式;」の行を値にする（now は開いた日）
 function exampleOf(src, now) {
   const m = src.match(/var EXAMPLE = (\{[^\n]*\});/);
   if (!m) throw new Error('var EXAMPLE = {…}; が無い');
-  return vm.runInNewContext('(' + m[1] + ')', { now });
+  const sets = [...src.matchAll(/^\s*(EXAMPLE\.\w+ = [^\n]*;)$/gm)].map((x) => x[1]);
+  return vm.runInNewContext(`var EXAMPLE = ${m[1]};\n${sets.join('\n')}\nEXAMPLE`, { now });
 }
 const ROWS = [
   { href: '/seido-keisan/juminzei/', field: 'jumin', name: '住民税', go: '自分の数字で計算する', of(dir) {

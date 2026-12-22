@@ -155,5 +155,5 @@ export function tamesu({ shell, link }) {
       <p class="tm-top" aria-live="polite">押している間だけ鳴る</p></section>
     <section class="tm-eye" aria-labelledby="k-eye"><div class="tm-row"><h2 id="k-eye">${link(b, '/tameshite/roogan/')}</h2><p class="tm-read" aria-live="polite">読める一番小さい行は？</p></div>
       <div class="tm-chart">${T.ROOGAN_SIZES.map((mm) => `<button type="button" data-mm="${mm}" aria-label="${mm} mm の行"><span style="--k:${(mm * T.CSS_PX_PER_MM / 40).toFixed(4)}">あさひ 3869</span><small>${mm} mm</small></button>`).join('')}</div>
-      <p class="tm-hub"><a href="${b}tameshite/">ためして</a></p></section>` });
+      <p class="tm-hub"><a href="${b}tameshite/">ためして（耳・反射・目）</a></p></section>` });
 }
