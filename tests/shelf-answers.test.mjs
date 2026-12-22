@@ -18,7 +18,7 @@ test('Q-1228: 棚の見える行は 3（PC もスマホも同じ。情シス・P
   const lis = (id) => card(id).match(/<ul class="yt-crows">[\s\S]*?<\/ul>/)[0].match(/<li[^>]*>/g) || [];
   for (const id of IDS.filter((x) => x !== 'okane')) assert.deepEqual(lis(id), ['<li>', '<li>', '<li>'], id);
   const it = card('it');
-  for (const name of ['ストップボード', 'エンドボード', 'ADSearch']) assert.match(it.split('<details')[0], new RegExp(`<li><a href="[^"]*"><span class="yt-cn">${name}</span>`), name);
+  for (const name of ['ストップボード', 'エンドボード', 'ADSearch']) assert.match(it.split('<details class="yt-more"')[0], new RegExp(`<li><a href="[^"]*"><span class="yt-cn">${name}</span>`), name);
   const cards = JSON.parse(html.match(/<script type="application\/json" id="yt-cards">([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(cards.filter((c) => !c.topics).map((c) => [c.id, c.mob]), [['gakko', 3], ['it', 3], ['kazoku', 3], ['atsumari', 3], ['hoshi', 3], ['oto', 3]]);
 });
@@ -26,7 +26,7 @@ test('Q-1228: 棚の見える行は 3（PC もスマホも同じ。情シス・P
 // Q-1239: 学校の札の見える行に出席日数（答えの箱が指す先）。pin は学校でこの 1 件だけ。内申点は priority のまま
 test('Q-1239: 学校の棚の頭の行は出席日数（pin）。棚の 3 行の中に入り、pin は学校でこの 1 件だけ', () => {
   const c = card('gakko');
-  const rows = [...c.split('<details')[0].matchAll(/<li><a href="([^"]*)"><span class="yt-cn">([^<]*)/g)].map((m) => ({ href: m[1], name: m[2] }));
+  const rows = [...c.split('<details class="yt-more"')[0].matchAll(/<li><a href="([^"]*)"><span class="yt-cn">([^<]*)/g)].map((m) => ({ href: m[1], name: m[2] }));
   assert.equal(rows.length, 3);
   assert.deepEqual(rows[0], { href: './gakko-keisan/shusseki/', name: '出席日数・欠課時数' });
   assert.deepEqual(data.pages.filter((p) => p.section === 'gakko' && p.pin).map((p) => p.path), ['/gakko-keisan/shusseki/']);

@@ -38,7 +38,7 @@ test('pages.json: 全行に section・priority・aliases、related は無い（7
 
 // 札のうち、札の行（別館の行は除く）の href
 const cardOf = (html, id) => { const i = html.lastIndexOf('<', html.indexOf(`id="${id}" data-card`)); return html.slice(i, html.startsWith('<div', i) ? html.indexOf('<h2 class="yt-layer"', i) : html.indexOf('</section>', i)); };
-const crows = (card) => [...card.split('<details')[0].matchAll(/<li(?: class="yt-mh")?><a href="([^"]+)"><span class="yt-cn">/g)].map((m) => m[1]);
+const crows = (card) => [...card.split('<details class="yt-more"')[0].matchAll(/<li(?: class="yt-mh")?><a href="([^"]+)"><span class="yt-cn">/g)].map((m) => m[1]);
 
 test('pin は柱の節だけ 2 件まで、ほかの節は 1 件まで（D1042）', () => {
   for (const s of data.sections) assert.ok(data.pages.filter((p) => p.section === s.id && p.pin).length <= (s.pillar ? 2 : 1), s.id);

@@ -62,3 +62,22 @@ test('screen-v3.js: 答えの数字の段（7 字まで・8〜9 字・10 字以�
   assert.match(js, /box\.addEventListener\('focusin', load\);/);
   assert.doesNotMatch(js, /sendBeacon|XMLHttpRequest/);
 });
+
+test('トップの「ほかの道具」の 6 つの棚は、閉じた折りたたみ。リンクは閉じていても HTML に在る。広い幅では皮と top.js が開いて出す', () => {
+  const html = read('index.html');
+  const folds = [...html.matchAll(/<section class="yt-shelf"[\s\S]*?<\/section>/g)].map((m) => m[0]);
+  assert.equal(folds.length, 6);
+  for (const f of folds) {
+    assert.match(f, /^<section[^>]*>\s*<details class="yt-fold"><summary><h3 id="[a-z]+-h">[^<]+<\/h3><\/summary>/);
+    assert.ok((f.match(/<a href=/g) || []).length >= 3);
+  }
+  const wide = css.slice(css.indexOf('@media (min-width: 801px) {'), css.indexOf('@media (max-width: 800px)'));
+  assert.match(wide, /\.yt-fold::details-content \{ content-visibility: visible; display: block; \}/);
+  assert.match(read('top.js'), /d\.open = wideTop\.matches/);
+});
+
+test('トップの一覧の説明（いまの時期の理由も）は、句点で終わらない', () => {
+  assert.doesNotMatch(read('index.html'), /。<\/span><\/a><\/li>/);
+  const months = JSON.parse(read('data/season.json'));
+  assert.doesNotMatch(JSON.stringify(months), /"reason":"[^"]*。"/);
+});

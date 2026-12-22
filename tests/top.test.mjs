@@ -137,7 +137,7 @@ test('入口: h1 は何を計算するサイトか。看板の節（お金と制
   const topicPaths = new Set(data.pages.filter((p) => p.topic).map((p) => p.path));
   for (const c of cardsJa(data).filter((x) => !x.topics)) {
     assert.ok(!c.rows.some((r) => topicPaths.has(r.p)), c.id);
-    assert.ok((cardOf(html, c.id).split('<details')[0].match(/<li[ >]/g) || []).length >= 2, c.id + ' の棚の行が 2 つ以上');
+    assert.ok((cardOf(html, c.id).split('<details class="yt-more"')[0].match(/<li[ >]/g) || []).length >= 2, c.id + ' の棚の行が 2 つ以上');
   }
   // 看板の topics に無い id はほかの節でも止まる。看板の節の頁は話題か脚が要る
   const other = data.pages.find((p) => p.section !== 'okane' && p.note != null).path;
@@ -155,7 +155,7 @@ test('入口: h1 は何を計算するサイトか。看板の節（お金と制
   // 情シス・PC の棚の頭の別館 2 行は節の annex と同じ字。その次が ADSearch
   const annex = data.sections.find((x) => x.id === 'it').annex;
   assert.deepEqual(annex.map((x) => [x.name, x.note]), [['ストップボード', 'サービスの障害と休止の予定'], ['エンドボード', 'サポート終了日']]);
-  assert.deepEqual([...cardOf(html, 'it').split('<details')[0].matchAll(/<li><a href="([^"]+)">/g)].map((m) => m[1]), ['https://stopboard.yorozu-craft.com/', 'https://endboard.yorozu-craft.com/', './ADSearch/']);
+  assert.deepEqual([...cardOf(html, 'it').split('<details class="yt-more"')[0].matchAll(/<li><a href="([^"]+)">/g)].map((m) => m[1]), ['https://stopboard.yorozu-craft.com/', 'https://endboard.yorozu-craft.com/', './ADSearch/']);
   // 行の名前と一言は pages.json の今の字
   for (const c of cardsJa(data)) for (const r of c.topics ? c.topics.flatMap((t) => t.rows) : c.rows) { const p = byPath.get(r.p); assert.equal(r.t, p.name || (p.short || p.title.replace(/（[^）]*）/g, '').trim()), r.p); assert.equal(r.n, p.note, r.p); }
   // 一覧は例の面の後。検索の箱は頭に在る
@@ -175,7 +175,7 @@ test('札の中のいまの時期: season.json の今月の行は、その節の
   for (const it of items) {
     assert.equal(it.sec, byPath.get(it.page || it.path).section, it.path);
     const card = html.slice(html.indexOf(`id="${it.sec}" data-card`), html.indexOf('</section>', html.indexOf(`id="${it.sec}" data-card`)));
-    const rows = [...card.split('<details')[0].matchAll(/<li(?: class="yt-mh")?><a href="([^"]+)"><span class="yt-cn">[^<]+<\/span>(?: <span class="yt-cs">([^<]*)<\/span>)?/g)];
+    const rows = [...card.split('<details class="yt-more"')[0].matchAll(/<li(?: class="yt-mh")?><a href="([^"]+)"><span class="yt-cn">[^<]+<\/span>(?: <span class="yt-cs">([^<]*)<\/span>)?/g)];
     const mine = rows.findIndex((m) => m[1] === './' + it.path.slice(1));
     assert.ok(mine >= 0 && mine < items.filter((x) => x.sec === it.sec).length, `${it.path} は札の頭に`);
     assert.equal(rows[mine][2], it.reason.replace(/&/g, '&amp;'), `${it.path} は一言の代わりに理由`);
@@ -251,8 +251,8 @@ test('トップの構造: 看板の札 → ほかの道具の棚 → 日付の�
     for (const r of own) assert.ok(card.includes('href="./' + r.path.slice(1) + '"') || card.includes('href="./' + r.path.slice(1) + '#'), s.id + ' ' + r.path + ' が札・棚か「ほかに」に無い');
     for (const r of s.rows.filter((x) => x.note != null)) assert.ok([...r.note].length <= 15, r.note);
     if (s.kanban) continue;
-    const rest = card.includes('<details') ? Number(card.match(/<span class="yt-pc">ほかに (\d+) 件<\/span>/)[1]) : 0;
-    const shown = (card.split('<details')[0].match(/<li><a /g) || []).length - (s.annex || []).length;
+    const rest = card.includes('<details class="yt-more"') ? Number(card.match(/<span class="yt-pc">ほかに (\d+) 件<\/span>/)[1]) : 0;
+    const shown = (card.split('<details class="yt-more"')[0].match(/<li><a /g) || []).length - (s.annex || []).length;
     assert.equal(shown + rest, own.length, s.id + ': 棚の行 ＋ ほかに ＝ その節の行（話題の札に出した頁を除く）');
   }
   assert.match(html, /<p class="yt-quick"><a href="\.\/line\/">LINE で聞く<\/a>/);

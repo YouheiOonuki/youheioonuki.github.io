@@ -11,14 +11,14 @@ const src = read('top-stop.js');
 const item = (id, name, kind = 'incident') => ({ id, name, column: 'shigoto', field: 'x', service: null, title: 't', kind, impact: 'major', color: 'red', limited: false, start: '2026-11-23T10:05+09:00', end: null, url: 'https://example.invalid/', checked: null, lastRead: null });
 const now = (stopped, over = {}) => ({ version: 1, at: '2026-11-23T12:05+09:00', ingestedAt: '2026-11-23T12:05+09:00', ingestOld: false, stopped, nothing: !stopped.length, none: { count: 0, partners: [] }, unconfirmed: [], link: { count: 0, partners: [] }, unplaced: 0, ...over });
 
-/** 偽の DOM（#it h3 と、そこに足される a）。fetch は差し替え。withWho=false は札が無いページ */
+/** 偽の DOM（#it .yt-cbody と、そこに足される a）。fetch は差し替え。withWho=false は札が無いページ */
 function run(fetchImpl, { withWho = true } = {}) {
   const calls = [], inserted = [], timers = [];
   const make = (tag) => ({ tag, className: '', children: [], textContent: '', appendChild(c) { this.children.push(c); } });
   const parent = { insertBefore: (n) => { inserted.push(n); } };
   const who = { parentNode: parent, nextSibling: null };
   const document = {
-    querySelector: (q) => (q === '#it h3' ? (withWho ? who : null) : q === '#it .yt-ans' ? (inserted[0] || null) : null),
+    querySelector: (q) => (q === '#it .yt-cbody' ? (withWho ? who : null) : q === '#it .yt-ans' ? (inserted[0] || null) : null),
     createElement: make,
   };
   const window = { fetch: (u, o) => { calls.push([u, o]); return fetchImpl(u, o); }, AbortController };
@@ -91,7 +91,7 @@ test('トップは top-stop.js を読み、箱の場所は html に先に無い�
   assert.doesNotMatch(html, /stopboard\.yorozu-craft\.com\/now\.json/);
   const it = html.match(/<section class="yt-shelf" id="it"[\s\S]*?<\/section>/)[0];
   assert.doesNotMatch(it, /class="yt-ans"/);
-  assert.match(it, /<h3 id="it-h">情シス・PC<\/h3>\n          <div class="yt-cbody">/);
+  assert.match(it, /<details class="yt-fold"><summary><h3 id="it-h">情シス・PC<\/h3><\/summary>\n          <div class="yt-cbody">/);
 });
 
 test('top.js は今も通信をしない（通信は top-stop.js に分けた）', () => {

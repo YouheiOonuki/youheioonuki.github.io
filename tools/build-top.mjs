@@ -151,9 +151,9 @@ function cardsHtml(data, season, date = new Date(), base = './') {
       const tag = s.tagFromLead ? `<span class="yt-tag">${cardTag(data, s.id).split('・').map((x) => `<span>${esc(x)}</span>`).join('・')}</span>` : '';
       const topics = cards.get(s.id).topics.map((t, i) => `        <section class="yt-topic" id="${s.id}-${t.id}" data-topic="${t.id}" data-field="${s.topics[i].field}" aria-labelledby="${s.id}-${t.id}-h">
           <h2 id="${s.id}-${t.id}-h">${esc(s.topics[i].name)}</h2>
-          <div class="yt-cbody">${YT.topicBodyHtml(t, items, base)}</div>
+          <div class="yt-cbody">${YT.topicBodyHtml(t, items, base)}</div>${i === 0 ? '\n          ' + foot(s, tag) : ''}
         </section>`);
-      out.push(`      <div class="yt-kanban" id="${s.id}" data-card="${s.id}">\n        <div class="v3-idx">\n${topics.join('\n')}\n        </div>\n        ${foot(s, tag)}\n      </div>`);
+      out.push(`      <div class="yt-kanban" id="${s.id}" data-card="${s.id}">\n        <div class="v3-idx">\n${topics.join('\n')}\n        </div>\n      </div>`);
       layer = s.layer;
       continue;
     }
@@ -164,8 +164,9 @@ function cardsHtml(data, season, date = new Date(), base = './') {
     }
     const f = foot(s);
     out.push(`        <section class="yt-shelf" id="${s.id}" data-card="${s.id}" aria-labelledby="${s.id}-h">
-          <h3 id="${s.id}-h">${esc(s.name)}</h3>
+          <details class="yt-fold"><summary><h3 id="${s.id}-h">${esc(s.name)}</h3></summary>
           <div class="yt-cbody">${YT.cardBodyHtml(cards.get(s.id), items, base)}</div>${f ? '\n          ' + f : ''}
+          </details>
         </section>`);
   }
   if (open) out.push('      </div>');
