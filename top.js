@@ -127,6 +127,15 @@
 
   function json(id) { var e = document.getElementById(id); if (!e) return null; try { return JSON.parse(e.textContent); } catch (_) { return null; } }
 
+  // トップの「ほかの道具」の棚（.yt-fold）: 広い幅では開いて出す（押す物ではないので、Tab でも止まらない）。800px 以下は、名前を押すと開く
+  var folds = document.querySelectorAll('.yt-fold');
+  if (folds.length) {
+    var wideTop = root.matchMedia('(min-width: 801px)');
+    var fold = function () { Array.prototype.forEach.call(folds, function (d) { d.open = wideTop.matches; d.firstElementChild.tabIndex = wideTop.matches ? -1 : 0; }); };
+    fold();
+    wideTop.addEventListener('change', fold);
+  }
+
   // いまの時期: 作った日と今日で表の鍵（月・日付の窓）が違えば入れ替える
   var season = json('yt-season');
   var list = document.querySelector('[data-season-month]');

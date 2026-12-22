@@ -69,6 +69,9 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | `data/pages.json` / `data/season.json` / `tools/build-top.mjs` / `top.js` / `top.css` / `all/index.html` / `tests/top.test.mjs` | トップの構成（yorozu-plans ROADMAP 7.23。2026-10-03）。`data/pages.json` は道具と子ページの一覧・公開日・別名（`aliases`、検索だけに使う）・用途の節（`sections`）・英語トップの行（`en`）。ページは節（`section`、1 つ）と話題（`topic`、看板の節の `topics` の id。無くてよい）を別に持つ。節は `/all/`・検索・「ほかの道具」の棚の置き場、話題はトップの看板の札の置き場で、看板でない節のページも `topic` を持てば、節はそのままに札へ移る（看板の節の行の後に並ぶ。例: `/gengo/` は節が家族・介護、話題が期限と予定。yorozu-plans D1610）。トップでは 1 つのページは 1 か所にだけ出すので、`topic` を持つページは自分の節の棚（「ほかに N 件」も）から外れ、いまの時期の行も札の側だけに上がる。`/all/`・検索の節は `section` のまま（D1619）。`data/season.json` は「いまの時期」（月 → 最大 3 ページと理由 1 文と出典）。`tools/build-top.mjs` がそこからトップ・英語トップ・すべての道具（`/all/`）・用途別の入口の欄（`<!-- top:<欄>:begin -->`〜`end` と `new-tools`）を作る（手で書かない。`--check` で最新か）。`top.js` は検索（端末の中だけで絞る。送信しない）と月の入れ替え、`top.css` は共有の部品。`top.js` の `ROOT_DIRS`（`en`・`all`・`line`）は、道具のリポジトリではなくこのリポジトリの中にある最上位のフォルダ: トップの行のアイコンは本体の `favicon.svg` を指し、check-site は道具として数えない（sitemap・404・保存内容の一覧を求めない）。本体に最上位のページを足すときはここに足す（`/line/` は yorozu-plans 企画書 76）。テストは `node --test tests/*.test.mjs` |
 | `tools/top/priority.mjs` / `tools/top/ledger.mjs` / `data/priority-input.json` / `tests/priority.test.mjs` | トップの行の順（`priority`。yorozu-plans ROADMAP 7.24.1。2026-10-03）。下の「トップの行の順（priority）」 |
 | `tools/common/v2/base.css`・`skin.css` / `tools/sync-common.mjs` | 共通の土台と皮の正本と、それを各ツール・このリポジトリのページに配る・確かめるスクリプト（下の「共通の部品とトークン」） |
+| `tools/common/v3/skin-v3.css`・`screen-v3.js` / `tests/v3.test.mjs` | v3 の皮「答えが主役」の正本（下の「v3 の皮」） |
+| `tools/top/examples.mjs` / `data/top-examples.json` | トップの例の面 3 つの数字。隣の repo（loan-sim・seido-keisan）の、頁が開いた時の例と同じ入力・同じ計算の関数から出す（手で書かない）。計算や例を変えたら `node tools/top/examples.mjs` → `node tools/build-top.mjs` |
+| `search-index.json` | 道具のページの頭の探す窓が、触った時に読む一覧。トップに埋めた一覧と同じ中身を `tools/build-top.mjs` が書く |
 | `tools/common/calc/*.js` | 道具をまたいで使う計算の正本（`sync-common.mjs --calc` で各リポジトリに配る。下の「道具をまたいで使う計算」。D484） |
 | `LICENSE` | MIT License（著作権者 Youhei Oonuki） |
 
@@ -230,6 +233,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 
 見た目の正典は yorozu-plans の `docs/DESIGN.md`。正本は `tools/common/v2/` の 2 つ —— **土台** `base.css`（リセット・押せる高さ・フォーカスの輪・入力の字の大きさ・エラー・読み上げだけの文字・動きを減らす・印刷で広告を消す。色を持たない）と **皮** `skin.css`（B「静かな道具」のトークンと部品）。`sync-common.mjs` が 2 つを土台 → 皮の順に包んで、各ツールの `style.css`（このリポジトリでは `legal.css`・`index.html`・`en/index.html`）の先頭に同じ中身を写す。出どころはデジタル庁デザインシステム（コンテンツを加工して作成。トークンは `@digital-go-jp/design-tokens` 2.0.1、MIT）と GOV.UK Frontend 6.5.1（MIT）。Web フォントは読まない。
 
+- **v3 の皮**（DESIGN.md 3.4・4.2）: `tools/common/v3/skin-v3.css` と `screen-v3.js`。当てる頁は、`style.css`（トップは `index.html` の `<style>`）の後に `skin-v3.css` を `<link>` で読み、`<html data-field="shinkoku｜kyufu｜kakei｜jumin｜kigen">` で分野の色を決める（無ければ墨）。読まない頁の見た目は変わらない。写しは `sync-common.mjs` の `WHOLE` が突き合わせる。頭の探す窓を道具の頁に置く時は `.yt-search` に `data-lazy` を付ける（`screen-v3.js` が、触った時に `/search-index.json`・`/top-find.js`・`/top.js` を読む）
 - **皮を外すページ**（見せる・遊ぶと「世界」を持つページ、D369）は `<html data-skin="base">`。どのページかは yorozu-plans の `docs/content-classes.csv` の「皮」の列が決め、`tools/content/skin-attr.mjs` が付ける・確かめる。皮の規則はすべて `:where(html:not([data-skin="base"]))` で始まる（テストが見る）
 - v1 から替えたとき、v1 の見た目（和紙の色・body・リンク）を各ファイルの `end` の直後に `/* yorozu-v1-carry … */` で持ち込んだ。段 3 の 2〜4 で各ページを載せ替えるときに消す（残りは `--status` が数える）
 

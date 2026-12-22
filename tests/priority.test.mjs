@@ -38,7 +38,7 @@ test('pages.json: 全行に section・priority・aliases、related は無い（7
 
 // 札のうち、札の行（別館の行は除く）の href
 const cardOf = (html, id) => { const i = html.lastIndexOf('<', html.indexOf(`id="${id}" data-card`)); return html.slice(i, html.startsWith('<div', i) ? html.indexOf('<h2 class="yt-layer"', i) : html.indexOf('</section>', i)); };
-const crows = (card) => [...card.split('<details')[0].matchAll(/<li(?: class="yt-mh")?><a href="([^"]+)"><span class="yt-cn">/g)].map((m) => m[1]);
+const crows = (card) => [...card.split('<details class="yt-more"')[0].matchAll(/<li(?: class="yt-mh")?><a href="([^"]+)"><span class="yt-cn">/g)].map((m) => m[1]);
 
 test('pin は柱の節だけ 2 件まで、ほかの節は 1 件まで（D1042）', () => {
   for (const s of data.sections) assert.ok(data.pages.filter((p) => p.section === s.id && p.pin).length <= (s.pillar ? 2 : 1), s.id);
@@ -207,7 +207,7 @@ test('同点の順: 入口ページ ＞ 子ページ、次に公開日の古い�
 test('棚の行は 3（情シス・PC は別館 2 行 ＋ 1 行）。看板の節は話題 5 つ。チップは無い（第 2 版 D323 の CHIP_ROWS は、札に替わって消えた）', () => {
   const html = read('index.html');
   assert.deepEqual(cardsJa(data).filter((c) => !c.topics).map((c) => [c.id, c.vis, c.mob]), [['gakko', 3, 3], ['it', 1, 3], ['kazoku', 3, 3], ['atsumari', 3, 3], ['hoshi', 3, 3], ['oto', 3, 3]]);
-  assert.deepEqual(cardsJa(data).filter((c) => c.topics).map((c) => [c.id, c.topics.map((t) => [t.id, t.rows.length])]), [['okane', [['nenmatsu', 8], ['juminzei', 3], ['kyufu', 6], ['kakei', 5], ['yotei', 3]]]]);
+  assert.deepEqual(cardsJa(data).filter((c) => c.topics).map((c) => [c.id, c.topics.map((t) => [t.id, t.rows.length])]), [['okane', [['nenmatsu', 8], ['kyufu', 6], ['kakei', 5], ['juminzei', 3], ['yotei', 3]]]]);
   assert.doesNotMatch(html, /yt-chips/);
 });
 

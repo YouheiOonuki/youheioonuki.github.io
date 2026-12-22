@@ -122,7 +122,7 @@ test('D604: 打つだけでは送らない（待ちのタイマーも打つた�
 
 test('D604: トップの箱は「探す」のボタンを持つ（送ることの 1 行は Q-1207 で外した。送る内容は privacy-policy.html の 7.11。すべての道具・使う人からの箱は今のまま）', () => {
   const top = read('index.html');
-  assert.match(top, /<div class="yt-row"><input id="yt-q"[^>]*aria-describedby="yt-q-hint"[^>]*><button type="button" class="yt-go">探す<\/button><\/div>/);
+  assert.match(top, /<div class="yt-row"><input id="yt-q"[^>]*placeholder="親の医療費が高い、年末調整"[^>]*><button type="button" class="yt-go">探す<\/button><\/div>/);
   assert.doesNotMatch(top, /yt-send|入れた文は、探すためにサーバーへ送ります/, "Q-1207: 検索の箱の下の 1 行は外した（条件 107: 送る物・残る所は privacy-policy.html の 7.11）");
   assert.match(read('top.css'), /\.yt-search \.yt-go \{[^}]*min-height: 52px; min-width: var\(--tap\);/);
   assert.doesNotMatch(top, /\.yt-search \.yt-go \{/, '押す所の形は top.css の 1 か所だけ');
@@ -142,9 +142,9 @@ test('D625: 英語のトップの箱も Search のボタンと送ることの 1 
 
 test('D604・D595: privacy-policy の 7.11 は押した時に送ると書き、トップの 1 文は入力の扱いを言い切らない', () => {
   assert.match(read('privacy-policy.html'), /3〜200 字を入れて、Enter か「探す」を押すと、その文を/);
-  assert.match(read('en/privacy-policy.html'), /on the top page and press Enter or the search button, we send that text/);
+  assert.match(read('en/privacy-policy.html'), /on the top page or at the top of a tool page and press Enter or the search button, we send that text/);
   assert.doesNotMatch(read('privacy-policy.html') + read('en/privacy-policy.html'), /入力が止まってから|stop typing/);
-  assert.match(read('index.html'), /<p class="lead">年末調整・申告・給付の書類を、自分で書く人に<\/p>/);
+  assert.match(read('privacy-policy.html'), /トップページか、道具のページの上にある検索の箱に/, '頭の探す窓は道具の頁（v3）にも在る');
   assert.match(read('privacy-policy.html'), /送った文と、そこから作った数値（埋め込み）は保存しません/);
   assert.doesNotMatch(read('index.html'), /入力は端末の外に出ません/);
 });
