@@ -106,9 +106,9 @@ parts.bingo = await pdfOf('/bingo/cards.html', async (p) => { await setVal(p, '#
 for (const [season, form] of kigoSheets(MONTH)) {
   parts.season.push(await pdfOf('/otasuke/kigo/', async (p) => { await radio(p, 'season', season); await radio(p, 'form', form); await radio(p, 'size', 'large'); }, clockOf(MONTH)));
 }
-// 冷蔵庫の紙: 救急情報（シートと「冷蔵庫にあります」の貼り紙で 2 枚。空欄のまま）・服薬 1 週間・服薬 4 週間・血圧 2 週間（その月の 1 日から）
+// 冷蔵庫の紙: 救急情報（シートと「冷蔵庫にあります」の貼り紙で 2 枚。空欄のまま）・服薬 1 週間・服薬 1 か月・血圧 2 週間（その月の 1 日から）
 // 使う紙は 30 枚（脳トレ 10・ビンゴ 10・季節 5・冷蔵庫 5）。その前に QR の紙、後ろに答え
-for (const [kind, days] of [['kyukyu'], ['fukuyaku', '7'], ['fukuyaku', '28'], ['ketsuatsu']]) {
+for (const [kind, days] of [['kyukyu'], ['fukuyaku', '7'], ['fukuyaku', 'month'], ['ketsuatsu']]) {
   parts.reizoko.push(await pdfOf('/otasuke/reizoko/', async (p) => {
     await radio(p, 'kind', kind);
     if (days) await radio(p, 'days', days);
