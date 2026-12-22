@@ -38,7 +38,9 @@ function load(master, seen = new Map(), patch = (t) => t) {
 // 出典の欄は値ではないので比べない: 満額の行の source・url・checked は外し、表全体の確認日 CHECKED は移す前の値（2026-09-25）に置いて比べる
 // （calc-before.json は移す前の出力の写しで、CHECKED を含む。CHECKED は出典を開き直すたびに変わる。2026-11-11、Q-162）
 const CHECKED_BEFORE = '2026-09-25';
-const withoutSourceOf = (V) => { const m = { ...V.mangaku }; for (const k of ['source', 'url', 'checked']) delete m[k]; return { ...V, CHECKED: CHECKED_BEFORE, mangaku: m }; };
+// 移した後に足した加給年金の値と出典（2026-12-22、Q-2342）も外して比べる
+const PENSION_ADDED_SOURCES = ['kakyu', 'kakyuMinaoshi', 'kakyuKeika'];
+const withoutSourceOf = (V) => { const m = { ...V.mangaku }; for (const k of ['source', 'url', 'checked']) delete m[k]; const { kakyu, ...rest } = V; return { ...rest, CHECKED: CHECKED_BEFORE, mangaku: m, SOURCES: V.SOURCES.filter((s) => !PENSION_ADDED_SOURCES.includes(s.key)) }; };
 
 // 改定カレンダーに移した後で足したもの（行・ツール・出典の where の書き足し）は外して比べる。今ある行の値は 1 つも変えていない。
 // 足すたびにここへ書き、where は移す前の文で始まることを確かめてから移す前の文に戻す（2026-11-12、Q-196 ふるさと納税の上限）
