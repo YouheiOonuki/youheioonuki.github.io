@@ -87,3 +87,26 @@ export function atsumari({ shell, link, page, L }) {
       <ul class="at-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}</ul>
     </div>` });
 }
+
+/** 学校: 方眼のテスト用紙。主役は、答えを書き込める九九 12 問（最後まで書くと、赤い丸が付いて点が出る） */
+export function gakko({ shell, link, page, parts, L }) {
+  const { PREFS } = req('./todofuken-quiz/data.js'), T = req('./todofuken-quiz/calc.js'), S = req('./gakko-keisan/lib/shusseki.js');
+  const Q = ['7×8', '6×7', '4×8', '8×6', '9×7', '7×4', '3×9', '8×9', '6×4', '7×7', '9×6', '8×3'];
+  const total = 70, absent = 5, r = S.limit({ total, absent, ratio: S.ratioOf('2/3') }), g = S.grid(r);
+  const sq = [...Array(g.size)].map((_, i) => `<i${i < g.absent ? ' class="is-off"' : i < g.absent + g.remain ? ' class="is-left"' : ''}></i>`).join('');
+  const more = ['/gakushu-print/', '/quiz-hiroba/genso/', '/quiz-hiroba/nengo/', '/furigana/', '/gengo/gakunen/', '/gakko-keisan/naishin/', '/gakko-keisan/atonannichi/', '/gakushu-print/anki/', '/gakushu-print/booklet/', '/gakushu-print/angou/', '/unplugged/', '/sekigae/'];
+  return shell({ id: 'gakko', dir: 'gakko', title: '学校', css: ['gakko/gakko.css'], js: ['gakko/gakko.js'], main: `    <section class="gk-sheet" aria-labelledby="k-kuku"><div class="gk-top"><h1>学校</h1><h2 id="k-kuku">${link(b, '/gakushu-print/kuku/')}</h2><p class="gk-score" aria-live="polite"><b></b><span>点</span><small></small></p></div>
+      <ol class="gk-q">${Q.map((x, i) => `<li><label><span>${x.replace('×', ' × ')} ＝</span><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${x} の答え"></label><i aria-hidden="true"></i></li>`).join('')}</ol>
+      <p class="gk-act"><button type="button" class="gk-btn" id="mark">まるつけ</button></p></section>
+    <section class="gk-map" aria-labelledby="k-map" data-prefs="${esc(PREFS.map((p) => p.code + ':' + T.ruby(p.name, 'kanji') + ':' + T.ruby(p.name, 'kana')).join('|'))}"><div class="gk-ask"><h2 id="k-map">${link(b, '/todofuken-quiz/')}</h2>
+        <p class="gk-where" aria-live="polite">&nbsp;</p><p class="gk-count"><b>0</b> / 47</p></div>
+      <div class="gk-svg"></div></section>
+    <div class="gk-two">
+      <section aria-labelledby="k-flag"><h2 id="k-flag">${link(b, '/quiz-hiroba/kokki/')}</h2>${parts.flag(L, b)}</section>
+      <section class="gk-days" aria-labelledby="k-days"><h2 id="k-days">${link(b, '/gakko-keisan/shusseki/')}</h2>
+        <p class="gk-left">あと <b>${r.remain}</b> 回休める</p>
+        <div class="gk-grid" aria-hidden="true">${sq}</div>
+        <p class="gk-num"><span>授業 ${total} 回、出席 3分の2 以上</span><span class="gk-step"><button type="button" data-d="-1" aria-label="休んだ回数を 1 減らす">−</button><b><output>${absent}</output> 回休んだ</b><button type="button" data-d="1" aria-label="休んだ回数を 1 増やす">＋</button></span></p></section>
+    </div>
+    <ul class="gk-more">${more.map((p) => `<li>${link(b, p)}</li>`).join('')}</ul>` });
+}

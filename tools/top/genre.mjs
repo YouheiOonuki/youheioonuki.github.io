@@ -18,7 +18,7 @@ const link = (base, path, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="
 // 並びはどの頁でも同じ。頁がまだ無いジャンルは /all/ の節へ
 export const GENRES = [
   ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', '集まり', 'atsumari/'], ['tamesu', 'ためす', 'all/#tamesu'],
-  ['gakko', '学校', 'all/#gakko'], ['kazoku', '家族・介護', 'all/#kazoku'], ['it', '情シス・PC', 'it/'], ['okane', '税とお金', 'seido-keisan/'],
+  ['gakko', '学校', 'gakko/'], ['kazoku', '家族・介護', 'all/#kazoku'], ['it', '情シス・PC', 'it/'], ['okane', '税とお金', 'seido-keisan/'],
 ];
 // 名前に添える小さい字（何を試すか）
 const SUB = { tamesu: '耳・目・反射' };
@@ -86,7 +86,7 @@ ${g('okane', now, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-k
 }
 
 // ジャンルのトップの終わりに置く、場面が続く隣（2 つまで）。[ジャンル, 道具]
-const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/mimi/']], atsumari: [['tamesu', '/tameshite/hansha/']], okane: [['kazoku', '/otasuke/yasashii/']] };
+const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/mimi/']], atsumari: [['tamesu', '/tameshite/hansha/']], gakko: [['kazoku', '/otasuke/notore/']], okane: [['kazoku', '/otasuke/yasashii/']] };
 export const nextHtml = (id, base) => `<nav class="g-next" aria-label="隣のジャンル">${NEXT[id].map(([g, p]) => { const [, n, href] = GENRES.find((x) => x[0] === g); return `<div class="g-${g}"><a class="g-to" href="${base}${href}"><i aria-hidden="true">${BIT[g]}</i>${n}${SUB[g] ? `<small>${SUB[g]}</small>` : ''}</a>${link(base, p)}</div>`; }).join('')}</nav>`;
 
 // ---- 頁の型（頭・帯・脚は同じ） ----
