@@ -62,7 +62,6 @@ const MEDICAL_PREFIXES = ['/tameshite/', '/otasuke/notore/', '/otasuke/kenshin/'
 const MEDICAL_TERMS = ['予防接種'];
 // NG 語を含んでよい文（打ち消しの注意だけ。ページと文の組で、文は画面の文字そのまま）
 const MEDICAL_ALLOWED = {
-  '/tameshite/kioku/guide.html': ['効果を示す資料を確かめていないので、書いていません。'],
   '/otasuke/notore/guide.html': ['脳トレプリントで認知症は予防できますか？', 'このプリントは楽しむための問題で、病気の予防や改善を確かめたものではありません。'],
   '/quiz-hiroba/showa/guide.html': ['医療やリハビリの効果をうたうものではありません。'],
 };

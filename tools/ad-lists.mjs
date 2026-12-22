@@ -24,7 +24,6 @@ const NO_AD_SCREENS = [
   '/quiz-hiroba/showa/guide.html',
   '/tameshite/mimi/',       // ためして: 測る画面（D158: 広告は使い方ページと一覧だけ）
   '/tameshite/hansha/',
-  '/tameshite/kioku/',
   '/tameshite/roogan/',     // 老眼チェック（高齢者向け D118・D159: 使い方ページも広告なし）
   '/tameshite/roogan/guide.html',
   '/unplugged/try.html',    // 子どもがロボットを動かす画面（D164）
@@ -77,14 +76,14 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/unplugged/', '/unplugged/en/',
   '/henkan/', '/henkan/diff/', '/henkan/json/', '/henkan/csv/', '/henkan/zenkaku/', '/henkan/pdf/',
   '/ai-log/', '/ai-log/en/',
-  // AdSense の審査員の目でページごとに判定し、広告を外した 16 枚（yorozu-plans ROADMAP 7.269・D863・Q-1093）。子どもの画面ではない（D882）。
+  // AdSense の審査員の目でページごとに判定し、広告を外した 15 枚（yorozu-plans ROADMAP 7.269・D863・Q-1093）。子どもの画面ではない（D882）。
   // 約束（META_ONLY）の側に置いていたが、D863 は「承認の後に戻すかは、その時に決める」なので待ちの側（D898・Q-1137。どのページも「広告なし」と名乗っていない）。道具の画面 9 枚
   '/sekigae/', '/shaho-check/', '/gakushu-print/', '/toban/en/',
   '/seido-keisan/en/childcare-leave/', '/seido-keisan/en/moving-checklist/', '/seido-keisan/en/pension-refund/', '/seido-keisan/en/residence-tax/', '/seido-keisan/en/take-home-pay/',
-  // 同じく読み物と使い方 7 枚
+  // 同じく読み物と使い方 6 枚
   '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/keizu.html', '/hoshizora-sanpo/shinwa/hyoki.html',
   '/hoshizora-sanpo/calendar/new-moon.html', '/hoshizora-sanpo/en/calendar/new-moon.html',
-  '/web-roulette/odai/', '/tameshite/kioku/guide.html',
+  '/web-roulette/odai/',
   '/print/',               // 無料の印刷物のセット（K173）。介護施設に配る案内のページで、広告を置かない
   // ナビゲーション・運営情報の画面（Google のポリシー「ナビゲーション・アラート目的の画面には広告を置かない」に合わせる。2026-10-04）
   '/', '/all/', '/en/', '/about.html', '/privacy-policy.html', '/en/about.html', '/en/privacy-policy.html',

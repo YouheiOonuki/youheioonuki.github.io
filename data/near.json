@@ -341,26 +341,8 @@
    }
   ],
   "/tameshite/mimi/": [],
-  "/tameshite/kioku/": [
-   {
-    "url": "/tameshite/",
-    "title": "ためして（耳・反射・目）",
-    "note": "音・反射・記憶の目安"
-   }
-  ],
-  "/tameshite/hansha/": [
-   {
-    "url": "/tameshite/kioku/",
-    "title": "記憶力テスト（数字）",
-    "note": ""
-   }
-  ],
+  "/tameshite/hansha/": [],
   "/tameshite/": [
-   {
-    "url": "/tameshite/kioku/",
-    "title": "記憶力テスト（数字）",
-    "note": ""
-   },
    {
     "url": "/hoshizora-sanpo/shinwa/seiza/",
     "title": "星座の由来",
@@ -485,11 +467,6 @@
     "url": "/sekigae/",
     "title": "座席表を作る・席替え",
     "note": "前回と同じ席を避ける"
-   },
-   {
-    "url": "/tameshite/kioku/",
-    "title": "記憶力テスト（数字）",
-    "note": ""
    }
   ],
   "/quiz-hiroba/genso/": [
