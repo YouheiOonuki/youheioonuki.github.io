@@ -81,3 +81,11 @@ test('トップの一覧の説明（いまの時期の理由も）は、句点�
   const months = JSON.parse(read('data/season.json'));
   assert.doesNotMatch(JSON.stringify(months), /"reason":"[^"]*。"/);
 });
+
+test('帯: 2 つ目の字はいつも帯の下で、下の余白も割合で変わらない。印刷ではトップの LINE とホーム画面の行を刷らない', () => {
+  assert.match(css, /\.v3-bar > :is\(\.is-out, :last-child\) p \{ position: absolute;/);
+  assert.doesNotMatch(css, /\.v3-bar\.is-out/);
+  const print = css.slice(css.indexOf('@media print'));
+  assert.match(print, /\.v3-top \.yt-first \{ display: none; \}/);
+  assert.match(print, /\.v3-opt:is\(\.is-none, \.print-state\) > :not\(summary\) \{ display: none !important; \}/);
+});
