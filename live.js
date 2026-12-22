@@ -54,7 +54,16 @@
     }
     var PNAME = { mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星' };
     var DIR = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
-    var W = 0, H = 0, az0 = aim(), font = getComputedStyle(document.body).fontFamily;
+    var kept = {}, W = 0, H = 0, az0 = aim(), font = getComputedStyle(document.body).fontFamily;
+    function inside(p, r) { return p[0] > r[0] && p[0] < r[0] + r[2] && p[1] > r[1] && p[1] < r[1] + r[3]; }
+    function cross(a, b, r) {   // 線分が四角に触れるか
+      var t0 = 0, t1 = 1, dx = b[0] - a[0], dy = b[1] - a[1];
+      return [[-dx, a[0] - r[0]], [dx, r[0] + r[2] - a[0]], [-dy, a[1] - r[1]], [dy, r[1] + r[3] - a[1]]].every(function (q) {
+        if (!q[0]) return q[1] >= 0;
+        var t = q[1] / q[0]; if (q[0] < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+        return t0 <= t1;
+      });
+    }
     function draw() {
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -73,10 +82,12 @@
       g.fillStyle = 'rgb(' + [9, 14, 30].map(function (v, k) { return Math.round(v + ([58, 84, 132][k] - v) * dusk); }) + ')';
       g.fillRect(0, 0, W, H);
       var bright = 1 - dusk * 0.75, big = 1 + H / 1600;
-      S.forEach(function (s) { var q = eq(s); s.p = q[0] > 0 ? put(q[0], q[1]) : null; if (s.p && (s.p[0] < -40 || s.p[0] > W + 40 || s.p[1] < -40)) s.p = null; });
+      // 題の字の下には、星も線も描かない
+      var shun = box.querySelector('[data-shun]') || box.parentNode.querySelector('[data-shun]'), hole = shun ? [shun.offsetLeft - 10, shun.offsetTop - 10, shun.offsetWidth + 20, shun.offsetHeight + 20] : null, segs = [];
+      S.forEach(function (s) { var q = eq(s); s.p = q[0] > 0 ? put(q[0], q[1]) : null; if (s.p && (s.p[0] < -40 || s.p[0] > W + 40 || s.p[1] < -40 || (hole && inside(s.p, hole)))) s.p = null; });
       g.strokeStyle = 'rgba(150,190,232,' + 0.6 * bright + ')'; g.lineWidth = 1; g.beginPath();
       data.cons.forEach(function (c) {
-        for (var k = 0; k < c[3].length; k += 2) { var a = S[c[1] + c[3][k]].p, b = S[c[1] + c[3][k + 1]].p; if (a && b) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } }
+        for (var k = 0; k < c[3].length; k += 2) { var a = S[c[1] + c[3][k]].p, b = S[c[1] + c[3][k + 1]].p; if (a && b && !(hole && cross(a, b, hole))) { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); segs.push([a, b]); } }
       });
       g.stroke();
       S.forEach(function (s) {
@@ -85,15 +96,29 @@
         g.beginPath(); g.arc(s.p[0], s.p[1], Math.max(0.7, (3.9 - s.m * 0.68) * big), 0, TAU); g.fill();
       });
       g.globalAlpha = 1;
-      // 名前は、先に置いた物と重なる時は出さない
-      var used = [], shun = box.querySelector('[data-shun]');
-      if (shun) used.push([shun.offsetLeft, shun.offsetTop, shun.offsetWidth, shun.offsetHeight]);
-      function name(t, x, y, size, color, left) {
+      // 名前は、まわりの候補（at = [[中心の x, 上の y], …]）から、星と線にいちばん重ならない所へ。先に置いた名前と重なる所には置かない
+      // 動かしている間に跳ねないよう、前に選んだ所は、少し悪いだけなら変えない。limit を越えて重なる名前は出さない
+      var used = hole ? [hole] : [];
+      function name(t, size, color, at, limit) {
         g.font = (size > 14 ? '700 ' : '') + size + 'px ' + font;
-        var w = g.measureText(t).width, r = [left ? x : x - w / 2, y - size, w, size * 1.3];
-        if (r[0] < 4 || r[0] + w > W - 4 || r[1] < 4 || r[1] + r[3] > H - foot) return;
-        if (used.some(function (u) { return r[0] < u[0] + u[2] + 6 && u[0] < r[0] + w + 6 && r[1] < u[1] + u[3] + 2 && u[1] < r[1] + r[3] + 2; })) return;
-        used.push(r); g.fillStyle = color; g.textAlign = 'left'; g.fillText(t, r[0], y);
+        var w = g.measureText(t).width, h2 = size * 1.2, best = -1, low = 1e9, R = [];
+        at.forEach(function (c, i) {
+          var r = [c[0] - w / 2, c[1], w, h2], pad = [r[0] - 3, r[1] - 1, w + 6, h2 + 2];
+          if (r[0] < 4 || r[0] + w > W - 4 || r[1] < 4 || r[1] + h2 > H - foot) return;
+          if (used.some(function (u) { return r[0] < u[0] + u[2] + 6 && u[0] < r[0] + w + 6 && r[1] < u[1] + u[3] + 2 && u[1] < r[1] + h2 + 2; })) return;
+          var bad = i * 0.3;
+          S.forEach(function (s) { if (s.p && inside(s.p, pad)) bad += s.m < 3 ? 6 : s.m < 4 ? 3 : 1; });
+          segs.forEach(function (q) { if (cross(q[0], q[1], pad)) bad += 4; });
+          if (kept[t] === i) bad -= 2;
+          R[i] = r; if (bad < low) { low = bad; best = i; }
+        });
+        if (best < 0 || low > limit) return;
+        kept[t] = best; used.push(R[best]); g.fillStyle = color; g.textAlign = 'left'; g.fillText(t, R[best][0], R[best][1] + size);
+      }
+      function round(p, r, t, size) {   // 点のまわりの候補: 右・左・下・上
+        g.font = (size > 14 ? '700 ' : '') + size + 'px ' + font;
+        var w = g.measureText(t).width / 2 + r + 5;
+        return [[p[0] + w, p[1] - size * 0.6], [p[0] - w, p[1] - size * 0.6], [p[0], p[1] + r + 3], [p[0], p[1] - r - 3 - size * 1.2]];
       }
       // 月と惑星
       var M = moon(ms), mq = altAz(Math.sin(M.dec), Math.cos(M.dec), M.ra, lst, sinLat, cosLat), mp = mq[0] > 0 ? put(mq[0], mq[1]) : null;
@@ -103,20 +128,22 @@
         g.fillStyle = '#39425c'; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
         g.fillStyle = '#f7f3e2'; g.beginPath(); g.arc(0, 0, R, -Math.PI / 2, Math.PI / 2); g.ellipse(0, 0, ex, R, 0, Math.PI / 2, k < 0.5 ? -Math.PI / 2 : Math.PI * 1.5, k < 0.5); g.fill();
         g.restore();
-        name('月', mp[0] + R + 7, mp[1] + 6, 16, '#ffffff', true);
+        name('月', 16, '#ffffff', round(mp, R + 1, '月', 16), 99);
       }
       PLANET_IDS.forEach(function (id) {
         var q = planet(id, ms, prec), a = altAz(Math.sin(q.dec), Math.cos(q.dec), q.ra, lst, sinLat, cosLat), p = a[0] > 0 ? put(a[0], a[1]) : null;
         if (!p || p[0] < -20 || p[0] > W + 20) return;
         g.fillStyle = '#ffe2a8'; g.beginPath(); g.arc(p[0], p[1], Math.max(2.4, 4.2 - q.mag * 0.6) * big, 0, TAU); g.fill();
-        name(PNAME[id], p[0] + 10, p[1] + 6, 16, '#ffe9bf', true);
+        name(PNAME[id], 16, '#ffe9bf', round(p, 6, PNAME[id], 16), 99);
       });
       data.cons.forEach(function (c) {
-        var x = 0, y = 0, n = 0;
-        for (var k = c[1]; k < c[1] + c[2]; k++) if (S[k].p) { x += S[k].p[0]; y += S[k].p[1]; n++; }
-        if (n >= Math.max(2, c[2] * 0.6)) name(c[0], x / n, y / n - 6, 15, 'rgba(255,255,255,' + (0.55 + 0.4 * bright) + ')');
+        var x = 0, y = 0, n = 0, L = 1e9, T = 1e9, Q = -1e9, B = -1e9;
+        for (var k = c[1]; k < c[1] + c[2]; k++) if (S[k].p) { var q = S[k].p; x += q[0]; y += q[1]; n++; L = Math.min(L, q[0]); Q = Math.max(Q, q[0]); T = Math.min(T, q[1]); B = Math.max(B, q[1]); }
+        if (n < Math.max(2, c[2] * 0.6)) return;
+        g.font = '700 15px ' + font; var hw = g.measureText(c[0]).width / 2 + 8; x /= n; y /= n;
+        name(c[0], 15, 'rgba(255,255,255,' + (0.55 + 0.4 * bright) + ')', [[x, B + 8], [x, T - 26], [Q + hw, y - 9], [L - hw, y - 9], [x, y - 9], [x - 40, B + 8], [x + 40, B + 8], [Q + hw, T], [L - hw, T], [Q + hw, B - 18], [L - hw, B - 18]], 5);
       });
-      Object.keys(data.n).forEach(function (k) { var p = S[k].p; if (p) name(data.n[k], p[0] + 9, p[1] + 5, 13, 'rgba(214,226,246,0.9)', true); });
+      Object.keys(data.n).forEach(function (k) { var p = S[k].p; if (p) name(data.n[k], 13, 'rgba(214,226,246,0.9)', round(p, 6, data.n[k], 13), 4); });
       // 地平線（この狭さでは直線で足りないので、円のまま）と方角
       g.fillStyle = '#05080f'; g.beginPath(); g.moveTo(-10, H + 10);
       for (i = -40; i <= 40; i++) { var e = put(0, az0 + i * 3 * DEG); if (e) g.lineTo(Math.max(-10, Math.min(W + 10, e[0])), e[1]); }
@@ -190,11 +217,16 @@
   // ---- ルーレット。輪はルーレット・くじ引きの物 ----
   setup.wheel = function (box) {
     var items = box.dataset.items.split('|'), btn = box.querySelector('button'), res = box.querySelector('.lv-res'), disc = box.querySelector('.lv-disc');
-    near(box, function () {
+    var want = false, spin = null, asked = false;
+    function press() { if (spin) spin(); else { want = true; btn.setAttribute('aria-disabled', 'true'); get(); } }   // 部品が届く前に押したら、届いてから回す
+    btn.addEventListener('click', press); disc.addEventListener('click', press);
+    near(box, get);
+    function get() {
+      if (asked) return; asked = true;
       load(box.dataset.base + 'web-roulette/wheel.js').then(function () {
         var w = window.RouletteWheel.create(disc), busy = false;
         w.draw(items.map(function (n) { return { name: n, weight: 1 }; }), false);
-        function spin() {
+        spin = function () {
           if (busy) return;
           var hit = Math.floor(Math.random() * items.length);
           var end = function () { busy = false; btn.setAttribute('aria-disabled', 'false'); res.textContent = items[hit]; res.classList.add('is-hit'); w.mark([], hit); };
@@ -202,16 +234,17 @@
           if (calm) { w.turnTo(hit); end(); return; }
           busy = true; btn.setAttribute('aria-disabled', 'true');
           w.spin(hit, 3200, 5, function () {}, end);
-        }
-        btn.addEventListener('click', spin); disc.addEventListener('click', spin);
-      }).catch(function () { box.hidden = true; });
-    });
+        };
+        if (want) spin();
+      }).catch(function () { asked = false; want = false; btn.setAttribute('aria-disabled', 'false'); });
+    }
   };
 
   // ---- 反射神経テスト（1 回だけ測る） ----
   setup.react = function (b) {
     var big = b.querySelector('.lv-big'), sub = b.querySelector('.lv-sub'), st = '', t0 = 0, timer = 0, C = null;
-    function set(s, x, y) { st = s; b.dataset.st = s; big.textContent = x; sub.textContent = y; }
+    var after = b.parentNode.querySelector('.lv-then');
+    function set(s, x, y) { st = s; if (after) after.classList.toggle('is-on', s === 'done'); b.dataset.st = s; big.textContent = x; sub.textContent = y; }
     function press(e) {
       var t = e.timeStamp > 0 && e.timeStamp <= performance.now() + 1 ? e.timeStamp : performance.now();
       if (st === 'wait') { clearTimeout(timer); set('', '早すぎました', 'もう一度'); return; }
@@ -232,7 +265,7 @@
 
   // ---- 国旗クイズ。最初の 1 問は日付で決まる ----
   setup.flag = function (box) {
-    var all = box.dataset.flags.split('|').map(function (x) { return x.split(':'); }), img = box.querySelector('img'), ans = box.querySelector('.lv-ans');
+    var all = box.dataset.flags.split('|').map(function (x) { return x.split(':'); }), img = box.querySelector('img'), ans = box.querySelector('.lv-ans'), after = box.parentNode.querySelector('.lv-then');
     var d = new Date(), seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
     function rnd() { seed = (seed * 16807 + 11) % 2147483647; return seed / 2147483647; }
     function ask() {
@@ -240,22 +273,23 @@
       while (pick.length < 4) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
       hit = pick[Math.floor(rnd() * 4)];
       img.src = box.dataset.base + 'quiz-hiroba/flags/4x3/' + hit[0] + '.svg'; img.alt = '国旗';
-      ans.textContent = '';
+      ans.textContent = ''; ans.classList.remove('is-done');
+      var done = false;
       pick.forEach(function (c) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = c[1];
         b.addEventListener('click', function () {
-          if (!next.hidden) return;
-          img.alt = hit[1] + 'の国旗'; next.hidden = false;
+          if (done) return; done = true;
+          img.alt = hit[1] + 'の国旗'; ans.classList.add('is-done'); if (after) after.classList.add('is-on');
           Array.prototype.forEach.call(ans.querySelectorAll('button:not(.lv-next)'), function (x) {
             x.setAttribute('aria-disabled', 'true');
-            if (x.textContent === hit[1]) { x.className = 'is-ok'; x.insertAdjacentHTML('afterbegin', '<i>正解</i>'); }
+            if (x.textContent === hit[1]) { x.className = 'is-ok'; x.insertAdjacentHTML('beforeend', '<i><span class="visually-hidden">正解</span></i>'); }
             else x.className = x === b ? 'is-ng' : 'is-off';
           });
           next.focus({ preventScroll: true });
         });
         ans.appendChild(b);
       });
-      var next = document.createElement('button'); next.type = 'button'; next.className = 'lv-next'; next.textContent = '次の旗'; next.hidden = true;
+      var next = document.createElement('button'); next.type = 'button'; next.className = 'lv-next'; next.textContent = '次の旗';
       next.addEventListener('click', function () { ask(); ans.firstChild.focus({ preventScroll: true }); });
       ans.appendChild(next);
     }
@@ -272,13 +306,11 @@
       if (b.textContent !== y) b.textContent = y;
     });
   };
-  setup.filetime = function (box) {
-    var a = box.querySelector('.lv-ymd'), b = box.querySelector('.lv-num');
-    ticks.push(function (d) {
-      a.textContent = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
-      b.textContent = String(BigInt(Math.floor(d.getTime() / 1000)) * 10000000n + 116444736000000000n);
-    });
-  };
+  var ft = document.querySelector('[data-ft]'), nowEl = document.querySelector('[data-now]');
+  if (ft) ticks.push(function (d) {
+    ft.textContent = String(BigInt(Math.floor(d.getTime() / 1000)) * 10000000n + 116444736000000000n);
+    nowEl.textContent = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), function (el) { if (setup[el.dataset.live]) setup[el.dataset.live](el); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-day]'), function (e) { e.textContent = new Date().getDate(); });
   if (ticks.length) (function tick() { var d = new Date(); ticks.forEach(function (f) { f(d); }); setTimeout(tick, 1000 - d.getMilliseconds() + 5); })();

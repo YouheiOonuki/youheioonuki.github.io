@@ -63,6 +63,8 @@ function updatesHtml(rows) {
 export const UPDATES_ROWS = 5;
 const TOP_BEGIN = '<!-- top:updates:begin -->';
 const TOP_END = '<!-- top:updates:end -->';
+/** トップに出す行: 使える事が増えた・計算が替わった物だけ。字の大きさ・例の出し方・説明やリンクの直しは /updates/ にだけ出す */
+export const forTop = (r) => r.what === '公開' || (/足し|追加|(られる|できる|選べる|出す|見せる)よう|分にした|の値に|変更|表示$/.test(r.what) && !/開いた|例[のをが]|リンク|字を|説明|前提|出典|案内/.test(r.what));
 export function updatesSection(rows, base = './') {
   const li = rows.map((r) => `        <li><time datetime="${r.date}">${r.date}</time> <a href="${base}${esc(r.url.slice(1))}">${esc(r.name)}</a> <span class="yt-note">${esc(r.what)}</span></li>`).join('\n');
   return `
@@ -78,7 +80,7 @@ ${li}
 function fillTop(html, rows) {
   const a = html.indexOf(TOP_BEGIN), b = html.indexOf(TOP_END);
   if (a < 0 || b < a) throw new Error('index.html に ' + TOP_BEGIN + ' 〜 ' + TOP_END + ' が無い');
-  return html.slice(0, a + TOP_BEGIN.length) + updatesSection(rows.slice(0, UPDATES_ROWS), './') + html.slice(b);
+  return html.slice(0, a + TOP_BEGIN.length) + updatesSection(rows.filter(forTop).slice(0, UPDATES_ROWS), './') + html.slice(b);
 }
 
 // ---- トップの「これからの改定」（seido-keisan の data/kaitei.json の items のうち、今日より後の 3 件。日付と題はそのまま）----

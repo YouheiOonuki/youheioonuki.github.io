@@ -32,18 +32,20 @@
   }
   piano.addEventListener('note', function (e) {
     if (!mine) { notes = []; mine = true; }
-    playing++; press(replay, false);
+    if (stopOther === replayStop) replayStop();
     notes.push(e.detail); if (notes.length > 64) notes.shift();
     drawStaff();
   });
   var replay = $('#replay');
+  function replayStop() { playing++; press(replay, false); marks.forEach(function (p) { if (p) p.classList.remove('is-now'); }); stopOther = null; }
   replay.addEventListener('click', function () {
-    if (replay.getAttribute('aria-pressed') === 'true') { playing++; press(replay, false); return; }
-    var id = ++playing, i = 0; press(replay, true);
+    if (stopOther === replayStop) { replayStop(); return; }
+    if (stopOther) stopOther();
+    var id = ++playing, i = 0; press(replay, true); stopOther = replayStop;
     (function next() {
       if (id !== playing) return;
       marks.forEach(function (p) { if (p) p.classList.remove('is-now'); });
-      if (i >= marks.length) { press(replay, false); return; }
+      if (i >= marks.length) { replayStop(); return; }
       var m = notes[marks.from + i];
       if (m) { if (marks[i]) marks[i].classList.add('is-now'); piano.play(m, 380); }
       i++; setTimeout(next, 440);
@@ -55,6 +57,14 @@
   var drum = $('.on-drum'), sets = JSON.parse(drum.dataset.sets), pads = all('.on-row button'), bpm = sets[0].bpm, go = $('#drum'), dc = null;
   function flip(b, v) { b.setAttribute('aria-pressed', v !== '.'); if (v === 'o') b.setAttribute('data-soft', ''); else b.removeAttribute('data-soft'); }
   pads.forEach(function (b) { b.addEventListener('click', function () { flip(b, b.getAttribute('aria-pressed') === 'true' ? '.' : 'x'); if (dc && !dc.on && b.getAttribute('aria-pressed') === 'true') { dc.ctx.resume(); window.DrumSynth.hit(dc.ctx, dc.out, dc.noise, b.dataset.t, dc.ctx.currentTime, 1); } }); });
+  // 升目はひとまとまり: Tab で 1 回入り、矢印で動く（左右は升、上下は音）
+  pads.forEach(function (b, i) { b.tabIndex = i ? -1 : 0; });
+  $('.on-pads').addEventListener('focusin', function (e) { if (pads.indexOf(e.target) >= 0) pads.forEach(function (p) { p.tabIndex = p === e.target ? 0 : -1; }); });
+  $('.on-pads').addEventListener('keydown', function (e) {
+    var i = pads.indexOf(document.activeElement), c = i % 16, to = { ArrowRight: c < 15 ? i + 1 : i, ArrowLeft: c ? i - 1 : i, ArrowDown: i + 16, ArrowUp: i - 16, Home: i - c, End: i - c + 15 }[e.key];
+    if (i < 0 || to === undefined) return;
+    e.preventDefault(); if (pads[to]) pads[to].focus();
+  });
   all('.on-set button').forEach(function (b) { b.addEventListener('click', function () {
     all('.on-set button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
     var s = sets[+b.dataset.set]; bpm = s.bpm; pads.forEach(function (p) { flip(p, s.rows[p.dataset.t][+p.dataset.i]); });

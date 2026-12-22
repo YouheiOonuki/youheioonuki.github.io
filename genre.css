@@ -2,91 +2,131 @@
 .g-hoshi { --g: #090e1e; --t: #ffffff; }
 .g-ongaku { --g: #1b1c1e; --t: #ffffff; }
 .g-atsumari { --g: #f0c95a; --t: #14181b; }
-.g-tamesu { --g: #1f7a3a; --t: #ffffff; }
-.g-gakko { --g: #ffffff; --t: #14181b; }
-.g-kazoku { --g: #ffffff; --t: #0b6b3a; }
-.g-it { --g: #dfe5e1; --t: #14181b; }
+.g-tamesu { --g: #7a2e22; --t: #ffffff; }
+.g-gakko { --g: #ffffff; --t: #14181b; --maru: #d7281f; --rule: #cfd5da; }
+.g-kazoku { --g: #ffffff; --t: #0b6b3a; --rule: #cfd5da; }
+.g-it { --g: #dfe5e1; --t: #14181b; --line: #7d8a83; --stop: #b3261e; }
 .g-okane { --g: #1f3f8f; --t: #ffffff; }
+@media (prefers-color-scheme: dark) {   /* 白い 2 つは、暗い時は黒板と夜の置き時計。情シスは暗い端末 */
+  .g-gakko { --g: #1d3a2f; --t: #ffffff; --maru: #ffb3a8; --rule: #1d3a2f; }
+  .g-kazoku { --g: #0c1510; --t: #7fd3a2; --rule: #2f373e; }
+  .g-it { --g: #20272a; --t: #e8ecef; --line: #5d6a6f; }
+}
 
 .g-nav { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: start; border-top: 1px solid var(--border); }
 html .g-nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 56px; padding: 0 12px 0 16px; background: var(--g); color: var(--t); font-size: 17px; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; border-bottom: 1px solid var(--border); outline-offset: -5px; }
 html .g-nav a:first-child { padding-left: var(--gut); }
-.g-nav :is(.g-gakko, .g-kazoku) { border-left: 1px solid #cfd5da; }
+.g-nav :is(.g-gakko, .g-kazoku) { border-left: 1px solid var(--rule); }
 .g-nav .g-it { font-family: "BIZ UDGothic", Consolas, monospace; }
+.g-nav small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; }
 .g-nav a[aria-current] { height: 68px; margin-bottom: -12px; position: relative; z-index: 2; border-bottom: 0; }
 html .g-nav a[aria-current] span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 @media (hover: hover) { html .g-nav a:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; } }
-.g-nav i { flex: none; display: flex; font-style: normal; }
+.g-nav i, .g-next i { flex: none; display: flex; font-style: normal; }
 .g-nav svg { display: block; height: 34px; width: auto; }
-.g-nav .g-day { font-size: 32px; line-height: 1; letter-spacing: -0.05em; }
+.g-day { font-size: 32px; line-height: 1; letter-spacing: -0.05em; }
 .g-fig path { fill: none; stroke: #9fbfe0; stroke-width: 1.6; }
 .g-fig circle { fill: #ffffff; }
 
-/* 総合: 8 つの面を継ぎ目なく */
-.v3-top.is-box h1 { padding: 34px var(--gut) 26px; }
-.g-all { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
-.gx { --pad: clamp(20px, 2.4vw, 40px); min-width: 0; display: flex; flex-direction: column; padding: 14px var(--pad) 12px; background: var(--g); color: var(--t); }
-.gx h2 { margin-bottom: 8px; font-size: 28px; }
+/* 総合: 8 つの面を継ぎ目なく。並びは帯と同じ。空だけ 2 つ分の幅、ほかは同じ大きさ */
+.v3-top.is-box h1 { padding: 18px var(--gut) 16px; font-size: 32px; line-height: 1.3; letter-spacing: -0.01em; }
+.g-all { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gx { --pad: clamp(20px, 2.4vw, 40px); min-width: 0; display: flex; flex-direction: column; padding: 12px var(--pad) 10px; background: var(--g); color: var(--t); }
+.gx h2 { margin-bottom: 6px; font-size: 26px; }
 .gx h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.gx h2 small { margin-left: 14px; font-size: 16px; font-weight: 400; }
 .gx .lv-names { margin-top: auto; padding-top: 8px; }
-.gx.g-hoshi { grid-column: 1 / 9; padding: 0; position: relative; }
-.gx.g-hoshi h2 { position: absolute; z-index: 1; left: var(--gut); top: 14px; margin: 0; }
+.gx.g-hoshi { grid-column: span 2; padding: 0; position: relative; }
+.gx.g-hoshi h2 { position: absolute; z-index: 1; left: var(--gut); top: 12px; margin: 0; }
 .gx.g-hoshi .lv-names { background: #05080f; margin: 0; padding: 0 var(--gut) 10px; }
 .gx.g-hoshi .lv-sky { flex: 1; }
-.gx.g-hoshi canvas { flex: 1 1 380px; }
-.gx.g-okane { grid-column: 9 / 13; padding: 14px 0 0; }
-.gx.g-okane :is(h2, .lv-names) { padding-left: var(--pad); padding-right: var(--gut); }
-.gx.g-okane .lv-names { padding-bottom: 10px; margin: 0; }
-.gx .v3-now { flex: 1; grid-template-columns: 1fr; }
-html .gx .v3-now a, html .gx .v3-now a:first-child { min-height: 0; padding: 12px var(--gut) 14px var(--pad); justify-content: center; }
-.gx .v3-now b { font-size: 19px; }
-.gx .v3-now .v3-if { margin: 0; }
-.gx .v3-now .v3-n { font-size: clamp(34px, 3.7vw, 56px); }
-.gx .v3-now .v3-go { display: none; }
-.gx.g-ongaku { grid-column: 1 / 9; padding: 14px 0 10px; }
-.gx.g-ongaku :is(h2, .lv-names) { padding-left: var(--gut); padding-right: var(--pad); }
-.gx.g-ongaku .lv-piano { border-top: 0; height: 210px; }
-.gx.g-tamesu { grid-column: 9 / 13; padding: 0; position: relative; }
-.gx.g-tamesu h2 { position: absolute; left: var(--pad); top: 14px; margin: 0; }
-.gx.g-tamesu .lv-react { flex: 1; height: auto; min-height: 270px; padding-top: 50px; background: #1f7a3a; color: #ffffff; }
-.gx.g-tamesu .lv-react[data-st="wait"] { background: #7a2e22; }
-.gx.g-tamesu:has([data-st="wait"]) { background: #7a2e22; }
-.gx.g-tamesu .lv-names { padding: 0 var(--gut) 10px var(--pad); }
-.gx.g-atsumari { grid-column: 1 / 5; padding-left: var(--gut); --bg: #f0c95a; --text: #14181b; --muted: #14181b; }
-.gx.g-gakko { grid-column: 5 / 9; }
-.gx.g-kazoku { grid-column: 9 / 13; padding-right: var(--gut); border-left: 1px solid #cfd5da; }
-.gx.g-kazoku .lv-hm { font-size: clamp(84px, 10.4vw, 170px); margin-top: 18px; }
-.gx.g-gakko { --text: #14181b; --muted: #4d565d; --border: #cfd5da; --bg-2: #f1f3f5; --ok: #d7281f; }
+.gx.g-hoshi canvas { flex: 1 1 340px; height: 340px; }
+.gx.g-ongaku { padding: 12px 0 10px; }
+.gx.g-ongaku :is(h2, .lv-names) { padding-left: var(--pad); padding-right: var(--gut); }
+.gx.g-ongaku .lv-piano { flex: 1 1 200px; height: auto; min-height: 200px; border-top: 0; }
+.gx.g-ongaku .lv-k:nth-child(n+9) { display: none; }
+.gx.g-ongaku .lv-k:nth-child(8) .lv-b { display: none; }
+.gx.g-atsumari { padding-left: var(--gut); --bg: #f0c95a; --text: #14181b; --muted: #14181b; --pin: #b3261e; }
+.gx.g-atsumari .lv-wheel { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; }
+.gx.g-atsumari .lv-disc { grid-column: 1 / -1; width: min(100%, 250px); margin: 0 auto; }
+.gx.g-atsumari .lv-wheel > :last-child:not(.lv-disc) { display: contents; }
+.gx.g-atsumari .lv-res { height: 1.3em; margin: 0; align-items: center; font-size: clamp(32px, 3.1vw, 46px); line-height: 1.2; white-space: nowrap; letter-spacing: -0.03em; }
+.gx.g-atsumari .lv-res:not(.is-hit) { font-weight: 400; }
+.gx.g-tamesu { padding: 0; position: relative; }
+.gx.g-tamesu h2 { position: absolute; left: var(--pad); top: 12px; margin: 0; }
+.gx.g-tamesu .lv-react { flex: 1; height: auto; min-height: 230px; padding-top: 50px; background: #7a2e22; color: #ffffff; }
+.gx.g-tamesu .lv-react[data-st="go"], .gx.g-tamesu:has([data-st="go"]) { background: #1f7a3a; }
+.gx.g-tamesu .lv-then { padding: 0 var(--pad); }
+.gx.g-tamesu .lv-names { margin: 0; padding: 0 var(--pad) 10px; }
+.gx.g-gakko { padding-right: var(--gut); --text: var(--t); --muted: #4d565d; --border: #cfd5da; --bg-2: #f1f3f5; --ok: var(--maru); }
 .gx.g-gakko .lv-flag { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
-.gx.g-gakko .lv-ans button { border-radius: 0; min-height: var(--tap); font-size: 16px; }
-.gx.g-it { grid-column: 1 / -1; padding: 14px var(--gut) 12px; font-family: "BIZ UDGothic", Consolas, monospace; }
-.gx.g-it .lv-ft { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 40px; border-top: 2px solid #14181b; border-bottom: 2px solid #14181b; padding: 14px 0; }
-.gx.g-it .lv-ft .lv-ymd { order: 2; font-weight: 400; font-size: clamp(20px, 2.4vw, 36px); }
-.gx.g-it .lv-ft .lv-num { font-size: clamp(30px, 5.2vw, 84px); letter-spacing: 0; line-height: 1.1; }
+.gx.g-gakko .lv-ans button:not(.lv-next) { font-size: 16px; }
+.gx.g-gakko .lv-then { display: block; width: 46%; min-height: 0; margin-top: -76px; line-height: 1.5; padding-top: 8px; font-size: 16px; }
+.gx.g-gakko .lv-then a { display: inline; }
+.gx.g-kazoku { padding-left: var(--gut); border-top: 1px solid var(--rule); }
+.gx.g-kazoku .lv-hm { font-size: clamp(84px, 10vw, 170px); margin: auto 0; white-space: nowrap; }
+.gx.g-kazoku .lv-clock { flex: 1; display: flex; flex-direction: column; }
+.gx.g-it { font-family: "BIZ UDGothic", Consolas, monospace; }
+.g-io { width: 100%; border-collapse: collapse; border-top: 2px solid var(--t); font-variant-numeric: tabular-nums; }
+.g-io tr { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 10px; border-bottom: 1px solid var(--line); padding: 0 0 8px; }
+.g-io :is(th, td) { text-align: left; font-size: 16px; font-weight: 400; line-height: 1.4; }
+.g-io th a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.g-io td { text-align: right; letter-spacing: -0.02em; }
+.g-io td:last-child { grid-column: 1 / -1; text-align: left; font-size: 19px; font-weight: 700; }
+.g-io .is-end { justify-self: start; padding: 2px 8px; margin-left: -8px; background: var(--stop); color: #ffffff; }
+.gx.g-okane { padding: 12px 0 10px; }
+.gx.g-okane :is(h2, .lv-names) { padding-left: var(--pad); padding-right: var(--gut); }
+.gx .v3-now { flex: 1; grid-template-columns: 1fr; }
+html .gx .v3-now a, html .gx .v3-now a:first-child { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 0; padding: 12px var(--gut) 14px var(--pad); background: none; }
+.gx .v3-now b { font-size: 22px; }
+.gx .v3-now .v3-if { margin: 0; }
+.gx .v3-now .v3-n { font-size: clamp(50px, 5.4vw, 92px); }
+.gx .v3-now .v3-go { display: none; }
+@media (prefers-color-scheme: dark) { .gx.g-gakko { --muted: #b9c9c0; --border: #44604f; --bg-2: #274838; } }
 .v3-top.is-box .yt-dates { grid-template-columns: minmax(0, 1fr); }
 
+/* 頁の終わり: 場面が続く隣のジャンル */
+.g-next { display: flex; }
+.g-next > div { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 40px; padding: 18px var(--gut); background: var(--g); color: var(--t); border-top: 1px solid var(--rule, var(--g)); }
+.g-next a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 20px; }
+html .g-next .g-to { gap: 16px; font-size: 30px; font-weight: 700; }
+.g-next svg { height: 44px; width: auto; }
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .g-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g-nav a[aria-current] { height: 56px; margin: 0; }
+  .g-all { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gx.g-okane { grid-column: span 2; }
+}
 @media (max-width: 800px) {
   .g-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  html .g-nav a, html .g-nav a:first-child { flex-direction: column-reverse; justify-content: center; gap: 5px; height: 66px; padding: 0 2px; font-size: 15px; }
+  html .g-nav a, html .g-nav a:first-child { flex-direction: column-reverse; justify-content: center; gap: 4px; height: 66px; padding: 0 2px; font-size: 15px; text-align: center; }
   .g-nav a[aria-current] { height: 66px; margin: 0; }
   .g-nav svg { height: 24px; }
-  .g-nav .g-day { font-size: 26px; }
-  .v3-top.is-box h1 { padding: 16px var(--gut) 14px; font-size: 30px; }
-  html .g-all .gx { grid-column: 1 / -1; }
-  .gx h2 { font-size: 24px; }
+  .g-nav .g-tamesu svg { height: 16px; }
+  .g-nav small { margin: 0; font-size: 12px; }
+  .g-day { font-size: 26px; }
+  .v3-top.is-box h1 { padding: 10px var(--gut); font-size: 22px; }
+  .g-all { grid-template-columns: minmax(0, 1fr); }
+  html .g-all .gx { grid-column: auto; }
+  .gx h2 { font-size: 23px; margin-bottom: 0; }
   .gx.g-hoshi h2, .gx.g-tamesu h2 { top: 6px; }
   .gx.g-hoshi canvas { flex: none; height: 250px; }
-  .gx.g-okane { order: 3; padding-top: 6px; }
-  .gx .v3-now .v3-n { font-size: min(36px, 10vw); }
-  html .gx .v3-now a, html .gx .v3-now a:first-child { padding: 10px var(--gut); align-items: end; }
-  .gx.g-ongaku { order: 1; padding-top: 6px; }
-  .gx.g-ongaku .lv-piano { height: 150px; }
-  .gx.g-atsumari { order: 2; }
-  .gx.g-tamesu { order: 4; }
-  .gx.g-tamesu .lv-react { min-height: 210px; }
-  .gx.g-gakko { order: 5; }
-  .gx.g-kazoku { order: 6; border-left: 0; border-top: 1px solid #cfd5da; }
+  .gx.g-ongaku { padding-top: 6px; }
+  .gx.g-ongaku .lv-piano { flex: none; height: 150px; min-height: 0; }
+  .gx.g-ongaku .lv-names { padding-left: var(--gut); }
+  .gx.g-atsumari { padding-right: var(--gut); }
+  .gx.g-atsumari .lv-disc { width: 200px; }
+  .gx.g-atsumari .lv-res { font-size: 38px; }
+  .gx.g-tamesu .lv-react { min-height: 190px; }
+  .gx.g-gakko { padding: 6px var(--gut) 8px; }
+  .gx.g-kazoku { padding: 6px var(--gut) 8px; }
   .gx.g-kazoku .lv-hm { font-size: 34vw; margin: 0; }
-  .gx.g-it { order: 7; }
-  .gx.g-it .lv-ft .lv-num { font-size: 9.4vw; }
+  .gx.g-it, .gx.g-okane { padding-top: 6px; }
+  .gx .v3-now .v3-n { font-size: 17vw; }
+  html .gx .v3-now a, html .gx .v3-now a:first-child { padding: 6px var(--gut) 10px; }
+  .g-next { display: block; }
+  .g-next > div { padding: 12px var(--gut); }
+  .g-next a { font-size: 17px; }
+  html .g-next .g-to { font-size: 24px; }
 }

@@ -200,7 +200,7 @@
       var html = '', sep = false;
       results.forEach(function (r, k) {
         if (r.near && !sep) { sep = true; html += '<li role="presentation" class="yt-near-h">' + (en ? 'Closest tools' : '近い道具') + '</li>'; }
-        html += '<li role="none"><a role="option" aria-selected="false" tabindex="-1" id="' + lb.id + '-' + k + '"' + (r.near ? ' data-near=""' : '') + ' href="' + esc(base + r.p.slice(1)) + '">' +
+        html += '<li role="none"><a role="option" aria-selected="false" tabindex="-1" id="' + lb.id + '-' + k + '"' + (r.near ? ' data-near=""' : '') + ' href="' + esc(/^https:/.test(r.p) ? r.p : base + r.p.slice(1)) + '">' +
           '<strong>' + esc(r.s || r.t) + '</strong><span>' + esc(r.g) + '</span>' +
           (r.near ? '<span class="visually-hidden">' + (en ? '(closest tool)' : '（近い道具）') + '</span>' : '') + '</a></li>';
       });

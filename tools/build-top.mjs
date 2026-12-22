@@ -15,7 +15,7 @@ import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { topHtml, navHtml } from './top/genre.mjs';
+import { topHtml, navHtml, nextHtml } from './top/genre.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // トップに載せないツール（sitemap には載る）。今は 0。足すときは理由をここに書く
@@ -174,15 +174,37 @@ function cardsHtml(data, season, date = new Date(), base = './') {
   return `<div class="yt-cards" data-season-key="${YT.seasonKey(sd, date)}" data-base="${base}">\n${out.join('\n')}\n      </div>`;
 }
 
-// ---- 税・社会保険・給付金の入口（seido-keisan の index.html）: 例の面 3 つと 5 分野の一覧 ----
+// ---- 税・社会保険・給付金の入口（seido-keisan の index.html）: 例の源泉徴収票と 5 分野の一覧 ----
 // node tools/build-top.mjs --zei <seido-keisan の場所> が、その index.html の top:zei の区間に入れる
-export function zeiHtml(data) {
+// 票の初めの値は、頁のつまみと同じ関数（seido-keisan の hyo.js と lib）で出す。手で書かない
+const ZEI_GROSS = 4000000;
+function hyoHtml(dir) {
+  const c = {}; c.window = c; vm.createContext(c);
+  const run = (f) => vm.runInContext(readFileSync(join(dir, f), 'utf8'), c);
+  run('hyo.js'); c.Hyo.LIBS.forEach((l) => run(`lib/${l}.js`));
+  const v = c.Hyo.values(ZEI_GROSS), yen = (k) => `<span class="hy-v"><span data-v="${k}">${v[k].toLocaleString('en-US')}</span><small>円</small></span>`;
+  const cell = (cls, name, k, href) => `<div class="hy-c ${cls}"><b>${href ? `<a href="${href}">${name}</a>` : name}</b>${k ? yen(k) : ''}</div>`;
+  const out = (name, sub, k, href) => `<li><a href="${href}">${name}</a><small>${sub}</small>${yen(k)}</li>`;
+  return `<section class="hy" aria-label="源泉徴収票の例">
+      <label class="hy-in"><span>給与</span><output><b data-man>${ZEI_GROSS / 10000}</b>万円</output><input type="range" min="100" max="1500" step="10" value="${ZEI_GROSS / 10000}" aria-valuetext="${ZEI_GROSS / 10000}万円"></label>
+      <div class="hy-paper">
+        <p class="hy-cap"><span>令和8年分</span> <span>給与所得の源泉徴収票</span><em>例</em></p>
+        <div class="hy-g">
+          <div class="hy-c c-shu"><b>種別</b><span class="hy-v">給料</span></div>${cell('c-shi', '支払金額', 'gross')}${cell('c-kyu', '給与所得控除後の金額', 'kyuyo')}${cell('c-kojo', '所得控除の額の合計額', 'kojo')}${cell('c-zei', '源泉徴収税額', 'nenzei', './nenmatsu/')}
+          ${cell('c-sha', '社会保険料等の金額', 'si')}${cell('c-sei', '生命保険料の控除額', '', './nenmatsu/hoken/')}${cell('c-jis', '地震保険料の控除額', '', './nenmatsu/jishin/')}${cell('c-kis', '基礎控除の額', 'kiso')}
+          <p class="hy-c c-teki"><b>摘要</b>東京、40歳未満、ひとり、賞与なし</p>
+        </div>
+      </div>
+      <ul class="hy-out">${out('住民税', '令和9年度の1年分', 'jumin', './juminzei/')}${out('手取り', '1年', 'net', './gensen/')}${out('高額療養費', '医療費100万円の月の上限', 'kogaku', './kogaku-ryoyohi/')}${out('傷病手当金', '休んだ1日あたり', 'shobyo', './shobyo/')}</ul>
+    </section>`;
+}
+export function zeiHtml(data, dir) {
   const s = data.sections[0], t = cardsJa(data)[0].topics;
   const topics = t.map((x, i) => `        <section id="${x.id}" data-field="${s.topics[i].field}" aria-labelledby="${x.id}-h">
           <h2 id="${x.id}-h">${esc(s.topics[i].name)}</h2>
           ${YT.topicBodyHtml(x, [], '../').trim()}
         </section>`).join('\n');
-  return `${nowHtml(data, '../')}
+  return `${hyoHtml(dir)}
     <div class="yt-cards">
       <div class="v3-idx">
 ${topics}
@@ -227,29 +249,23 @@ export function allRows(data) {
     return { id: s.id, name: s.name, items };
   });
 }
-// 節の目次（/all/ の 1 画面目と、トップのスマホ。札にする節の名前。層が替わる所に層の名前）
+// /all/ の節の並びは、ジャンルの帯と同じ（帯に無い site は最後）
+const ALL_ORDER = ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'it', 'okane', 'site'];
+const byGenre = (list) => ALL_ORDER.map((id) => list.find((s) => s.id === id));
+// 節の目次（/all/ の 1 画面目）
 function tocHtml(data) {
-  const secs = data.sections.filter((s) => s.layer);
-  let layer = secs[0].layer;
-  const li = secs.map((s) => {
-    const sep = s.layer !== layer ? `<li class="yt-toc-layer">${esc(s.layer)}</li>` : '';
-    layer = s.layer;
-    return `${sep}<li><a href="#${s.id}">${esc(s.name)}</a></li>`;
-  });
+  const li = byGenre(data.sections).filter((s) => s.layer).map((s) => `<li><a href="#${s.id}">${esc(s.name)}</a></li>`);
   return `<nav class="yt-toc" aria-label="節の目次"><ul>${li.join('')}</ul></nav>`;
 }
 function allHtml(data, base = '../') {
-  let layer = data.sections[0].layer;
-  return allRows(data).map((s) => {
+  return byGenre(allRows(data)).map((s) => {
     const sec = data.sections.find((x) => x.id === s.id);
     const li = s.items.map(({ page, kids }) => {
       const sub = kids.length ? `\n          <ul>${kids.map((k) => `<li><a href="${base}${k.path.slice(1)}">${esc(k.title)}</a></li>`).join('')}</ul>` : '';
       return `        <li><a class="yt-name" href="${base}${page.path.slice(1)}">${YT.iconHtml(page.path, base, true)}${esc(page.title)}</a>${sub}</li>`;
     }).join('\n');
-    const sep = sec.layer && sec.layer !== layer ? `    <h2 class="yt-layer">${esc(sec.layer)}</h2>\n` : '';
-    if (sec.layer) layer = sec.layer;
     const lead = sec.lead ? `\n      <p class="yt-lead">${esc(sec.lead)}</p>` : '';
-    return `${sep}    <section class="yt-sec" id="${s.id}" aria-labelledby="${s.id}-h">\n      <div class="yt-head"><h2 id="${s.id}-h">${esc(s.name)}</h2><a href="#main">トップへ</a></div>${lead}\n      <ul class="yt-all">\n${li}\n      </ul>\n    </section>`;
+    return `    <section class="yt-sec g-${s.id === 'oto' ? 'ongaku' : s.id}" id="${s.id}" aria-labelledby="${s.id}-h">\n      <div class="yt-head"><h2 id="${s.id}-h">${esc(s.name)}</h2>${lead}</div>\n      <ul class="yt-all">\n${li}\n      </ul>\n    </section>`;
   }).join('\n');
 }
 
@@ -260,7 +276,9 @@ export function searchRows(data, lang = 'ja') {
     return data.en.pages.map((p) => ({ p: p.path, t: p.title, g: g.get(p.path) || '', n: p.note, ...(p.aliases ? { a: p.aliases } : {}) }));
   }
   const names = new Map(data.sections.map((s) => [s.id, s.name]));
-  return data.pages.map((p) => ({ p: p.path, t: p.title, ...(p.short ? { s: p.short } : {}), g: names.get(p.section), ...(p.note != null ? { n: p.note } : {}), ...(p.aliases && p.aliases.length ? { a: p.aliases } : {}) }));
+  // 別館（節の annex）は、別の host の頁なので p が https:// から始まる
+  const annex = data.sections.flatMap((s) => (s.annex || []).map((x) => ({ p: x.href, t: x.name, g: s.name, n: x.note, a: x.aliases })));
+  return data.pages.map((p) => ({ p: p.path, t: p.title, ...(p.short ? { s: p.short } : {}), g: names.get(p.section), ...(p.note != null ? { n: p.note } : {}), ...(p.aliases && p.aliases.length ? { a: p.aliases } : {}) })).concat(annex);
 }
 // list: 候補の一覧の aria-label。英文は yorozu-plans ROADMAP 続き 43 の答えの文案（関門を通したもの。Q-822）
 const TEXT = {
@@ -292,8 +310,8 @@ function searchHtml(lang = 'ja', base = './', id = 'yt-q', top = false) {
       </div>`;
 }
 // トップの例の面 3 つ（DESIGN 4.2）。値は手で書かない（data/top-examples.json）
-function nowHtml(data, base = './') {
-  const li = loadExamples().map((x) => {
+function nowHtml(data, base = './', only = '') {
+  const li = loadExamples().filter((x) => !only || x.href === only).map((x) => {
     if (!data.pages.some((p) => p.path === x.href)) throw new Error(`例の面の href ${x.href} が pages に無い`);
     return `      <a href="${esc(base + x.href.slice(1))}" data-field="${esc(x.field)}"><b>${esc(x.name)}</b> <span class="v3-if">${esc(x.if).replace('%で', '%&#8288;で')}</span> <span class="v3-n">${esc(x.value)}<small>円</small></span> <span class="v3-go">${esc(x.go)}</span></a>`;
   });
@@ -358,7 +376,7 @@ export function buildAll(data, season, date = new Date()) {
     'index.html': (h) => {
       h = replaceRegion(h, 'search', searchHtml('ja', './', 'yt-q', true), 'index.html');
       h = replaceRegion(h, 'nav', navHtml('', './'), 'index.html');
-      h = replaceRegion(h, 'live', topHtml(nowHtml(data)), 'index.html');
+      h = replaceRegion(h, 'live', topHtml(nowHtml(data, './', '/seido-keisan/juminzei/')), 'index.html');
       h = replaceRegion(h, 'updates', '', 'index.html');   // 中身は配信で build-updates.mjs が入れる
       return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), 'index.html');
     },
@@ -372,7 +390,8 @@ export function buildAll(data, season, date = new Date()) {
       return h.slice(0, b) + newToolsHtml(data, '../', enNewest(data), false) + h.slice(e + END.length);
     },
     'all/index.html': (h) => {
-      h = replaceRegion(h, 'search', searchHtml('ja', '../'), 'all/index.html');
+      h = replaceRegion(h, 'search', searchHtml('ja', '../', 'yt-q', true), 'all/index.html');
+      h = replaceRegion(h, 'nav', navHtml('', '../'), 'all/index.html');
       h = replaceRegion(h, 'toc', tocHtml(data), 'all/index.html');
       h = replaceRegion(h, 'all', '\n' + allHtml(data, '../') + '\n    ', 'all/index.html');
       return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), 'all/index.html');
@@ -391,7 +410,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const zei = process.argv.indexOf('--zei');
   if (zei > 0) {
     const file = join(process.argv[zei + 1], 'index.html');
-    writeFileSync(file, replaceRegion(replaceRegion(readFileSync(file, 'utf8'), 'nav', navHtml('okane', '../'), file), 'zei', zeiHtml(data), file));
+    writeFileSync(file, replaceRegion(replaceRegion(replaceRegion(readFileSync(file, 'utf8'), 'nav', navHtml('okane', '../'), file), 'zei', zeiHtml(data, process.argv[zei + 1]), file), 'next', nextHtml('okane', '../'), file));
     console.log('書き換え:', file); process.exit(0);
   }
   const check = process.argv.includes('--check');

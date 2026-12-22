@@ -15,7 +15,7 @@
   <meta property="og:locale" content="ja_JP">
   <meta property="og:image" content="https://yorozu-craft.com/og-image.png">
   <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <!-- Google AdSense: サイト所有確認の meta だけ。ナビゲーション・運営情報の画面なので AdSense 審査中は広告 script を外す（2026-10-04） -->
@@ -103,67 +103,105 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :where(html:not([data-skin="base"])) :where(.fixed-bar) { position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--border); padding: var(--sp-2) var(--sp-4); }
 /* yorozu-common:end */
 
-    /* ここから すべての道具だけ（ROADMAP 7.23: トップと同じ骨組み。部品は ../top.css。一覧は node tools/build-top.mjs が data/pages.json から作る） */
-    .site-head { background: var(--bg-2); border-bottom: 1px solid var(--border); padding: var(--sp-1) var(--sp-4); }
-    .site-head a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 700; color: var(--text); }
-    .site-head, main, footer > div { max-width: 960px; margin: 0 auto; }
-    main { padding: var(--sp-4) var(--sp-4) var(--sp-6); }
-    h1 { line-height: var(--lh-tight); margin-bottom: var(--sp-2); }
-    .lead { margin-bottom: var(--sp-3); }
-    h2 { font-size: var(--fs-l); line-height: var(--lh-tight); margin: var(--sp-6) 0 var(--sp-2); }
-    .yt-sec .yt-head { margin: var(--sp-6) 0 var(--sp-1); }
-    .yt-sec .yt-head h2 { margin: 0; }
-    @media print { .yt-toc, .yt-head a { display: none; } }
-    footer { border-top: 1px solid var(--border); padding: var(--sp-3) var(--sp-4); color: var(--muted); }
-    footer nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-4); }
-    footer nav a { display: inline-flex; align-items: center; min-height: var(--tap); }
-    footer small { font-size: var(--fs-s); }
-    @media (min-width: 720px) { .yt-cols { columns: 2; column-gap: var(--sp-8); } .yt-sec { break-inside: avoid; } }
-    @media print { .site-head, footer { display: none; } .yt-cols { columns: 2; } }
+    /* ここから すべての道具だけ（一覧は node tools/build-top.mjs が data/pages.json から作る） */
+    html main { max-width: none; padding: 0; }
+    main h1 { padding: 28px var(--gut) 6px; font-size: 40px; line-height: 1.25; }
+    .yt-toc { padding: 0 var(--gut) 24px; }
+    .yt-toc ul { display: flex; flex-wrap: wrap; gap: 0 24px; list-style: none; }
+    .yt-toc a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 17px; }
+    .yt-sec { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 4fr); scroll-margin-top: 0; }
+    .yt-sec + .yt-sec > .yt-all { border-top: 1px solid var(--border); }
+    .yt-sec > .yt-head { padding: 18px 20px 24px var(--gut); background: var(--g, var(--bg-2)); color: var(--t, var(--text)); display: block; border: 0; margin: 0; }
+    .yt-sec.g-it > .yt-head { font-family: "BIZ UDGothic", Consolas, monospace; }
+    .yt-sec:is(.g-gakko, .g-kazoku) > .yt-head { box-shadow: inset 0 1px #cfd5da, inset -1px 0 #cfd5da; }
+    html .yt-sec h2 { margin: 0; font-size: 28px; line-height: 1.3; }
+    html .yt-sec .yt-lead { margin: 10px 0 0; color: inherit; font-size: 15px; line-height: 1.6; }
+    html .yt-sec > .yt-all { list-style: none; columns: 2; column-gap: clamp(28px, 4vw, 64px); margin: 0; padding: 18px var(--gut) 28px clamp(24px, 3vw, 48px); }
+    html .yt-all > li { break-inside: avoid; padding: 0 0 8px; border: 0; }
+    html .yt-all ul { list-style: none; padding: 0 0 0 28px; margin: 0; }
+    html .yt-all a { display: inline-flex; align-items: center; min-height: var(--tap); line-height: 1.4; font-size: 16px; font-weight: 400; }
+    html .yt-all .yt-name { font-size: 17px; font-weight: 700; gap: 8px; }
+    @media (max-width: 800px) {
+      main h1 { padding-top: 16px; font-size: 30px; }
+      .yt-sec { grid-template-columns: minmax(0, 1fr); }
+      .yt-sec > .yt-head { padding: 12px var(--gut) 14px; }
+      html .yt-sec h2 { font-size: 24px; }
+      html .yt-sec > .yt-all { columns: 1; padding: 8px var(--gut) 20px; border: 0; }
+    }
+    @media print { .yt-toc, .g-nav { display: none; } .yt-sec { display: block; } .yt-sec > .yt-head { background: none; color: #14181b; } html .yt-sec > .yt-all { padding: 0; } }
   </style>
   <link rel="stylesheet" href="../top.css">
+  <link rel="stylesheet" href="../skin-v3.css">
+  <link rel="stylesheet" href="../genre.css">
 </head>
 <body>
   <a class="yt-skip" href="#main">本文へ</a>
-  <header class="site-head"><a href="../">yorozu-craft</a></header>
-
-  <main id="main">
-    <h1>すべての道具</h1>
-    <p class="lead">用途の節ごとに、すべてのページを並べています。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
     <!-- top:search:begin --><div class="yt-search" role="search" data-base="../">
-        <label for="yt-q">道具を探す</label>
-        <input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="年末調整、席替え、ふりがな…">
-        <ul id="yt-q-list" role="listbox" aria-label="道具を探すの候補" hidden></ul>
+        <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+        <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="今夜の星座、年末調整"><button type="button" class="yt-go">探す</button></div>
+        <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
         <p class="yt-status visually-hidden" aria-live="polite"></p>
         <p class="yt-empty" hidden>見つかりません。<a href="../all/">すべての道具を見る</a></p>
       </div><!-- top:search:end -->
-    <!-- top:toc:begin --><nav class="yt-toc" aria-label="節の目次"><ul><li><a href="#okane">お金と制度</a></li><li class="yt-toc-layer">ほかの道具</li><li><a href="#gakko">学校</a></li><li><a href="#it">情シス・PC</a></li><li><a href="#kazoku">家族・介護</a></li><li><a href="#atsumari">集まり</a></li><li><a href="#hoshi">星空</a></li><li><a href="#oto">音楽・ためす</a></li></ul></nav><!-- top:toc:end -->
+    <a class="v3-lang" href="../en/" hreflang="en" lang="en">English</a>
+  </header>
+  <!-- top:nav:begin --><nav class="g-nav" aria-label="ジャンル"><a class="g-hoshi" href="../hoshi/"><span>星空</span><i aria-hidden="true"><svg viewBox="22 6 56 88" class="g-fig"><path d="M29.4 20.3L59.9 24.6M29.4 20.3L49.7 10.0M59.9 24.6L49.7 10.0M59.9 24.6L52.9 51.7M29.4 20.3L44.0 58.4M52.9 51.7L48.6 55.4M48.6 55.4L44.0 58.4M52.9 51.7L70.6 84.0M44.0 58.4L36.9 90.0M70.6 84.0L36.9 90.0"/><circle cx="29.4" cy="20.3" r="3.9"/><circle cx="70.6" cy="84.0" r="4.1"/><circle cx="59.9" cy="24.6" r="3.0"/><circle cx="52.9" cy="51.7" r="2.5"/><circle cx="48.6" cy="55.4" r="2.9"/><circle cx="44.0" cy="58.4" r="2.9"/><circle cx="36.9" cy="90.0" r="2.6"/><circle cx="49.7" cy="10.0" r="1.7"/></svg></i></a><a class="g-ongaku" href="../ongaku/"><span>音楽</span><i aria-hidden="true"><svg viewBox="0 0 48 40"><path fill="#fff" d="M0 0h15v40H0zM16.500 0h15v40h-15zM33 0h15v40H33z"/><path fill="#14181b" d="M11 0h9v24h-9zM28 0h9v24h-9z"/></svg></i></a><a class="g-atsumari" href="../all/#atsumari"><span>集まり</span><i aria-hidden="true"><svg viewBox="-20 -20 40 40"><path stroke="#14181b" stroke-width="1" fill="#e79a86" d="M0 0L0.0 -18.0A18 18 0 0 1 12.7 -12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#8fb8dc" d="M0 0L12.7 -12.7A18 18 0 0 1 18.0 0.0Z"/><path stroke="#14181b" stroke-width="1" fill="#93c79f" d="M0 0L18.0 0.0A18 18 0 0 1 12.7 12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#eaae6e" d="M0 0L12.7 12.7A18 18 0 0 1 0.0 18.0Z"/><path stroke="#14181b" stroke-width="1" fill="#e79a86" d="M0 0L0.0 18.0A18 18 0 0 1 -12.7 12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#8fb8dc" d="M0 0L-12.7 12.7A18 18 0 0 1 -18.0 0.0Z"/><path stroke="#14181b" stroke-width="1" fill="#93c79f" d="M0 0L-18.0 0.0A18 18 0 0 1 -12.7 -12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#eaae6e" d="M0 0L-12.7 -12.7A18 18 0 0 1 -0.0 -18.0Z"/></svg></i></a><a class="g-tamesu" href="../all/#tamesu"><span>ためす<small>耳・目・反射</small></span><i aria-hidden="true"><svg viewBox="-20 -20 40 40"><path transform="translate(0 0) rotate(0)" fill="currentColor" d="M17 -3.4A17.34 17.34 0 1 0 17 3.4H9.622A10.2 10.2 0 1 1 9.622 -3.4Z"/></svg></i></a><a class="g-gakko" href="../all/#gakko"><span>学校</span><i aria-hidden="true"><svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="14.500" transform="rotate(-18 20 20)" fill="none" stroke="var(--maru)" stroke-width="3.500"/></svg></i></a><a class="g-kazoku" href="../all/#kazoku"><span>家族・介護</span><i aria-hidden="true"><b class="g-day" data-day>&nbsp;</b></i></a><a class="g-it" href="../all/#it"><span>情シス・PC</span><i aria-hidden="true"><svg viewBox="0 0 44 40"><path stroke="currentColor" stroke-width="2" fill="none" d="M1 8h42M1 20h42M1 32h42M16 8v24"/><path fill="#b3261e" d="M20 23.500h12v5H20z"/></svg></i></a><a class="g-okane" href="../seido-keisan/"><span>税とお金</span><i aria-hidden="true"><svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg></i></a></nav><!-- top:nav:end -->
+
+  <main id="main">
+    <h1>すべての道具</h1>
+    <!-- top:toc:begin --><nav class="yt-toc" aria-label="節の目次"><ul><li><a href="#hoshi">星空</a></li><li><a href="#oto">音楽</a></li><li><a href="#atsumari">集まり</a></li><li><a href="#tamesu">ためす</a></li><li><a href="#gakko">学校</a></li><li><a href="#kazoku">家族・介護</a></li><li><a href="#it">情シス・PC</a></li><li><a href="#okane">税とお金</a></li></ul></nav><!-- top:toc:end -->
 
     <div class="yt-cols">
     <!-- top:all:begin -->
-    <section class="yt-sec" id="okane" aria-labelledby="okane-h">
-      <div class="yt-head"><h2 id="okane-h">お金と制度</h2><a href="#main">トップへ</a></div>
-      <p class="yt-lead">年末調整は令和 8 年分、住民税は令和 9 年度の制度で計算します。</p>
+    <section class="yt-sec g-hoshi" id="hoshi" aria-labelledby="hoshi-h">
+      <div class="yt-head"><h2 id="hoshi-h">星空</h2>
+      <p class="yt-lead">星の位置と月の出入りはこのサイトの天文計算で、流星群と日食・月食の日時は国立天文台の発表で載せています。</p></div>
       <ul class="yt-all">
-        <li><a class="yt-name" href="../seido-keisan/"><img class="yt-ico" src="../seido-keisan/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">制度の計算機</a>
-          <ul><li><a href="../seido-keisan/nenmatsu/">年末調整の計算（令和8年分）</a></li><li><a href="../seido-keisan/juminzei/">住民税の計算・非課税判定（令和9年度）</a></li><li><a href="../seido-keisan/iryohi/">医療費控除の計算（令和8年分）</a></li><li><a href="../seido-keisan/ikukyu/">育休・産休の給付金の計算</a></li><li><a href="../seido-keisan/nenkin-kuriage/">年金の繰上げ・繰下げの計算</a></li><li><a href="../seido-keisan/kogaku-ryoyohi/">高額療養費の計算</a></li><li><a href="../seido-keisan/iryohi/meisai/">医療費控除の明細書を作る（令和8年分）</a></li><li><a href="../seido-keisan/shienkin/">子ども・子育て支援金 いくら引かれる</a></li><li><a href="../seido-keisan/koko-mushoka/">高校無償化の計算（2026年度）</a></li><li><a href="../seido-keisan/kaitei/">制度の改定カレンダー</a></li><li><a href="../seido-keisan/invoice/">2割特例の終了後の消費税</a></li><li><a href="../seido-keisan/yobosesshu/">子どもの予防接種スケジュール</a></li><li><a href="../seido-keisan/dattai-ichiji/">脱退一時金の計算</a></li><li><a href="../seido-keisan/nenmatsu/hoken/">保険料控除の計算（令和8年分）</a></li><li><a href="../seido-keisan/gensen/">源泉徴収票の見方と手取り（令和8年分）</a></li><li><a href="../seido-keisan/shobyo/">傷病手当金の計算</a></li><li><a href="../seido-keisan/hikkoshi/">引越しの手続きの一覧（期限の日付つき）</a></li><li><a href="../seido-keisan/nenmatsu/jishin/">地震保険料控除の計算（令和8年分）</a></li><li><a href="../seido-keisan/nenmatsu/kojin-nenkin/">個人年金保険料控除の計算（令和8年分）</a></li></ul></li>
-        <li><a class="yt-name" href="../easy-split/kakeibo/"><img class="yt-ico" src="../easy-split/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">家計簿テンプレート</a></li>
-        <li><a class="yt-name" href="../loan-sim/"><img class="yt-ico" src="../loan-sim/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">住宅ローン 返済シミュレーター</a>
-          <ul><li><a href="../loan-sim/kinri/">今の金利を昔と比べる 国債金利と物価の推移を1枚の図で</a></li></ul></li>
-        <li><a class="yt-name" href="../lifeplan/"><img class="yt-ico" src="../lifeplan/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">ライフプラン 簡易シミュレーション</a></li>
-        <li><a class="yt-name" href="../shaho-check/"><img class="yt-ico" src="../shaho-check/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">社会保険 加入チェッカー</a></li>
-        <li><a class="yt-name" href="../denki-dai/"><img class="yt-ico" src="../denki-dai/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">家電の電気代・節約額シミュレーター</a></li>
+        <li><a class="yt-name" href="../hoshizora-night/"><img class="yt-ico" src="../hoshizora-night/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">ほしぞらさんぽ フル版</a>
+          <ul><li><a href="../hoshizora-night/poster/">生まれた日の星空ポスター</a></li></ul></li>
+        <li><a class="yt-name" href="../hoshizora-sanpo/"><img class="yt-ico" src="../hoshizora-sanpo/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">ほしぞらさんぽ</a>
+          <ul><li><a href="../hoshizora-sanpo/zukan/">星座図鑑</a></li><li><a href="../hoshizora-sanpo/calendar/">天文カレンダー 2026–2027</a></li><li><a href="../hoshizora-sanpo/shinwa/">ギリシャ神話</a></li><li><a href="../hoshizora-sanpo/shinwa/seiza/">星座の由来</a></li><li><a href="../hoshizora-sanpo/hayamiban/">星座早見盤を印刷して作る</a></li><li><a href="../hoshizora-sanpo/tsuki/">月の出・月の入りの時刻と方角</a></li></ul></li>
       </ul>
     </section>
-    <h2 class="yt-layer">ほかの道具</h2>
-    <section class="yt-sec" id="gakko" aria-labelledby="gakko-h">
-      <div class="yt-head"><h2 id="gakko-h">学校</h2><a href="#main">トップへ</a></div>
-      <p class="yt-lead">内申点は、東京・神奈川・埼玉・千葉・大阪・兵庫の入試の式で計算します。</p>
+    <section class="yt-sec g-ongaku" id="oto" aria-labelledby="oto-h">
+      <div class="yt-head"><h2 id="oto-h">音楽</h2></div>
+      <ul class="yt-all">
+        <li><a class="yt-name" href="../web-metronome/"><img class="yt-ico" src="../web-metronome/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">無料オンラインメトロノーム</a>
+          <ul><li><a href="../web-metronome/piano/">ブラウザピアノ</a></li><li><a href="../web-metronome/drum/">ドラムマシン</a></li><li><a href="../web-metronome/capo/">カポ・移調の計算（ギターのコード変換）</a></li></ul></li>
+      </ul>
+    </section>
+    <section class="yt-sec g-atsumari" id="atsumari" aria-labelledby="atsumari-h">
+      <div class="yt-head"><h2 id="atsumari-h">集まり</h2></div>
+      <ul class="yt-all">
+        <li><a class="yt-name" href="../easy-split/"><img class="yt-ico" src="../easy-split/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">easy-split</a>
+          <ul><li><a href="../easy-split/quick/">割り勘（スマホ版）</a></li></ul></li>
+        <li><a class="yt-name" href="../quiz-hiroba/hayaoshi/"><img class="yt-ico" src="../quiz-hiroba/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">早押しボタン</a></li>
+        <li><a class="yt-name" href="../nittei-kouho/"><img class="yt-ico" src="../nittei-kouho/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">日程調整 候補日ジェネレーター</a></li>
+        <li><a class="yt-name" href="../sekigae/"><img class="yt-ico" src="../sekigae/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">座席表を作る・席替え</a></li>
+        <li><a class="yt-name" href="../bingo/"><img class="yt-ico" src="../bingo/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">大人数ビンゴ抽選</a></li>
+        <li><a class="yt-name" href="../web-roulette/"><img class="yt-ico" src="../web-roulette/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">無料ルーレット・くじ引きアプリ</a>
+          <ul><li><a href="../web-roulette/odai/">お題の一覧（ルーレットで回せます）</a></li><li><a href="../web-roulette/amida/">あみだくじを作る</a></li></ul></li>
+        <li><a class="yt-name" href="../tabi-shiori/"><img class="yt-ico" src="../tabi-shiori/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">旅のしおりメーカー</a></li>
+        <li><a class="yt-name" href="../toban/"><img class="yt-ico" src="../toban/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">当番表を作る</a>
+          <ul><li><a href="../toban/group/">グループ分け・班分け</a></li><li><a href="../toban/kondate/">献立ローテーション</a></li></ul></li>
+      </ul>
+    </section>
+    <section class="yt-sec g-tamesu" id="tamesu" aria-labelledby="tamesu-h">
+      <div class="yt-head"><h2 id="tamesu-h">ためす</h2></div>
+      <ul class="yt-all">
+        <li><a class="yt-name" href="../tameshite/"><img class="yt-ico" src="../tameshite/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">ためして（耳・反射・目）</a>
+          <ul><li><a href="../tameshite/roogan/">老眼チェック</a></li><li><a href="../tameshite/mimi/">モスキート音テスト</a></li><li><a href="../tameshite/hansha/">反射神経テスト</a></li></ul></li>
+      </ul>
+    </section>
+    <section class="yt-sec g-gakko" id="gakko" aria-labelledby="gakko-h">
+      <div class="yt-head"><h2 id="gakko-h">学校</h2>
+      <p class="yt-lead">内申点は、東京・神奈川・埼玉・千葉・大阪・兵庫の入試の式で計算します。</p></div>
       <ul class="yt-all">
         <li><a class="yt-name" href="../gakushu-print/"><img class="yt-ico" src="../gakushu-print/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">学習プリントメーカー</a>
           <ul><li><a href="../gakushu-print/kuku/">にがてな九九プリント・九九ゲーム</a></li><li><a href="../gakushu-print/booklet/">おでかけ冊子</a></li><li><a href="../gakushu-print/angou/">暗号メーカー</a></li><li><a href="../gakushu-print/anki/">暗記カード作成</a></li></ul></li>
         <li><a class="yt-name" href="../gengo/gakunen/"><img class="yt-ico" src="../gengo/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">学年早見表（生年月日・和暦・年齢）</a></li>
-        <li><a class="yt-name" href="../sekigae/"><img class="yt-ico" src="../sekigae/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">座席表を作る・席替え</a></li>
         <li><a class="yt-name" href="../furigana/"><img class="yt-ico" src="../furigana/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">ふりがなメーカー</a></li>
         <li><a class="yt-name" href="../quiz-hiroba/"><img class="yt-ico" src="../quiz-hiroba/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">クイズ広場</a>
           <ul><li><a href="../quiz-hiroba/kokki/">国旗クイズ（196か国）</a></li><li><a href="../quiz-hiroba/nengo/">歴史年号クイズ（日本の歴史）</a></li><li><a href="../quiz-hiroba/genso/">元素記号クイズ（118）</a></li></ul></li>
@@ -173,9 +211,18 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <li><a class="yt-name" href="../unplugged/"><img class="yt-ico" src="../unplugged/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">アンプラグド・プログラミング教材メーカー</a></li>
       </ul>
     </section>
-    <section class="yt-sec" id="it" aria-labelledby="it-h">
-      <div class="yt-head"><h2 id="it-h">情シス・PC</h2><a href="#main">トップへ</a></div>
-      <p class="yt-lead">ADSearch は、RSAT を入れられない端末で Active Directory を読む PowerShell モジュールで、ここで配っています。</p>
+    <section class="yt-sec g-kazoku" id="kazoku" aria-labelledby="kazoku-h">
+      <div class="yt-head"><h2 id="kazoku-h">家族・介護</h2></div>
+      <ul class="yt-all">
+        <li><a class="yt-name" href="../quiz-hiroba/showa/"><img class="yt-ico" src="../quiz-hiroba/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">昭和クイズ（回想法カード）</a></li>
+        <li><a class="yt-name" href="../otasuke/"><img class="yt-ico" src="../otasuke/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">くらしのおたすけ（親・シニア向け）</a>
+          <ul><li><a href="../otasuke/notore/">脳トレプリント（大人向け・大きな字）</a></li><li><a href="../otasuke/kenshin/">健診結果の経年グラフ</a></li><li><a href="../otasuke/tokei/">日めくり大時計</a></li><li><a href="../otasuke/tejun/">親のスマホ手順カード</a></li><li><a href="../otasuke/shakyo/">写経用紙を印刷（般若心経）</a></li><li><a href="../otasuke/reizoko/">冷蔵庫に貼る紙 4 種類</a></li><li><a href="../otasuke/kigo/">季語カレンダー</a></li><li><a href="../otasuke/honmono/">このメール・SMS は本物？</a></li><li><a href="../otasuke/daicho/">紙のアカウント台帳</a></li><li><a href="../otasuke/yasashii/">やさしい日本語に言い換え</a></li></ul></li>
+        <li><a class="yt-name" href="../gengo/nenpyo/"><img class="yt-ico" src="../gengo/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">家族の年表</a></li>
+      </ul>
+    </section>
+    <section class="yt-sec g-it" id="it" aria-labelledby="it-h">
+      <div class="yt-head"><h2 id="it-h">情シス・PC</h2>
+      <p class="yt-lead">ADSearch は、RSAT を入れられない端末で Active Directory を読む PowerShell モジュールで、ここで配っています。</p></div>
       <ul class="yt-all">
         <li><a class="yt-name" href="../ADSearch/"><img class="yt-ico" src="../ADSearch/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">ADSearch</a></li>
         <li><a class="yt-name" href="../pac-tester/"><img class="yt-ico" src="../pac-tester/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">PAC ファイル テスター</a></li>
@@ -189,51 +236,22 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <ul><li><a href="../infra-calc/subnet/">サブネット計算（CIDR・サブネットマスク・ワイルドカードマスク）</a></li><li><a href="../infra-calc/ipv6/">IPv6 アドレスの省略と展開、IPv4 からの変換</a></li><li><a href="../infra-calc/ad-flags/">userAccountControl の値を読む（Active Directory のフラグ分解）</a></li></ul></li>
       </ul>
     </section>
-    <section class="yt-sec" id="kazoku" aria-labelledby="kazoku-h">
-      <div class="yt-head"><h2 id="kazoku-h">家族・介護</h2><a href="#main">トップへ</a></div>
+    <section class="yt-sec g-okane" id="okane" aria-labelledby="okane-h">
+      <div class="yt-head"><h2 id="okane-h">税とお金</h2>
+      <p class="yt-lead">年末調整は令和 8 年分、住民税は令和 9 年度の制度で計算します。</p></div>
       <ul class="yt-all">
-        <li><a class="yt-name" href="../quiz-hiroba/showa/"><img class="yt-ico" src="../quiz-hiroba/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">昭和クイズ（回想法カード）</a></li>
-        <li><a class="yt-name" href="../otasuke/"><img class="yt-ico" src="../otasuke/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">くらしのおたすけ（親・シニア向け）</a>
-          <ul><li><a href="../otasuke/notore/">脳トレプリント（大人向け・大きな字）</a></li><li><a href="../otasuke/kenshin/">健診結果の経年グラフ</a></li><li><a href="../otasuke/tokei/">日めくり大時計</a></li><li><a href="../otasuke/tejun/">親のスマホ手順カード</a></li><li><a href="../otasuke/shakyo/">写経用紙を印刷（般若心経）</a></li><li><a href="../otasuke/reizoko/">冷蔵庫に貼る紙 4 種類</a></li><li><a href="../otasuke/kigo/">季語カレンダー</a></li><li><a href="../otasuke/honmono/">このメール・SMS は本物？</a></li><li><a href="../otasuke/daicho/">紙のアカウント台帳</a></li><li><a href="../otasuke/yasashii/">やさしい日本語に言い換え</a></li></ul></li>
-        <li><a class="yt-name" href="../gengo/nenpyo/"><img class="yt-ico" src="../gengo/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">家族の年表</a></li>
+        <li><a class="yt-name" href="../seido-keisan/"><img class="yt-ico" src="../seido-keisan/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">制度の計算機</a>
+          <ul><li><a href="../seido-keisan/nenmatsu/">年末調整の計算（令和8年分）</a></li><li><a href="../seido-keisan/juminzei/">住民税の計算・非課税判定（令和9年度）</a></li><li><a href="../seido-keisan/iryohi/">医療費控除の計算（令和8年分）</a></li><li><a href="../seido-keisan/ikukyu/">育休・産休の給付金の計算</a></li><li><a href="../seido-keisan/nenkin-kuriage/">年金の繰上げ・繰下げの計算</a></li><li><a href="../seido-keisan/kogaku-ryoyohi/">高額療養費の計算</a></li><li><a href="../seido-keisan/iryohi/meisai/">医療費控除の明細書を作る（令和8年分）</a></li><li><a href="../seido-keisan/shienkin/">子ども・子育て支援金 いくら引かれる</a></li><li><a href="../seido-keisan/koko-mushoka/">高校無償化の計算（2026年度）</a></li><li><a href="../seido-keisan/kaitei/">制度の改定カレンダー</a></li><li><a href="../seido-keisan/invoice/">2割特例の終了後の消費税</a></li><li><a href="../seido-keisan/yobosesshu/">子どもの予防接種スケジュール</a></li><li><a href="../seido-keisan/dattai-ichiji/">脱退一時金の計算</a></li><li><a href="../seido-keisan/nenmatsu/hoken/">保険料控除の計算（令和8年分）</a></li><li><a href="../seido-keisan/gensen/">源泉徴収票の見方と手取り（令和8年分）</a></li><li><a href="../seido-keisan/shobyo/">傷病手当金の計算</a></li><li><a href="../seido-keisan/hikkoshi/">引越しの手続きの一覧（期限の日付つき）</a></li><li><a href="../seido-keisan/nenmatsu/jishin/">地震保険料控除の計算（令和8年分）</a></li><li><a href="../seido-keisan/nenmatsu/kojin-nenkin/">個人年金保険料控除の計算（令和8年分）</a></li></ul></li>
+        <li><a class="yt-name" href="../easy-split/kakeibo/"><img class="yt-ico" src="../easy-split/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">家計簿テンプレート</a></li>
+        <li><a class="yt-name" href="../loan-sim/"><img class="yt-ico" src="../loan-sim/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">住宅ローン 返済シミュレーター</a>
+          <ul><li><a href="../loan-sim/kinri/">今の金利を昔と比べる 国債金利と物価の推移を1枚の図で</a></li></ul></li>
+        <li><a class="yt-name" href="../lifeplan/"><img class="yt-ico" src="../lifeplan/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">ライフプラン 簡易シミュレーション</a></li>
+        <li><a class="yt-name" href="../shaho-check/"><img class="yt-ico" src="../shaho-check/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">社会保険 加入チェッカー</a></li>
+        <li><a class="yt-name" href="../denki-dai/"><img class="yt-ico" src="../denki-dai/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">家電の電気代・節約額シミュレーター</a></li>
       </ul>
     </section>
-    <section class="yt-sec" id="atsumari" aria-labelledby="atsumari-h">
-      <div class="yt-head"><h2 id="atsumari-h">集まり</h2><a href="#main">トップへ</a></div>
-      <ul class="yt-all">
-        <li><a class="yt-name" href="../easy-split/"><img class="yt-ico" src="../easy-split/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">easy-split</a>
-          <ul><li><a href="../easy-split/quick/">割り勘（スマホ版）</a></li></ul></li>
-        <li><a class="yt-name" href="../quiz-hiroba/hayaoshi/"><img class="yt-ico" src="../quiz-hiroba/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">早押しボタン</a></li>
-        <li><a class="yt-name" href="../nittei-kouho/"><img class="yt-ico" src="../nittei-kouho/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">日程調整 候補日ジェネレーター</a></li>
-        <li><a class="yt-name" href="../bingo/"><img class="yt-ico" src="../bingo/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">大人数ビンゴ抽選</a></li>
-        <li><a class="yt-name" href="../web-roulette/"><img class="yt-ico" src="../web-roulette/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">無料ルーレット・くじ引きアプリ</a>
-          <ul><li><a href="../web-roulette/odai/">お題の一覧（ルーレットで回せます）</a></li><li><a href="../web-roulette/amida/">あみだくじを作る</a></li></ul></li>
-        <li><a class="yt-name" href="../tabi-shiori/"><img class="yt-ico" src="../tabi-shiori/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">旅のしおりメーカー</a></li>
-        <li><a class="yt-name" href="../toban/"><img class="yt-ico" src="../toban/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">当番表を作る</a>
-          <ul><li><a href="../toban/group/">グループ分け・班分け</a></li><li><a href="../toban/kondate/">献立ローテーション</a></li></ul></li>
-      </ul>
-    </section>
-    <section class="yt-sec" id="hoshi" aria-labelledby="hoshi-h">
-      <div class="yt-head"><h2 id="hoshi-h">星空</h2><a href="#main">トップへ</a></div>
-      <p class="yt-lead">星の位置と月の出入りはこのサイトの天文計算で、流星群と日食・月食の日時は国立天文台の発表で載せています。</p>
-      <ul class="yt-all">
-        <li><a class="yt-name" href="../hoshizora-night/"><img class="yt-ico" src="../hoshizora-night/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">ほしぞらさんぽ フル版</a>
-          <ul><li><a href="../hoshizora-night/poster/">生まれた日の星空ポスター</a></li></ul></li>
-        <li><a class="yt-name" href="../hoshizora-sanpo/"><img class="yt-ico" src="../hoshizora-sanpo/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">ほしぞらさんぽ</a>
-          <ul><li><a href="../hoshizora-sanpo/zukan/">星座図鑑</a></li><li><a href="../hoshizora-sanpo/calendar/">天文カレンダー 2026–2027</a></li><li><a href="../hoshizora-sanpo/shinwa/">ギリシャ神話</a></li><li><a href="../hoshizora-sanpo/shinwa/seiza/">星座の由来</a></li><li><a href="../hoshizora-sanpo/hayamiban/">星座早見盤を印刷して作る</a></li><li><a href="../hoshizora-sanpo/tsuki/">月の出・月の入りの時刻と方角</a></li></ul></li>
-      </ul>
-    </section>
-    <section class="yt-sec" id="oto" aria-labelledby="oto-h">
-      <div class="yt-head"><h2 id="oto-h">音楽・ためす</h2><a href="#main">トップへ</a></div>
-      <ul class="yt-all">
-        <li><a class="yt-name" href="../web-metronome/"><img class="yt-ico" src="../web-metronome/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">無料オンラインメトロノーム</a>
-          <ul><li><a href="../web-metronome/piano/">ブラウザピアノ</a></li><li><a href="../web-metronome/drum/">ドラムマシン</a></li><li><a href="../web-metronome/capo/">カポ・移調の計算（ギターのコード変換）</a></li></ul></li>
-        <li><a class="yt-name" href="../tameshite/"><img class="yt-ico" src="../tameshite/favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">ためして（耳・反射・目）</a>
-          <ul><li><a href="../tameshite/roogan/">老眼チェック</a></li><li><a href="../tameshite/mimi/">モスキート音テスト</a></li><li><a href="../tameshite/hansha/">反射神経テスト</a></li></ul></li>
-      </ul>
-    </section>
-    <section class="yt-sec" id="site" aria-labelledby="site-h">
-      <div class="yt-head"><h2 id="site-h">このサイト</h2><a href="#main">トップへ</a></div>
+    <section class="yt-sec g-site" id="site" aria-labelledby="site-h">
+      <div class="yt-head"><h2 id="site-h">このサイト</h2></div>
       <ul class="yt-all">
         <li><a class="yt-name" href="../line/"><img class="yt-ico" src="../favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">LINE で計算する（返信版）</a></li>
         <li><a class="yt-name" href="../post/"><img class="yt-ico" src="../favicon.svg" alt="" width="20" height="20" loading="lazy" decoding="async">作ってほしい道具を投書</a></li>
@@ -243,23 +261,27 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     </div>
   </main>
 
-  <footer>
+  <footer class="v3-foot">
     <div>
       <nav aria-label="サイトの情報">
-        <a href="../">yorozu-craft トップ</a>
         <a href="../about.html">運営者情報・免責事項・連絡</a>
+        <a href="../about.html#kakunin">計算の根拠</a>
+        <a href="../api/">公開データ</a>
         <a href="../privacy-policy.html">プライバシーポリシー</a>
-<a href="../updates/">更新情報</a>
-<a href="https://lab.yorozu-craft.com/">lab（試作の別館）</a>
-<a href="https://stopboard.yorozu-craft.com/">ストップボード（サービスの障害と予定）</a>
-<a href="https://endboard.yorozu-craft.com/">エンドボード</a>
+        <a href="../post/">作ってほしい道具を投書</a>
+        <a href="../updates/">更新情報</a>
+        <a href="../all/">すべての道具</a>
+        <a href="https://lab.yorozu-craft.com/">lab（試作の別館）</a>
+        <a href="https://stopboard.yorozu-craft.com/">ストップボード（サービスの障害と予定）</a>
+        <a href="https://endboard.yorozu-craft.com/">エンドボード</a>
         <small>&copy; 2026 yorozu-craft. All rights reserved.</small>
       </nav>
     </div>
   </footer>
 
-  <!-- top:data:begin --><script type="application/json" id="yt-index">{"rows":[{"p":"/infra-calc/ad-flags/","t":"userAccountControl の値を読む（Active Directory のフラグ分解）","g":"情シス・PC","a":["userAccountControl","groupType","sAMAccountType","msDS-SupportedEncryptionTypes","LDAP フィルター"]},{"p":"/infra-calc/subnet/","t":"サブネット計算（CIDR・サブネットマスク・ワイルドカードマスク）","g":"情シス・PC","a":["CIDR","サブネットマスク","ワイルドカードマスク","ブロードキャスト"]},{"p":"/infra-calc/ipv6/","t":"IPv6 アドレスの省略と展開、IPv4 からの変換","g":"情シス・PC","a":["IPv6","IPv4 射影","NAT64","6to4","リンクローカルアドレス"]},{"p":"/infra-calc/","t":"インフラの計算機","g":"情シス・PC","a":["ネットワーク","Windows","AD"]},{"p":"/seido-keisan/gensen/","t":"源泉徴収票の見方と手取り（令和8年分）","g":"お金と制度","n":"年収・手取り・所得税","a":["源泉徴収票","年収","手取り","ふるさと納税 上限"]},{"p":"/seido-keisan/shobyo/","t":"傷病手当金の計算","g":"お金と制度","n":"1日あたりと支給額","a":["病気で休職","けがで休む","協会けんぽ"]},{"p":"/easy-split/quick/","t":"割り勘（スマホ版）","g":"集まり","n":"合計と人数だけで 1 人いくら","a":["割り勘 スマホ","1人いくら"]},{"p":"/line/","t":"LINE で計算する（返信版）","g":"このサイト","n":"送ると計算して返信","a":["LINE","ライン","LINEで計算"]},{"p":"/post/","t":"作ってほしい道具を投書","g":"このサイト","n":"1 行で要望を送る","a":["要望","投書","リクエスト","作ってほしい"]},{"p":"/lifeplan/","t":"ライフプラン 簡易シミュレーション","s":"ライフプラン","g":"お金と制度","n":"家計の先行きを試算","a":["家計","老後資金","教育費"]},{"p":"/hoshizora-night/poster/","t":"生まれた日の星空ポスター","s":"星空ポスター","g":"星空","a":["誕生日"]},{"p":"/web-metronome/drum/","t":"ドラムマシン","s":"ドラムマシン","g":"音楽・ためす","n":"打ち込みのリズム","a":["リズムマシン","打ち込み"]},{"p":"/easy-split/kakeibo/","t":"家計簿テンプレート","s":"家計簿テンプレ","g":"お金と制度","n":"夫婦の按分つき家計簿","a":["家計簿"]},{"p":"/toban/kondate/","t":"献立ローテーション","s":"献立ローテ","g":"集まり","a":["献立"]},{"p":"/gengo/nenpyo/","t":"家族の年表","s":"家族の年表","g":"家族・介護","a":["年表"]},{"p":"/web-metronome/capo/","t":"カポ・移調の計算（ギターのコード変換）","s":"カポ・移調","g":"音楽・ためす","a":["移調","ギター"]},{"p":"/seido-keisan/yobosesshu/","t":"子どもの予防接種スケジュール","s":"子どもの予防接種","g":"お金と制度","n":"接種の予定を一覧に","a":["ワクチン","予防接種"]},{"p":"/seido-keisan/hikkoshi/","t":"引越しの手続きの一覧（期限の日付つき）","g":"お金と制度","n":"手続きの順と期限","a":["転入届","転出届","住所変更"]},{"p":"/hoshizora-sanpo/tsuki/","t":"月の出・月の入りの時刻と方角","s":"月の出・月の入り","g":"星空","a":["月の出","月の入り"]},{"p":"/otasuke/kenshin/","t":"健診結果の経年グラフ","s":"健診の経年グラフ","g":"家族・介護","n":"健診の値をグラフに","a":["健康診断","検査値"]},{"p":"/hoshizora-sanpo/shinwa/","t":"ギリシャ神話","s":"ギリシャ神話","g":"星空","a":["星座の神話","ゼウス"]},{"p":"/hoshizora-sanpo/shinwa/seiza/","t":"星座の由来","s":"星座の由来","g":"星空","a":["星座の神話","星座の名前の由来"]},{"p":"/hoshizora-night/","t":"ほしぞらさんぽ フル版","s":"星空 フル版","g":"星空","n":"星空を大きな画面で","a":["星空 大画面"]},{"p":"/gakushu-print/anki/","t":"暗記カード作成","s":"暗記カード","g":"学校","a":["単語カード","赤シート"]},{"p":"/henkan/pdf/","t":"PDF 結合・分割・回転","s":"PDF 結合・分割","g":"情シス・PC","n":"送らずに PDF を編集","a":["PDF 結合"]},{"p":"/web-roulette/odai/","t":"お題の一覧（ルーレットで回せます）","g":"集まり","a":["山手線ゲーム","王様ゲーム"]},{"p":"/web-roulette/amida/","t":"あみだくじを作る","g":"集まり","n":"作って印刷・共有","a":["あみだ"]},{"p":"/web-metronome/piano/","t":"ブラウザピアノ","g":"音楽・ためす","n":"キーボードで弾く","a":["鍵盤"]},{"p":"/unplugged/","t":"アンプラグド・プログラミング教材メーカー","g":"学校","n":"盤面と命令カードを印刷","a":["プログラミング教育"]},{"p":"/toban/group/","t":"グループ分け・班分け","g":"集まり","n":"条件つきで班を作る","a":["班分け","チーム分け"]},{"p":"/toban/","t":"当番表を作る","g":"集まり","n":"公平に回す当番表","a":["掃除当番","ローテーション"]},{"p":"/tameshite/roogan/","t":"老眼チェック","g":"音楽・ためす","n":"近くの見え方の目安","a":["近点"]},{"p":"/tameshite/mimi/","t":"モスキート音テスト","g":"音楽・ためす","n":"聞こえる高さの目安","a":["耳年齢"]},{"p":"/tameshite/hansha/","t":"反射神経テスト","g":"音楽・ためす","a":["反射"]},{"p":"/tameshite/","t":"ためして（耳・反射・目）","g":"音楽・ためす","n":"音・反射・目の目安","a":["テスト"]},{"p":"/seido-keisan/shienkin/","t":"子ども・子育て支援金 いくら引かれる","g":"お金と制度","n":"保険料への上乗せ額","a":["支援金","健康保険料"]},{"p":"/seido-keisan/nenkin-kuriage/","t":"年金の繰上げ・繰下げの計算","g":"お金と制度","n":"受け取る年齢で比べる","a":["繰下げ受給","年金"]},{"p":"/seido-keisan/koko-mushoka/","t":"高校無償化の計算（2026年度）","g":"お金と制度","n":"授業料の自己負担","a":["就学支援金","授業料"]},{"p":"/seido-keisan/kogaku-ryoyohi/","t":"高額療養費の計算","g":"お金と制度","n":"医療費の月の上限","a":["医療費の上限","入院"]},{"p":"/seido-keisan/kaitei/","t":"制度の改定カレンダー","g":"お金と制度","n":"税・社保の施行日の一覧","a":["法改正","施行日"]},{"p":"/seido-keisan/invoice/","t":"2割特例の終了後の消費税","g":"お金と制度","n":"3割特例・簡易課税と比較","a":["インボイス","2割特例","3割特例"]},{"p":"/quiz-hiroba/showa/","t":"昭和クイズ（回想法カード）","g":"家族・介護","n":"回想法のカード","a":["回想法"]},{"p":"/quiz-hiroba/nengo/","t":"歴史年号クイズ（日本の歴史）","g":"学校","a":["年号","日本史"]},{"p":"/quiz-hiroba/kokki/","t":"国旗クイズ（196か国）","g":"学校","n":"196 か国の旗","a":["国旗"]},{"p":"/quiz-hiroba/hayaoshi/","t":"早押しボタン","g":"集まり","n":"1 台で 2〜4 人の早押し","a":["早押し"]},{"p":"/quiz-hiroba/genso/","t":"元素記号クイズ（118）","g":"学校","a":["元素","周期表"]},{"p":"/quiz-hiroba/","t":"クイズ広場","g":"学校","n":"国旗・元素・昭和","a":["クイズ"]},{"p":"/otasuke/tokei/","t":"日めくり大時計","g":"家族・介護","n":"タブレットを置き時計に","a":["置き時計","デジタル時計"]},{"p":"/otasuke/tejun/","t":"親のスマホ手順カード","g":"家族・介護","a":["スマホ 使い方","LINE"]},{"p":"/otasuke/shakyo/","t":"写経用紙を印刷（般若心経）","g":"家族・介護","a":["般若心経"]},{"p":"/otasuke/reizoko/","t":"冷蔵庫に貼る紙 4 種類","g":"家族・介護","a":["救急情報","服薬カレンダー","血圧記録","QR"]},{"p":"/otasuke/notore/","t":"脳トレプリント（大人向け・大きな字）","g":"家族・介護","n":"大きな字の脳トレ","a":["脳トレ","大人の脳トレ"]},{"p":"/otasuke/kigo/","t":"季語カレンダー","g":"家族・介護","a":["季語","俳句"]},{"p":"/otasuke/honmono/","t":"このメール・SMS は本物？","g":"家族・介護","n":"メールの送信元を読む","a":["詐欺","フィッシング"]},{"p":"/otasuke/yasashii/","t":"やさしい日本語に言い換え","g":"家族・介護","n":"役所の文を短くふりがなつきに","a":["やさしい日本語","ふりがな","お知らせ","言い換え"]},{"p":"/otasuke/daicho/","t":"紙のアカウント台帳","g":"家族・介護","a":["デジタル遺品","パスワード管理"]},{"p":"/otasuke/","t":"くらしのおたすけ（親・シニア向け）","g":"家族・介護","n":"大きな字の紙と時計","a":["シニア","高齢者","介護"]},{"p":"/hoshizora-sanpo/hayamiban/","t":"星座早見盤を印刷して作る","g":"星空","n":"印刷して組み立てる","a":["星座早見"]},{"p":"/henkan/zenkaku/","t":"全角・半角・かな変換","g":"情シス・PC","a":["半角カナ"]},{"p":"/henkan/json/","t":"JSON 整形・検証","g":"情シス・PC","a":["JSON"]},{"p":"/henkan/diff/","t":"テキスト差分（比較）","g":"情シス・PC","a":["比較","diff"]},{"p":"/henkan/csv/","t":"CSV 整形・変換","g":"情シス・PC","a":["CSV"]},{"p":"/henkan/","t":"テキスト変換","g":"情シス・PC","n":"差分・JSON・CSV","a":["テキスト"]},{"p":"/gengo/gakunen/","t":"学年早見表（生年月日・和暦・年齢）","g":"学校","n":"生年月日から学年","a":["何年生","早生まれ"]},{"p":"/gakushu-print/kuku/","t":"にがてな九九プリント・九九ゲーム","g":"学校","n":"にがてな九九だけのプリント","a":["九九"]},{"p":"/gakushu-print/booklet/","t":"おでかけ冊子","g":"学校","a":["迷路","点つなぎ"]},{"p":"/gakushu-print/angou/","t":"暗号メーカー","g":"学校","a":["暗号"]},{"p":"/gakko-keisan/shusseki/","t":"出席日数・欠課時数の計算（あと何回休めるか）","g":"学校","n":"あと何回休めるか","a":["欠席","単位","留年"]},{"p":"/gakko-keisan/naishin/","t":"内申点の計算（都立の換算内申・神奈川・埼玉・千葉・大阪・兵庫）","g":"学校","n":"都立の換算内申など","a":["内申","換算内申","高校受験"]},{"p":"/gakko-keisan/atonannichi/","t":"○○まであと何日","g":"学校","a":["カウントダウン"]},{"p":"/gakko-keisan/","t":"学校の計算機","g":"学校","n":"内申点・出席日数","a":["学校"]},{"p":"/fitbit-export/","t":"Fitbit データ CSV 変換","g":"情シス・PC","n":"日ごとの CSV に","a":["Fitbit","Google Takeout"]},{"p":"/ai-log/","t":"AI 会話ログ Markdown 変換","g":"情シス・PC","n":"会話ごとの Markdown","a":["ChatGPT","Claude"]},{"p":"/todofuken-quiz/","t":"こども都道府県クイズ","g":"学校","n":"地図をタッチして覚える","a":["日本地図"]},{"p":"/tabi-shiori/","t":"旅のしおりメーカー","g":"集まり","n":"行程と持ち物を印刷","a":["しおり","修学旅行","行程表"]},{"p":"/sekigae/","t":"座席表を作る・席替え","g":"学校","n":"前回と同じ席を避ける","a":["席替え","席順","席決め"]},{"p":"/seido-keisan/nenmatsu/","t":"年末調整の計算（令和8年分）","g":"お金と制度","n":"還付か追徴かの目安","a":["年調","源泉徴収","還付"]},{"p":"/seido-keisan/nenmatsu/hoken/","t":"保険料控除の計算（令和8年分）","g":"お金と制度","n":"生命保険・地震保険の控除","a":["生命保険料控除","地震保険料控除","保険料控除申告書"]},{"p":"/seido-keisan/nenmatsu/jishin/","t":"地震保険料控除の計算（令和8年分）","g":"お金と制度","n":"所得税と住民税の控除額","a":["地震保険","旧長期損害保険料","地震保険料控除 住民税"]},{"p":"/seido-keisan/nenmatsu/kojin-nenkin/","t":"個人年金保険料控除の計算（令和8年分）","g":"お金と制度","n":"所得税と住民税の控除額","a":["個人年金保険","旧個人年金保険料","個人年金保険料控除 住民税"]},{"p":"/seido-keisan/juminzei/","t":"住民税の計算・非課税判定（令和9年度）","g":"お金と制度","n":"税額と非課税の判定","a":["非課税世帯","住民税決定通知書"]},{"p":"/seido-keisan/iryohi/","t":"医療費控除の計算（令和8年分）","g":"お金と制度","n":"いくら戻るかの目安","a":["確定申告","セルフメディケーション"]},{"p":"/seido-keisan/iryohi/meisai/","t":"医療費控除の明細書を作る（令和8年分）","g":"お金と制度","n":"領収書を明細書の形に","a":["医療費控除の明細書","領収書"]},{"p":"/seido-keisan/ikukyu/","t":"育休・産休の給付金の計算","g":"お金と制度","n":"給付金の額と時短の比較","a":["育児休業給付金","出産手当金","産休"]},{"p":"/seido-keisan/dattai-ichiji/","t":"脱退一時金の計算","g":"お金と制度","n":"帰国後の年金の払い戻し","a":["年金の払い戻し","帰国"]},{"p":"/seido-keisan/","t":"制度の計算機","g":"お金と制度","n":"税・保険・給付の計算","a":["税金","社会保険"]},{"p":"/pac-tester/","t":"PAC ファイル テスター","g":"情シス・PC","n":"PAC を URL 一覧で評価","a":["プロキシ","proxy.pac"]},{"p":"/md-viewer/","t":"Markdown＋Mermaid ビューア","g":"情シス・PC","n":"通信なしで読む","a":["マークダウン","Mermaid"]},{"p":"/gakushu-print/","t":"学習プリントメーカー","g":"学校","n":"計算・漢字・時計","a":["プリント","ドリル","漢字","計算プリント","時計プリント","とけい","ローマ字"]},{"p":"/furigana/","t":"ふりがなメーカー","g":"学校","n":"学年に合わせて振る","a":["ルビ","よみがな","読み仮名"]},{"p":"/filetime/","t":"FILETIME・LDAP タイムスタンプ変換","g":"情シス・PC","n":"18 桁の時刻を日時に","a":["pwdLastSet","lastLogonTimestamp"]},{"p":"/denki-dai/","t":"家電の電気代・節約額シミュレーター","g":"お金と制度","n":"買い替えの元が取れる年","a":["電気代","節電","買い替え"]},{"p":"/bingo/","t":"大人数ビンゴ抽選","g":"集まり","n":"大画面とカード印刷","a":["ビンゴカード","抽選"]},{"p":"/ADSearch/","t":"ADSearch","g":"情シス・PC","n":"RSAT なしで AD を読む","a":["Active Directory","PowerShell","Get-ADUser"]},{"p":"/shaho-check/","t":"社会保険 加入チェッカー","g":"お金と制度","n":"パートの加入を質問で","a":["106万円","扶養","年収の壁","パート"]},{"p":"/nittei-kouho/","t":"日程調整 候補日ジェネレーター","g":"集まり","n":"祝日を外した候補と文面","a":["日程調整","候補日","忘年会"]},{"p":"/loan-sim/","t":"住宅ローン 返済シミュレーター","g":"お金と制度","n":"金利の上昇と繰上返済","a":["繰上返済","金利","住宅ローン"]},{"p":"/loan-sim/kinri/","t":"今の金利を昔と比べる 国債金利と物価の推移を1枚の図で","s":"金利の今と昔","g":"お金と制度","n":"国債金利と物価の推移","a":["国債金利","長期金利","消費者物価指数","物価上昇率"]},{"p":"/hoshizora-sanpo/zukan/","t":"星座図鑑","g":"星空","a":["星座の一覧"]},{"p":"/hoshizora-sanpo/calendar/","t":"天文カレンダー 2026–2027","g":"星空","n":"流星群と月食の日","a":["流星群","月食","天体"]},{"p":"/hoshizora-sanpo/","t":"ほしぞらさんぽ","g":"星空","n":"今夜の星空と星座","a":["星座","プラネタリウム","星空"]},{"p":"/web-roulette/","t":"無料ルーレット・くじ引きアプリ","g":"集まり","n":"回して決める","a":["くじ引き","抽選"]},{"p":"/web-metronome/","t":"無料オンラインメトロノーム","g":"音楽・ためす","n":"変則拍子と裏拍","a":["テンポ","BPM"]},{"p":"/easy-split/","t":"easy-split","g":"集まり","n":"係数つきの割り勘","a":["割り勘","精算","飲み会"]}]}</script><!-- top:data:end -->
+  <!-- top:data:begin --><script type="application/json" id="yt-index">{"rows":[{"p":"/infra-calc/ad-flags/","t":"userAccountControl の値を読む（Active Directory のフラグ分解）","g":"情シス・PC","a":["userAccountControl","groupType","sAMAccountType","msDS-SupportedEncryptionTypes","LDAP フィルター"]},{"p":"/infra-calc/subnet/","t":"サブネット計算（CIDR・サブネットマスク・ワイルドカードマスク）","g":"情シス・PC","a":["CIDR","サブネットマスク","ワイルドカードマスク","ブロードキャスト"]},{"p":"/infra-calc/ipv6/","t":"IPv6 アドレスの省略と展開、IPv4 からの変換","g":"情シス・PC","a":["IPv6","IPv4 射影","NAT64","6to4","リンクローカルアドレス"]},{"p":"/infra-calc/","t":"インフラの計算機","g":"情シス・PC","a":["ネットワーク","Windows","AD"]},{"p":"/seido-keisan/gensen/","t":"源泉徴収票の見方と手取り（令和8年分）","g":"税とお金","n":"年収・手取り・所得税","a":["源泉徴収票","年収","手取り","ふるさと納税 上限"]},{"p":"/seido-keisan/shobyo/","t":"傷病手当金の計算","g":"税とお金","n":"1日あたりと支給額","a":["病気で休職","けがで休む","協会けんぽ"]},{"p":"/easy-split/quick/","t":"割り勘（スマホ版）","g":"集まり","n":"合計と人数だけで 1 人いくら","a":["割り勘 スマホ","1人いくら"]},{"p":"/line/","t":"LINE で計算する（返信版）","g":"このサイト","n":"送ると計算して返信","a":["LINE","ライン","LINEで計算"]},{"p":"/post/","t":"作ってほしい道具を投書","g":"このサイト","n":"1 行で要望を送る","a":["要望","投書","リクエスト","作ってほしい"]},{"p":"/lifeplan/","t":"ライフプラン 簡易シミュレーション","s":"ライフプラン","g":"税とお金","n":"家計の先行きを試算","a":["家計","老後資金","教育費"]},{"p":"/hoshizora-night/poster/","t":"生まれた日の星空ポスター","s":"星空ポスター","g":"星空","a":["誕生日"]},{"p":"/web-metronome/drum/","t":"ドラムマシン","s":"ドラムマシン","g":"音楽","n":"打ち込みのリズム","a":["リズムマシン","打ち込み"]},{"p":"/easy-split/kakeibo/","t":"家計簿テンプレート","s":"家計簿テンプレ","g":"税とお金","n":"夫婦の按分つき家計簿","a":["家計簿"]},{"p":"/toban/kondate/","t":"献立ローテーション","s":"献立ローテ","g":"集まり","a":["献立"]},{"p":"/gengo/nenpyo/","t":"家族の年表","s":"家族の年表","g":"家族・介護","a":["年表"]},{"p":"/web-metronome/capo/","t":"カポ・移調の計算（ギターのコード変換）","s":"カポ・移調","g":"音楽","a":["移調","ギター"]},{"p":"/seido-keisan/yobosesshu/","t":"子どもの予防接種スケジュール","s":"子どもの予防接種","g":"税とお金","n":"接種の予定を一覧に","a":["ワクチン","予防接種"]},{"p":"/seido-keisan/hikkoshi/","t":"引越しの手続きの一覧（期限の日付つき）","g":"税とお金","n":"手続きの順と期限","a":["転入届","転出届","住所変更"]},{"p":"/hoshizora-sanpo/tsuki/","t":"月の出・月の入りの時刻と方角","s":"月の出・月の入り","g":"星空","a":["月の出","月の入り"]},{"p":"/otasuke/kenshin/","t":"健診結果の経年グラフ","s":"健診の経年グラフ","g":"家族・介護","n":"健診の値をグラフに","a":["健康診断","検査値"]},{"p":"/hoshizora-sanpo/shinwa/","t":"ギリシャ神話","s":"ギリシャ神話","g":"星空","a":["星座の神話","ゼウス"]},{"p":"/hoshizora-sanpo/shinwa/seiza/","t":"星座の由来","s":"星座の由来","g":"星空","a":["星座の神話","星座の名前の由来"]},{"p":"/hoshizora-night/","t":"ほしぞらさんぽ フル版","s":"星空 フル版","g":"星空","n":"星空を大きな画面で","a":["星空 大画面"]},{"p":"/gakushu-print/anki/","t":"暗記カード作成","s":"暗記カード","g":"学校","a":["単語カード","赤シート"]},{"p":"/henkan/pdf/","t":"PDF 結合・分割・回転","s":"PDF 結合・分割","g":"情シス・PC","n":"送らずに PDF を編集","a":["PDF 結合"]},{"p":"/web-roulette/odai/","t":"お題の一覧（ルーレットで回せます）","g":"集まり","a":["山手線ゲーム","王様ゲーム"]},{"p":"/web-roulette/amida/","t":"あみだくじを作る","g":"集まり","n":"作って印刷・共有","a":["あみだ"]},{"p":"/web-metronome/piano/","t":"ブラウザピアノ","g":"音楽","n":"キーボードで弾く","a":["鍵盤"]},{"p":"/unplugged/","t":"アンプラグド・プログラミング教材メーカー","g":"学校","n":"盤面と命令カードを印刷","a":["プログラミング教育"]},{"p":"/toban/group/","t":"グループ分け・班分け","g":"集まり","n":"条件つきで班を作る","a":["班分け","チーム分け"]},{"p":"/toban/","t":"当番表を作る","g":"集まり","n":"公平に回す当番表","a":["掃除当番","ローテーション"]},{"p":"/tameshite/roogan/","t":"老眼チェック","g":"ためす","n":"近くの見え方の目安","a":["近点"]},{"p":"/tameshite/mimi/","t":"モスキート音テスト","g":"ためす","n":"聞こえる高さの目安","a":["耳年齢"]},{"p":"/tameshite/hansha/","t":"反射神経テスト","g":"ためす","a":["反射"]},{"p":"/tameshite/","t":"ためして（耳・反射・目）","g":"ためす","n":"音・反射・目の目安","a":["テスト"]},{"p":"/seido-keisan/shienkin/","t":"子ども・子育て支援金 いくら引かれる","g":"税とお金","n":"保険料への上乗せ額","a":["支援金","健康保険料"]},{"p":"/seido-keisan/nenkin-kuriage/","t":"年金の繰上げ・繰下げの計算","g":"税とお金","n":"受け取る年齢で比べる","a":["繰下げ受給","年金"]},{"p":"/seido-keisan/koko-mushoka/","t":"高校無償化の計算（2026年度）","g":"税とお金","n":"授業料の自己負担","a":["就学支援金","授業料"]},{"p":"/seido-keisan/kogaku-ryoyohi/","t":"高額療養費の計算","g":"税とお金","n":"医療費の月の上限","a":["医療費の上限","入院"]},{"p":"/seido-keisan/kaitei/","t":"制度の改定カレンダー","g":"税とお金","n":"税・社保の施行日の一覧","a":["法改正","施行日"]},{"p":"/seido-keisan/invoice/","t":"2割特例の終了後の消費税","g":"税とお金","n":"3割特例・簡易課税と比較","a":["インボイス","2割特例","3割特例"]},{"p":"/quiz-hiroba/showa/","t":"昭和クイズ（回想法カード）","g":"家族・介護","n":"回想法のカード","a":["回想法"]},{"p":"/quiz-hiroba/nengo/","t":"歴史年号クイズ（日本の歴史）","g":"学校","a":["年号","日本史"]},{"p":"/quiz-hiroba/kokki/","t":"国旗クイズ（196か国）","g":"学校","n":"196 か国の旗","a":["国旗"]},{"p":"/quiz-hiroba/hayaoshi/","t":"早押しボタン","g":"集まり","n":"1 台で 2〜4 人の早押し","a":["早押し"]},{"p":"/quiz-hiroba/genso/","t":"元素記号クイズ（118）","g":"学校","a":["元素","周期表"]},{"p":"/quiz-hiroba/","t":"クイズ広場","g":"学校","n":"国旗・元素・昭和","a":["クイズ"]},{"p":"/otasuke/tokei/","t":"日めくり大時計","g":"家族・介護","n":"タブレットを置き時計に","a":["置き時計","デジタル時計"]},{"p":"/otasuke/tejun/","t":"親のスマホ手順カード","g":"家族・介護","a":["スマホ 使い方","LINE"]},{"p":"/otasuke/shakyo/","t":"写経用紙を印刷（般若心経）","g":"家族・介護","a":["般若心経"]},{"p":"/otasuke/reizoko/","t":"冷蔵庫に貼る紙 4 種類","g":"家族・介護","a":["救急情報","服薬カレンダー","血圧記録","QR"]},{"p":"/otasuke/notore/","t":"脳トレプリント（大人向け・大きな字）","g":"家族・介護","n":"大きな字の脳トレ","a":["脳トレ","大人の脳トレ"]},{"p":"/otasuke/kigo/","t":"季語カレンダー","g":"家族・介護","a":["季語","俳句"]},{"p":"/otasuke/honmono/","t":"このメール・SMS は本物？","g":"家族・介護","n":"メールの送信元を読む","a":["詐欺","フィッシング"]},{"p":"/otasuke/yasashii/","t":"やさしい日本語に言い換え","g":"家族・介護","n":"役所の文を短くふりがなつきに","a":["やさしい日本語","ふりがな","お知らせ","言い換え"]},{"p":"/otasuke/daicho/","t":"紙のアカウント台帳","g":"家族・介護","a":["デジタル遺品","パスワード管理"]},{"p":"/otasuke/","t":"くらしのおたすけ（親・シニア向け）","g":"家族・介護","n":"大きな字の紙と時計","a":["シニア","高齢者","介護"]},{"p":"/hoshizora-sanpo/hayamiban/","t":"星座早見盤を印刷して作る","g":"星空","n":"印刷して組み立てる","a":["星座早見"]},{"p":"/henkan/zenkaku/","t":"全角・半角・かな変換","g":"情シス・PC","a":["半角カナ"]},{"p":"/henkan/json/","t":"JSON 整形・検証","g":"情シス・PC","a":["JSON"]},{"p":"/henkan/diff/","t":"テキスト差分（比較）","g":"情シス・PC","a":["比較","diff"]},{"p":"/henkan/csv/","t":"CSV 整形・変換","g":"情シス・PC","a":["CSV"]},{"p":"/henkan/","t":"テキスト変換","g":"情シス・PC","n":"差分・JSON・CSV","a":["テキスト"]},{"p":"/gengo/gakunen/","t":"学年早見表（生年月日・和暦・年齢）","g":"学校","n":"生年月日から学年","a":["何年生","早生まれ"]},{"p":"/gakushu-print/kuku/","t":"にがてな九九プリント・九九ゲーム","g":"学校","n":"にがてな九九だけのプリント","a":["九九"]},{"p":"/gakushu-print/booklet/","t":"おでかけ冊子","g":"学校","a":["迷路","点つなぎ"]},{"p":"/gakushu-print/angou/","t":"暗号メーカー","g":"学校","a":["暗号"]},{"p":"/gakko-keisan/shusseki/","t":"出席日数・欠課時数の計算（あと何回休めるか）","g":"学校","n":"あと何回休めるか","a":["欠席","単位","留年"]},{"p":"/gakko-keisan/naishin/","t":"内申点の計算（都立の換算内申・神奈川・埼玉・千葉・大阪・兵庫）","g":"学校","n":"都立の換算内申など","a":["内申","換算内申","高校受験"]},{"p":"/gakko-keisan/atonannichi/","t":"○○まであと何日","g":"学校","a":["カウントダウン"]},{"p":"/gakko-keisan/","t":"学校の計算機","g":"学校","n":"内申点・出席日数","a":["学校"]},{"p":"/fitbit-export/","t":"Fitbit データ CSV 変換","g":"情シス・PC","n":"日ごとの CSV に","a":["Fitbit","Google Takeout"]},{"p":"/ai-log/","t":"AI 会話ログ Markdown 変換","g":"情シス・PC","n":"会話ごとの Markdown","a":["ChatGPT","Claude"]},{"p":"/todofuken-quiz/","t":"こども都道府県クイズ","g":"学校","n":"地図をタッチして覚える","a":["日本地図"]},{"p":"/tabi-shiori/","t":"旅のしおりメーカー","g":"集まり","n":"行程と持ち物を印刷","a":["しおり","修学旅行","行程表"]},{"p":"/sekigae/","t":"座席表を作る・席替え","g":"集まり","n":"前回と同じ席を避ける","a":["席替え","席順","席決め"]},{"p":"/seido-keisan/nenmatsu/","t":"年末調整の計算（令和8年分）","g":"税とお金","n":"還付か追徴かの目安","a":["年調","源泉徴収","還付"]},{"p":"/seido-keisan/nenmatsu/hoken/","t":"保険料控除の計算（令和8年分）","g":"税とお金","n":"生命保険・地震保険の控除","a":["生命保険料控除","地震保険料控除","保険料控除申告書"]},{"p":"/seido-keisan/nenmatsu/jishin/","t":"地震保険料控除の計算（令和8年分）","g":"税とお金","n":"所得税と住民税の控除額","a":["地震保険","旧長期損害保険料","地震保険料控除 住民税"]},{"p":"/seido-keisan/nenmatsu/kojin-nenkin/","t":"個人年金保険料控除の計算（令和8年分）","g":"税とお金","n":"所得税と住民税の控除額","a":["個人年金保険","旧個人年金保険料","個人年金保険料控除 住民税"]},{"p":"/seido-keisan/juminzei/","t":"住民税の計算・非課税判定（令和9年度）","g":"税とお金","n":"税額と非課税の判定","a":["非課税世帯","住民税決定通知書"]},{"p":"/seido-keisan/iryohi/","t":"医療費控除の計算（令和8年分）","g":"税とお金","n":"いくら戻るかの目安","a":["確定申告","セルフメディケーション"]},{"p":"/seido-keisan/iryohi/meisai/","t":"医療費控除の明細書を作る（令和8年分）","g":"税とお金","n":"領収書を明細書の形に","a":["医療費控除の明細書","領収書"]},{"p":"/seido-keisan/ikukyu/","t":"育休・産休の給付金の計算","g":"税とお金","n":"給付金の額と時短の比較","a":["育児休業給付金","出産手当金","産休"]},{"p":"/seido-keisan/dattai-ichiji/","t":"脱退一時金の計算","g":"税とお金","n":"帰国後の年金の払い戻し","a":["年金の払い戻し","帰国"]},{"p":"/seido-keisan/","t":"制度の計算機","g":"税とお金","n":"税・保険・給付の計算","a":["税金","社会保険"]},{"p":"/pac-tester/","t":"PAC ファイル テスター","g":"情シス・PC","n":"PAC を URL 一覧で評価","a":["プロキシ","proxy.pac"]},{"p":"/md-viewer/","t":"Markdown＋Mermaid ビューア","g":"情シス・PC","n":"通信なしで読む","a":["マークダウン","Mermaid"]},{"p":"/gakushu-print/","t":"学習プリントメーカー","g":"学校","n":"計算・漢字・時計","a":["プリント","ドリル","漢字","計算プリント","時計プリント","とけい","ローマ字"]},{"p":"/furigana/","t":"ふりがなメーカー","g":"学校","n":"学年に合わせて振る","a":["ルビ","よみがな","読み仮名"]},{"p":"/filetime/","t":"FILETIME・LDAP タイムスタンプ変換","g":"情シス・PC","n":"18 桁の時刻を日時に","a":["pwdLastSet","lastLogonTimestamp"]},{"p":"/denki-dai/","t":"家電の電気代・節約額シミュレーター","g":"税とお金","n":"買い替えの元が取れる年","a":["電気代","節電","買い替え"]},{"p":"/bingo/","t":"大人数ビンゴ抽選","g":"集まり","n":"大画面とカード印刷","a":["ビンゴカード","抽選"]},{"p":"/ADSearch/","t":"ADSearch","g":"情シス・PC","n":"RSAT なしで AD を読む","a":["Active Directory","PowerShell","Get-ADUser"]},{"p":"/shaho-check/","t":"社会保険 加入チェッカー","g":"税とお金","n":"パートの加入を質問で","a":["106万円","扶養","年収の壁","パート"]},{"p":"/nittei-kouho/","t":"日程調整 候補日ジェネレーター","g":"集まり","n":"祝日を外した候補と文面","a":["日程調整","候補日","忘年会"]},{"p":"/loan-sim/","t":"住宅ローン 返済シミュレーター","g":"税とお金","n":"金利の上昇と繰上返済","a":["繰上返済","金利","住宅ローン"]},{"p":"/loan-sim/kinri/","t":"今の金利を昔と比べる 国債金利と物価の推移を1枚の図で","s":"金利の今と昔","g":"税とお金","n":"国債金利と物価の推移","a":["国債金利","長期金利","消費者物価指数","物価上昇率"]},{"p":"/hoshizora-sanpo/zukan/","t":"星座図鑑","g":"星空","a":["星座の一覧"]},{"p":"/hoshizora-sanpo/calendar/","t":"天文カレンダー 2026–2027","g":"星空","n":"流星群と月食の日","a":["流星群","月食","天体"]},{"p":"/hoshizora-sanpo/","t":"ほしぞらさんぽ","g":"星空","n":"今夜の星空と星座","a":["星座","プラネタリウム","星空"]},{"p":"/web-roulette/","t":"無料ルーレット・くじ引きアプリ","g":"集まり","n":"回して決める","a":["くじ引き","抽選"]},{"p":"/web-metronome/","t":"無料オンラインメトロノーム","g":"音楽","n":"変則拍子と裏拍","a":["テンポ","BPM"]},{"p":"/easy-split/","t":"easy-split","g":"集まり","n":"係数つきの割り勘","a":["割り勘","精算","飲み会"]},{"p":"https://stopboard.yorozu-craft.com/","t":"ストップボード","g":"情シス・PC","n":"サービスの障害と休止の予定","a":["障害","メンテナンス","休止","稼働状況","StopBoard"]},{"p":"https://endboard.yorozu-craft.com/","t":"エンドボード","g":"情シス・PC","n":"サポート終了日","a":["サポート期限","EOL","EOS","Windows 10","EndBoard"]}]}</script><!-- top:data:end -->
   <script src="../top.js" defer></script>
+  <script src="../live.js" defer></script>
 
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

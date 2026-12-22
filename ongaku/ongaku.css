@@ -5,6 +5,7 @@ html[data-genre="ongaku"] { color-scheme: dark; --bg: #1b1c1e; --bg-2: #2a2c2f; 
 .on-top h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .on-btn { min-width: 116px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 0; background: #f26a1b; color: #14181b; font-size: 18px; font-weight: 700; cursor: pointer; }
 .on-btn[aria-pressed="true"] { background: #ffffff; }
+.on-piano .on-btn[aria-pressed="true"] { background: #14181b; color: #ffffff; }
 
 .on-piano { background: #ffffff; color: #14181b; }
 .on-piano .on-top { padding-bottom: 0; }
@@ -36,9 +37,9 @@ html[data-genre="ongaku"] { color-scheme: dark; --bg: #1b1c1e; --bg-2: #2a2c2f; 
 .on-metro .on-top, .on-bpm, .on-beat, .on-tempo { padding-right: 28px; }
 .on-metro .on-btn { background: #14181b; color: #ffffff; }
 .on-metro .on-btn[aria-pressed="true"] { background: #ffffff; color: #14181b; }
-.on-bpm { padding-left: var(--gut); white-space: nowrap; line-height: 1; }
-.on-bpm b { font-size: clamp(112px, 14.4vw, 224px); letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
-.on-bpm small { margin-left: 14px; font-size: 20px; font-weight: 700; }
+.on-bpm { display: flex; align-items: baseline; gap: 12px; padding-left: var(--gut); white-space: nowrap; line-height: 1; }
+.on-bpm b { font-size: clamp(96px, 12.4vw, 200px); letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
+.on-bpm small { font-size: 18px; font-weight: 700; }
 .on-beat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-left: var(--gut); }
 .on-beat i { height: 20px; background: #b84b0c; }
 .on-beat i.is-on { background: #ffffff; }
@@ -71,7 +72,8 @@ html[data-genre="ongaku"] { color-scheme: dark; --bg: #1b1c1e; --bg-2: #2a2c2f; 
   .on-row button { grid-column: auto; height: 44px; }
   .on-two { grid-template-columns: minmax(0, 1fr); }
   .on-metro .on-top, .on-bpm, .on-beat, .on-tempo { padding-right: var(--gut); }
-  .on-bpm b { font-size: 34vw; }
+  .on-bpm b { font-size: 33vw; }
+  .on-bpm small { font-size: 16px; }
   .on-piano h1 { margin-right: 4px; font-size: 38px; }
   .on-piano .on-top h2 { font-size: 19px; }
   .on-metro .on-top h2 { flex: 1; }

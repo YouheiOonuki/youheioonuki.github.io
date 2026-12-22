@@ -16,9 +16,11 @@ const link = (base, path, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="
 
 // 並びはどの頁でも同じ。頁がまだ無いジャンルは /all/ の節へ
 export const GENRES = [
-  ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', '集まり', 'all/#atsumari'], ['tamesu', 'ためす', 'all/#oto'],
+  ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', '集まり', 'all/#atsumari'], ['tamesu', 'ためす', 'all/#tamesu'],
   ['gakko', '学校', 'all/#gakko'], ['kazoku', '家族・介護', 'all/#kazoku'], ['it', '情シス・PC', 'all/#it'], ['okane', '税とお金', 'seido-keisan/'],
 ];
+// 名前に添える小さい字（何を試すか）
+const SUB = { tamesu: '耳・目・反射' };
 /** 星座 1 つの形（北が上、東が左）。sky-stars.json の値から */
 export function figure(id, size = 100, pad = 10) {
   const c = stars.cons.find((x) => x[4] === id), D = Math.PI / 180, pt = [];
@@ -40,32 +42,41 @@ const BIT = {
   ongaku: '<svg viewBox="0 0 48 40"><path fill="#fff" d="M0 0h15v40H0zM16.500 0h15v40h-15zM33 0h15v40H33z"/><path fill="#14181b" d="M11 0h9v24h-9zM28 0h9v24h-9z"/></svg>',
   atsumari: `<svg viewBox="-20 -20 40 40">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path stroke="#14181b" stroke-width="1" fill="${WEDGE[i % 4]}" d="${wedge(i, 8, 18)}"/>`).join('')}</svg>`,
   tamesu: `<svg viewBox="-20 -20 40 40">${ring(0, 0, 17, 0)}</svg>`,
-  gakko: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="14.500" transform="rotate(-18 20 20)" fill="none" stroke="#d7281f" stroke-width="3.500"/></svg>',
+  gakko: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="14.500" transform="rotate(-18 20 20)" fill="none" stroke="var(--maru)" stroke-width="3.500"/></svg>',
   kazoku: '<b class="g-day" data-day>&nbsp;</b>',
-  it: '<svg viewBox="0 0 44 40"><path stroke="#14181b" stroke-width="2" fill="none" d="M1 8h42M1 20h42M1 32h42M16 8v24"/><path fill="#b3261e" d="M20 23.500h12v5H20z"/></svg>',
-  okane: '<svg viewBox="0 0 44 40"><path fill="#fff" d="M0 0h14v40H0z"/><path fill="#8a4b00" d="M15 0h14v40H15z"/><path fill="#9c2f22" d="M30 0h14v40H30z"/></svg>',
+  it: '<svg viewBox="0 0 44 40"><path stroke="currentColor" stroke-width="2" fill="none" d="M1 8h42M1 20h42M1 32h42M16 8v24"/><path fill="#b3261e" d="M20 23.500h12v5H20z"/></svg>',
+  okane: '<svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg>',
 };
 /** ジャンルの帯。どの頁にも同じ形で置く。cur は今いるジャンル（総合は ''） */
-export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span>${n}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
+export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span>${n}${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
 
 const names = (base, list) => `<ul class="lv-names">${list.map((p) => `<li>${link(base, p)}</li>`).join('')}</ul>`;
+// 情シスの面の、日付つきの実例。別館は別の host なので、この頁からは読まない
+// e-Tax: https://www.e-tax.nta.go.jp/topics/2026/topics_20261204_nozeitetsuzuki.htm（ストップボードの公開データで 2026-12-23 に確認）
+// Windows 10 Enterprise LTSC 2021: エンドボードの公開データで 2026-12-23 に確認
+const IO = [['https://endboard.yorozu-craft.com/', 'エンドボード', 'Windows 10 Enterprise LTSC 2021', '2027-01-12 サポート終了', 'is-end'], ['https://stopboard.yorozu-craft.com/', 'ストップボード', 'e-Tax', '2026-12-28 17:15 〜 12-29 0:00 休止', '']];
+const ioHtml = (b) => `<table class="g-io"><tbody>${IO.map(([u, n, a, z, c]) => `<tr><th scope="row"><a href="${u}">${n}</a><td>${a}<td${c ? ` class="${c}"` : ''}>${z}`).join('')}<tr><th scope="row">${link(b, '/filetime/')}<td data-ft>&nbsp;<td data-now>&nbsp;</tbody></table>`;
 /** 総合のトップの 8 つの面。now は例の面 3 つの HTML */
 export function topHtml(now) {
-  const L = loadLive(), b = './';
-  const g = (id, live, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"><a href="${b}${href}">${n}</a></h2>
+  const L = loadLive(), b = './', then = (p) => `<p class="lv-then">次に&ensp;${link(b, p)}</p>`;
+  const g = (id, live, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</h2>
         ${live}
         ${names(b, list)}</section>`; };
   return `<div class="g-all">
 ${g('hoshi', parts.sky(L, b), ['/hoshizora-sanpo/', '/hoshizora-sanpo/zukan/', '/hoshizora-sanpo/calendar/'])}
-${g('okane', now, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-keisan/ikukyu/'])}
 ${g('ongaku', parts.piano(L, b), ['/web-metronome/', '/web-metronome/piano/', '/web-metronome/drum/', '/web-metronome/capo/'])}
-${g('tamesu', parts.react(L, b), ['/tameshite/hansha/', '/tameshite/mimi/', '/tameshite/roogan/'])}
 ${g('atsumari', parts.wheel(L, b), ['/web-roulette/', '/bingo/', '/easy-split/'])}
-${g('gakko', parts.flag(L, b), ['/quiz-hiroba/kokki/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
+${g('tamesu', parts.react(L, b) + then('/tameshite/mimi/'), ['/tameshite/hansha/', '/tameshite/mimi/', '/tameshite/roogan/'])}
+${g('gakko', parts.flag(L, b) + then('/todofuken-quiz/'), ['/quiz-hiroba/kokki/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
 ${g('kazoku', parts.clock(), ['/otasuke/tokei/', '/otasuke/notore/', '/otasuke/kenshin/'])}
-${g('it', parts.filetime(), ['/filetime/', '/pac-tester/', '/ADSearch/', '/henkan/'])}
+${g('it', ioHtml(b), ['/pac-tester/', '/ADSearch/', '/henkan/'])}
+${g('okane', now, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-keisan/ikukyu/'])}
     </div>`;
 }
+
+// ジャンルのトップの終わりに置く、場面が続く隣（2 つまで）。[ジャンル, 道具]
+const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/mimi/']], okane: [['kazoku', '/otasuke/yasashii/']] };
+export const nextHtml = (id, base) => `<nav class="g-next" aria-label="隣のジャンル">${NEXT[id].map(([g, p]) => { const [, n, href] = GENRES.find((x) => x[0] === g); return `<div class="g-${g}"><a class="g-to" href="${base}${href}"><i aria-hidden="true">${BIT[g]}</i>${n}</a>${link(base, p)}</div>`; }).join('')}</nav>`;
 
 // ---- 頁の型（頭・帯・脚は同じ） ----
 const top = readFileSync(join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
@@ -94,7 +105,8 @@ ${head}
   ${navHtml(id, base)}
   <main id="main">
 ${main}
-  </main>
+  </main>${NEXT[id] ? `
+  ${nextHtml(id, base)}` : ''}
 ${foot}
   <script src="${base}screen-v3.js"></script>
   <script src="${base}live.js" defer></script>
@@ -169,7 +181,7 @@ function sketch() {
     <section class="sk sk-gakko"><div class="sk-name"><h2>学校</h2><p>名前<span></span></p></div>${now}${chip(['#ffffff', '#14181b', '#d7281f'], 'Klee One（学習プリントの字）')}</section>
     <section class="sk sk-it"><h2>情シス・PC</h2><table><thead><tr><th>道具<th>入れた物<th>出た物</thead><tbody>${it.map((r) => `<tr><th>${r[1] ? `<a href="${b}${r[1].slice(1)}">${esc(r[0] || name(r[1]).replace(/（.*/, ''))}</a>` : `<a href="https://${r[0] === 'ストップボード' ? 'stop' : 'end'}board.yorozu-craft.com/">${r[0]}</a>`}<td>${r[2]}<td${/終了/.test(r[3]) ? ' class="is-stop"' : ''}>${r[3]}`).join('')}</tbody></table>${chip(['#dfe5e1', '#14181b', '#b3261e'], '等幅（BIZ UDGothic）')}</section>
     <section class="sk sk-kazoku"><div class="sk-hi"><p data-ym>12月</p><p class="sk-big" data-d>23</p><p data-w>水曜日</p></div><div class="sk-r"><h2>家族・介護</h2>${parts.clock()}<ul>${['/otasuke/tokei/', '/otasuke/notore/', '/otasuke/kenshin/', '/quiz-hiroba/showa/', '/otasuke/reizoko/'].map((p) => `<li>${link(b, p)}</li>`).join('')}</ul></div>${chip(['#ffffff', '#0b6b3a', '#c8161d', '#14181b'], '700、名前は 28px')}</section>
-    <section class="sk sk-atsumari"><svg class="sk-wheel" viewBox="-104 -104 208 208"><g>${big}</g><circle r="102" fill="none" stroke="#14181b" stroke-width="4"/><circle r="9" fill="#f0c95a" stroke="#14181b" stroke-width="4"/></svg><div class="sk-r"><h2>集まり</h2><button type="button" class="lv-btn">回す</button><ul>${wheelTools.map((p) => `<li>${link(b, p)}</li>`).join('')}</ul></div>${chip(['#f0c95a', '#14181b', ...COL.slice(0, 3)], '700、扇形に沿う')}</section>
+    <section class="sk sk-atsumari"><svg class="sk-wheel" viewBox="-104 -104 208 208"><g>${big}</g><circle r="102" fill="none" stroke="#14181b" stroke-width="4"/><circle r="9" fill="#f0c95a" stroke="#14181b" stroke-width="4"/><path class="sk-pin" transform="rotate(45)" d="M103 -9v18l-24 -9z"/></svg><div class="sk-r"><h2>集まり</h2><p class="sk-hit" aria-live="polite"></p><button type="button" class="lv-btn">回す</button><ul>${wheelTools.map((p) => `<li>${link(b, p)}</li>`).join('')}</ul></div>${chip(['#f0c95a', '#14181b', ...COL.slice(0, 3)], '700、扇形に沿う')}</section>
     <section class="sk sk-tamesu"><div class="sk-sig">${parts.react(L, b)}</div><div class="sk-eye"><h2>ためす</h2><svg viewBox="40 0 660 462">${rings}</svg><ul>${['/tameshite/hansha/', '/tameshite/roogan/', '/tameshite/mimi/'].map((p) => `<li>${link(b, p)}</li>`).join('')}</ul></div>${chip(['#1f7a3a', '#7a2e22', '#ffffff', '#14181b'], '700、字は少なく')}</section>` });
 }
 
