@@ -43,7 +43,7 @@ const withoutSourceOf = (V) => { const m = { ...V.mangaku }; for (const k of ['s
 // 改定カレンダーに移した後で足したもの（行・ツール・出典の where の書き足し）は外して比べる。今ある行の値は 1 つも変えていない。
 // 足すたびにここへ書き、where は移す前の文で始まることを確かめてから移す前の文に戻す（2026-11-12、Q-196 ふるさと納税の上限）
 const KAITEI_ADDED = {
-  items: ['2027-01-furusato', '2027-01-kyugen', '2027-04-shokuhin'],
+  items: ['2027-01-furusato', '2027-01-kyugen', '2027-04-shokuhin', '2029-04-shokuhin'],
   tools: ['gensen'],
   sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw'],
   // 法律の成立で書き換えた出典と、施行日の決まった行へ移した案（2026-12-22、Q-2281 飲食料品の消費税1%）は、移す前の字に戻して比べる
