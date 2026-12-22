@@ -1,0 +1,89 @@
+/* 音楽の頁: 4 つの道具を 4 台の機材として積む。1 台が 1 つの道具で、どれもその場で鳴る */
+html[data-genre="ongaku"] { color-scheme: dark; --bg: #1b1c1e; --bg-2: #2a2c2f; --card: #1b1c1e; --text: #ffffff; --muted: #b9bdc2; --border: #3c3f43; --input-border: #8b9096; --field-ink: #ffffff; --on-accent: #1b1c1e; }
+.on-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 16px var(--gut) 12px; }
+.on-top h2 { margin-right: auto; font-size: 24px; }
+.on-top h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.on-btn { min-width: 116px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 0; background: #f26a1b; color: #14181b; font-size: 18px; font-weight: 700; cursor: pointer; }
+.on-btn[aria-pressed="true"] { background: #ffffff; }
+
+.on-piano { background: #ffffff; color: #14181b; }
+.on-piano .on-top { padding-bottom: 0; }
+.on-piano h1 { margin-right: 20px; font-size: clamp(56px, 5.6vw, 88px); line-height: 1.1; }
+.on-staff { display: block; width: 100%; height: 190px; }
+.on-staff line { stroke: #14181b; stroke-width: 1.4; }
+.on-staff .nh { fill: #14181b; }
+.on-staff text { fill: #14181b; }
+.on-staff .is-now * { fill: #d1500a; stroke: #d1500a; }
+.on-piano .lv-piano { height: 270px; }
+.on-piano .lv-w.is-down { background: #f7a672; }
+.on-piano .lv-b.is-down { background: #d1500a; }
+
+.on-drum { padding-bottom: 28px; }
+.on-set { display: flex; }
+.on-set button { border-radius: 0; min-height: 48px; padding: 0 18px; border: 0; background: #3a3d41; color: #ffffff; font-size: 17px; font-weight: 700; cursor: pointer; }
+.on-set button[aria-pressed="true"] { background: #ffffff; color: #14181b; }
+.on-pads { display: grid; gap: 10px; padding: 4px var(--gut) 0; }
+.on-row { display: grid; grid-template-columns: 112px repeat(3, minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 4px) repeat(4, minmax(0, 1fr)); gap: 0 6px; align-items: center; }
+.on-row b { font-size: 17px; }
+.on-row button { grid-column: var(--c); height: 64px; border: 0; border-radius: 0; padding: 0; background: #3a3d41; cursor: pointer; }
+.on-row button[aria-pressed="true"] { background: var(--q); }
+.on-row [data-q="0"] { --q: #e0412b; } .on-row [data-q="1"] { --q: #f28a1b; } .on-row [data-q="2"] { --q: #f2cf3a; } .on-row [data-q="3"] { --q: #f4f4f2; }
+.on-row button[data-soft][aria-pressed="true"] { background: #3a3d41; box-shadow: none; border-bottom: 28px solid var(--q); }
+.on-row button.is-now { outline: 3px solid #ffffff; outline-offset: 0; }
+
+.on-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.on-metro { background: #f26a1b; color: #14181b; padding-bottom: 24px; }
+.on-metro .on-top, .on-bpm, .on-beat, .on-tempo { padding-right: 28px; }
+.on-metro .on-btn { background: #14181b; color: #ffffff; }
+.on-metro .on-btn[aria-pressed="true"] { background: #ffffff; color: #14181b; }
+.on-bpm { padding-left: var(--gut); white-space: nowrap; line-height: 1; }
+.on-bpm b { font-size: clamp(112px, 14.4vw, 224px); letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
+.on-bpm small { margin-left: 14px; font-size: 20px; font-weight: 700; }
+.on-beat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-left: var(--gut); }
+.on-beat i { height: 20px; background: #b84b0c; }
+.on-beat i.is-on { background: #ffffff; }
+.on-tempo { display: block; padding-left: var(--gut); padding-top: 12px; }
+.on-tempo input { display: block; width: 100%; height: var(--tap); accent-color: #14181b; cursor: pointer; }
+
+.on-capo { display: flex; flex-direction: column; background: #3a2118; }
+.on-capo .on-top, .on-capo dl { padding-left: 28px; }
+.on-capo dl { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 4px 24px; padding-right: var(--gut); }
+.on-capo dt { font-size: 17px; white-space: nowrap; }
+.on-capo dd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 24px; font-weight: 700; }
+.on-capo .on-shape { font-size: clamp(36px, 3.9vw, 66px); line-height: 1.35; white-space: nowrap; letter-spacing: -0.03em; }
+.on-neck { position: relative; display: grid; grid-template-columns: 0.8fr 1.25fr 1.18fr 1.11fr 1.05fr 1fr 0.94fr 0.88fr; margin-top: auto; height: 200px; background: #23120c; }
+.on-neck button { position: relative; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 6px; border: 0; border-right: 4px solid #c9c4b8; border-radius: 0; background: none; color: #ffffff; font-size: 17px; font-weight: 700; cursor: pointer; }
+.on-neck button:first-child { border-right: 10px solid #f1ead8; }
+.on-neck button:is(:nth-child(4), :nth-child(6), :nth-child(8))::before { content: ""; position: absolute; left: 50%; top: 82px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #f1ead8; }
+.on-neck button[aria-checked="true"]:not(:first-child)::after { content: ""; position: absolute; z-index: 2; right: 8px; top: -8px; width: 22px; height: 176px; background: #f26a1b; }
+.on-neck svg { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 170px; pointer-events: none; }
+@media (max-width: 800px) {
+  .on-top { padding: 8px var(--gut); gap: 4px 12px; }
+  .on-top h2 { font-size: 21px; }
+  .on-btn { min-width: 96px; min-height: 44px; padding: 0 14px; font-size: 17px; }
+  .on-staff { height: 150px; }
+  .on-piano .lv-piano { height: 200px; }
+  .on-drum .on-set { order: 3; flex-basis: 100%; }
+  .on-set button { flex: 1; min-height: 44px; }
+  .on-pads { gap: 12px; }
+  .on-row { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+  .on-row b { grid-column: 1 / -1; font-size: 16px; }
+  .on-row button { grid-column: auto; height: 44px; }
+  .on-two { grid-template-columns: minmax(0, 1fr); }
+  .on-metro .on-top, .on-bpm, .on-beat, .on-tempo { padding-right: var(--gut); }
+  .on-bpm b { font-size: 34vw; }
+  .on-piano h1 { margin-right: 4px; font-size: 38px; }
+  .on-piano .on-top h2 { font-size: 19px; }
+  .on-metro .on-top h2 { flex: 1; }
+  .on-capo .on-top, .on-capo dl { padding-left: var(--gut); }
+  .on-capo dl { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 14px; }
+  .on-capo dt { font-size: 16px; }
+  .on-capo dd { font-size: 20px; }
+  .on-capo .on-shape { font-size: 32px; }
+  .on-neck { height: 180px; }
+  .on-neck button { padding: 0 0 4px; font-size: 16px; border-right-width: 3px; }
+  .on-neck button:first-child { border-right-width: 6px; font-size: 15px; }
+  .on-neck button[aria-checked="true"]:not(:first-child)::after { width: 14px; right: 5px; height: 158px; }
+  .on-neck button::before { top: 70px !important; }
+  .on-neck svg { height: 148px; }
+}

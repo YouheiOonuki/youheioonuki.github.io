@@ -15,6 +15,7 @@ import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { topHtml, navHtml } from './top/genre.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // トップに載せないツール（sitemap には載る）。今は 0。足すときは理由をここに書く
@@ -173,6 +174,22 @@ function cardsHtml(data, season, date = new Date(), base = './') {
   return `<div class="yt-cards" data-season-key="${YT.seasonKey(sd, date)}" data-base="${base}">\n${out.join('\n')}\n      </div>`;
 }
 
+// ---- 税・社会保険・給付金の入口（seido-keisan の index.html）: 例の面 3 つと 5 分野の一覧 ----
+// node tools/build-top.mjs --zei <seido-keisan の場所> が、その index.html の top:zei の区間に入れる
+export function zeiHtml(data) {
+  const s = data.sections[0], t = cardsJa(data)[0].topics;
+  const topics = t.map((x, i) => `        <section id="${x.id}" data-field="${s.topics[i].field}" aria-labelledby="${x.id}-h">
+          <h2 id="${x.id}-h">${esc(s.topics[i].name)}</h2>
+          ${YT.topicBodyHtml(x, [], '../').trim()}
+        </section>`).join('\n');
+  return `${nowHtml(data, '../')}
+    <div class="yt-cards">
+      <div class="v3-idx">
+${topics}
+      </div>
+    </div>`.replaceAll('"../seido-keisan/', '"./');
+}
+
 // 英語トップの節（行は英語ページ。アイコンもチップも無い。D360 の形のまま）
 function sectionBlockEn(s, base) {
   const pad = '        ';
@@ -251,7 +268,7 @@ const TEXT = {
   en: { label: 'Find a tool', ph: 'Tax, furigana, bingo…', list: 'Tool suggestions', empty: 'No match.', all: 'See the Japanese tool list', allHref: 'all/' },
 };
 // トップの窓（7.96 D366・K192 段 3 の 1）: 日本語のトップと道具の頁の頭（v3）だけ、問いの形（見える字は例の一行）。/all/・/for/・英語は「道具を探す」のまま
-const ASK = { label: '何に困っていますか', ph: '親の医療費が高い、年末調整', list: '道具の候補' };
+const ASK = { label: '何に困っていますか', ph: '今夜の星座、年末調整', list: '道具の候補' };
 // トップ（日本語と英語）の押す所と、送ることの 1 行（D604・D625）。英文は yorozu-plans ROADMAP 続き 42 の答えの文案（関門を通したもの）
 const SEND = {
   ja: { go: '探す' },   // 送ることの 1 行は、トップの頭の整理で外した（送る内容は privacy-policy.html の 7.11）
@@ -340,11 +357,10 @@ export function buildAll(data, season, date = new Date()) {
   return {
     'index.html': (h) => {
       h = replaceRegion(h, 'search', searchHtml('ja', './', 'yt-q', true), 'index.html');
-      h = replaceRegion(h, 'now', nowHtml(data), 'index.html');
-      h = replaceRegion(h, 'cards', cardsHtml(data, season, date, './'), 'index.html');
-      h = replaceRegion(h, 'next', '', 'index.html');      // 中身は配信で build-updates.mjs が入れる
+      h = replaceRegion(h, 'nav', navHtml('', './'), 'index.html');
+      h = replaceRegion(h, 'live', topHtml(nowHtml(data)), 'index.html');
       h = replaceRegion(h, 'updates', '', 'index.html');   // 中身は配信で build-updates.mjs が入れる
-      return replaceRegion(h, 'data', dataHtml(data, season, 'ja', true), 'index.html');
+      return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), 'index.html');
     },
     'search-index.json': () => json({ rows: searchRows(data, 'ja') }) + '\n',
     'en/index.html': (h) => {
@@ -372,6 +388,12 @@ export const stripSeason = (h) => h.replace(/(<!-- top:season:begin -->)[\s\S]*?
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const data = loadPages(), season = loadSeason();
+  const zei = process.argv.indexOf('--zei');
+  if (zei > 0) {
+    const file = join(process.argv[zei + 1], 'index.html');
+    writeFileSync(file, replaceRegion(replaceRegion(readFileSync(file, 'utf8'), 'nav', navHtml('okane', '../'), file), 'zei', zeiHtml(data), file));
+    console.log('書き換え:', file); process.exit(0);
+  }
   const check = process.argv.includes('--check');
   let stale = [];
   for (const [f, fn] of Object.entries(buildAll(data, season))) {

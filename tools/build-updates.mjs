@@ -111,6 +111,7 @@ ${li}
 /** トップ（index.html）の top:next の区間を、items の今日より後の 3 件で書き換える。items が null（kaitei.json が読めない）なら空 */
 function fillNext(html, items, date = new Date()) {
   const a = html.indexOf(NEXT_BEGIN), b = html.indexOf(NEXT_END);
+  if (a < 0 && b < 0) return html;   // 段はトップでなく /seido-keisan/ に在る
   if (a < 0 || b < a) throw new Error('index.html に ' + NEXT_BEGIN + ' 〜 ' + NEXT_END + ' が無い');
   return html.slice(0, a + NEXT_BEGIN.length) + nextHtml(items, date, './') + html.slice(b);
 }
