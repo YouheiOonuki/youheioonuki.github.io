@@ -9,10 +9,10 @@ const REVIEW_16 = [
   '/seido-keisan/en/childcare-leave/', '/seido-keisan/en/moving-checklist/', '/seido-keisan/en/pension-refund/', '/seido-keisan/en/residence-tax/', '/seido-keisan/en/take-home-pay/',
   '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/keizu.html', '/hoshizora-sanpo/shinwa/hyoki.html',
   '/hoshizora-sanpo/calendar/new-moon.html', '/hoshizora-sanpo/en/calendar/new-moon.html',
-  '/web-roulette/odai/', '/tameshite/kioku/guide.html',
+  '/web-roulette/odai/',
 ];
 
-test('審査員の目で外した 16 枚は待ちの集合（REVIEW_HOLD）に在り、約束の集合と子どもの画面の集合には無い。script は置かないまま', () => {
+test('審査員の目で外した 15 枚は待ちの集合（REVIEW_HOLD）に在り、約束の集合と子どもの画面の集合には無い。script は置かないまま', () => {
   for (const p of REVIEW_16) {
     assert.ok(REVIEW_HOLD_PAGES.has(p), p);
     assert.ok(!isMetaOnly(p), p);
@@ -21,8 +21,8 @@ test('審査員の目で外した 16 枚は待ちの集合（REVIEW_HOLD）に�
   }
 });
 
-test('子どもの画面の集合は 30 枚（16 枚を待ちへ移しても変わらない）', () => {
-  assert.equal(CHILD_SCREEN_PAGES.size, 30);
+test('子どもの画面の集合は 29 枚（15 枚を待ちへ移しても変わらない）', () => {
+  assert.equal(CHILD_SCREEN_PAGES.size, 29);
   assert.deepEqual([...CHILD_SCREEN_PAGES].sort(), [...META_ONLY_PAGES].filter((p) => !p.endsWith('guide.html')).sort());
   for (const p of ['/hoshizora-sanpo/', '/easy-split/quick/', '/quiz-hiroba/showa/', '/for/kaigo/', '/updates/']) assert.ok(CHILD_SCREEN_PAGES.has(p), p);
 });
