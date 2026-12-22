@@ -46,3 +46,44 @@ export function it({ shell, link, board, jstNow }) {
     </div>
     <section class="it-list" aria-label="ほかの道具"><table><thead><tr><th scope="col">道具<th scope="col">入力<th scope="col">結果</thead><tbody>${rows.map((x) => `<tr><th scope="row">${link(b, x[0])}<td>${esc(x[1])}<td>${esc(x[2])}`).join('')}</tbody></table></section>` });
 }
+
+/** 集まり: 宴会の卓。主役は、途中まで進んだビンゴ（1 回の抽選で、球・番号の板・3 枚のカードが動く） */
+export function atsumari({ shell, link, page, L }) {
+  const B = req('./bingo/calc.js'), A = req('./web-roulette/amida.js'), E = req('./easy-split/split.js');
+  // 開いた時の場面: 1 枚目がリーチで、まだどのカードもビンゴでない、いちばん早い種
+  const DRAWN = 16; let seed = 0, cards, drawn, st;
+  do {
+    seed++; const rng = B.makeRng('table:' + seed);
+    cards = B.genCardSet('table' + seed, 75, 3); drawn = rng.shuffle(Array.from({ length: 75 }, (_, i) => i + 1)).slice(0, DRAWN); st = cards.map((c) => B.checkCard(c, drawn));
+  } while (st.some((x) => x.bingo) || st[0].reach < 2 || !st[1].reach);
+  const last = drawn[DRAWN - 1], hit = new Set(drawn), letters = [...'BINGO'];
+  const card = (c, k) => `<div class="at-card" data-card="${c.join(',')}"><p><b>${k + 1}</b><span class="at-st">${st[k].reach ? 'リーチ' : ''}</span></p><table><thead><tr>${letters.map((x) => `<th scope="col" class="c-${x}">${x}`).join('')}</thead><tbody>${[0, 1, 2, 3, 4].map((r) => `<tr>${c.slice(r * 5, r * 5 + 5).map((n) => `<td${n === 0 || hit.has(n) ? ' class="is-on"' : ''}>${n || '<small>FREE</small>'}`).join('')}`).join('')}</tbody></table></div>`;
+  const board = letters.map((x, i) => `<div class="c-${x}"><b>${x}</b>${Array.from({ length: 15 }, (_, k) => i * 15 + k + 1).map((n) => `<i data-n="${n}"${hit.has(n) ? ' class="is-on"' : ''}>${n}</i>`).join('')}</div>`).join('');
+  // あみだ
+  const n = 5; let m, aseed = 0; do m = A.make(n, ++aseed, 'many'); while ([0, 1, 2, 3].some((g) => m.rungs.filter((r) => r.g === g).length < 4));   // 開いた時の図は、横線がかたよらない物
+  const res = A.placeResults(A.buildResults('atari', n, '', 1).list, m.place);
+  // 割り勘
+  const WHO = [['部長', 2], ['先輩', 1.3], ['同期', 1], ['新人', 0.5]], LV = [[2, '多め'], [1.3, 'やや多め'], [1, 'ふつう'], [0.5, '少なめ']];
+  const total = 24000, sp = E.computeSplit({ total, people: WHO.map(([name, weight], id) => ({ id, name, weight, fixed: null })), organizerId: 0 });
+  const more = ['/quiz-hiroba/hayaoshi/', '/web-roulette/odai/', '/easy-split/quick/', '/nittei-kouho/', '/toban/', '/toban/group/', '/toban/kondate/', '/tabi-shiori/'];
+  return shell({ id: 'atsumari', dir: 'atsumari', title: '集まり', css: ['atsumari/atsumari.css'], js: ['atsumari/atsumari.js'], main: `    <section class="at-bingo" aria-labelledby="a-bingo" data-drawn="${drawn.join(',')}">
+      <div class="at-side"><h1>集まり</h1><h2 id="a-bingo">${link(b, '/bingo/')}</h2>
+        <p class="at-ball c-${B.letterOf(last, 1, 75)}" aria-live="polite"><span>${B.letterOf(last, 1, 75)}</span><b>${last}</b></p>
+        <p class="at-go"><button type="button" class="at-btn" id="draw">抽選する</button><button type="button" class="at-sub" id="again">はじめから</button></p></div>
+      <div class="at-cards">${cards.map(card).join('')}</div>
+      <div class="at-board" aria-label="出た番号">${board}</div></section>
+    <div class="at-two">
+      <section class="at-wheel" aria-labelledby="a-wheel"><h2 id="a-wheel">${link(b, '/web-roulette/')}</h2><div class="lv-wheel"><div class="lv-disc" aria-hidden="true"></div></div>
+        <div class="at-spin"><p class="at-res" aria-live="polite">&nbsp;</p><button type="button" class="at-btn" id="spin">回す</button></div>
+        <label class="at-in"><span>候補（「、」で区切る）</span><input type="text" value="${esc(L.wheel.items.join('、'))}" autocomplete="off"></label></section>
+      <section class="at-amida" aria-labelledby="a-amida"><h2 id="a-amida">${link(b, '/web-roulette/amida/')}</h2>
+        <div class="at-lad" data-rungs="${esc(JSON.stringify(m.rungs.map((r) => [r.g, +r.y.toFixed(4)])))}" data-res="${res.join(',')}"><div class="at-names">${Array.from({ length: n }, (_, i) => `<button type="button" data-i="${i}">${i + 1}</button>`).join('')}</div><svg viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true"></svg><ol class="at-goal" aria-live="polite">${res.map(() => '<li>？</li>').join('')}</ol></div>
+        <button type="button" class="at-sub" id="redraw">引き直す</button></section>
+    </div>
+    <div class="at-pay">
+      <section class="at-bill" aria-labelledby="a-bill"><h2 id="a-bill">${link(b, '/easy-split/')}</h2>
+        <label class="at-total"><span>合計</span><input type="text" inputmode="numeric" value="${total.toLocaleString('ja-JP')}" autocomplete="off"><b>円</b></label>
+        <ul>${WHO.map(([w, x], i) => `<li><span>${w}</span><select aria-label="${w}の負担">${LV.map(([v, t]) => `<option value="${v}"${v === x ? ' selected' : ''}>${t}</option>`).join('')}</select><b data-pay="${i}">${sp.results[i].amount.toLocaleString('ja-JP')}</b><i>円</i></li>`).join('')}</ul></section>
+      <ul class="at-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}</ul>
+    </div>` });
+}
