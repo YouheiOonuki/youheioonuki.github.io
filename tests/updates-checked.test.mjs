@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkedRows, checkedLines, checkedDays, checkedHtml, OPEN_LINES, fillChecked, sourcesOf, checkedWindow, BOARD_REPOS, CHECKED_NAMES } from '../tools/build-updates.mjs';
+import { checkedRows, checkedLines, checkedDays, checkedHtml, OPEN_LINES, fill, fillChecked, sourcesOf, checkedWindow, BOARD_REPOS, CHECKED_NAMES } from '../tools/build-updates.mjs';
 
 const TODAY = new Date('2026-12-11T12:00:00+09:00');
 const EGOV = 'https://laws.e-gov.go.jp/law/';
@@ -194,12 +194,15 @@ test('値のファイル（module.exports を持つ script）が投げた群は�
   } finally { rmSync(site, { recursive: true, force: true }); }
 });
 
-test('fillChecked: repo の /updates/ の区間は空で、h1 の直後（今の字は表の下に残る）。印の間だけを書き換える', () => {
+test('/updates/ の並び: h1 の直後に道具の更新の行、その後ろに見出しつきの「出典を確かめた日」（Q-2292）。repo の区間は空で、印の間だけを書き換える', () => {
   const tpl = readFileSync(new URL('../updates/index.html', import.meta.url), 'utf8');
-  assert.ok(tpl.includes('<h1>更新情報</h1>\n      <!-- checked:begin --><!-- checked:end -->\n      <p>'), 'h1 の直後・今の段落の前');
+  assert.match(tpl, /<h1>更新情報<\/h1>\s*<!-- updates:begin -->\s*<!-- updates:end -->/, '更新の行は h1 の直後');
+  assert.ok(tpl.includes('<!-- checked:begin --><!-- checked:end -->'), 'repo の区間は空');
   const out = fillChecked(tpl, checkedRows(PAGES, read, TODAY));
   assert.match(out, /<h2 id="checked-h">出典を確かめた日<\/h2>/);
   const strip = (h) => h.replace(/<!-- checked:begin -->[\s\S]*<!-- checked:end -->/, '');
   assert.equal(strip(out), strip(tpl));
-  assert.ok(out.indexOf('<table class="ck"') < out.indexOf('<p>新しく公開した道具と'), '表は今の字の上');
+  const page = fill(out, [{ date: '2026-12-22', url: '/x/', name: 'X', what: '公開' }]);
+  const at = ['<h1>', '<ul class="updates-list">', '<h2 id="checked-h">', '<table class="ck"'].map((s) => page.indexOf(s));
+  assert.ok(at[0] > 0 && at.every((n, i) => !i || n > at[i - 1]), `並び: ${at}`);
 });
