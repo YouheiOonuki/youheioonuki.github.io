@@ -151,7 +151,11 @@ function shell({ id, dir, title, css, js, main }) {
   <meta property="og:locale" content="ja_JP">
   <meta property="og:image" content="${SITE}og-image.png">
   <meta name="twitter:card" content="summary">
+  <meta name="google-adsense-account" content="ca-pub-5375267956079717">
   <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="${base}favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
 ${style}
   <link rel="stylesheet" href="${base}skin-v3.css">
   <link rel="stylesheet" href="${base}live.css">
@@ -169,6 +173,7 @@ ${foot}
   <script src="${base}screen-v3.js"></script>
   <script src="${base}live.js" defer></script>
 ${js.map((c) => `  <script src="${base}${c}" defer></script>`).join('\n')}
+  <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 `;

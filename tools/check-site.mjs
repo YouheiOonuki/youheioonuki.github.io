@@ -162,7 +162,7 @@ for (const sm of sitemaps) {
 // 2. トップのツール一覧と robots.txt の sitemap が一致しているか
 const top = await get(BASE);
 // サイト本体の中のページ（英語のトップ ./en/・すべての道具 ./all/・LINE 版の案内 ./line/）はツールではない。一覧は top.js の ROOT_DIRS
-const { loadTop, NOT_ON_TOP: NOT_ON_TOP_LIST, NOINDEX_ON_TOP: NOINDEX_ON_TOP_LIST, isToolPage, GENRE_DIRS } = await import('./build-top.mjs');
+const { loadTop, NOT_ON_TOP: NOT_ON_TOP_LIST, NOINDEX_ON_TOP: NOINDEX_ON_TOP_LIST, isToolPage, GENRE_DIRS, SHEET_DIRS } = await import('./build-top.mjs');
 const ROOT_DIRS = new Set(loadTop().ROOT_DIRS);
 const allTools = await get(BASE + 'all/');   // 全部の道具はすべての道具（/all/）に並ぶ。トップとジャンルのトップには、選んだ物だけが載る
 const toolsOnTop = toolsOnTopOf(top.body + allTools.body, ROOT_DIRS);
@@ -615,7 +615,7 @@ const NOT_TOOL_SCREENS = {
   const screens = new Set();
   for (const url of pages) {
     const p = path(url);
-    if (!p.endsWith('/') || p in NOT_TOOL_SCREENS) continue;
+    if (!p.endsWith('/') || p in NOT_TOOL_SCREENS || GENRE_DIRS.includes(p.slice(1, -1)) || SHEET_DIRS.some((d) => p.startsWith(d) && p !== d)) continue;   // ジャンルのトップと、一覧 1 行で載せるフォルダの 1 枚ずつは pages.json に行を持たない
     const r = await get(url);
     if (r.status !== 200 || /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(r.body)) continue;
     screens.add(p);
