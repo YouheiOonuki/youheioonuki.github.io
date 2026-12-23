@@ -2,12 +2,13 @@
 // <!-- yorozu-foot:begin <言語> <名> --> 〜 <!-- yorozu-foot:end --> の間だけを正本 tools/common/foot.json の字で置き換え、印の外は 1 バイトも変えない。印の無い頁には何もしない
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, statSync, utimesSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, readFileSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { footMaster, footBlocks, replaceFoot } from '../tools/sync-common.mjs';
+import { footMaster, footBlocks, replaceFoot, genreFor, pathOf } from '../tools/sync-common.mjs';
+import { PUBLISHED, GENRES, genreOf } from '../tools/top/genres.mjs';
 
 const tool = fileURLToPath(new URL('../tools/sync-common.mjs', import.meta.url));
 const run = (...a) => spawnSync(process.execPath, [tool, ...a], { encoding: 'utf8' });
@@ -21,7 +22,7 @@ function withPage(text, fn) {
 }
 
 test('正本: 日本語と英語の 2 組で、どちらも about・privacy・copy の 3 つ。字は 1 行', () => {
-  assert.deepEqual(Object.keys(M).filter((k) => k !== '_').sort(), ['en', 'ja']);
+  assert.deepEqual(Object.keys(M).filter((k) => k !== '_').sort(), ['en', 'genre', 'ja']);
   for (const lang of ['ja', 'en']) {
     assert.deepEqual(Object.keys(M[lang]).sort(), ['about', 'copy', 'privacy']);
     for (const v of Object.values(M[lang])) { assert.equal(typeof v, 'string'); assert.ok(v.length > 0); assert.doesNotMatch(v, /[\r\n]/); }
@@ -121,4 +122,44 @@ test('--write: 印が崩れた頁は「壊れ」で終了コード 1、頁は書
     assert.match(w.stdout, /^壊れ .*end が無い/m);
     assert.equal(readFileSync(f, 'utf8'), text);
   });
+});
+
+test('ジャンルへ戻る道（begin genre 〈形〉）: 公開前は入れ物ごと空、公開後は道からジャンルの URL と名。2 回目は何も変えない', () => {
+  for (const form of Object.keys(M.genre)) {
+    const t = `<ul><li>前</li>${B('genre', form)}${E}</ul>`;
+    assert.equal(replaceFoot(t), t, form);
+    const on = replaceFoot(t, M, { url: 'https://yorozu-craft.com/hoshi/', name: '星空' });
+    assert.ok(on.includes('<a href="https://yorozu-craft.com/hoshi/">星空</a>') && !/[{}]/.test(on), form);
+    assert.equal(replaceFoot(on, M, { url: 'https://yorozu-craft.com/hoshi/', name: '星空' }), on);
+    assert.equal(replaceFoot(on), t, form + ': 公開前に戻すと空');
+  }
+});
+
+test('道 → ジャンル: pages.json の「このサイト」以外の全ページに 8 つのどれかが在り、一覧に無い道は止める', () => {
+  const pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url), 'utf8')).pages, urls = GENRES.map((g) => `https://yorozu-craft.com/${g[2]}`);
+  for (const p of pages.filter((x) => x.section !== 'site')) assert.ok(urls.includes(genreOf(p.path, pages).url), p.path);
+  assert.deepEqual(genreOf('/web-metronome/drum/', pages), { url: 'https://yorozu-craft.com/ongaku/', name: '音楽' });
+  assert.deepEqual(genreOf('/tameshite/mimi/', pages), { url: 'https://yorozu-craft.com/tamesu/', name: 'セルフチェック' });
+  assert.throws(() => genreOf('/nai/', pages), /pages\.json に無い/);
+  assert.throws(() => genreOf('/post/', pages), /ジャンルでない/);
+});
+
+test('sync-common.mjs は、隣のファイルを頭で読まない（yorozu-plans の calc-copies.mjs が、calc/ と robots.txt と 3 つだけを取り出して読む）', () => {
+  assert.doesNotMatch(readFileSync(tool, 'utf8'), /^import .* from '\.\.?\//m);
+});
+
+test('ファイル → 道と、--foot: 印の間だけを書き、公開の切り替えに従う', () => {
+  const d = mkdtempSync(join(tmpdir(), 'yz-genre-')), repo = join(d, 'bingo');
+  try {
+    mkdirSync(repo); spawnSync('git', ['init', '-q'], { cwd: repo });
+    const f = join(repo, 'index.html'), t = `<p>${B('genre', 'nav')}古い字${E}</p>`; writeFileSync(f, t);
+    writeFileSync(join(repo, 'used.js'), 'x');
+    assert.equal(pathOf(f), '/bingo/');
+    assert.equal(genreFor(f, t, { PUBLISHED: false, genreOf }), null);
+    assert.deepEqual(genreFor(f, t, { PUBLISHED: true, genreOf }), { url: 'https://yorozu-craft.com/atsumari/', name: 'イベント・幹事' });
+    assert.equal(run('--foot', repo).status, 0);
+    assert.equal(readFileSync(f, 'utf8'), replaceFoot(t, M, genreFor(f, t, { PUBLISHED, genreOf })));
+    assert.equal(readFileSync(f, 'utf8').includes('atsumari'), PUBLISHED);
+    assert.equal(readFileSync(join(repo, 'used.js'), 'utf8'), 'x', '写しは触らない');
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });

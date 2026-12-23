@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { parts, loadLive, SIBLINGS } from './live.mjs';
 import * as five from './five.mjs';
+import { PUBLISHED, SITE, GENRES } from './genres.mjs';
+export { GENRES };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -15,9 +17,6 @@ const page = (path) => { const p = pages.find((x) => x.path === path); if (!p) t
 const name = (path) => { const p = page(path); return p.name || p.short || p.title.replace(/（[^）]*）/g, '').trim(); };
 const link = (base, path, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${base}${path.slice(1)}">${esc(name(path))}</a>`;
 
-/** ジャンルの 7 枚を公開するか。公開の日に true にして、この file と tools/build-top.mjs を回す（robots と sitemap.xml が替わる） */
-export const PUBLISHED = false;
-const SITE = 'https://yorozu-craft.com/';
 // 検索と共有に出す 1 文: そのジャンルのページで、開いた時に動いている物（企画書 136 の 5 章）
 export const DESC = {
   hoshi: '東京の今夜の星空を、18時から翌朝まで動かして見られます。月と惑星の出入り、15日分の月の形、次の満月や流星群までの日数、12の星座も。',
@@ -36,11 +35,6 @@ export function sitemapWith(xml, on = PUBLISHED) {
   return bare.replace('</urlset>', `  <!-- genre:begin -->\n${rows}  <!-- genre:end -->\n</urlset>`);
 }
 
-// 並びはどの頁でも同じ。頁がまだ無いジャンルは /all/ の節へ
-export const GENRES = [
-  ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', 'イベント・幹事', 'atsumari/'], ['tamesu', 'セルフチェック', 'tamesu/'],
-  ['gakko', '学校', 'gakko/'], ['kazoku', '家族・介護', 'kazoku/'], ['it', '情シス・PC', 'it/'], ['okane', '税とお金', 'seido-keisan/'],
-];
 // 名前に添える小さい字（何を試すか）
 const SUB = { tamesu: '耳・目・反射' };
 /** 星座 1 つの形（北が上、東が左）。sky-stars.json の値から */

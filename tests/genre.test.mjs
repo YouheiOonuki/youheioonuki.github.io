@@ -7,7 +7,8 @@ import { join, dirname } from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { GENRE_DIRS, loadPages, loadTop } from '../tools/build-top.mjs';
-import { PUBLISHED, DESC, sitemapWith } from '../tools/top/genre.mjs';
+import { DESC, sitemapWith } from '../tools/top/genre.mjs';
+import { PUBLISHED } from '../tools/top/genres.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SIB = process.env.SIBLINGS_DIR || join(ROOT, '..');

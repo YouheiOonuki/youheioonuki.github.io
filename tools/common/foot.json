@@ -1,5 +1,13 @@
 {
-  "_": "脚（<footer>）の「全頁で同じはずの所」の正本（yorozu-plans D1345・Q-1625）。tools/sync-common.mjs が、頁の <!-- yorozu-foot:begin <言語> <名> --> 〜 <!-- yorozu-foot:end --> の間をここの字で置き換える。字は Q-1582 の測りで最も頁の多い字のまま。道は頁の深さによらない絶対の URL。<li> などの入れ物は印の外に置く",
+  "_": "脚（<footer>）の「全頁で同じはずの所」の正本（yorozu-plans D1345・Q-1625）。tools/sync-common.mjs が、頁の <!-- yorozu-foot:begin <言語> <名> --> 〜 <!-- yorozu-foot:end --> の間をここの字で置き換える。字は Q-1582 の測りで最も頁の多い字のまま。道は頁の深さによらない絶対の URL。<li> などの入れ物は印の外に置く。genre は道具のページからそのジャンルのトップへ戻る道で、印は begin genre 〈形〉。{url} と {name} は tools/top/genres.mjs（道 → data/pages.json の節 → ジャンル）。PUBLISHED が false の間は空になるので、これだけは入れ物も印の中に持つ",
+  "genre": {
+    "li": "<li><a href=\"{url}\">{name}</a></li>",
+    "row": "<li class=\"link-row\"><a href=\"{url}\">{name}</a></li>",
+    "nav": "<a href=\"{url}\">{name}</a>",
+    "slash": " ／ <a href=\"{url}\">{name}</a>",
+    "dot": "・<a href=\"{url}\">{name}</a>",
+    "mid": " · <a href=\"{url}\">{name}</a>"
+  },
   "ja": {
     "about": "<a href=\"https://yorozu-craft.com/about.html\">運営者情報</a>",
     "privacy": "<a href=\"https://yorozu-craft.com/privacy-policy.html\">プライバシーポリシー</a>",
