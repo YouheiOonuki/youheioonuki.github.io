@@ -26,12 +26,12 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <style>body{margin:0}</style>
   <link rel="stylesheet" href="../legal.css">
-  <link rel="stylesheet" href="../top.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <style>
-    .post-form { display: grid; gap: var(--sp-2); margin: var(--sp-2) 0; }
+    .post-form { display: grid; gap: var(--sp-3); max-width: 40em; margin: 0; padding-bottom: var(--sp-6); }
     .post-form label { font-weight: 600; }
     .post-form textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 0.6rem; border: 1px solid var(--input-border); border-radius: var(--radius); }
-    .post-form button { justify-self: start; min-height: var(--tap); padding: 0 1.4rem; font: inherit; font-weight: 600; border: 2px solid currentColor; border-radius: 0.5rem; background: transparent; color: inherit; cursor: pointer; }
+    .post-form button { justify-self: start; min-height: 52px; padding: 0 1.75rem; }
     .post-form button:disabled { opacity: 0.5; cursor: default; }
     .post-kind { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
     .post-kind legend { font-weight: 600; padding: 0; margin-bottom: var(--sp-1); }
@@ -41,10 +41,18 @@
 </head>
 <body>
 
-  <header class="site-bar"><a href="../">yorozu-craft</a></header>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+  </header>
 
-  <main>
-    <article>
+  <main class="v3-read">
       <h1>ご要望・不具合の報告</h1>
 
       <!-- data-keep: 個人情報を書かせない注意（返事をしない旨も）。送る欄の手前に置くと決めた文 -->
@@ -67,19 +75,20 @@
         <p id="post-result" role="status" aria-live="polite"></p>
       </form>
 
-      <h2 id="data">送信した内容の扱い</h2>
-      <!-- data-keep: 集める情報の開示（何を保存し、いつ消し、何に使うか）。送る画面に置く -->
-      <ul data-keep>
-        <li>送った文は、運営者が道具を作る・直すためにだけ読みます。</li>
-        <li>保存するのは、送った文・日時・どのページから来たか・ページの言語だけです。名前・連絡先・IP アドレスは保存しません。</li>
-        <li>保存した文は 1 年たつと自動で消します。</li>
-        <li>機械による大量の送信を防ぐため、Cloudflare Turnstile で確認をします。</li>
-        <li>くわしくは<a href="../privacy-policy.html">プライバシーポリシー</a>の 7.6 に。</li>
-      </ul>
-    </article>
+      <section class="card">
+        <h2 id="data">送信した内容の扱い</h2>
+        <!-- data-keep: 集める情報の開示（何を保存し、いつ消し、何に使うか）。送る画面に置く -->
+        <ul data-keep>
+          <li>送った文は、運営者が道具を作る・直すためにだけ読みます。</li>
+          <li>保存するのは、送った文・日時・どのページから来たか・ページの言語だけです。名前・連絡先・IP アドレスは保存しません。</li>
+          <li>保存した文は 1 年たつと自動で消します。</li>
+          <li>機械による大量の送信を防ぐため、Cloudflare Turnstile で確認をします。</li>
+          <li>くわしくは<a href="../privacy-policy.html">プライバシーポリシー</a>の 7.6 に。</li>
+        </ul>
+      </section>
   </main>
 
-  <footer>
+  <footer class="v3-foot">
     <nav aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li>
@@ -139,6 +148,7 @@
     })();
   </script>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

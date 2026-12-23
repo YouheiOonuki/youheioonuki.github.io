@@ -30,91 +30,111 @@
   <!-- legal.css より先に描かれてもブラウザ既定の余白（8px）で画面がずれないよう、余白の打ち消しだけ直接書く -->
   <style>body{margin:0}</style>
   <link rel="stylesheet" href="../legal.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="site-bar"><a href="./">yorozu-craft</a> <p class="lang-switch"><a href="../privacy-policy.html" hreflang="ja" lang="ja">日本語</a></p></header>
+  <header class="v3-head">
+    <a class="v3-logo" href="./">yorozu-craft</a>
+    <a class="v3-lang" href="../privacy-policy.html" lang="ja" hreflang="ja">日本語</a>
+  </header>
 
-  <main>
-    <article>
+  <main class="v3-read">
       <h1>Privacy Policy</h1>
       <p class="last-updated">Last updated: 26 November 2026 (Japanese original). English translation updated 26 November 2026.</p>
       <p class="translation-note">This is an English translation of the <a href="../privacy-policy.html" hreflang="ja">Japanese privacy policy</a>. If the two differ, the Japanese version prevails.</p>
 
-      <h2>1. Introduction</h2>
-      <p>yorozu-craft ("this site") respects your privacy and works to protect personal information. This privacy policy applies to every tool published on yorozu-craft.com and its subdomains (such as stopboard.yorozu-craft.com).</p>
+      <section class="card">
+        <h2>1. Introduction</h2>
+        <p>yorozu-craft ("this site") respects your privacy and works to protect personal information. This privacy policy applies to every tool published on yorozu-craft.com and its subdomains (such as stopboard.yorozu-craft.com).</p>
+      </section>
 
-      <h2>2. Information we collect</h2>
-      <p>The operator of this site does not collect information that identifies you, such as your name, email address or phone number. Most tools run entirely in your browser. Only the tools and features listed in section 7 send what you enter to a server; each entry there says what is sent, whether it is stored, and for how long.</p>
-      <p>Messages sent to our LINE Official Account (7.5) are processed on a server to reply to them, and are not stored. Text sent through the suggestion box (7.6) is stored on a server. Text you paste into the plain Japanese rewriter and speech you give to the "enter by voice" button in our calculators (7.7) are processed on a server and are not stored. Bingo "play together" (7.9) keeps the list of called numbers on a server for 3 hours.</p>
+      <section class="card">
+        <h2>2. Information we collect</h2>
+        <p>The operator of this site does not collect information that identifies you, such as your name, email address or phone number. Most tools run entirely in your browser. Only the tools and features listed in section 7 send what you enter to a server; each entry there says what is sent, whether it is stored, and for how long.</p>
+        <p>Messages sent to our LINE Official Account (7.5) are processed on a server to reply to them, and are not stored. Text sent through the suggestion box (7.6) is stored on a server. Text you paste into the plain Japanese rewriter and speech you give to the "enter by voice" button in our calculators (7.7) are processed on a server and are not stored. Bingo "play together" (7.9) keeps the list of called numbers on a server for 3 hours.</p>
+      </section>
 
-      <h2>3. Data stored in your browser</h2>
-      <p>For convenience, some tools save settings, input or history in your browser (local storage). This data is kept in your browser. A tool sends it to a server only when you use one of the features listed in section 7, and then only the part that feature needs. Clearing your browser's site data deletes everything saved in your browser. Each tool's guide page states what it stores. You can also delete it with the “Delete everything saved (reset)” button on each tool's screen.</p>
-      <p>To delete what every tool on this site has saved, all at once, press this button (data from other sites is not affected).<br><button type="button" class="reset-all" data-reset-storage="ADSearch_ ai-log_ bingo_ denki-dai_ easy-split_ filetime_ fitbit-export_ furigana_ gakko-keisan_ gakushu-print_ gengo_ henkan_ hoshizora-sanpo_ hoshizora-night_ infra-calc_ lifeplan_ loan-sim_ md-viewer_ nittei-kouho_ otasuke_ pac-tester_ quiz-hiroba_ seido-keisan_ sekigae_ shaho-check_ tabi-shiori_ tameshite_ toban_ todofuken-quiz_ unplugged_ web-metronome_ web-roulette_ easysplit_ hzs_ hade_" data-reset-legacy="roulette_candidates roulette_settings roulette_history metronome-settings bpm" data-reset-confirm="Delete everything that every tool on this site (yorozu-craft.com) has saved in this browser (inputs, history, settings)? This cannot be undone.">Delete everything saved by all tools on this site</button></p>
-      <p>So that they work where the connection is poor, some tools use a mechanism called a Service Worker to store the tool's own files (pages, styles, programs, images) in your browser. Only the tool's files are stored, not your input or a record of what you did.</p>
+      <section class="card">
+        <h2>3. Data stored in your browser</h2>
+        <p>For convenience, some tools save settings, input or history in your browser (local storage). This data is kept in your browser. A tool sends it to a server only when you use one of the features listed in section 7, and then only the part that feature needs. Clearing your browser's site data deletes everything saved in your browser. Each tool's guide page states what it stores. You can also delete it with the “Delete everything saved (reset)” button on each tool's screen.</p>
+        <p>To delete what every tool on this site has saved, all at once, press this button (data from other sites is not affected).<br><button type="button" class="reset-all" data-reset-storage="ADSearch_ ai-log_ bingo_ denki-dai_ easy-split_ filetime_ fitbit-export_ furigana_ gakko-keisan_ gakushu-print_ gengo_ henkan_ hoshizora-sanpo_ hoshizora-night_ infra-calc_ lifeplan_ loan-sim_ md-viewer_ nittei-kouho_ otasuke_ pac-tester_ quiz-hiroba_ seido-keisan_ sekigae_ shaho-check_ tabi-shiori_ tameshite_ toban_ todofuken-quiz_ unplugged_ web-metronome_ web-roulette_ easysplit_ hzs_ hade_" data-reset-legacy="roulette_candidates roulette_settings roulette_history metronome-settings bpm" data-reset-confirm="Delete everything that every tool on this site (yorozu-craft.com) has saved in this browser (inputs, history, settings)? This cannot be undone.">Delete everything saved by all tools on this site</button></p>
+        <p>So that they work where the connection is poor, some tools use a mechanism called a Service Worker to store the tool's own files (pages, styles, programs, images) in your browser. Only the tool's files are stored, not your input or a record of what you did.</p>
+      </section>
 
-      <h2>4. Use of device features</h2>
-      <p>Tools that use a device feature such as location ask for permission through your browser only when you perform the action that needs it. You can still use the tool in other ways if you decline. The information is used only for that tool's calculation and is not sent anywhere. If a tool saves your location, it saves only a value with reduced precision.</p>
+      <section class="card">
+        <h2>4. Use of device features</h2>
+        <p>Tools that use a device feature such as location ask for permission through your browser only when you perform the action that needs it. You can still use the tool in other ways if you decline. The information is used only for that tool's calculation and is not sent anywhere. If a tool saves your location, it saves only a value with reduced precision.</p>
+      </section>
 
-      <h2>5. Share links</h2>
-      <p>In tools that let you share a result, the share link may contain the input needed to open the same result. Anyone who receives the link, and the service used to send it (a messaging app, for example), can then see that input. The input is placed after the "#" in the URL, so opening the link does not send it to this site's server. If you do not want to share real names, enter a nickname instead.</p>
+      <section class="card">
+        <h2>5. Share links</h2>
+        <p>In tools that let you share a result, the share link may contain the input needed to open the same result. Anyone who receives the link, and the service used to send it (a messaging app, for example), can then see that input. The input is placed after the "#" in the URL, so opening the link does not send it to this site's server. If you do not want to share real names, enter a nickname instead.</p>
+      </section>
 
-      <h2>6. Cookies and tracking</h2>
-      <p>The tools themselves do not use cookies. Our analytics (7.3) are also cookie-free. However, Google may use cookies to serve ads (7.1).</p>
+      <section class="card">
+        <h2>6. Cookies and tracking</h2>
+        <p>The tools themselves do not use cookies. Our analytics (7.3) are also cookie-free. However, Google may use cookies to serve ads (7.1).</p>
+      </section>
 
-      <h2 id="third-party">7. Third-party services</h2>
+      <section class="card">
+        <h2 id="third-party">7. Third-party services</h2>
 
-      <h3>7.1 Google AdSense</h3>
-      <p>This site uses Google AdSense to serve ads. Third-party vendors, including Google, may use cookies to serve ads based on your prior visits to this site or other websites. Some pages, such as full-screen tool screens, show no ads.</p>
-      <p>For details, see <a href="https://policies.google.com/technologies/ads?hl=en" target="_blank" rel="noopener noreferrer">Google's advertising policies</a>. You can turn off personalized ads in <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google's Ad Settings</a>. You can also opt out of third-party vendors' cookies used for personalized advertising at <a href="https://youradchoices.com/" target="_blank" rel="noopener noreferrer">youradchoices.com</a>.</p>
+        <h3>7.1 Google AdSense</h3>
+        <p>This site uses Google AdSense to serve ads. Third-party vendors, including Google, may use cookies to serve ads based on your prior visits to this site or other websites. Some pages, such as full-screen tool screens, show no ads.</p>
+        <p>For details, see <a href="https://policies.google.com/technologies/ads?hl=en" target="_blank" rel="noopener noreferrer">Google's advertising policies</a>. You can turn off personalized ads in <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google's Ad Settings</a>. You can also opt out of third-party vendors' cookies used for personalized advertising at <a href="https://youradchoices.com/" target="_blank" rel="noopener noreferrer">youradchoices.com</a>.</p>
 
-      <h3>7.2 Cookie consent (visitors from the EEA, the UK and Switzerland)</h3>
-      <p>Visitors from the European Economic Area (EEA), the United Kingdom and Switzerland see a message from a Google-certified consent management platform (Google's consent management tool) asking for consent to the use of cookies and similar technologies for advertising.</p>
-      <p>The message offers "Consent", "Do not consent" and "Manage options". If you do not consent, every tool still works as usual (ads may be limited or not shown). Visitors from other regions do not see this message.</p>
+        <h3>7.2 Cookie consent (visitors from the EEA, the UK and Switzerland)</h3>
+        <p>Visitors from the European Economic Area (EEA), the United Kingdom and Switzerland see a message from a Google-certified consent management platform (Google's consent management tool) asking for consent to the use of cookies and similar technologies for advertising.</p>
+        <p>The message offers "Consent", "Do not consent" and "Manage options". If you do not consent, every tool still works as usual (ads may be limited or not shown). Visitors from other regions do not see this message.</p>
 
-      <h3>7.3 Analytics</h3>
-      <p>To understand how the site is used and to improve it, this site uses Cloudflare Web Analytics, provided by Cloudflare, Inc. It does not use cookies or local storage, and it does not collect information that identifies you or that could be used to track you across sites. It collects statistical information such as the pages viewed, the referrer, the browser, operating system and device type, the country or region, and page load speed. What you enter into the tools is not collected.</p>
-      <p>For details, see <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.</p>
-      <p>Only when the top page is opened from the home screen ("Add to Home Screen"), we send the page location (/) and a mark saying it was opened from the home screen to a Cloudflare, Inc. server (Workers Analytics Engine) to count such opens. We do not send what you enter, cookies or device information.</p>
-      <p>When you press a link visible on the first screen of the top page, we send only the location of the page you go to and a mark saying "from the first screen" to the same server to count such clicks.</p>
-      <p>To show the "next revision" line, the top page loads the revision date from this site's calculation API (Cloudflare Workers). Nothing you enter is sent.</p>
-      <p>To show the names of services currently reporting outages, the top page loads the current status from StopBoard (stopboard.yorozu-craft.com, Cloudflare Workers), a companion site of this site. Nothing you enter is sent.</p>
-      <p>When you press the button to download the free printable PDF (<a href="../print/">/print/</a>), we likewise send only the PDF location and a mark saying "download" to the same server to count downloads.</p>
-      <p>When you use a tool and it first shows a result, we send only the page location and a mark saying "used" to the same server to count how often tools are used (once per page view; what you enter and the result are not sent).</p>
+        <h3>7.3 Analytics</h3>
+        <p>To understand how the site is used and to improve it, this site uses Cloudflare Web Analytics, provided by Cloudflare, Inc. It does not use cookies or local storage, and it does not collect information that identifies you or that could be used to track you across sites. It collects statistical information such as the pages viewed, the referrer, the browser, operating system and device type, the country or region, and page load speed. What you enter into the tools is not collected.</p>
+        <p>For details, see <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.</p>
+        <p>Only when the top page is opened from the home screen ("Add to Home Screen"), we send the page location (/) and a mark saying it was opened from the home screen to a Cloudflare, Inc. server (Workers Analytics Engine) to count such opens. We do not send what you enter, cookies or device information.</p>
+        <p>When you press a link visible on the first screen of the top page, we send only the location of the page you go to and a mark saying "from the first screen" to the same server to count such clicks.</p>
+        <p>To show the "next revision" line, the top page loads the revision date from this site's calculation API (Cloudflare Workers). Nothing you enter is sent.</p>
+        <p>To show the names of services currently reporting outages, the top page loads the current status from StopBoard (stopboard.yorozu-craft.com, Cloudflare Workers), a companion site of this site. Nothing you enter is sent.</p>
+        <p>When you press the button to download the free printable PDF (<a href="../print/">/print/</a>), we likewise send only the PDF location and a mark saying "download" to the same server to count downloads.</p>
+        <p>When you use a tool and it first shows a result, we send only the page location and a mark saying "used" to the same server to count how often tools are used (once per page view; what you enter and the result are not sent).</p>
 
-      <h3>7.5 LINE Official Account (LINE version)</h3>
-      <p>When you send a message to our LINE Official Account, a program on Cloudflare, Inc.'s servers replies using the same calculations as this site. We do not store the messages you send, your LINE user ID, or our replies. The only thing we store is the number of replies, AI uses, voice messages and photos that day (for a daily limit; it is deleted the next day). We never send messages on our own; we only reply. Messages that do not match our example formats may be passed to Cloudflare, Inc.'s AI (Workers AI) only to work out which calculation you are asking about. Neither the message nor the AI's output is stored, and Cloudflare does not use them to train AI models. Voice messages are passed to Cloudflare, Inc.'s AI (Workers AI) to convert them into text. We do not store the audio. Photos you send are passed to the same AI to read the text in them and rewrite it in plain Japanese. We do not store the photo, the text read from it or the rewritten text.</p>
-      <p>Messages pass through LINE's servers, operated by LY Corporation. For how LINE handles them, see <a href="https://www.lycorp.co.jp/en/company/privacypolicy/" target="_blank" rel="noopener noreferrer">LY Corporation's privacy policy</a>.</p>
+        <h3>7.5 LINE Official Account (LINE version)</h3>
+        <p>When you send a message to our LINE Official Account, a program on Cloudflare, Inc.'s servers replies using the same calculations as this site. We do not store the messages you send, your LINE user ID, or our replies. The only thing we store is the number of replies, AI uses, voice messages and photos that day (for a daily limit; it is deleted the next day). We never send messages on our own; we only reply. Messages that do not match our example formats may be passed to Cloudflare, Inc.'s AI (Workers AI) only to work out which calculation you are asking about. Neither the message nor the AI's output is stored, and Cloudflare does not use them to train AI models. Voice messages are passed to Cloudflare, Inc.'s AI (Workers AI) to convert them into text. We do not store the audio. Photos you send are passed to the same AI to read the text in them and rewrite it in plain Japanese. We do not store the photo, the text read from it or the rewritten text.</p>
+        <p>Messages pass through LINE's servers, operated by LY Corporation. For how LINE handles them, see <a href="https://www.lycorp.co.jp/en/company/privacypolicy/" target="_blank" rel="noopener noreferrer">LY Corporation's privacy policy</a>.</p>
 
-      <h3>7.6 Suggestion box</h3>
-      <p>Text sent through our suggestion box (<a href="../post/">in Japanese</a>) is stored on Cloudflare, Inc.'s servers (Cloudflare D1), and the operator reads it only to make and improve the tools. We store the text, the date and time, which page you came from (the page path only) and the page language. We do not store your IP address, browser information, cookies, name or contact details. Stored text is deleted automatically after one year. Please do not include your name or contact details; we do not reply. The operator may sort stored messages with an AI tool (Cloudflare Workers AI); they are not used for training.</p>
-      <p>To prevent automated mass submissions, Cloudflare Turnstile (Cloudflare, Inc.) checks each submission, and Cloudflare may temporarily block repeated submissions in a short time (the operator does not store the information used for this). For how Turnstile handles data, see <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.</p>
+        <h3>7.6 Suggestion box</h3>
+        <p>Text sent through our suggestion box (<a href="../post/">in Japanese</a>) is stored on Cloudflare, Inc.'s servers (Cloudflare D1), and the operator reads it only to make and improve the tools. We store the text, the date and time, which page you came from (the page path only) and the page language. We do not store your IP address, browser information, cookies, name or contact details. Stored text is deleted automatically after one year. Please do not include your name or contact details; we do not reply. The operator may sort stored messages with an AI tool (Cloudflare Workers AI); they are not used for training.</p>
+        <p>To prevent automated mass submissions, Cloudflare Turnstile (Cloudflare, Inc.) checks each submission, and Cloudflare may temporarily block repeated submissions in a short time (the operator does not store the information used for this). For how Turnstile handles data, see <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.</p>
 
-      <h3>7.7 Plain Japanese rewriter and voice input</h3>
-      <p>Text you paste into the plain Japanese rewriter (<a href="../otasuke/yasashii/">in Japanese</a>) is passed to an AI on Cloudflare, Inc.'s servers (Workers AI) to rewrite it. We do not store the text you paste or the rewritten text, and Cloudflare does not use them to train AI models. The only thing we store is the number of uses that day (for a daily limit; it is deleted the next day). Please remove names, addresses and other details that could identify a person before pasting. When you use a photo of a notice, the photo is also passed to the same AI and is not stored. When you have the text translated into another language, the rewritten text is also passed to the same AI and is not stored. When you have the text read aloud, your device's own speech function (the browser's speech synthesis) reads it. The text does not leave your device, and neither the text nor the audio is stored.</p>
-      <p>When you press "enter by voice" in our calculators (high-cost medical expenses, starting the pension early or late, and the medical expense deduction) and speak, your speech is passed to the same AI to turn it into text and read the values for the input fields. We do not store the speech, the text or the values. The microphone is used only after you press the button. The values only go into the input fields on the screen; please check them before you calculate. Everything else you enter still stays on your device.</p>
+        <h3>7.7 Plain Japanese rewriter and voice input</h3>
+        <p>Text you paste into the plain Japanese rewriter (<a href="../otasuke/yasashii/">in Japanese</a>) is passed to an AI on Cloudflare, Inc.'s servers (Workers AI) to rewrite it. We do not store the text you paste or the rewritten text, and Cloudflare does not use them to train AI models. The only thing we store is the number of uses that day (for a daily limit; it is deleted the next day). Please remove names, addresses and other details that could identify a person before pasting. When you use a photo of a notice, the photo is also passed to the same AI and is not stored. When you have the text translated into another language, the rewritten text is also passed to the same AI and is not stored. When you have the text read aloud, your device's own speech function (the browser's speech synthesis) reads it. The text does not leave your device, and neither the text nor the audio is stored.</p>
+        <p>When you press "enter by voice" in our calculators (high-cost medical expenses, starting the pension early or late, and the medical expense deduction) and speak, your speech is passed to the same AI to turn it into text and read the values for the input fields. We do not store the speech, the text or the values. The microphone is used only after you press the button. The values only go into the input fields on the screen; please check them before you calculate. Everything else you enter still stays on your device.</p>
 
-      <h3>7.8 Email (Cloudflare Email Routing)</h3>
-      <p>Email sent to the operator's address (hello@yorozu-craft.com) is forwarded to the operator's mailbox by Cloudflare Email Routing (Cloudflare, Inc.). Cloudflare keeps a record of each forwarded email (sender, recipient, subject and Message-ID) for about 31 days, and the operator can see that record in the Cloudflare dashboard. For how forwarding is handled, see <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.</p>
+        <h3>7.8 Email (Cloudflare Email Routing)</h3>
+        <p>Email sent to the operator's address (hello@yorozu-craft.com) is forwarded to the operator's mailbox by Cloudflare Email Routing (Cloudflare, Inc.). Cloudflare keeps a record of each forwarded email (sender, recipient, subject and Message-ID) for about 31 days, and the operator can see that record in the Cloudflare dashboard. For how forwarding is handled, see <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.</p>
 
-      <h3>7.9 Bingo: play together</h3>
-      <p>When you open a room in the <a href="../bingo/en/">bingo caller</a>, a room is created on a Cloudflare, Inc. server (Durable Objects) so that the numbers the caller draws also appear on players' phones. The room stores only the list of called numbers, the number range, the time it was created, and how many players reported a bingo. It is deleted automatically after 3 hours (or as soon as the caller closes it). Names, cards, IP addresses and browser information are not stored in the room. Each player's card is made on their own phone and is not sent. To count how many rooms one connection has open at the same time, the IP address is used only in the server's memory and is not stored.</p>
+        <h3>7.9 Bingo: play together</h3>
+        <p>When you open a room in the <a href="../bingo/en/">bingo caller</a>, a room is created on a Cloudflare, Inc. server (Durable Objects) so that the numbers the caller draws also appear on players' phones. The room stores only the list of called numbers, the number range, the time it was created, and how many players reported a bingo. It is deleted automatically after 3 hours (or as soon as the caller closes it). Names, cards, IP addresses and browser information are not stored in the room. Each player's card is made on their own phone and is not sent. To count how many rooms one connection has open at the same time, the IP address is used only in the server's memory and is not stored.</p>
 
-      <h3>7.10 Ask by email</h3>
-      <p>When you send an email to kiku@yorozu-craft.com, a program on Cloudflare, Inc.'s servers reads it in the same way as the LINE version (7.5), does the same calculations, and replies only to the address that sent it. Only the first 2,000 characters of the message are read, and attachments are not read. The program does not store the email you sent, your email address, or our reply. As described in 7.8, Cloudflare's email record keeps the sender, recipient, subject and Message-ID for about 31 days. The only things we store are the number of emails and AI uses that day and the number from each sender that day (for a daily limit; each sender is counted by a code made from the email address, and the address itself is not stored; these counts are deleted the next day). Messages that do not match our example formats may be passed to Cloudflare, Inc.'s AI (Workers AI) only to work out which calculation you are asking about, and neither the message nor the AI's output is stored. Apart from replies, we do not send emails. Emails pass through Cloudflare Email Routing (7.8).</p>
+        <h3>7.10 Ask by email</h3>
+        <p>When you send an email to kiku@yorozu-craft.com, a program on Cloudflare, Inc.'s servers reads it in the same way as the LINE version (7.5), does the same calculations, and replies only to the address that sent it. Only the first 2,000 characters of the message are read, and attachments are not read. The program does not store the email you sent, your email address, or our reply. As described in 7.8, Cloudflare's email record keeps the sender, recipient, subject and Message-ID for about 31 days. The only things we store are the number of emails and AI uses that day and the number from each sender that day (for a daily limit; each sender is counted by a code made from the email address, and the address itself is not stored; these counts are deleted the next day). Messages that do not match our example formats may be passed to Cloudflare, Inc.'s AI (Workers AI) only to work out which calculation you are asking about, and neither the message nor the AI's output is stored. Apart from replies, we do not send emails. Emails pass through Cloudflare Email Routing (7.8).</p>
 
-      <h3>7.11 Finding similar tools (top-page search, LINE version, email)</h3>
-      <p>When you type 3 to 200 characters in the search box on the top page or at the top of a tool page and press Enter or the search button, we send that text to Cloudflare, Inc.'s servers. Cloudflare, Inc.'s AI (Workers AI) then finds the 3 tools closest in meaning, and we show them below the tools that match by name. When your words are a tool's name (or the start of one), nothing is sent. We count how many times the search is used and how many times someone opens one of the closest tools, recording only the page address (the text you typed is not sent for this count). In the LINE version (7.5) and by email (7.10), when a message does not match any of our example formats, its first 200 characters are used in the same way, and the 3 closest tools are added before the usage guide in the reply. We do not store the text you sent or the numbers made from it (embeddings). The only things we store are the number of searches that day (for a daily limit; deleted the next day) and a count marked only with whether the text was Japanese or English.</p>
+        <h3>7.11 Finding similar tools (top-page search, LINE version, email)</h3>
+        <p>When you type 3 to 200 characters in the search box on the top page or at the top of a tool page and press Enter or the search button, we send that text to Cloudflare, Inc.'s servers. Cloudflare, Inc.'s AI (Workers AI) then finds the 3 tools closest in meaning, and we show them below the tools that match by name. When your words are a tool's name (or the start of one), nothing is sent. We count how many times the search is used and how many times someone opens one of the closest tools, recording only the page address (the text you typed is not sent for this count). In the LINE version (7.5) and by email (7.10), when a message does not match any of our example formats, its first 200 characters are used in the same way, and the 3 closest tools are added before the usage guide in the reply. We do not store the text you sent or the numbers made from it (embeddings). The only things we store are the number of searches that day (for a daily limit; deleted the next day) and a count marked only with whether the text was Japanese or English.</p>
+      </section>
 
-      <h2>8. Children's privacy</h2>
-      <p>This site does not knowingly collect personal information from any user, including children. When a child allows a feature such as location, a parent or guardian should check it with them.</p>
+      <section class="card">
+        <h2>8. Children's privacy</h2>
+        <p>This site does not knowingly collect personal information from any user, including children. When a child allows a feature such as location, a parent or guardian should check it with them.</p>
+      </section>
 
-      <h2>9. Changes to this policy</h2>
-      <p>This site may update this privacy policy when necessary. Any changes will be posted on this page.</p>
-    </article>
+      <section class="card">
+        <h2>9. Changes to this policy</h2>
+        <p>This site may update this privacy policy when necessary. Any changes will be posted on this page.</p>
+      </section>
   </main>
 
-  <footer>
+  <footer class="v3-foot">
     <nav aria-label="Footer">
       <ul>
         <li><a href="./">yorozu-craft</a></li>

@@ -1,4 +1,5 @@
 // yorozu-common v2（yorozu-plans ROADMAP 7.98 D369・DESIGN.md）の門: 皮の対比（本文 ≥ 7・補足 ≥ 4.5・ボタンの字 ≥ 4.5・入力の枠 ≥ 3）、大きさ（gzip 10 KB 以内）、影・明朝を使わない、土台は色を持たない
+import { nb } from '../tools/build-updates.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -78,15 +79,21 @@ test('1 つだけで置くリンクとチップは、高さも幅も押せる大
   for (const d of ['min-height: var(--tap)', 'min-width: var(--tap)']) assert.ok(chip.includes(d), `チップ: ${d}`);
 });
 
-test('運営者情報・プライバシーポリシーの言語の切り替えは、箱に lang-switch を付けて中に a を置く（共通の .lang-switch a に当たる形。yorozu-plans QUEUE Q-705: a に直に付けた「日本語」が 42 px で幅 44 px に届かなかった）', () => {
-  for (const f of ['about.html', 'privacy-policy.html', 'en/about.html', 'en/privacy-policy.html']) {
+test('案内と規約の枠（v3 の皮の読み物。yorozu-plans Q-2391）: 頭・main.v3-read・脚、皮は legal.css か style.css の後、言語の切り替えは頭の v3-lang', () => {
+  for (const f of ['about.html', 'privacy-policy.html', 'en/about.html', 'en/privacy-policy.html', 'line/index.html', 'post/index.html', 'print/index.html', 'updates/index.html', 'calendar-help.html', 'print-help.html']) {
     const html = readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-    assert.match(html, /<header class="site-bar"><a href="\.\/">yorozu-craft<\/a> <p class="lang-switch"><a href="[^"]+" hreflang="[a-z]+" lang="[a-z]+">[^<]+<\/a><\/p><\/header>/, f);
-    assert.ok(!html.includes('<a class="lang-switch"'), `${f}: a に直に付けた lang-switch`);
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    assert.match(html, /<header class="v3-head">\s*<a class="v3-logo"/, f);
+    assert.match(main, /^<main class="v3-read">\s*<h1>/, f);
+    assert.match(html, /<footer class="v3-foot">/, f);
+    assert.ok(html.indexOf('skin-v3.css">') > Math.max(html.indexOf('legal.css"'), html.indexOf('style.css"')), `${f}: 皮の css の順`);
+    assert.doesNotMatch(html, /class="site-bar"|data-field|<a[^>]*>\s*[▶→]/, f);
+    if (/about|privacy/.test(f)) assert.match(html, /<a class="v3-lang" href="[^"]+" lang="(en|ja)" hreflang="\1">(English|日本語)<\/a>/, f);
   }
-  const legal = readFileSync(new URL('../legal.css', import.meta.url), 'utf8');
-  assert.ok(legal.includes('.site-bar .lang-switch a {'), 'legal.css: 切り替えの見た目の規則');
-  assert.ok(!legal.includes('a.lang-switch'), 'legal.css: 古い選び方');
+});
+
+test('更新情報の表の数と単位は、折れない印で包む（Q-2391）', () => {
+  assert.equal(nb('配偶者 65 万円・2026年8月'), '配偶者 <span class="v3-nb">65 万円</span>・<span class="v3-nb">2026年</span><span class="v3-nb">8月</span>');
 });
 
 test('ボタンの線と角丸は .btn を持たない .btn-primary にも当たり、塗り・字・余白の規則は button と .btn だけ（yorozu-plans D695・Q-905: henkan・pac-tester の <a class="btn-primary"> が角丸 0 だった）', () => {
