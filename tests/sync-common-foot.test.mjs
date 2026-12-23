@@ -155,6 +155,8 @@ test('ファイル → 道と、--foot: 印の間だけを書き、公開の切�
     const f = join(repo, 'index.html'), t = `<p>${B('genre', 'nav')}古い字${E}</p>`; writeFileSync(f, t);
     writeFileSync(join(repo, 'used.js'), 'x');
     assert.equal(pathOf(f), '/bingo/');
+    mkdirSync(join(d, 'dist', 'web-metronome', 'drum'), { recursive: true });   // git の外（配信の合成結果）
+    assert.equal(pathOf(join(d, 'dist', 'web-metronome', 'drum', 'index.html'), join(d, 'dist')), '/web-metronome/drum/');
     assert.equal(genreFor(f, t, { PUBLISHED: false, genreOf }), null);
     assert.deepEqual(genreFor(f, t, { PUBLISHED: true, genreOf }), { url: 'https://yorozu-craft.com/atsumari/', name: 'イベント・幹事' });
     assert.equal(run('--foot', repo).status, 0);

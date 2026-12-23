@@ -36,7 +36,7 @@
 // 計算の写しは「先頭の 1 行（生成物の印）＋ 正本のまま」。--check と --write はリポジトリのフォルダ（git の最上位）を渡すと、その repo の CALC の行も比べる・置き換える。
 // 写しは 1 字も変えないので、正本の中の require('./…') と window の名は配り先の名のまま（例: pension.js は './kuriage-values.js' を読む）
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
-import { join, dirname, basename, resolve } from 'node:path';
+import { join, dirname, basename, resolve, relative, sep } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -150,13 +150,16 @@ export function replaceFoot(text, m = footMaster(), genre = null) {
   return r + text.slice(at);
 }
 
-// 頁のファイル → サイトの中の道（/〈repo〉/…/）。repo の名は git の本体のフォルダの名（worktree でも同じ）
-export function pathOf(file) {
-  const dir = dirname(resolve(file)), prefix = execFileSync('git', ['rev-parse', '--show-prefix'], { cwd: dir, encoding: 'utf8' }).trim();
+// 頁のファイル → サイトの中の道（/〈repo〉/…/）。repo の名は git の本体のフォルダの名（worktree でも同じ）。
+// git の外のフォルダ（配信の合成結果 dist。yorozu-plans の check.ps1）は、渡されたフォルダ site をサイトの根と見る
+export function pathOf(file, site) {
+  const dir = dirname(resolve(file)); let prefix;
+  try { prefix = execFileSync('git', ['rev-parse', '--show-prefix'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
+  catch { const r = relative(resolve(site), dir).split(sep).join('/'); return r ? `/${r}/` : '/'; }
   return `/${repoOf(join(dir, prefix.split('/').filter(Boolean).map(() => '..').join('/') || '.'))}/${prefix}`;
 }
 // その頁の戻る道。印が無い・公開前なら null。genres は tools/top/genres.mjs（下の実行の所で読む。yorozu-plans の calc-copies.mjs が、このファイルと calc/ と robots.txt だけを取り出して読むので、頭で import しない）
-export const genreFor = (file, text, { PUBLISHED: on, genreOf }) => (on && text.includes(`${FOOT_MARK} genre `) ? genreOf(pathOf(file)) : null);
+export const genreFor = (file, text, { PUBLISHED: on, genreOf }, site) => (on && text.includes(`${FOOT_MARK} genre `) ? genreOf(pathOf(file, site)) : null);
 
 // begin から end までを取り出す（無ければ null）
 export function extract(text) {
@@ -270,7 +273,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const fm = footMaster(), genres = await import('./top/genres.mjs');
       for (const f of feet) {
         const s = readFileSync(f, 'utf8'); let r;
-        try { r = replaceFoot(s, fm, genreFor(f, s, genres)); } catch (e) { console.log(`壊れ  ${f}（脚の印: ${e.message}）`); bad++; continue; }
+        try { r = replaceFoot(s, fm, genreFor(f, s, genres, t)); } catch (e) { console.log(`壊れ  ${f}（脚の印: ${e.message}）`); bad++; continue; }
         if (r === s) { console.log(`同じ  ${f}（脚）`); continue; }
         if (mode === '--write' || footOnly) { writeFileSync(f, r); console.log(`更新  ${f}（脚）`); }
         else { console.log(`違う  ${f}（脚の印の間が正本 tools/common/foot.json と違う）`); bad++; }
