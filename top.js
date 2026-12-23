@@ -23,7 +23,7 @@
     if (norm(row.g).indexOf(term) >= 0 || norm(row.n || '').indexOf(term) >= 0) return 4;
     return null;
   }
-  // 語（空白で区切る）がすべて当たる行を、点の小さい順（同点は一覧の順）に limit 件まで
+  // 語（空白で区切る）がすべて当たる行を、点の小さい順（同点は一覧の順）に limit 件まで。1 件も無ければ searchPart
   function search(rows, q, limit) {
     var full = norm(q); if (!full) return [];
     var terms = full.split(' ');
@@ -34,8 +34,37 @@
       else for (var k = 0; k < terms.length; k++) { var v = scoreTerm(row, terms[k]); if (v === null) return; sum += v; }
       hit.push({ row: row, sum: sum, i: i });
     });
+    if (!hit.length) return searchPart(rows, q, Math.min(limit || 8, 3));
     hit.sort(function (a, b) { return a.sum - b.sum || a.i - b.i; });
     return hit.slice(0, limit || 8).map(function (h) { return h.row; });
+  }
+  // 一覧に無い語が混ざった文（「親の医療費が高い」）: 語ごとに、どれかの行に当たるいちばん長い部分だけで探す。当たった字の多い順に 3 件まで（D365）
+  // 部分にするのは、漢字・カタカナが 2 字以上か英数字が 3 字以上のもの（「高い」「たい」だけでは探さない）。カタカナと英数字の続きは途中で切らない
+  function searchPart(rows, q, limit) {
+    var found = rows.map(function (row, i) { return { row: row, len: 0, sum: 0, i: i }; });
+    String(q).normalize('NFKC').toLowerCase().split(/[\s、。,.!?・…]+/).forEach(function (word) {
+      var units = word.match(/[a-z0-9]+|[ァ-ヶー]+|[^]/g) || [], n = units.length;
+      for (var size = n; size > 0; size--) {
+        var any = false, best = {};
+        for (var at = 0; at + size <= n; at++) {
+          var part = units.slice(at, at + size).join('');
+          if (part.replace(/[^一-龠々ァ-ヶ]/g, '').length < 2 && !/[a-z0-9]{3}/.test(part)) continue;
+          var term = norm(part);
+          rows.forEach(function (row, i) {
+            var v = scoreTerm(row, term);
+            if (v === null) return;
+            any = true;
+            if (!best[i] || term.length > best[i].len || (term.length === best[i].len && v < best[i].sum)) best[i] = { len: term.length, sum: v };
+          });
+        }
+        if (!any) continue;
+        Object.keys(best).forEach(function (i) { found[i].len += best[i].len; found[i].sum += best[i].sum; });
+        return;
+      }
+    });
+    return found.filter(function (h) { return h.len; })
+      .sort(function (a, b) { return b.len - a.len || a.sum - b.sum || a.i - b.i; })
+      .slice(0, limit).map(function (h) { return h.row; });
   }
   // 日付の窓（season.json の windows）: year の年の from〜to（"MM-DD"、両端を含む、端末の日付）の間だけ、その月の replaces[月] の行と入れ替える
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
