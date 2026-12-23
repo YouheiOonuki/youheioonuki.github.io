@@ -7,7 +7,7 @@ import { join, dirname } from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { GENRE_DIRS, loadPages, loadTop } from '../tools/build-top.mjs';
-import { DESC, sitemapWith } from '../tools/top/genre.mjs';
+import { DESC, sitemapWith, moreRows, moreLi, moreList } from '../tools/top/genre.mjs';
 import { PUBLISHED } from '../tools/top/genres.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,4 +77,19 @@ test('音楽: web-metronome の drum-core.js・drum-synth.js の口（makeKit・
   const kit = self.DrumSynth.makeKit(ctx, 'standard', 0.7), ids = [...new Set([...read('ongaku/index.html').matchAll(/data-t="([^"]+)"/g)].map((m) => m[1]))];
   assert.ok(ids.length >= 3);
   for (const id of ids) for (const level of [1, 2]) { const n = started; kit.hit(id, 0, level); assert.ok(started > n, `${id} が鳴らない`); }
+});
+
+test('data/genre-more.json: 1 行足すとそのジャンルだけに出る。行はどれもジャンルの頁に入っていて、公開前の行を書く欄は無い', () => {
+  const rows = [{ genre: 'it', url: 'https://endboard.yorozu-craft.com/x/', name: '甲<', note: '説明' }, { genre: 'hoshi', url: '/hoshizora-sanpo/' }];
+  assert.deepEqual(moreRows('it', '../', rows), [{ a: '<a href="https://endboard.yorozu-craft.com/x/">甲&lt;</a>', note: '説明' }]);
+  assert.match(moreLi('hoshi', '../', true, rows), /^<li><a href="\.\.\/hoshizora-sanpo\/">[^<]+<\/a>/);
+  assert.equal(moreList('ongaku', '../', rows), '');
+  assert.match(moreList('ongaku', '../', [{ ...rows[0], genre: 'ongaku' }]), /<ul class="g-more"><li>/);
+  assert.throws(() => moreRows('it', '../', [{ genre: 'it', url: '/nai/' }]), /pages\.json に無い/);
+  for (const r of JSON.parse(read('data/genre-more.json')).rows) {
+    assert.ok(GENRE_DIRS.includes(r.genre), r.genre);
+    assert.deepEqual(Object.keys(r).filter((k) => !['genre', 'url', 'name', 'note'].includes(k)), []);
+    assert.ok(/^\/[^/].*\/$/.test(r.url) || (/^https:\/\//.test(r.url) && r.name), r.url);
+    assert.ok(read(`${r.genre}/index.html`).includes(moreRows(r.genre, '../', [r])[0].a), `${r.url} が ${r.genre}/index.html に無い（node tools/top/genre.mjs）`);
+  }
 });

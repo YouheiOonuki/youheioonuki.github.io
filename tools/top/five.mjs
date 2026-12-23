@@ -9,7 +9,7 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const b = '../';
 
 /** 情シス・PC: 管理コンソール。主役は、アドレスの 32 ビットを切る帯（プレフィックス長を動かす） */
-export function it({ shell, link, board, jstNow }) {
+export function it({ shell, link, board, jstNow, moreRows }) {
   const S = req('./infra-calc/lib/subnet.js'), U = req('./infra-calc/constants.js').AD_FLAGS.attrs.userAccountControl.bits, C = req('./filetime/calc.js');
   const V6 = req('./infra-calc/lib/ipv6.js'), K = req('./henkan/lib/kana.js');
   const ip = '192.168.10.0', p = 26, r = S.calc(S.parseIp(ip), p), bits = S.parseIp(ip).toString(2).padStart(32, '0');
@@ -44,11 +44,11 @@ export function it({ shell, link, board, jstNow }) {
         <label class="it-in"><span>FILETIME・Unix 秒</span><input type="text" inputmode="numeric" value="${at}" autocomplete="off" spellcheck="false"></label>
         <dl aria-live="polite"><div><dt>日本時間</dt><dd data-f="jst">${jst}</dd></div><div><dt>UTC</dt><dd data-f="utc">${utc}</dd></div><div><dt>16 進</dt><dd data-f="hex">${C.toHex64(at)}</dd></div><div><dt>Unix 秒</dt><dd data-f="unix">${C.ticksToUnixSeconds(at)}</dd></div></dl></section>
     </div>
-    <section class="it-list" aria-label="ほかの道具"><table><thead><tr><th scope="col">道具<th scope="col">入力<th scope="col">結果</thead><tbody>${rows.map((x) => `<tr><th scope="row">${link(b, x[0])}<td>${esc(x[1])}<td>${esc(x[2])}`).join('')}</tbody></table><p>${link(b, '/infra-calc/')}</p></section>` });
+    <section class="it-list" aria-label="ほかの道具"><table><thead><tr><th scope="col">道具<th scope="col">入力<th scope="col">結果</thead><tbody>${rows.map((x) => `<tr><th scope="row">${link(b, x[0])}<td>${esc(x[1])}<td>${esc(x[2])}`).join('')}${moreRows('it', b).map((x) => `<tr class="it-new"><th scope="row">${x.a}<td colspan="2">${x.note}`).join('')}</tbody></table><p>${link(b, '/infra-calc/')}</p></section>` });
 }
 
 /** イベント・幹事: 宴会の卓。主役は、途中まで進んだビンゴ（1 回の抽選で、球・番号の板・3 枚のカードが動く） */
-export function atsumari({ shell, link, page, L }) {
+export function atsumari({ shell, link, page, L, moreLi }) {
   const B = req('./bingo/calc.js'), A = req('./web-roulette/amida.js'), E = req('./easy-split/split.js');
   // 開いた時の場面: 1 枚目がリーチで、まだどのカードもビンゴでない、いちばん早い種
   const DRAWN = 16; let seed = 0, cards, drawn, st;
@@ -84,12 +84,12 @@ export function atsumari({ shell, link, page, L }) {
       <section class="at-bill" aria-labelledby="a-bill"><h2 id="a-bill">${link(b, '/easy-split/')}</h2>
         <label class="at-total"><span>合計</span><input type="text" inputmode="numeric" value="${total.toLocaleString('ja-JP')}" autocomplete="off"><b>円</b></label>
         <ul>${WHO.map(([w, x], i) => `<li><span>${w}</span><select aria-label="${w}の負担">${LV.map(([v, t]) => `<option value="${v}"${v === x ? ' selected' : ''}>${t}</option>`).join('')}</select><b data-pay="${i}">${sp.results[i].amount.toLocaleString('ja-JP')}</b><i>円</i></li>`).join('')}</ul></section>
-      <ul class="at-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}</ul>
+      <ul class="at-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}${moreLi('atsumari', b)}</ul>
     </div>` });
 }
 
 /** 学校: 方眼のテスト用紙。主役は、答えを書き込める九九 12 問（最後まで書くと、赤い丸が付いて点が出る） */
-export function gakko({ shell, link, page, parts, L }) {
+export function gakko({ shell, link, page, parts, L, moreLi }) {
   const { PREFS } = req('./todofuken-quiz/data.js'), T = req('./todofuken-quiz/calc.js'), S = req('./gakko-keisan/lib/shusseki.js');
   const Q = ['7×8', '6×7', '4×8', '8×6', '9×7', '7×4', '3×9', '8×9', '6×4', '7×7', '9×6', '8×3'];
   const total = 70, absent = 5, r = S.limit({ total, absent, ratio: S.ratioOf('2/3') }), g = S.grid(r);
@@ -108,11 +108,11 @@ export function gakko({ shell, link, page, parts, L }) {
         <div class="gk-grid" aria-hidden="true">${sq}</div>
         <p class="gk-num"><span>授業 ${total} 回、出席 3分の2 以上</span><span class="gk-step"><button type="button" data-d="-1" aria-label="休んだ回数を 1 減らす">−</button><b><output>${absent}</output> 回休んだ</b><button type="button" data-d="1" aria-label="休んだ回数を 1 増やす">＋</button></span></p></section>
     </div>
-    <ul class="gk-more">${more.map((p) => `<li>${link(b, p)}</li>`).join('')}</ul>` });
+    <ul class="gk-more">${more.map((p) => `<li>${link(b, p)}</li>`).join('')}${moreLi('gakko', b, false)}</ul>` });
 }
 
 /** 家族・介護: 壁の日めくり。主役は、めくれる今日の 1 枚（季語つき）。段は 1 列で、字がいちばん大きい頁 */
-export function kazoku({ shell, link, page, jstNow }) {
+export function kazoku({ shell, link, page, jstNow, moreLi }) {
   const C = req('./otasuke/constants.js'), S = req('./otasuke/kigo/sheet.js'), DATA = req('./otasuke/kigo/kigo-data.js'), H = req('./seido-keisan/lib/holidays-values.js').HOLIDAYS;
   const N = req('./otasuke/notore/gen.js'), K = req('./otasuke/kenshin/kenshin-calc.js');
   const t0 = Date.parse(jstNow().slice(0, 10)), days = [...Array(21)].map((_, i) => {
@@ -136,11 +136,11 @@ export function kazoku({ shell, link, page, jstNow }) {
       <div class="kz-chart is-wide">${chart(1168, 420, 22)}</div><div class="kz-chart is-slim">${chart(358, 330, 15)}</div>
       <input type="range" id="bp" min="100" max="180" value="${last}">
       <p class="kz-key"><span class="is-refer">受診勧奨判定値 140 以上</span><span class="is-guide">保健指導判定値 130 以上</span></p></section>
-    <ul class="kz-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}</ul>` });
+    <ul class="kz-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}${moreLi('kazoku', b)}</ul>` });
 }
 
 /** セルフチェック: 合図の灯。頁の頭が全部 1 つのボタンで、赤茶から緑に変わる。下は、押している間だけ鳴る波の帯と、字の表 */
-export function tamesu({ shell, link, page }) {
+export function tamesu({ shell, link, page, moreList }) {
   const T = req('./tameshite/calc.js'), X = 100, Y = 240;
   // 波の数は、音の高さ（8,000〜20,000 Hz）にそのまま比例する
   const strip = (f) => { const n = f / 1000, d = []; for (let i = 0; i <= n * 12; i++) d.push(`${(X / 2 + 34 * Math.sin(i / 6 * Math.PI)).toFixed(1)} ${(i / (n * 12) * Y).toFixed(1)}`); return `<svg viewBox="0 0 ${X} ${Y}" preserveAspectRatio="none" aria-hidden="true"><path d="M${d.join('L')}"/></svg>`; };
@@ -155,5 +155,5 @@ export function tamesu({ shell, link, page }) {
       <p class="tm-top" aria-live="polite">押している間だけ鳴る</p></section>
     <section class="tm-eye" aria-labelledby="k-eye"><div class="tm-row"><h2 id="k-eye">${link(b, '/tameshite/roogan/')}</h2><p class="tm-read" aria-live="polite">読める一番小さい行は？</p></div>
       <div class="tm-chart">${T.ROOGAN_SIZES.map((mm) => `<button type="button" data-mm="${mm}" aria-label="${mm} mm の行"><span style="--k:${(mm * T.CSS_PX_PER_MM / 40).toFixed(4)}">あさひ 3869</span><small>${mm} mm</small></button>`).join('')}</div>
-      <p class="tm-hub"><a href="${b}tameshite/">${esc(page('/tameshite/').name)}</a></p></section>` });
+      <p class="tm-hub"><a href="${b}tameshite/">${esc(page('/tameshite/').name)}</a></p></section>${moreList('tamesu', b)}` });
 }

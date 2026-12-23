@@ -83,5 +83,6 @@ main table td:last-child { padding-right: 0; }
   .it-list tr { display: block; border-top: 1px solid var(--border); padding: 2px 0 10px; }
   .it-list tbody :is(th, td) { display: inline; border: 0; padding: 0; font-size: 16px; }
   .it-list tbody th { display: block; }
-  .it-list tbody td:last-child::before { content: " → "; white-space: pre; font-weight: 400; }
+  .it-list .it-new td:last-child::before { content: none; }
+  .it-list tbody tr:not(.it-new) td:last-child::before { content: " → "; white-space: pre; font-weight: 400; }
 }

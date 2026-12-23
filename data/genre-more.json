@@ -1,0 +1,6 @@
+{
+  "_": "ジャンルのトップの一覧の終わりに足す行。公開したページだけを書く（公開前の物はここに書かない）。1 行 = { genre: ジャンルの id（tools/top/genres.mjs。okane は不可）, url: このサイトの中は /<道>/、別の host は https:// から, name・note: 名前と 15 字ほどの説明 }。このサイトの中のページは先に data/pages.json に 1 行足す。name と note を省くと pages.json の物を使う。足したら node tools/top/genre.mjs",
+  "rows": [
+    { "genre": "hoshi", "url": "/hoshizora-sanpo/anohi/" }
+  ]
+}

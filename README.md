@@ -73,6 +73,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | `tools/top/examples.mjs` / `data/top-examples.json` | トップの例の面 3 つの数字。隣の repo（loan-sim・seido-keisan）の、頁が開いた時の例と同じ入力・同じ計算の関数から出す（手で書かない）。計算や例を変えたら `node tools/top/examples.mjs` → `node tools/build-top.mjs` |
 | `search-index.json` | 道具のページの頭の探す窓が、触った時に読む一覧。トップに埋めた一覧と同じ中身を `tools/build-top.mjs` が書く |
 | `tools/top/genres.mjs` | ジャンルの 8 つと公開の切り替え（下の「ジャンルのトップの公開」） |
+| `data/genre-more.json` | ジャンルのトップの一覧の終わりに足す行（下の「ジャンルの一覧に、公開したページを 1 行足す」） |
 | `tools/common/calc/*.js` | 道具をまたいで使う計算の正本（`sync-common.mjs --calc` で各リポジトリに配る。下の「道具をまたいで使う計算」。D484） |
 | `LICENSE` | MIT License（著作権者 Youhei Oonuki） |
 
@@ -181,6 +182,13 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 1. `PUBLISHED = true` にして、`node tools/top/genre.mjs` と `node tools/build-top.mjs` を実行する（robots・sitemap.xml・総合のトップ）
 2. `node tools/sync-common.mjs --foot <道具のリポジトリのフォルダ ...>` で、道具のページの印の間を埋め、各リポジトリのテストを通す
 3. このリポジトリと道具のリポジトリを、同じ 1 回の配信で公開する（道だけが先に出ると、noindex のページへ送る）
+
+### ジャンルの一覧に、公開したページを 1 行足す
+
+`data/genre-more.json` の `rows` に 1 行足して、`node tools/top/genre.mjs` を実行する。公開前の物は書かない（書いた行はそのまま出る）。
+
+- このサイトの中のページ: 先に `data/pages.json` に 1 行足し、`{ "genre": "it", "url": "/zusetsu-rfc/" }`。名前と説明は `pages.json` の物
+- 別の host のページ: `{ "genre": "it", "url": "https://…", "name": "名前", "note": "15 字ほどの説明" }`
 
 ### トップの行の順（priority）
 

@@ -146,4 +146,8 @@ html .g-next small { font-size: 17px; font-weight: 400; }
   .g-next a { font-size: 17px; }
   html .g-next .g-to { font-size: 24px; }
 }
+/* 一覧を持たないジャンルに、data/genre-more.json の行が入った時の一覧 */
+.g-more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px 40px; margin: 0; padding: 18px var(--gut) 26px; list-style: none; border-top: 1px solid var(--border); }
+.g-more a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 20px; font-weight: 700; }
+.g-more span { display: block; font-size: 16px; }
 @media (max-width: 359px) { .g-nav :is(.g-atsumari, .g-tamesu) { font-size: 13px; line-height: 1.1; white-space: normal; } .g-nav small, .gx.g-tamesu h2 small { display: none; } html .g-nav a[aria-current] span b { text-underline-offset: 2px; } }

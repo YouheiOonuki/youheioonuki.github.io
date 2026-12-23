@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 
 /** ジャンルの 7 枚を公開するか。true にして、公開の手順（README「ジャンルのトップの公開」）を回すと、robots・sitemap.xml・道具のページの戻る道が替わる */
-export const PUBLISHED = false;
+export const PUBLISHED = true;
 export const SITE = 'https://yorozu-craft.com/';
 // 並びはどの頁でも同じ
 export const GENRES = [

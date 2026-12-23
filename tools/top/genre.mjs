@@ -35,6 +35,20 @@ export function sitemapWith(xml, on = PUBLISHED) {
   return bare.replace('</urlset>', `  <!-- genre:begin -->\n${rows}  <!-- genre:end -->\n</urlset>`);
 }
 
+// 一覧の終わりに足す行（data/genre-more.json）。1 行足して node tools/top/genre.mjs を回すと、そのジャンルに出る
+const MORE = JSON.parse(readFileSync(join(ROOT, 'data/genre-more.json'), 'utf8')).rows;
+export function moreRows(id, base, rows = MORE) {
+  return rows.filter((r) => r.genre === id).map((r) => {
+    const p = r.url.startsWith('/') ? page(r.url) : { name: r.name, note: r.note };
+    return { a: `<a href="${p.path ? base + r.url.slice(1) : esc(r.url)}">${esc(r.name || name(r.url))}</a>`, note: esc(r.note ?? p.note ?? '') };
+  });
+}
+/** 一覧の <li>。note を出さない一覧（学校）は note を false に */
+export const moreLi = (id, base, note = true, rows = MORE) => moreRows(id, base, rows).map((r) => `<li>${r.a}${note && r.note ? `<span>${r.note}</span>` : ''}</li>`).join('');
+/** 一覧を持たないジャンル（音楽・セルフチェック）の一覧。行が無い間は何も置かない */
+export const moreList = (id, base, rows = MORE) => { const li = moreLi(id, base, true, rows); return li && `
+    <ul class="g-more">${li}</ul>`; };
+
 // 名前に添える小さい字（何を試すか）
 const SUB = { tamesu: '耳・目・反射' };
 /** 星座 1 つの形（北が上、東が左）。sky-stars.json の値から */
@@ -172,7 +186,7 @@ function hoshi() {
     <section class="hs-sec" aria-labelledby="h-zukan"><h2 id="h-zukan">${link(b, '/hoshizora-sanpo/zukan/')}</h2><ul class="hs-figs"></ul></section>
     <section class="hs-sec" aria-labelledby="h-tsuki"><h2 id="h-tsuki">${link(b, '/hoshizora-sanpo/tsuki/')}</h2><p class="hs-rise"></p><ol class="hs-moons"></ol></section>
     <section class="hs-sec" aria-labelledby="h-cal"><h2 id="h-cal">${link(b, '/hoshizora-sanpo/calendar/')}</h2><ol class="hs-days"></ol></section>
-    <ul class="hs-sec hs-more">${['/hoshizora-sanpo/hayamiban/', '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/seiza/', '/hoshizora-night/poster/'].map(li).join('')}</ul>` });
+    <ul class="hs-sec hs-more">${['/hoshizora-sanpo/hayamiban/', '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/seiza/', '/hoshizora-night/poster/'].map(li).join('')}${moreLi('hoshi', b)}</ul>` });
 }
 
 // ---- 音楽 ----
@@ -201,13 +215,13 @@ function ongaku() {
       <section class="on-capo" aria-labelledby="o-capo" data-shapes="${esc(table.map((r) => r.shapes.join(' ')).join('|'))}"><div class="on-top"><h2 id="o-capo">${link(b, '/web-metronome/capo/')}</h2></div>
         <dl><dt>実際のコード</dt><dd>${line(table[0].shapes)}</dd><dt>押さえるコード</dt><dd class="on-shape" aria-live="polite">${line(table[best].shapes)}</dd></dl>
         <div class="on-neck" role="radiogroup" aria-label="カポの位置">${table.map((r, i) => `<button type="button" role="radio" aria-checked="${i === best}" tabindex="${i === best ? 0 : -1}">${i || 'なし'}</button>`).join('')}</div></section>
-    </div>` });
+    </div>${moreList('ongaku', b)}` });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(ROOT, 'hoshi/index.html'), hoshi());
   writeFileSync(join(ROOT, 'ongaku/index.html'), ongaku());
-  const L = loadLive(), kit = { shell, link, name, page, parts, L, wedge, ring, board: BOARD, jstNow };
+  const L = loadLive(), kit = { shell, link, name, page, parts, L, wedge, ring, board: BOARD, jstNow, moreRows, moreLi, moreList };
   for (const d of Object.keys(five)) { mkdirSync(join(ROOT, d), { recursive: true }); writeFileSync(join(ROOT, d, 'index.html'), five[d](kit)); }
   writeFileSync(join(ROOT, 'sitemap.xml'), sitemapWith(readFileSync(join(ROOT, 'sitemap.xml'), 'utf8')));
   console.log(`書いた: ${['hoshi', 'ongaku', ...Object.keys(five)].join('/ ')}/`);
