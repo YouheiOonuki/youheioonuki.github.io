@@ -20,6 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { projectsOf } from './sync-common.mjs';
 import { esc } from './common/share-stub.mjs';
+import { nb } from './build-updates.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 'https://yorozu-craft.com/';
@@ -421,7 +422,7 @@ export function buildApiHtml(ds, api) {
   const MAX_BODY = api.maxBody;
   const rows = ds.map((d) => `        <tr>
           <th scope="row"><a href="${esc(d.url)}">${esc(d.name)}</a><br><span class="fmt">${esc(d.format)}</span></th>
-          <td>${esc(d.what)}${d.homepage ? `<br><a href="${esc(d.homepage)}">画面で見る</a>` : ''}</td>
+          <td>${nb(esc(d.what))}${d.homepage ? `<br><a href="${esc(d.homepage)}">画面で見る</a>` : ''}</td>
           <td>${esc(d.license)}</td>
           <td>${esc(d.checked)}</td>
           <td>${esc(d.generated)}</td>
@@ -458,17 +459,19 @@ export function buildApiHtml(ds, api) {
   <link rel="manifest" href="/manifest.webmanifest">
   <style>body{margin:0}</style>
   <link rel="stylesheet" href="../legal.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <!-- このページだけの追加: 表。色は明暗とも legal.css の共通の皮（tools/common/v2/skin.css）から -->
   <style>
     .wrap { overflow-x: auto; }
-    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 0.45rem 0.4rem; text-align: left; vertical-align: top; }
-    thead th { font-size: 0.8rem; color: var(--muted); }
+    table { border-collapse: collapse; width: 100%; font-size: 15px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.45rem 0.9rem 0.45rem 0; text-align: left; vertical-align: top; }
+    thead th { font-weight: 400; color: var(--muted); }
     @media (min-width: 641px) { td:nth-of-type(n+2):not(:last-child), td:last-child summary { white-space: nowrap; } }
-    .fmt { font-weight: 400; font-size: 0.78rem; color: var(--muted); }
-    summary { cursor: pointer; color: var(--accent); }
+    .fmt { font-weight: 400; font-size: 14px; color: var(--muted); }
+    @media (min-width: 641px) { td > details { margin-top: -10px; } }
+    @media (min-width: 641px) and (max-width: 1100px) { th, td { padding-right: 0.3rem; font-size: 14px; } }
     .src { margin: 0.3rem 0 0; padding-left: 1rem; }
-    .src li { overflow-wrap: anywhere; font-size: 0.78rem; }
+    .src li { overflow-wrap: anywhere; font-size: 14px; }
     code { overflow-wrap: anywhere; }
     @media (max-width: 640px) {
       thead { display: none; }
@@ -483,43 +486,56 @@ export function buildApiHtml(ds, api) {
 </head>
 <body>
 
-  <header class="site-bar"><a href="../">yorozu-craft</a></header>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+  </header>
 
-  <main>
-    <article>
+  <main class="v3-read">
       <h1>公開データの一覧</h1>
       <p>yorozu-craft の道具が使っている値のうち、ほかの道具やプログラムでも使えるものを、ファイルのまま置いています。どれも CC0（パブリック・ドメイン提供）で、ファイルの中に出典（source）・確認日（checked）・生成日（generated）があります。登録や鍵は要らず、ブラウザやプログラムから直接読めます（<code>Access-Control-Allow-Origin: *</code>）。</p>
 
-      <h2 id="list">ファイル</h2>
-      <div class="wrap">
-      <table>
-        <thead><tr><th scope="col">データ</th><th scope="col">内容</th><th scope="col">ライセンス</th><th scope="col">確認日</th><th scope="col">生成日</th><th scope="col">出典</th></tr></thead>
-        <tbody>
+      <section class="card">
+        <h2 id="list">ファイル</h2>
+        <div class="wrap">
+        <table>
+          <thead><tr><th scope="col">データ</th><th scope="col">内容</th><th scope="col">ライセンス</th><th scope="col">確認日</th><th scope="col">生成日</th><th scope="col">出典</th></tr></thead>
+          <tbody>
 ${rows}
-        </tbody>
-      </table>
-      </div>
+          </tbody>
+        </table>
+        </div>
+      </section>
 
-      <h2 id="calc-api">計算の API と MCP の接続</h2>
-      <p>サイトの計算機と同じ計算を、プログラムや AI の道具から呼べます。登録や鍵は要らず、入力は保存しません。結果は目安で、どの結果にも出典と確認日が付きます。</p>
-      <dl>
-        <dt>MCP</dt>
-        <dd><code>${esc(api.index.mcp)}</code> を、MCP に対応したクライアントにリモートの MCP サーバーとして足します（Streamable HTTP。POST の JSON-RPC に JSON で答え、状態は持ちません）。ツールは ${api.tools.length} 本です。</dd>
-        <dt>HTTP</dt>
-        <dd><code>${esc(API)}/v1/&lt;名前&gt;</code> に GET（入力はクエリ）か POST（JSON の本文、${MAX_BODY / 1024} KB まで）。計算の一覧は <a href="${esc(API)}/v1">/v1</a>、入力と答えの形は <a href="./openapi.json">openapi.json</a>（OpenAPI 3.1）にあります。</dd>
-      </dl>
+      <section class="card">
+        <h2 id="calc-api">計算の API と MCP の接続</h2>
+        <p>サイトの計算機と同じ計算を、プログラムや AI の道具から呼べます。登録や鍵は要らず、入力は保存しません。結果は目安で、どの結果にも出典と確認日が付きます。</p>
+        <dl>
+          <dt>MCP</dt>
+          <dd><code>${esc(api.index.mcp)}</code> を、MCP に対応したクライアントにリモートの MCP サーバーとして足します（Streamable HTTP。POST の JSON-RPC に JSON で答え、状態は持ちません）。ツールは ${api.tools.length} 本です。</dd>
+          <dt>HTTP</dt>
+          <dd><code>${esc(API)}/v1/&lt;名前&gt;</code> に GET（入力はクエリ）か POST（JSON の本文、${MAX_BODY / 1024} KB まで）。計算の一覧は <a href="${esc(API)}/v1">/v1</a>、入力と答えの形は <a href="./openapi.json">openapi.json</a>（OpenAPI 3.1）にあります。</dd>
+        </dl>
+      </section>
 
-      <h2 id="use">利用上の注意</h2>
-      <ul>
-        <li>確認日は出典の原文を確かめた日、生成日はファイルの中身が変わった日です。制度の値は改正で変わるので、判断には出典の原文を確かめてください。</li>
-        <li>表示の義務はありませんが、「出典: yorozu-craft（各ページの URL）」と書いてもらえると、どこで使われているかが分かって助かります。</li>
-        <li>機械で読むための一覧: <a href="./index.json">index.json</a>。道具の一覧（agent 向け）: <a href="../llms.txt">llms.txt</a>。カレンダーの登録のしかた: <a href="../calendar-help.html">カレンダーに登録する</a>。</li>
-        <li>このページと index.json は、各ファイルの中の値から機械で書き出しています（tools/build-agent.mjs）。</li>
-      </ul>
-    </article>
+      <section class="card">
+        <h2 id="use">利用上の注意</h2>
+        <ul>
+          <li>確認日は出典の原文を確かめた日、生成日はファイルの中身が変わった日です。制度の値は改正で変わるので、判断には出典の原文を確かめてください。</li>
+          <li>表示の義務はありませんが、「出典: yorozu-craft（各ページの URL）」と書いてもらえると、どこで使われているかが分かって助かります。</li>
+          <li>機械で読むための一覧: <a href="./index.json">index.json</a>。道具の一覧（agent 向け）: <a href="../llms.txt">llms.txt</a>。カレンダーの登録のしかた: <a href="../calendar-help.html">カレンダーに登録する</a>。</li>
+          <li>このページと index.json は、各ファイルの中の値から機械で書き出しています（tools/build-agent.mjs）。</li>
+        </ul>
+      </section>
   </main>
 
-  <footer>
+  <footer class="v3-foot">
     <nav aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li>
@@ -530,6 +546,7 @@ ${rows}
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

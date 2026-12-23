@@ -30,59 +30,69 @@
   <!-- legal.css より先に描かれてもブラウザ既定の余白（8px）で画面がずれないよう、余白の打ち消しだけ直接書く -->
   <style>body{margin:0}</style>
   <link rel="stylesheet" href="../legal.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="site-bar"><a href="./">yorozu-craft</a> <p class="lang-switch"><a href="../about.html" hreflang="ja" lang="ja">日本語</a></p></header>
+  <header class="v3-head">
+    <a class="v3-logo" href="./">yorozu-craft</a>
+    <a class="v3-lang" href="../about.html" lang="ja" hreflang="ja">日本語</a>
+  </header>
 
-  <main>
-    <article>
+  <main class="v3-read">
       <h1>About and Disclaimer</h1>
       <p class="translation-note">This is an English translation of the <a href="../about.html" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
 
-      <h2>About this site</h2>
-      <dl class="info-list">
-        <dt>Name</dt>
-        <dd>yorozu-craft (よろずクラフト)</dd>
-        <dt>URL</dt>
-        <dd>https://yorozu-craft.com/</dd>
-        <dt>Operator</dt>
-        <dd>Youhei Oonuki
-          <p>This site is run by an individual who works in corporate IT. I build and publish tools one at a time, whenever I find something at work or at home that I want a way to check. I use generative AI to write the code and the text. How the figures are checked is described <a href="#check">below</a>.</p>
-        </dd>
-        <dt>Elsewhere</dt>
-        <dd>Articles on technology and organizations on <a href="https://note.com/teralog1385">note</a> and a blog about music and books, <a href="https://metal-metal-slime.hatenablog.jp/">めたすらいむの舟</a> (both in Japanese); source code on GitHub; <a href="https://x.com/teralog">@teralog</a> on X</dd>
-        <dt>What we do</dt>
-        <dd>Calculators for Japan's tax and benefit rules with official sources, tools for school and study, a web planetarium with a sky calendar, and tools for IT administrators. All of them run in the browser. The full list is on the <a href="../">top page</a> (in Japanese); tools with English pages are on the <a href="./">English top page</a></dd>
-        <dt>Feedback</dt>
-        <dd>Use the feedback link on each tool's guide page, or <a href="/post/?from=/en/about.html">this suggestion box</a>. The page is in Japanese, but you can write in English. Email: hello@yorozu-craft.com</dd>
-        <dt>Price</dt>
-        <dd>Everything is free. No sign-up or installation</dd>
-      </dl>
+      <section class="card">
+        <h2>About this site</h2>
+        <dl class="info-list">
+          <dt>Name</dt>
+          <dd>yorozu-craft (よろずクラフト)</dd>
+          <dt>URL</dt>
+          <dd>https://yorozu-craft.com/</dd>
+          <dt>Operator</dt>
+          <dd>Youhei Oonuki
+            <p>This site is run by an individual who works in corporate IT. I build and publish tools one at a time, whenever I find something at work or at home that I want a way to check. I use generative AI to write the code and the text. How the figures are checked is described <a href="#check">below</a>.</p>
+          </dd>
+          <dt>Elsewhere</dt>
+          <dd>Articles on technology and organizations on <a href="https://note.com/teralog1385">note</a> and a blog about music and books, <a href="https://metal-metal-slime.hatenablog.jp/">めたすらいむの舟</a> (both in Japanese); source code on GitHub; <a href="https://x.com/teralog">@teralog</a> on X</dd>
+          <dt>What we do</dt>
+          <dd>Calculators for Japan's tax and benefit rules with official sources, tools for school and study, a web planetarium with a sky calendar, and tools for IT administrators. All of them run in the browser. The full list is on the <a href="../">top page</a> (in Japanese); tools with English pages are on the <a href="./">English top page</a></dd>
+          <dt>Feedback</dt>
+          <dd>Use the feedback link on each tool's guide page, or <a href="/post/?from=/en/about.html">this suggestion box</a>. The page is in Japanese, but you can write in English. Email: hello@yorozu-craft.com</dd>
+          <dt>Price</dt>
+          <dd>Everything is free. No sign-up or installation</dd>
+        </dl>
+      </section>
 
-      <h2 id="check">How the tools are made and checked</h2>
-      <ul>
-        <li>Figures for tax, social insurance, pensions and school rules are checked against primary sources, such as laws and materials from the National Tax Agency, the Ministry of Health, Labour and Welfare, and local governments. Each tool's guide page lists its sources and the date they were checked. Figures from memory or from other websites are not used.</li>
-        <li>Calculations are checked by automated tests.</li>
-        <li>When a rule changes, the figures are updated on the date the change takes effect. Planned changes are listed in the <a href="../seido-keisan/kaitei/">revision calendar</a> (in Japanese).</li>
-        <li>The figures used in the calculators are also published as a <a href="../api/">data list</a> with sources.</li>
-        <li>Results are estimates. Actual amounts and decisions are made by your employer, city office or school.</li>
-      </ul>
+      <section class="card">
+        <h2 id="check">How the tools are made and checked</h2>
+        <ul>
+          <li>Figures for tax, social insurance, pensions and school rules are checked against primary sources, such as laws and materials from the National Tax Agency, the Ministry of Health, Labour and Welfare, and local governments. Each tool's guide page lists its sources and the date they were checked. Figures from memory or from other websites are not used.</li>
+          <li>Calculations are checked by automated tests.</li>
+          <li>When a rule changes, the figures are updated on the date the change takes effect. Planned changes are listed in the <a href="../seido-keisan/kaitei/">revision calendar</a> (in Japanese).</li>
+          <li>The figures used in the calculators are also published as a <a href="../api/">data list</a> with sources.</li>
+          <li>Results are estimates. Actual amounts and decisions are made by your employer, city office or school.</li>
+        </ul>
+      </section>
 
-      <h2>Disclaimer</h2>
-      <p>Each tool calculates and displays its results automatically from what you enter and from publicly available information. We take care to keep them accurate, but we do not guarantee the accuracy of any result. The operator accepts no liability for any loss arising from the use of a tool, or from decisions or actions based on its results.</p>
-      <p>We do not answer individual tax, pension or legal questions. Calculations are estimates.</p>
-      <p>Some tools come with usage notes (how to treat calculated results, safety notes and so on). These are on each tool's guide page; please read them as well.</p>
-      <p>Tools may be changed or discontinued without notice.</p>
-      <p>Ads on this site are served by third-party vendors. The operator is not responsible for the content of the ads or for the products and services offered on the advertisers' sites.</p>
+      <section class="card">
+        <h2>Disclaimer</h2>
+        <p>Each tool calculates and displays its results automatically from what you enter and from publicly available information. We take care to keep them accurate, but we do not guarantee the accuracy of any result. The operator accepts no liability for any loss arising from the use of a tool, or from decisions or actions based on its results.</p>
+        <p>We do not answer individual tax, pension or legal questions. Calculations are estimates.</p>
+        <p>Some tools come with usage notes (how to treat calculated results, safety notes and so on). These are on each tool's guide page; please read them as well.</p>
+        <p>Tools may be changed or discontinued without notice.</p>
+        <p>Ads on this site are served by third-party vendors. The operator is not responsible for the content of the ads or for the products and services offered on the advertisers' sites.</p>
+      </section>
 
-      <h2>Copyright</h2>
-      <p>Copyright in the design, text and programs of this site and its tools belongs to the operator. Where a tool's source code is published under an open-source license, you may use, modify and redistribute it under the terms of that license. Tools that use third-party data state the source and license of that data on their own pages.</p>
-      <p>Most tools do their calculations entirely in your browser. A few send what you enter to a server. The <a href="./privacy-policy.html#third-party">privacy policy</a> lists them and says what each one sends.</p>
-    </article>
+      <section class="card">
+        <h2>Copyright</h2>
+        <p>Copyright in the design, text and programs of this site and its tools belongs to the operator. Where a tool's source code is published under an open-source license, you may use, modify and redistribute it under the terms of that license. Tools that use third-party data state the source and license of that data on their own pages.</p>
+        <p>Most tools do their calculations entirely in your browser. A few send what you enter to a server. The <a href="./privacy-policy.html#third-party">privacy policy</a> lists them and says what each one sends.</p>
+      </section>
   </main>
 
-  <footer>
+  <footer class="v3-foot">
     <nav aria-label="Footer">
       <ul>
         <li><a href="./">yorozu-craft</a></li>

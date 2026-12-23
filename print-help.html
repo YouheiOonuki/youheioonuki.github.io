@@ -29,92 +29,110 @@
   <!-- legal.css より先に描かれてもブラウザ既定の余白（8px）で画面がずれないよう、余白の打ち消しだけ直接書く -->
   <style>body{margin:0}</style>
   <link rel="stylesheet" href="./legal.css">
+  <link rel="stylesheet" href="./skin-v3.css">
 
 </head>
 <body>
 
-  <header class="site-bar"><a href="./">yorozu-craft</a></header>
+  <header class="v3-head">
+    <a class="v3-logo" href="./">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+  </header>
 
-  <main>
-    <article>
+  <main class="v3-read">
       <h1>スマホで印刷する</h1>
       <p>ツールの「印刷する」で印刷の画面が開きます。</p>
 
-      <h2 id="printer">家のプリンターで印刷する</h2>
-      <p>iPhone は「プリンタが選択されていません」から AirPrint 対応のプリンターを、Android は上部でプリンターを選びます。用紙は A4、拡大・縮小は 100% にします。</p>
-      <details>
-        <summary>手順と、プリンターが出ないとき</summary>
-        <h3>iPhone（AirPrint）</h3>
-        <ol>
-          <li>iPhone とプリンターを同じ Wi-Fi につなぎます。</li>
-          <li>「プリンタが選択されていません」を押し、AirPrint 対応のプリンターを選びます。</li>
-          <li>部数やページの範囲を選び、右上の「プリント」を押します。</li>
-        </ol>
-        <h3>Android（Chrome）</h3>
-        <ol>
-          <li>画面上部でプリンターを選びます。印刷の設定は下矢印から変えます。</li>
-          <li>印刷のボタンを押します。</li>
-        </ol>
-        <p>ツールのボタンで開かないときは、Chrome の右上の ⋮ →「共有」→「印刷」でも開きます。プリンターが出ないときは、設定アプリの「接続済みのデバイス」→「接続の設定」→「印刷」で印刷サービスをオンにするか、「サービスを追加」します（Google Pixel の表記）。</p>
-      </details>
+      <section class="card">
+        <h2 id="printer">家のプリンターで印刷する</h2>
+        <p>iPhone は「プリンタが選択されていません」から AirPrint 対応のプリンターを、Android は上部でプリンターを選びます。用紙は A4、拡大・縮小は 100% にします。</p>
+        <details>
+          <summary>手順と、プリンターが出ないとき</summary>
+          <h3>iPhone（AirPrint）</h3>
+          <ol>
+            <li>iPhone とプリンターを同じ Wi-Fi につなぎます。</li>
+            <li>「プリンタが選択されていません」を押し、AirPrint 対応のプリンターを選びます。</li>
+            <li>部数やページの範囲を選び、右上の「プリント」を押します。</li>
+          </ol>
+          <h3>Android（Chrome）</h3>
+          <ol>
+            <li>画面上部でプリンターを選びます。印刷の設定は下矢印から変えます。</li>
+            <li>印刷のボタンを押します。</li>
+          </ol>
+          <p>ツールのボタンで開かないときは、Chrome の右上の ⋮ →「共有」→「印刷」でも開きます。プリンターが出ないときは、設定アプリの「接続済みのデバイス」→「接続の設定」→「印刷」で印刷サービスをオンにするか、「サービスを追加」します（Google Pixel の表記）。</p>
+        </details>
+      </section>
 
-      <h2 id="pdf">PDF に保存する</h2>
-      <p>Android は画面上部のプリンターの欄で「PDF として保存」を選びます。</p>
-      <details>
-        <summary>Android の手順と iPhone</summary>
-        <ol>
-          <li>画面上部のプリンターの欄で「PDF として保存」を選びます（端末によっては「PDF形式で保存」）。</li>
-          <li>保存のボタンを押し、保存する場所を選びます。</li>
-        </ol>
-        <p>iPhone：印刷の画面から PDF にする手順は Apple の公式ガイドに無いため、載せていません。コンビニで印刷するなら、下の「かんたんnetprint」へ直接送れます。</p>
-      </details>
+      <section class="card">
+        <h2 id="pdf">PDF に保存する</h2>
+        <p>Android は画面上部のプリンターの欄で「PDF として保存」を選びます。</p>
+        <details>
+          <summary>Android の手順と iPhone</summary>
+          <ol>
+            <li>画面上部のプリンターの欄で「PDF として保存」を選びます（端末によっては「PDF形式で保存」）。</li>
+            <li>保存のボタンを押し、保存する場所を選びます。</li>
+          </ol>
+          <p>iPhone：印刷の画面から PDF にする手順は Apple の公式ガイドに無いため、載せていません。コンビニで印刷するなら、下の「かんたんnetprint」へ直接送れます。</p>
+        </details>
+      </section>
 
-      <h2 id="konbini">コンビニで印刷する</h2>
-      <p>セブン‐イレブンは「かんたんnetprint」、ローソン・ファミリーマートなどは「ネットワークプリント」のアプリに登録し、出た番号を店のコピー機に入れます。印刷できるのは、セブン‐イレブンは登録した日の翌日 23:59 まで、ローソン・ファミリーマートなどは登録した日を含めて 8 日間です。</p>
-      <details>
-        <summary>店ごとの手順と、A4 の料金</summary>
-        <h3>セブン‐イレブン（netprint）</h3>
-        <ol>
-          <li>iPhone：印刷の画面（プレビュー）の右上の共有アイコン →「かんたんnetprint」→「登録」。</li>
-          <li>Android：上の手順で PDF に保存 →「かんたんnetprint」の「文書ファイルを選ぶ」で選び →「登録」。</li>
-          <li>8 桁のプリント予約番号が出ます。店のマルチコピー機で番号を入れるか、アプリの QR コードをかざし、料金を払ってプリントします。</li>
-        </ol>
-        <p>アプリなし：ブラウザーで<a href="https://lite.printing.ne.jp/web" rel="noopener">かんたんnetprint のサイト</a>に PDF を登録しても、予約番号が出ます（会員登録なし）。</p>
-        <h3>ローソン・ファミリーマートなど（ネットワークプリント）</h3>
-        <ol>
-          <li>アプリ「ネットワークプリント」（シャープ）にファイルを登録すると、10 桁のユーザー番号が出ます。</li>
-          <li>店のマルチコピー機のタッチパネルで「ネットワークプリント」を選び、ユーザー番号を入れます。</li>
-        </ol>
-        <p>アプリなし：ブラウザーで<a href="https://networkprint.ne.jp/Lite/start" rel="noopener">ネットワークプリントのサイト</a>に PDF を登録しても、ユーザー番号が出ます（会員登録なし）。会員登録をすると、8 日間を 1〜30 日間に変えられます。</p>
-        <p>A4 普通紙 1 枚の料金（2026-12-22 確認、税込）：セブン‐イレブンのネットプリントは白黒 20 円・カラー 60 円。ローソン・ファミリーマートのネットワークプリントは白黒 20 円・カラー 60 円（1 面）。</p>
-      </details>
+      <section class="card">
+        <h2 id="konbini">コンビニで印刷する</h2>
+        <p>セブン‐イレブンは「かんたんnetprint」、ローソン・ファミリーマートなどは「ネットワークプリント」のアプリに登録し、出た番号を店のコピー機に入れます。印刷できるのは、セブン‐イレブンは登録した日の翌日 23:59 まで、ローソン・ファミリーマートなどは登録した日を含めて 8 日間です。</p>
+        <details>
+          <summary>店ごとの手順と、A4 の料金</summary>
+          <h3>セブン‐イレブン（netprint）</h3>
+          <ol>
+            <li>iPhone：印刷の画面（プレビュー）の右上の共有アイコン →「かんたんnetprint」→「登録」。</li>
+            <li>Android：上の手順で PDF に保存 →「かんたんnetprint」の「文書ファイルを選ぶ」で選び →「登録」。</li>
+            <li>8 桁のプリント予約番号が出ます。店のマルチコピー機で番号を入れるか、アプリの QR コードをかざし、料金を払ってプリントします。</li>
+          </ol>
+          <p>アプリなし：ブラウザーで<a href="https://lite.printing.ne.jp/web" rel="noopener">かんたんnetprint のサイト</a>に PDF を登録しても、予約番号が出ます（会員登録なし）。</p>
+          <h3>ローソン・ファミリーマートなど（ネットワークプリント）</h3>
+          <ol>
+            <li>アプリ「ネットワークプリント」（シャープ）にファイルを登録すると、10 桁のユーザー番号が出ます。</li>
+            <li>店のマルチコピー機のタッチパネルで「ネットワークプリント」を選び、ユーザー番号を入れます。</li>
+          </ol>
+          <p>アプリなし：ブラウザーで<a href="https://networkprint.ne.jp/Lite/start" rel="noopener">ネットワークプリントのサイト</a>に PDF を登録しても、ユーザー番号が出ます（会員登録なし）。会員登録をすると、8 日間を 1〜30 日間に変えられます。</p>
+          <p>A4 普通紙 1 枚の料金（2026-12-22 確認、税込）：セブン‐イレブンのネットプリントは白黒 20 円・カラー 60 円。ローソン・ファミリーマートのネットワークプリントは白黒 20 円・カラー 60 円（1 面）。</p>
+        </details>
+      </section>
 
-      <h2 id="muki">A5 冊子と横向きの紙</h2>
-      <p>座席表と A5 冊子のしおりは A4 横です。iOS 18.2 より前の iPhone は向きの指定が効かないため、パソコンか Android で印刷します。</p>
-      <details>
-        <summary>冊子の折り方</summary>
-        <p>両面印刷の設定と折り方は、<a href="./tabi-shiori/guide.html#print">旅のしおりメーカーの使い方</a>にあります。</p>
-      </details>
+      <section class="card">
+        <h2 id="muki">A5 冊子と横向きの紙</h2>
+        <p>座席表と A5 冊子のしおりは A4 横です。iOS 18.2 より前の iPhone は向きの指定が効かないため、パソコンか Android で印刷します。</p>
+        <details>
+          <summary>冊子の折り方</summary>
+          <p>両面印刷の設定と折り方は、<a href="./tabi-shiori/guide.html#print">旅のしおりメーカーの使い方</a>にあります。</p>
+        </details>
+      </section>
 
-      <h2 id="source">出典と確認日</h2>
-      <p class="last-updated">Apple・Google・各社の公式ページほか（確認日 2026-09-24。コンビニの期限と料金は 2026-12-22）。</p>
-      <details>
-        <summary>出典の一覧</summary>
-        <ul class="src">
-          <li>Apple サポート「AirPrint を使って iPhone や iPad からプリントする」https://support.apple.com/ja-jp/109349（同じ Wi-Fi、「プリンタが選択されていません」、右上の「プリント」）</li>
-          <li>iPhone ユーザガイド「iPhone からプリントする」https://support.apple.com/ja-jp/guide/iphone/iph92628b8f/ios</li>
-          <li>Google Chrome ヘルプ「Chrome から印刷」（Android）https://support.google.com/chrome/answer/1379552?hl=ja&amp;co=GENIE.Platform%3DAndroid（⋮ →「共有」→「印刷」、上部でプリンター、「PDF として保存」）</li>
-          <li>Google Pixel ヘルプ「デバイスから印刷する」https://support.google.com/pixelphone/answer/3473588?hl=ja（印刷サービスのオン・追加）</li>
-          <li>ネットプリント（富士フイルムビジネスイノベーション）「Safari から Web ページを印刷する」https://www.printing.ne.jp/support/m_kantan/ip_uti_guide_safari.html、「Web ページを Android から印刷する」https://www.printing.ne.jp/support/m_kantan/ad_uti_guide_chrome.html、「ネットプリントの印刷方法」https://www.printing.ne.jp/support/mobile/print_manual.html、料金表 https://www.printing.ne.jp/support/common/pricelist.html、期限（登録日の翌日の 23:59 まで）はアプリ https://www.printing.ne.jp/support/m_kantan/ip_faq.html・https://www.printing.ne.jp/support/m_kantan/ad_faq.html とサイト https://www.printing.ne.jp/support/lite/attention_lite.html</li>
-          <li>シャープマーケティングジャパン「コンビニのマルチコピー機サービス」https://smj.jp.sharp/bs/networkprint/nwp.html、「シール印刷」https://smj.jp.sharp/bs/networkprint/seal.html（ユーザー番号の手順）、「FAQ」https://networkprint.ne.jp/faq/ja/index.html（8 日間、会員登録なしとの違い）、「ご利用方法」https://networkprint.ne.jp/info/howto/top.html（保管期限）、ファミリーマートの料金 https://networkprint.ne.jp/info/price/price_f.html</li>
-          <li>ローソン「ネットワークプリントサービス」https://www.lawson.co.jp/sp/service/others/multicopy/network-print.html（料金）</li>
-          <li>MDN の互換性データ（@mdn/browser-compat-data 8.1.2）: CSS の <code>@page</code> の <code>size</code> は iOS の Safari 18.2 から対応</li>
-        </ul>
-      </details>
-    </article>
+      <section class="card">
+        <h2 id="source">出典と確認日</h2>
+        <p class="last-updated">Apple・Google・各社の公式ページほか（確認日 2026-09-24。コンビニの期限と料金は 2026-12-22）。</p>
+        <details>
+          <summary>出典の一覧</summary>
+          <ul class="src">
+            <li>Apple サポート「AirPrint を使って iPhone や iPad からプリントする」https://support.apple.com/ja-jp/109349（同じ Wi-Fi、「プリンタが選択されていません」、右上の「プリント」）</li>
+            <li>iPhone ユーザガイド「iPhone からプリントする」https://support.apple.com/ja-jp/guide/iphone/iph92628b8f/ios</li>
+            <li>Google Chrome ヘルプ「Chrome から印刷」（Android）https://support.google.com/chrome/answer/1379552?hl=ja&amp;co=GENIE.Platform%3DAndroid（⋮ →「共有」→「印刷」、上部でプリンター、「PDF として保存」）</li>
+            <li>Google Pixel ヘルプ「デバイスから印刷する」https://support.google.com/pixelphone/answer/3473588?hl=ja（印刷サービスのオン・追加）</li>
+            <li>ネットプリント（富士フイルムビジネスイノベーション）「Safari から Web ページを印刷する」https://www.printing.ne.jp/support/m_kantan/ip_uti_guide_safari.html、「Web ページを Android から印刷する」https://www.printing.ne.jp/support/m_kantan/ad_uti_guide_chrome.html、「ネットプリントの印刷方法」https://www.printing.ne.jp/support/mobile/print_manual.html、料金表 https://www.printing.ne.jp/support/common/pricelist.html、期限（登録日の翌日の 23:59 まで）はアプリ https://www.printing.ne.jp/support/m_kantan/ip_faq.html・https://www.printing.ne.jp/support/m_kantan/ad_faq.html とサイト https://www.printing.ne.jp/support/lite/attention_lite.html</li>
+            <li>シャープマーケティングジャパン「コンビニのマルチコピー機サービス」https://smj.jp.sharp/bs/networkprint/nwp.html、「シール印刷」https://smj.jp.sharp/bs/networkprint/seal.html（ユーザー番号の手順）、「FAQ」https://networkprint.ne.jp/faq/ja/index.html（8 日間、会員登録なしとの違い）、「ご利用方法」https://networkprint.ne.jp/info/howto/top.html（保管期限）、ファミリーマートの料金 https://networkprint.ne.jp/info/price/price_f.html</li>
+            <li>ローソン「ネットワークプリントサービス」https://www.lawson.co.jp/sp/service/others/multicopy/network-print.html（料金）</li>
+            <li>MDN の互換性データ（@mdn/browser-compat-data 8.1.2）: CSS の <code>@page</code> の <code>size</code> は iOS の Safari 18.2 から対応</li>
+          </ul>
+        </details>
+      </section>
   </main>
 
-  <footer>
+  <footer class="v3-foot">
     <nav aria-label="フッターナビゲーション">
       <ul>
         <li><a href="./">yorozu-craft トップ</a></li>
@@ -125,6 +143,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="./screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
