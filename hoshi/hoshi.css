@@ -1,0 +1,64 @@
+/* 星空の頁: 頁の全部が夜。光・もや・流れる星は描かない。描くのは計算で出た物だけ */
+html[data-genre="hoshi"] { color-scheme: dark; --bg: #090e1e; --bg-2: #141b30; --card: #090e1e; --text: #ffffff; --muted: #b4c0d6; --border: #2b3552; --input-border: #8291b3; --field-ink: #ffffff; --on-accent: #090e1e; }
+.lv-sky { position: relative; background: #05080f; }
+.lv-sky canvas { height: max(400px, calc(100vh - 88px - 57px - 262px)); }
+.lv-sky h1 { position: absolute; z-index: 1; left: var(--gut); top: 30px; writing-mode: vertical-rl; font-size: clamp(64px, 8.4vw, 132px); font-weight: 400; line-height: 1; letter-spacing: 0.12em; pointer-events: none; }
+.hs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; padding: 0 var(--gut) 6px; }
+.hs-bar .lv-when { margin-right: auto; font-size: 22px; }
+.hs-bar a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 22px; font-weight: 700; }
+.hs-chart { position: relative; margin: 0 var(--gut); }
+.hs-chart svg { display: block; width: 100%; height: 196px; }
+.hs-chart label { position: absolute; inset: 0; }
+.hs-chart input { appearance: none; display: block; width: 100%; height: 100%; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y; outline-offset: 0; }
+.hs-chart input::-webkit-slider-thumb { appearance: none; width: 2px; height: 196px; background: none; }
+.hs-chart input::-moz-range-thumb { width: 2px; height: 196px; border: 0; background: none; }
+.hs-chart input::-moz-range-track { background: none; }
+.hs-chart text { fill: #ffffff; font-size: 15px; }
+.hs-chart .c { fill: none; stroke: #ffe2a8; stroke-width: 2; }
+.hs-chart .c.is-moon { stroke: #ffffff; stroke-width: 4; }
+.hs-chart .n { font-weight: 700; paint-order: stroke; stroke: #090e1e; stroke-width: 4px; }
+.hs-chart .now { stroke: #ffffff; stroke-width: 2; }
+.hs-chart .dot { fill: #ffffff; }
+
+.hs-sec { padding: 0 var(--gut); margin-top: 72px; }
+.hs-sec h2 { margin-bottom: 20px; font-size: 30px; font-weight: 400; }
+.hs-sec h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.hs-sec :is(ul, ol), ul.hs-sec { list-style: none; }
+.hs-figs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px clamp(20px, 3vw, 48px); }
+.hs-figs a { display: block; text-align: center; font-size: 18px; text-decoration: none; }
+.hs-figs span { display: inline-flex; align-items: center; min-height: var(--tap); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.hs-figs svg { display: block; width: 100%; aspect-ratio: 1; }
+.hs-figs path { fill: none; stroke: #8fb0d8; stroke-width: 0.7; }
+@media (hover: hover) { .hs-figs a:hover path { stroke: #ffffff; stroke-width: 1.4; } }
+.hs-rise { margin-bottom: 22px; font-size: 22px; font-variant-numeric: tabular-nums; }
+.hs-rise span { display: inline-block; margin-right: 1.4em; }
+.hs-moons { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 0 10px; }
+.hs-moons li { text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.hs-moons svg { display: block; width: 100%; max-width: 72px; margin: 0 auto 8px; }
+.hs-moons li:first-child { color: #ffffff; font-weight: 700; }
+.hs-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(20px, 3vw, 48px); min-height: 150px; }
+.hs-days b { display: block; font-size: clamp(52px, 5.6vw, 88px); font-weight: 400; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.hs-days b small { font-size: 20px; letter-spacing: 0; margin: 0 4px; }
+.hs-days a { display: inline-block; font-size: 18px; line-height: 1.5; padding: 4px 0; }
+.hs-days time { display: block; color: var(--muted); font-size: 16px; }
+.hs-more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px clamp(20px, 3vw, 48px); margin-bottom: 80px; }
+.hs-more a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 22px; }
+.hs-more span { display: block; font-size: 16px; color: var(--muted); }
+@media (max-width: 800px) {
+  .lv-sky canvas { height: 330px; }
+  .lv-sky h1 { top: 16px; font-size: 56px; }
+  .hs-bar { gap: 0 20px; }
+  .hs-bar .lv-when { flex-basis: 100%; font-size: 19px; padding-top: 4px; }
+  .hs-bar a { font-size: 18px; }
+  .hs-chart svg { height: 160px; }
+  .hs-sec { margin-top: 48px; }
+  .hs-sec h2 { font-size: 26px; margin-bottom: 12px; }
+  .hs-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; }
+  .hs-figs a { font-size: 16px; }
+  .hs-rise { font-size: 18px; }
+  .hs-moons { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 12px; }
+  .hs-moons svg { max-width: 48px; }
+  .hs-days, .hs-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 18px; }
+  .hs-days { min-height: 320px; }
+  .hs-more a { font-size: 18px; }
+}

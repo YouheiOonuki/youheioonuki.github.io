@@ -35,11 +35,12 @@ test('v3 の皮: 影・グラデーション・読み込む字・動きが無く
   assert.deepEqual([...new Set([...body.matchAll(/font-weight:\s*(\w+)/g)].map((m) => m[1]))].sort(), ['400', '700']);
 });
 
-test('トップの例の面 3 つは、data/top-examples.json の字のまま。面の色は分野の色', () => {
+test('トップの「税とお金」の例は、data/top-examples.json の字のまま', () => {
   const html = read('index.html'), list = loadExamples();
-  assert.equal(list.length, 3);
-  const at = html.slice(html.indexOf('<!-- top:now:begin -->'), html.indexOf('<!-- top:now:end -->'));
+  assert.equal(list.length, 1);
+  const i = html.indexOf('<section class="gx g-okane"'), at = html.slice(i, html.indexOf('</section>', i));
   assert.deepEqual([...at.matchAll(/<a href="\.([^"]+)" data-field="([a-z]+)">[\s\S]*?<span class="v3-n">([\d,]+)<small>円<\/small><\/span>/g)].map((m) => [m[1], m[2], m[3]]), list.map((x) => [x.href, x.field, x.value]));
+  for (const x of list) assert.ok(at.includes(x.if), x.if);
 });
 
 const dir = projectsOf(ROOT);
@@ -61,19 +62,6 @@ test('screen-v3.js: 答えの数字の段（7 字まで・8〜9 字・10 字以�
   assert.match(js, /fetch\('\/search-index\.json'\)/);
   assert.match(js, /box\.addEventListener\('focusin', load\);/);
   assert.doesNotMatch(js, /sendBeacon|XMLHttpRequest/);
-});
-
-test('トップの「ほかの道具」の 6 つの棚は、閉じた折りたたみ。リンクは閉じていても HTML に在る。広い幅では皮と top.js が開いて出す', () => {
-  const html = read('index.html');
-  const folds = [...html.matchAll(/<section class="yt-shelf"[\s\S]*?<\/section>/g)].map((m) => m[0]);
-  assert.equal(folds.length, 6);
-  for (const f of folds) {
-    assert.match(f, /^<section[^>]*>\s*<details class="yt-fold"><summary><h3 id="[a-z]+-h">[^<]+<\/h3><\/summary>/);
-    assert.ok((f.match(/<a href=/g) || []).length >= 3);
-  }
-  const wide = css.slice(css.indexOf('@media (min-width: 801px) {'), css.indexOf('@media (max-width: 800px)'));
-  assert.match(wide, /\.yt-fold::details-content \{ content-visibility: visible; display: block; \}/);
-  assert.match(read('top.js'), /d\.open = wideTop\.matches/);
 });
 
 test('トップの一覧の説明（いまの時期の理由も）は、句点で終わらない', () => {
@@ -120,5 +108,14 @@ test('読み物の頁（main.v3-read）: 分野の色と答えの面を使わな
   assert.ok(read2.length > 1000);
   assert.doesNotMatch(read2, /--field|#[0-9a-f]{3,6}\b|box-shadow/);
   assert.match(read2, /@media screen and \(min-width: 961px\) \{\n {2}\.v3-read \{[^}]*display: grid/);
-  assert.match(css, /\.js-loading :is\(\.v3-tool, \.v3-read\) \{ visibility: hidden; \}/);
+  assert.match(css, /\.js-loading :is\(\.v3-tool, \.v3-read, \.v3-make\) \{ visibility: hidden; \}/);
+});
+
+test('出力を作る画面（main.v3-make）: 面の色は --field だけ、2 列は 800px 以上の画面だけ。紙に出す物（.print-area）の字体・行の高さは皮で替えない（Q-2527）', () => {
+  const make = css.slice(css.indexOf('/* 出力を作る画面'), css.indexOf('/* 答えの面が画面の外へ出た間'));
+  assert.ok(make.length > 1000);
+  assert.match(make, /\.v3-make > h1 \{ background: var\(--field\); color: #ffffff;/);
+  assert.match(make, /@media screen and \(min-width: 800px\) \{\n {2}\.v3-make \{ display: grid;/);
+  const skin2 = read('tools/common/v2/skin.css'), font = skin2.match(/--font-ui: ([^;]+);/)[1], body = skin2.match(/--lh-body: ([\d.]+); --lh-tight: ([\d.]+);/);
+  assert.ok(make.includes(`html body:has(> .v3-make) > .print-area { --lh-body: ${body[1]}; --lh-tight: ${body[2]}; font: 400 1rem/${body[1]} ${font};`), '紙の字体は v2 の皮と同じ');
 });

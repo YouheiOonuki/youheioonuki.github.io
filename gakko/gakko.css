@@ -1,0 +1,90 @@
+/* 学校の頁: 方眼のテスト用紙と、黒板の地図。赤は先生の赤ペンだけ。暗い時は、用紙も黒板になる */
+@font-face { font-family: "YC Klee"; src: url("../../gakushu-print/fonts/klee-kana.woff2") format("woff2"); font-display: swap; unicode-range: U+20-7E, U+D7, U+3041-3096, U+30A1-30FE, U+FF1D; }
+html[data-genre="gakko"] { --pen: #d7281f; --rule: #d3e4ee; --sheet: #ffffff; --chalk: #ffffff; --board: #24483a; --pencil: #14181b; --ok: #d7281f; }
+@media (prefers-color-scheme: dark) { html[data-genre="gakko"] { color-scheme: dark; --bg: #1d3a2f; --bg-2: #28493c; --card: #1d3a2f; --text: #ffffff; --muted: #b9cdc3; --border: #4c6b5e; --input-border: #8aa699; --field-ink: #ffffff; --pen: #ff9d8f; --rule: #28493c; --sheet: #1d3a2f; --board: #15291f; --pencil: #ffffff; --ok: #ff9d8f; } }
+main h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
+html[data-genre="gakko"] main h2 { font-size: 24px; }
+.gk-sheet { --s: 32px; position: relative; padding: 18px var(--gut) 30px; background: var(--sheet) linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / var(--s) var(--s); background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); }
+.gk-top { display: flex; align-items: center; gap: 0 40px; min-height: 128px; }
+.gk-top h1 { font-size: 72px; line-height: 1.2; }
+.gk-score { visibility: hidden; margin-left: auto; display: flex; align-items: baseline; gap: 10px; color: var(--pen); font-family: "YC Klee", "BIZ UDPGothic", sans-serif; transform: rotate(-5deg); }
+.gk-score.is-on { visibility: visible; }
+.gk-score b { font-size: 108px; line-height: 1.05; border-bottom: 5px double var(--pen); }
+.gk-score small { color: var(--pencil); font: 400 18px "BIZ UDPGothic", sans-serif; transform: rotate(5deg); }
+.gk-q { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 40px; margin: 14px 0 0; padding: 0; list-style: none; }
+.gk-q li { position: relative; }
+.gk-q label { display: flex; align-items: center; gap: 10px; height: 96px; font-family: "YC Klee", "BIZ UDPGothic", sans-serif; font-size: 40px; white-space: nowrap; cursor: text; }
+.gk-q input { width: 92px; height: 76px; padding: 0; border: 2px solid var(--pencil); border-radius: 0; background: var(--sheet); color: var(--pencil); font: 400 46px "YC Klee", "BIZ UDPGothic", sans-serif; text-align: center; }
+.gk-q input:focus-visible { outline: 4px solid #2f7fb8; outline-offset: 0; }
+.gk-q i { position: absolute; left: -18px; top: -2px; width: min(312px, calc(100% + 32px)); height: 100px; pointer-events: none; }
+.gk-q svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gk-q path { fill: none; stroke: var(--pen); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.gk-q em { position: absolute; right: -6px; top: -20px; color: var(--pen); font: 400 34px "YC Klee", sans-serif; }
+.gk-act { display: flex; align-items: center; gap: 26px; margin-top: 22px; }
+.gk-btn { min-width: 170px; min-height: 60px; border: 0; border-radius: 0; background: var(--pen); color: var(--sheet); font-size: 22px; font-weight: 700; cursor: pointer; }
+
+.gk-map { display: grid; grid-template-columns: 330px minmax(0, 1fr); background: var(--board); color: var(--chalk); padding: 20px var(--gut) 26px; }
+.gk-where { margin: 26px 0 8px; font-size: 44px; font-weight: 700; line-height: 1.35; }
+.gk-where ruby rt { font-size: 17px; font-weight: 400; }
+.gk-where small { display: block; font-size: 24px; font-weight: 400; }
+.gk-count { font-size: 22px; } .gk-count b { font-size: 44px; }
+.gk-svg { min-height: 560px; }
+.gk-svg svg { display: block; width: 100%; height: auto; max-height: 760px; }
+.gk-svg .inset-frame { fill: none; stroke: #8fae9f; stroke-dasharray: 6 6; }
+.gk-svg .prefs path { fill: var(--board); stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; outline: none; }
+.gk-svg .prefs path:is(:focus-visible) { fill: #4f8070; stroke-width: 4; }
+@media (hover: hover) { .gk-svg .prefs path:not(.is-got):hover { fill: #4f8070; } }
+.gk-svg .prefs path.is-got { fill: #f3d35c; }
+.gk-svg .prefs path.is-ng { fill: #b8473b; }
+.gk-svg circle { fill: none; stroke: #ff9d8f; stroke-width: 7; pointer-events: none; }
+
+.gk-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gk-two > section { min-width: 0; padding: 20px var(--gut) 34px; }
+.gk-two > section + section { border-left: 1px solid var(--border); }
+.gk-two h2 { margin-bottom: 12px; }
+@media (min-width: 801px) {   /* 国旗は面の幅いっぱい、答えはその下に 2 列 */
+  .gk-two .lv-flag { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .gk-two .lv-ans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; min-height: 148px; }
+  .gk-days { display: flex; flex-direction: column; } .gk-days .gk-num { margin-top: auto; }
+  .gk-days .gk-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
+.gk-left { font-size: 22px; } .gk-left b { font-size: 84px; line-height: 1.1; }
+.gk-days.is-over .gk-left { color: var(--pen); }
+.gk-grid { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; margin: 8px 0 16px; }
+.gk-grid i { aspect-ratio: 1; border: 1px solid var(--border); }
+.gk-grid .is-left { background: #f3d35c; border-color: #f3d35c; }
+.gk-grid .is-off { position: relative; border-color: var(--pen); }
+.gk-grid .is-off::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, transparent calc(50% - 1.5px), var(--pen) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
+.gk-num { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; font-size: 17px; }
+.gk-step { display: flex; align-items: center; gap: 12px; }
+.gk-step button { width: 48px; height: 48px; padding: 0; border: 1px solid var(--text); border-radius: 0; background: none; color: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+.gk-more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 32px; margin: 0; padding: 26px var(--gut) 34px; list-style: none; border-top: 1px solid var(--border); }
+.gk-more a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 19px; }
+
+@media (max-width: 1180px) and (min-width: 801px) { .gk-q { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gk-map { grid-template-columns: 240px minmax(0, 1fr); } .gk-where { font-size: 34px; } }
+@media (max-width: 960px) and (min-width: 801px) { .gk-q { gap: 32px 24px; } .gk-q label { font-size: 32px; } .gk-q input { width: 80px; } }
+@media (max-width: 800px) {
+  .gk-sheet { --s: 22px; padding: 8px var(--gut) 22px; }
+  .gk-top { flex-wrap: wrap; min-height: 92px; gap: 0 20px; }
+  .gk-top h1 { font-size: 36px; }
+  .gk-score { position: absolute; right: 16px; top: 6px; background: var(--sheet); padding: 0 6px; }
+  .gk-score b { font-size: 58px; } .gk-score small { display: block; font-size: 14px; }
+  .gk-q { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin-top: 2px; }
+  .gk-q label { height: 60px; font-size: 25px; gap: 6px; letter-spacing: -0.04em; }
+  .gk-q input { width: 62px; height: 52px; font-size: 30px; }
+  .gk-q i { width: calc(100% + 14px); height: 60px; top: 0; left: -8px; }
+  .gk-q em { right: 0; top: -6px; font-size: 21px; background: var(--sheet); }
+  .gk-act { margin-top: 14px; } .gk-btn { min-width: 140px; min-height: 54px; font-size: 20px; }
+  .gk-map { grid-template-columns: minmax(0, 1fr); padding: 10px var(--gut) 18px; }
+  .gk-ask { position: relative; }
+  .gk-where { margin: 4px 0 6px; font-size: 32px; min-height: 58px; }
+  .gk-count { position: absolute; right: 0; top: 0; font-size: 16px; } .gk-count b { font-size: 28px; }
+  .gk-svg { min-height: 303px; margin: 0 calc(var(--gut) * -0.6); }
+  .gk-two { grid-template-columns: minmax(0, 1fr); }
+  .gk-two > section { padding: 10px var(--gut) 24px; }
+  .gk-two > section + section { border-left: 0; border-top: 1px solid var(--border); }
+  .gk-two .lv-flag { gap: 16px; } .gk-two .lv-ans button { font-size: 16px; }
+  .gk-left b { font-size: 64px; }
+  .gk-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; padding: 14px var(--gut) 22px; } .gk-more a { font-size: 17px; }
+}
+@media (max-width: 359px) { .gk-q { gap: 8px 14px; } .gk-q label { font-size: 21px; gap: 4px; } .gk-q input { width: 52px; font-size: 26px; } }

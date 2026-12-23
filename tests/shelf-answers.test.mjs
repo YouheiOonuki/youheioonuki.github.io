@@ -1,4 +1,4 @@
-// 「ほかの道具」の棚の行（Q-1228・Q-1239）。トップの例の面は tests/v3.test.mjs
+// 学校と情シス・PC のトップの頭に出す道具（Q-1228・Q-1239）
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,28 +7,18 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
-const html = read('index.html');
 const data = JSON.parse(read('data/pages.json'));
 
-const cardOf = (html, id) => { const i = html.lastIndexOf('<', html.indexOf(`id="${id}" data-card`)); return html.slice(i, html.startsWith('<div', i) ? html.indexOf('<h2 class="yt-layer"', i) : html.indexOf('</section>', i)); };
-const card = (id) => { assert.ok(html.includes(`id="${id}" data-card`), `札 ${id}`); return cardOf(html, id); };
-const IDS = ['okane', 'gakko', 'it', 'kazoku', 'atsumari', 'hoshi', 'oto'];
+// ジャンルのトップの、字のリンク（href → 名前）
+const links = (f) => new Map([...read(f).matchAll(/<a[^>]* href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]));
 
-test('Q-1228: 棚の見える行は 3（PC もスマホも同じ。情シス・PC は別館 2 ＋ ADSearch）。スマホで隠す行は無い', () => {
-  const lis = (id) => card(id).match(/<ul class="yt-crows">[\s\S]*?<\/ul>/)[0].match(/<li[^>]*>/g) || [];
-  for (const id of IDS.filter((x) => x !== 'okane')) assert.deepEqual(lis(id), ['<li>', '<li>', '<li>'], id);
-  const it = card('it');
-  for (const name of ['ストップボード', 'エンドボード', 'ADSearch']) assert.match(it.split('<details class="yt-more"')[0], new RegExp(`<li><a href="[^"]*"><span class="yt-cn">${name}</span>`), name);
-  const cards = JSON.parse(html.match(/<script type="application\/json" id="yt-cards">([\s\S]*?)<\/script>/)[1]);
-  assert.deepEqual(cards.filter((c) => !c.topics).map((c) => [c.id, c.mob]), [['gakko', 3], ['it', 3], ['kazoku', 3], ['atsumari', 3], ['hoshi', 3], ['oto', 3]]);
+test('Q-1228: 情シス・PC のトップに、ストップボード・エンドボード・ADSearch が名前で在る', () => {
+  for (const [href, name] of [['https://stopboard.yorozu-craft.com/', 'ストップボード'], ['https://endboard.yorozu-craft.com/', 'エンドボード'], ['../ADSearch/', 'ADSearch']]) assert.ok(read('it/index.html').includes(`<a href="${href}">${name}</a>`), name);
 });
 
-// Q-1239: 学校の札の見える行に出席日数（答えの箱が指す先）。pin は学校でこの 1 件だけ。内申点は priority のまま
-test('Q-1239: 学校の棚の頭の行は出席日数（pin）。棚の 3 行の中に入り、pin は学校でこの 1 件だけ', () => {
-  const c = card('gakko');
-  const rows = [...c.split('<details class="yt-more"')[0].matchAll(/<li><a href="([^"]*)"><span class="yt-cn">([^<]*)/g)].map((m) => ({ href: m[1], name: m[2] }));
-  assert.equal(rows.length, 3);
-  assert.deepEqual(rows[0], { href: './gakko-keisan/shusseki/', name: '出席日数・欠課時数' });
+// Q-1239: 学校は出席日数（答えの箱が指す先）を頭に。pin は学校でこの 1 件だけ。内申点は priority のまま
+test('Q-1239: 学校のトップで出席日数へ行ける。pin は学校でこの 1 件だけ', () => {
+  assert.equal(links('gakko/index.html').get('../gakko-keisan/shusseki/'), '出席日数・欠課時数');
   assert.deepEqual(data.pages.filter((p) => p.section === 'gakko' && p.pin).map((p) => p.path), ['/gakko-keisan/shusseki/']);
   assert.equal(data.pages.find((x) => x.path === '/gakko-keisan/naishin/').pin, undefined, '/gakko-keisan/naishin/ は pin にしない');
 });

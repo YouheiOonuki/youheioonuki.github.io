@@ -61,11 +61,11 @@ test('本体の manifest の色は皮の背景（--bg の明るい側）と同�
   assert.equal(m.theme_color.toLowerCase(), bg);
 });
 
-test('本体のトップ・すべての道具・英語トップの theme-color は皮の --bg（明暗の 2 行。トップは v3 の皮）', () => {
+test('本体のトップ・すべての道具・英語トップの theme-color は皮の --bg（明暗の 2 行。英語トップのほかは v3 の皮）', () => {
   const skin = readFileSync(new URL('../tools/common/v2/skin.css', import.meta.url), 'utf8');
   const v3 = readFileSync(new URL('../tools/common/v3/skin-v3.css', import.meta.url), 'utf8');
   for (const f of ['index.html', 'all/index.html', 'en/index.html']) {
-    const [light, dark] = [...(f === 'index.html' ? v3 : skin).matchAll(/--bg:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase());
+    const [light, dark] = [...(f === 'en/index.html' ? skin : v3).matchAll(/--bg:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase());
     const metas = [...readFileSync(new URL('../' + f, import.meta.url), 'utf8').matchAll(/<meta name="theme-color" content="([^"]+)"( media="[^"]+")?>/g)];
     assert.deepEqual(metas.map((m) => [m[1].toLowerCase(), m[2] || '']), [[light, ' media="(prefers-color-scheme: light)"'], [dark, ' media="(prefers-color-scheme: dark)"']], f);
   }

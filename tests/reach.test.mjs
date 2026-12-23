@@ -21,7 +21,7 @@ const repos = [...read('robots.txt').matchAll(/^Sitemap:\s*https:\/\/yorozu-craf
 const smFile = (r) => join(PROJECTS, r, PAGES_SOURCE[r] || '', 'sitemap.xml');
 const missing = repos.filter((r) => !existsSync(join(PROJECTS, r))); // 隣の repo が無い環境（CI など）では飛ばす。repo があって sitemap.xml が無いのは落とす
 const locs = (x) => [...x.matchAll(/<loc>https:\/\/yorozu-craft\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
-const index = (f) => JSON.parse(read(f).match(/<script type="application\/json" id="yt-index">(.*?)<\/script>/)[1]).rows.map((r) => r.p);
+const index = (f) => JSON.parse(read(f).match(/<script type="application\/json" id="yt-index">(.*?)<\/script>/)[1]).rows.map((r) => r.p).filter((p) => p.startsWith('/'));   // 別館（https://）は道の数えに入れない
 const diff = (a, b) => [...a].filter((x) => !b.has(x)).sort();
 const same = (name, a, b, an, bn) => assert.deepEqual([diff(a, b), diff(b, a)], [[], []], `${name}: [${an} にだけある, ${bn} にだけある]`);
 // 道具のページ（/<repo>/…/）のファイル。配る repo は隣の作業コピー、サイト本体のフォルダ（/line/ など）はこのリポジトリ
