@@ -4,11 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { GENRE_DIRS, loadPages, loadTop } from '../tools/build-top.mjs';
 import { PUBLISHED, DESC, sitemapWith } from '../tools/top/genre.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SIB = process.env.SIBLINGS_DIR || join(ROOT, '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 const NAMES = { hoshi: '星空', ongaku: '音楽', atsumari: '集まり', tamesu: 'ためす', gakko: '学校', kazoku: '家族・介護', it: '情シス・PC' };
 const nav = (h) => h.match(/<nav class="g-nav"[\s\S]*?<\/nav>/)[0].replace(/ aria-current="page"/g, '').replace(/href="(?:\.\.?\/)/g, 'href="');
@@ -62,4 +64,16 @@ test('ジャンルのトップの、道具へのリンクは pages.json の頁�
     if (u.host !== 'yorozu-craft.com') { assert.match(u.host, /\.yorozu-craft\.com$/, `${d}: ${m[1]}`); continue; }
     assert.ok(paths.has(u.pathname) || existsSync(join(ROOT, u.pathname, 'index.html')) || existsSync(join(ROOT, u.pathname)), `${d}: ${m[1]}`);
   }
+});
+
+test('音楽: web-metronome の drum-core.js・drum-synth.js の口（makeKit・hit）で、置いた音が鳴る', { skip: !existsSync(join(SIB, 'web-metronome', 'drum', 'drum-synth.js')) && 'web-metronome が無い' }, () => {
+  const js = read('ongaku/ongaku.js'), self = {}; let started = 0;
+  for (const f of ['drum-core.js', 'drum-synth.js']) { assert.ok(js.includes(`drum/${f}`), f); vm.runInNewContext(readFileSync(join(SIB, 'web-metronome', 'drum', f), 'utf8'), { self, Math, Float32Array }); }
+  const param = () => new Proxy({ value: 0 }, { get: (o, k) => (k in o ? o[k] : () => {}) });
+  const node = () => new Proxy({}, { get: (o, k) => (k === 'connect' ? (d) => d : k === 'start' ? () => { started++; } : k === 'stop' ? () => {} : (o[k] ??= param())), set: (o, k, v) => { o[k] = v; return true; } });
+  const ctx = { sampleRate: 8000, currentTime: 0, destination: {}, createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n), copyToChannel() {} }) };
+  for (const k of ['Gain', 'DynamicsCompressor', 'WaveShaper', 'BufferSource', 'BiquadFilter', 'Oscillator']) ctx['create' + k] = node;
+  const kit = self.DrumSynth.makeKit(ctx, 'standard', 0.7), ids = [...new Set([...read('ongaku/index.html').matchAll(/data-t="([^"]+)"/g)].map((m) => m[1]))];
+  assert.ok(ids.length >= 3);
+  for (const id of ids) for (const level of [1, 2]) { const n = started; kit.hit(id, 0, level); assert.ok(started > n, `${id} が鳴らない`); }
 });

@@ -57,7 +57,7 @@
   // ---- 打ち込み。マスを押すと、鳴る・鳴らない ----
   var drum = $('.on-drum'), sets = JSON.parse(drum.dataset.sets), pads = all('.on-row button'), bpm = sets[0].bpm, go = $('#drum'), dc = null;
   function flip(b, v) { b.setAttribute('aria-pressed', v !== '.'); if (v === 'o') b.setAttribute('data-soft', ''); else b.removeAttribute('data-soft'); }
-  pads.forEach(function (b) { b.addEventListener('click', function () { flip(b, b.getAttribute('aria-pressed') === 'true' ? '.' : 'x'); if (dc && !dc.on && b.getAttribute('aria-pressed') === 'true') { dc.ctx.resume(); window.DrumSynth.hit(dc.ctx, dc.out, dc.noise, b.dataset.t, dc.ctx.currentTime, 1); } }); });
+  pads.forEach(function (b) { b.addEventListener('click', function () { flip(b, b.getAttribute('aria-pressed') === 'true' ? '.' : 'x'); if (dc && !dc.on && b.getAttribute('aria-pressed') === 'true') { dc.ctx.resume(); dc.kit.hit(b.dataset.t, dc.ctx.currentTime, 2); } }); });
   // マスはひとまとまり: Tab で 1 回入り、矢印で動く（左右はマス、上下は音）
   pads.forEach(function (b, i) { b.tabIndex = i ? -1 : 0; });
   $('.on-pads').addEventListener('focusin', function (e) { if (pads.indexOf(e.target) >= 0) pads.forEach(function (p) { p.tabIndex = p === e.target ? 0 : -1; }); });
@@ -79,12 +79,12 @@
   go.addEventListener('click', function () {
     if (dc && dc.on) { drumStop(); return; }
     if (stopOther) stopOther();
-    load('drum/drum-synth.js').then(function () {
-      if (!dc) { var c = new (window.AudioContext || window.webkitAudioContext)(); dc = { ctx: c, out: window.DrumSynth.makeOutput(c, 0.7), noise: window.DrumSynth.makeNoise(c, 2) }; }
+    (window.DrumSynth ? Promise.resolve() : load('drum/drum-core.js').then(function () { return load('drum/drum-synth.js'); })).then(function () {
+      if (!dc) { var c = new (window.AudioContext || window.webkitAudioContext)(); dc = { ctx: c, kit: window.DrumSynth.makeKit(c, 'standard', 0.7) }; }
       dc.ctx.resume(); press(go, true); stopOther = drumStop;
       dc.on = clock(dc.ctx, function () { return 15 / bpm; }, function (i, t) {
         var k = i % 16;
-        pads.forEach(function (p) { if (+p.dataset.i === k && p.getAttribute('aria-pressed') === 'true') window.DrumSynth.hit(dc.ctx, dc.out, dc.noise, p.dataset.t, t, p.hasAttribute('data-soft') ? 0.55 : 1); });
+        pads.forEach(function (p) { if (+p.dataset.i === k && p.getAttribute('aria-pressed') === 'true') dc.kit.hit(p.dataset.t, t, p.hasAttribute('data-soft') ? 1 : 2); });
         at(dc.ctx, t, function () { if (dc.on) pads.forEach(function (p) { p.classList.toggle('is-now', +p.dataset.i === k); }); });
       });
     });
