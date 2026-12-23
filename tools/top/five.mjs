@@ -1,4 +1,4 @@
-// ジャンルのトップの 5 枚（情シス・PC、集まり、学校、家族・介護、ためす）の中身。頁の型は genre.mjs の shell
+// ジャンルのトップの 5 枚（情シス・PC、イベント・幹事、学校、家族・介護、セルフチェック）の中身。頁の型は genre.mjs の shell
 // 開いた時の値は、隣の repo の道具の計算そのもの。頁の側は、触られた時に同じ部品を読んで計算し直す
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -47,7 +47,7 @@ export function it({ shell, link, board, jstNow }) {
     <section class="it-list" aria-label="ほかの道具"><table><thead><tr><th scope="col">道具<th scope="col">入力<th scope="col">結果</thead><tbody>${rows.map((x) => `<tr><th scope="row">${link(b, x[0])}<td>${esc(x[1])}<td>${esc(x[2])}`).join('')}</tbody></table><p>${link(b, '/infra-calc/')}</p></section>` });
 }
 
-/** 集まり: 宴会の卓。主役は、途中まで進んだビンゴ（1 回の抽選で、球・番号の板・3 枚のカードが動く） */
+/** イベント・幹事: 宴会の卓。主役は、途中まで進んだビンゴ（1 回の抽選で、球・番号の板・3 枚のカードが動く） */
 export function atsumari({ shell, link, page, L }) {
   const B = req('./bingo/calc.js'), A = req('./web-roulette/amida.js'), E = req('./easy-split/split.js');
   // 開いた時の場面: 1 枚目がリーチで、まだどのカードもビンゴでない、いちばん早い種
@@ -66,8 +66,8 @@ export function atsumari({ shell, link, page, L }) {
   const WHO = [['部長', 2], ['先輩', 1.3], ['同期', 1], ['新人', 0.5]], LV = [[2, '多め'], [1.3, 'やや多め'], [1, 'ふつう'], [0.5, '少なめ']];
   const total = 24000, sp = E.computeSplit({ total, people: WHO.map(([name, weight], id) => ({ id, name, weight, fixed: null })), organizerId: 0 });
   const more = ['/quiz-hiroba/hayaoshi/', '/web-roulette/odai/', '/easy-split/quick/', '/nittei-kouho/', '/toban/', '/toban/group/', '/sekigae/', '/toban/kondate/', '/tabi-shiori/'];
-  return shell({ id: 'atsumari', dir: 'atsumari', title: '集まり', css: ['atsumari/atsumari.css'], js: ['atsumari/atsumari.js'], main: `    <section class="at-bingo" aria-labelledby="a-bingo" data-drawn="${drawn.join(',')}">
-      <div class="at-side"><h1>集まり</h1><h2 id="a-bingo">${link(b, '/bingo/')}</h2>
+  return shell({ id: 'atsumari', dir: 'atsumari', title: 'イベント・幹事', css: ['atsumari/atsumari.css'], js: ['atsumari/atsumari.js'], main: `    <section class="at-bingo" aria-labelledby="a-bingo" data-drawn="${drawn.join(',')}">
+      <div class="at-side"><h1>イベント・幹事</h1><h2 id="a-bingo">${link(b, '/bingo/')}</h2>
         <p class="at-ball c-${B.letterOf(last, 1, 75)}" aria-live="polite"><span>${B.letterOf(last, 1, 75)}</span><b>${last}</b></p>
         <p class="at-go"><button type="button" class="at-btn" id="draw">抽選する</button><button type="button" class="at-sub" id="again">はじめから</button></p></div>
       <div class="at-cards">${cards.map(card).join('')}</div>
@@ -139,15 +139,15 @@ export function kazoku({ shell, link, page, jstNow }) {
     <ul class="kz-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}</ul>` });
 }
 
-/** ためす: 合図の灯。頁の頭が全部 1 つのボタンで、赤茶から緑に変わる。下は、押している間だけ鳴る波の帯と、字の表 */
-export function tamesu({ shell, link }) {
+/** セルフチェック: 合図の灯。頁の頭が全部 1 つのボタンで、赤茶から緑に変わる。下は、押している間だけ鳴る波の帯と、字の表 */
+export function tamesu({ shell, link, page }) {
   const T = req('./tameshite/calc.js'), X = 100, Y = 240;
   // 波の数は、音の高さ（8,000〜20,000 Hz）にそのまま比例する
   const strip = (f) => { const n = f / 1000, d = []; for (let i = 0; i <= n * 12; i++) d.push(`${(X / 2 + 34 * Math.sin(i / 6 * Math.PI)).toFixed(1)} ${(i / (n * 12) * Y).toFixed(1)}`); return `<svg viewBox="0 0 ${X} ${Y}" preserveAspectRatio="none" aria-hidden="true"><path d="M${d.join('L')}"/></svg>`; };
   const hz = (f) => f.toLocaleString('ja-JP');
-  return shell({ id: 'tamesu', dir: 'tamesu', title: 'ためす（耳・目・反射）', css: ['tamesu/tamesu.css'], js: ['tamesu/tamesu.js'], main: `    <section class="tm-go" aria-labelledby="k-go">
+  return shell({ id: 'tamesu', dir: 'tamesu', title: 'セルフチェック（耳・目・反射）', css: ['tamesu/tamesu.css'], js: ['tamesu/tamesu.js'], main: `    <section class="tm-go" aria-labelledby="k-go">
       <button type="button" class="tm-hit" aria-describedby="tm-sub"><span class="lv-sig" aria-hidden="true"><i></i><i></i></span><span class="tm-big">スタート</span><span class="tm-sub" id="tm-sub">緑になったら押す</span></button>
-      <div class="tm-head"><h1>ためす<small>耳・目・反射</small></h1><h2 id="k-go">${link(b, '/tameshite/hansha/')}</h2></div>
+      <div class="tm-head"><h1>セルフチェック<small>耳・目・反射</small></h1><h2 id="k-go">${link(b, '/tameshite/hansha/')}</h2></div>
       <div class="tm-scale"><div class="tm-line">${[100, 200, 300, 400, 500].map((m) => `<i style="left:${(m - 100) / 4}%">${m}</i>`).join('')}</div><p class="tm-best" aria-live="polite">ミリ秒</p></div></section>
     <section class="tm-ear" aria-labelledby="k-ear"><div class="tm-row"><h2 id="k-ear">${link(b, '/tameshite/mimi/')}</h2><p>音量は小さめに</p></div>
       <p class="tm-hz"><b>${hz(T.TEST_FREQS[0])}</b> Hz<button type="button" class="tm-yes" disabled>聞こえた</button></p>
@@ -155,5 +155,5 @@ export function tamesu({ shell, link }) {
       <p class="tm-top" aria-live="polite">押している間だけ鳴る</p></section>
     <section class="tm-eye" aria-labelledby="k-eye"><div class="tm-row"><h2 id="k-eye">${link(b, '/tameshite/roogan/')}</h2><p class="tm-read" aria-live="polite">読める一番小さい行は？</p></div>
       <div class="tm-chart">${T.ROOGAN_SIZES.map((mm) => `<button type="button" data-mm="${mm}" aria-label="${mm} mm の行"><span style="--k:${(mm * T.CSS_PX_PER_MM / 40).toFixed(4)}">あさひ 3869</span><small>${mm} mm</small></button>`).join('')}</div>
-      <p class="tm-hub"><a href="${b}tameshite/">ためして（耳・反射・目）</a></p></section>` });
+      <p class="tm-hub"><a href="${b}tameshite/">${esc(page('/tameshite/').name)}</a></p></section>` });
 }

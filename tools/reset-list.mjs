@@ -1,4 +1,4 @@
-// プライバシーポリシー 3 章の「このサイトのすべてのツールの保存内容を消す」の一覧の決まり（K123。yorozu-plans QUEUE Q-2148、D1811 の (2)）の 1 か所。
+// プライバシーポリシー 3 章の「このサイトのすべてのツールの保存データを削除」の一覧の決まり（K123。yorozu-plans QUEUE Q-2148、D1811 の (2)）の 1 か所。
 // check-site.mjs（本番を読む）と tests/reset-list.test.mjs（手元の index.html・privacy-policy.html を読む。main に入れる前に止める）が同じ関数を呼ぶ。
 //   hrefs(html)                      … ページの <a href> の並び（&amp; は & に）
 //   toolsOnTopOf(html, rootDirs)     … トップの ./<名前>/ と、すべての道具（/all/）の ../<名前>/ のリンクのうち、サイト本体の中のページ（rootDirs。build-top.mjs の ROOT_DIRS）でない物 = 載っているツール
@@ -17,20 +17,20 @@ export function resetListCheck(pages, buttons, toolsOnTop) {
   const lists = [];
   for (const { c, body } of pages) {
     const tag = (body.match(RESET_TAG) || [])[0];
-    if (!tag) { failures.push([c, '3 章に「このサイトのすべてのツールの保存内容を消す」ボタン（data-reset-storage）が無い']); continue; }
+    if (!tag) { failures.push([c, '3 章に「このサイトのすべてのツールの保存データを削除」ボタン（data-reset-storage）が無い']); continue; }
     if (!/reset-storage\.js["'?#]/.test(body)) failures.push([c, 'reset-storage.js を読み込んでいない']);
     lists.push({ c, prefixes: attr(tag, 'data-reset-storage'), legacy: attr(tag, 'data-reset-legacy') });
   }
   if (lists.length === 2 && (lists[0].prefixes.join(' ') !== lists[1].prefixes.join(' ') || lists[0].legacy.join(' ') !== lists[1].legacy.join(' '))) {
-    failures.push(['/en/privacy-policy.html', '「すべてのツールの保存内容を消す」の接頭辞・旧キーが日本語版と違う']);
+    failures.push(['/en/privacy-policy.html', '「すべてのツールの保存データを削除」の接頭辞・旧キーが日本語版と違う']);
   }
   const all = lists[0];
   if (all) {
     const covered = k => all.prefixes.some(x => k.startsWith(x)) || all.legacy.includes(k);
     for (const b of buttons) {
-      for (const k of [...b.prefixes, ...b.legacy]) if (!covered(k)) failures.push([all.c, `${b.p} の消すボタンのキー ${k} が「すべてのツールの保存内容を消す」の一覧に無い`]);
+      for (const k of [...b.prefixes, ...b.legacy]) if (!covered(k)) failures.push([all.c, `${b.p} の消すボタンのキー ${k} が「すべてのツールの保存データを削除」の一覧に無い`]);
     }
-    for (const t of toolsOnTop) if (!all.prefixes.includes(`${t}_`)) failures.push([all.c, `「すべてのツールの保存内容を消す」の一覧にツール ${t} の接頭辞 ${t}_ が無い`]);
+    for (const t of toolsOnTop) if (!all.prefixes.includes(`${t}_`)) failures.push([all.c, `「すべてのツールの保存データを削除」の一覧にツール ${t} の接頭辞 ${t}_ が無い`]);
   }
   return { failures, all };
 }

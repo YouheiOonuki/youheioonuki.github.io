@@ -1,4 +1,4 @@
-/* ためすの頁: 反射・高い音・小さい字。判定と音量の上限は、道具の部品（tameshite/calc.js）を押された時に読んで使う */
+/* セルフチェックの頁: 反射・高い音・小さい字。判定と音量の上限は、道具の部品（tameshite/calc.js）を押された時に読んで使う */
 (function () {
   'use strict';
   var $ = function (s, p) { return (p || document).querySelector(s); }, all = function (s, p) { return Array.prototype.slice.call((p || document).querySelectorAll(s)); }, lib = null;

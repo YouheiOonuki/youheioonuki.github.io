@@ -1,4 +1,4 @@
-/* 集まりの頁: ビンゴ・輪・あみだ・割り勘。計算と輪は各道具の部品で、触られた時（輪は見えた時）に読む */
+/* イベント・幹事の頁: ビンゴ・輪・あみだ・割り勘。計算と輪は各道具の部品で、触られた時（輪は見えた時）に読む */
 (function () {
   'use strict';
   var $ = function (s, p) { return (p || document).querySelector(s); }, all = function (s, p) { return Array.prototype.slice.call((p || document).querySelectorAll(s)); }, got = {};

@@ -6,7 +6,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const LAB = '<a href="https://lab.yorozu-craft.com/">lab（試作の別館）</a>';
+const LAB = '<a href="https://lab.yorozu-craft.com/">lab（ゲーム・シミュレーション）</a>';
 const SB = '<a href="https://stopboard.yorozu-craft.com/">ストップボード（サービスの障害と予定）</a>';
 const EB = '<a href="https://endboard.yorozu-craft.com/">エンドボード</a>';
 

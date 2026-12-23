@@ -1,4 +1,4 @@
-/* 集まりの頁: 宴会の卓。黄の卓の上に、ビンゴのカード・輪・あみだの紙・伝票を置く。色はビンゴの 5 列の色 */
+/* イベント・幹事の頁: 宴会の卓。黄の卓の上に、ビンゴのカード・輪・あみだの紙・伝票を置く。色はビンゴの 5 列の色 */
 html[data-genre="atsumari"] main { --c-B: #2f62b0; --c-I: #b3332e; --c-N: #5b5b5b; --c-G: #2f7d3a; --c-O: #8a6300; --ink: #14181b; --desk: #f0c95a; background: var(--desk); color: var(--ink); --text: var(--ink); --muted: #3d3a2c; }
 .c-B { --c: var(--c-B); } .c-I { --c: var(--c-I); } .c-N { --c: var(--c-N); } .c-G { --c: var(--c-G); } .c-O { --c: var(--c-O); }
 main h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
@@ -8,7 +8,7 @@ html[data-genre="atsumari"] main h2 { font-size: 24px; }
 .at-sub { min-height: var(--tap); padding: 0 4px; border: 0; background: none; color: inherit; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
 .at-bingo { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px 44px; padding: 22px var(--gut) 34px; }
-.at-side h1 { font-size: 56px; line-height: 1.15; }
+.at-side h1 { font-size: clamp(30px, 2.8vw, 48px); line-height: 1.3; white-space: nowrap; }
 .at-ball { display: grid; place-content: center; justify-items: center; width: 268px; height: 268px; margin: 10px 0 18px; border-radius: 50%; background: #ffffff; border: 22px solid var(--c); color: var(--ink); line-height: 1; }
 .at-ball span { font-size: 30px; font-weight: 700; color: var(--c); }
 .at-ball b { font-size: 128px; letter-spacing: -0.06em; margin: 0 0 10px -0.06em; }

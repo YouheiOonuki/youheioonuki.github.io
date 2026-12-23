@@ -125,14 +125,14 @@
       else input.removeAttribute('aria-activedescendant');
     }
     function close() { lb.hidden = true; input.setAttribute('aria-expanded', 'false'); setActive(-1); }
-    // 一覧を描く。近い道具（near）は語で当たった行の後に「近い道具」の区切りを置いて出す（2 段。D365）
+    // 一覧を描く。近い道具（near）は語で当たった行の後に「関連するツール」の区切りを置いて出す（2 段。D365）
     function paint() {
       var html = '', sep = false;
       results.forEach(function (r, k) {
-        if (r.near && !sep) { sep = true; html += '<li role="presentation" class="yt-near-h">' + (en ? 'Closest tools' : '近い道具') + '</li>'; }
+        if (r.near && !sep) { sep = true; html += '<li role="presentation" class="yt-near-h">' + (en ? 'Closest tools' : '関連するツール') + '</li>'; }
         html += '<li role="none"><a role="option" aria-selected="false" tabindex="-1" id="' + lb.id + '-' + k + '"' + (r.near ? ' data-near=""' : '') + ' href="' + esc(/^https:/.test(r.p) ? r.p : base + r.p.slice(1)) + '">' +
           '<strong>' + esc(r.s || r.t) + '</strong><span>' + esc(r.g) + '</span>' +
-          (r.near ? '<span class="visually-hidden">' + (en ? '(closest tool)' : '（近い道具）') + '</span>' : '') + '</a></li>';
+          (r.near ? '<span class="visually-hidden">' + (en ? '(closest tool)' : '（関連するツール）') + '</span>' : '') + '</a></li>';
       });
       lb.innerHTML = html;
     }
@@ -166,7 +166,7 @@
         if (active >= 0) setActive(active);   // 描き直しても、↓↑ で選んでいた行の印を残す（近い道具は後ろに足すだけなので番号はずれない）
         lb.hidden = false; input.setAttribute('aria-expanded', 'true');
         if (empty) empty.hidden = true;
-        if (status) status.textContent = en ? results.length + ' results, including closest tools' : results.length + ' 件（近い道具を含む）';
+        if (status) status.textContent = en ? results.length + ' results, including closest tools' : results.length + ' 件（関連するツールを含む）';
       } } }) : null;
       if (ev && !box.dispatchEvent(ev)) return;   // top-find.js が送った
       openAt(0);

@@ -1,4 +1,4 @@
-// プライバシーポリシーの「このサイトのすべてのツールの保存内容を消す」の一覧に、トップと「すべての道具」に載るツールの接頭辞が全部在るか（yorozu-plans QUEUE Q-2148、D1811 の (2)）:
+// プライバシーポリシーの「このサイトのすべてのツールの保存データを削除」の一覧に、トップと「すべての道具」に載るツールの接頭辞が全部在るか（yorozu-plans QUEUE Q-2148、D1811 の (2)）:
 // check-site.mjs が本番で見る決まり（tools/reset-list.mjs の resetListCheck）を、手元の index.html・all/index.html・日英の privacy-policy.html で回し、main に入れる前に止める。
 // 12-19 朝、しくみを通すをトップに載せて配った後に check-site が 4 件で止めた（日英の一覧に shikumi_ が無かった）。各ツールの画面の消すボタンは道具の repo に在るので、ここでは見ない（[]）
 import { test } from 'node:test';
@@ -24,7 +24,7 @@ test('一覧から infra-calc_ を抜いた見本（日英とも）では、chec
   const cut = PAGES().map(({ c, body }) => ({ c, body: body.replace(/(data-reset-storage="[^"]*?)\binfra-calc_ /, '$1') }));
   assert.notEqual(cut[0].body, PAGES()[0].body, '見本が作れていない');
   const { failures } = resetListCheck(cut, [], TOP());
-  assert.deepEqual(failures, [['/privacy-policy.html', '「すべてのツールの保存内容を消す」の一覧にツール infra-calc の接頭辞 infra-calc_ が無い']]);
+  assert.deepEqual(failures, [['/privacy-policy.html', '「すべてのツールの保存データを削除」の一覧にツール infra-calc の接頭辞 infra-calc_ が無い']]);
 });
 
 test('日本語版だけから抜くと、日英が違うとも言う', () => {

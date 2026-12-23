@@ -38,7 +38,7 @@ export function sitemapWith(xml, on = PUBLISHED) {
 
 // 並びはどの頁でも同じ。頁がまだ無いジャンルは /all/ の節へ
 export const GENRES = [
-  ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', '集まり', 'atsumari/'], ['tamesu', 'ためす', 'tamesu/'],
+  ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', 'イベント・幹事', 'atsumari/'], ['tamesu', 'セルフチェック', 'tamesu/'],
   ['gakko', '学校', 'gakko/'], ['kazoku', '家族・介護', 'kazoku/'], ['it', '情シス・PC', 'it/'], ['okane', '税とお金', 'seido-keisan/'],
 ];
 // 名前に添える小さい字（何を試すか）
@@ -70,7 +70,8 @@ const BIT = {
   okane: '<svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg>',
 };
 /** ジャンルの帯。どの頁にも同じ形で置く。cur は今いるジャンル（総合は ''） */
-export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span><b>${n}</b>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
+const BREAK = { atsumari: 'イベント・<wbr>幹事', tamesu: 'セルフ<wbr>チェック' };   // 帯の幅が足りない時に折る所
+export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span><b>${BREAK[id] || n}</b>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
 
 // 結果が出た後に目立つ、次の道具（旗の後）
 const THEN = ['/todofuken-quiz/'];
@@ -88,7 +89,7 @@ const dated = (kind, url, n) => {
   return `<tr data-dated="${esc(JSON.stringify(list))}"><th scope="row"><a href="${url}">${n}</a><td>${hit ? esc(hit[1]) : ''}${hit ? `<td${kind === 'end' ? ' class="is-end"' : ''}>${esc(hit[2])}` : ''}`;
 };
 const ioHtml = (b) => `<table class="g-io"><tbody>${dated('end', 'https://endboard.yorozu-craft.com/', 'エンドボード')}${dated('stop', 'https://stopboard.yorozu-craft.com/', 'ストップボード')}<tr><th scope="row">${link(b, '/filetime/')}<td data-ft>&nbsp;<td data-now>&nbsp;</tbody></table>`;
-// 「ためす」の面の下: 聴力（低い音から高い音への波）と老眼（だんだん小さくなる字）の、その物の絵。押すとその道具
+// 「セルフチェック」の面の下: 聴力（低い音から高い音への波）と老眼（だんだん小さくなる字）の、その物の絵。押すとその道具
 const SMALL = [6, 4.6, 3.6, 2.8, 2.1];   // 字の高さ（mm）
 const objHtml = (b) => {
   const wave = [...Array(721)].map((_, i) => { const x = i / 720; return `${(x * 200).toFixed(1)} ${(46 - 36 * Math.sin(2 * Math.PI * (2.5 * x + 9 * x * x))).toFixed(1)}`; }).join('L');

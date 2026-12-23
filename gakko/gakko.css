@@ -46,6 +46,7 @@ html[data-genre="gakko"] main h2 { font-size: 24px; }
   .gk-two .lv-flag { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .gk-two .lv-ans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; min-height: 148px; }
   .gk-days { display: flex; flex-direction: column; } .gk-days .gk-num { margin-top: auto; }
+  .gk-days .gk-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 }
 .gk-left { font-size: 22px; } .gk-left b { font-size: 84px; line-height: 1.1; }
 .gk-days.is-over .gk-left { color: var(--pen); }

@@ -1,11 +1,11 @@
-/* ためすの頁: 合図の灯の赤茶 1 色。緑は合図の時だけ。目の表だけが白い紙 */
+/* セルフチェックの頁: 合図の灯の赤茶 1 色。緑は合図の時だけ。目の表だけが白い紙 */
 html[data-genre="tamesu"] { --lamp: #7a2e22; --go: #1f7a3a; --cream: #ffe9d6; --hit: #f0c95a; --sheet: #ffffff; --sheet-ink: #14181b; }
 main h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
 html[data-genre="tamesu"] main h2 { font-size: 24px; }
 main { display: grid; grid-template: "go ear" auto "go eye" 1fr / minmax(0, 1fr) minmax(0, 1.05fr); }
 .tm-go { grid-area: go; } .tm-ear { grid-area: ear; border-left: 2px solid #ffffff; } .tm-eye { grid-area: eye; }
 .tm-go { position: relative; min-height: 656px; background: var(--lamp); color: #ffffff; }
-.tm-hit { position: absolute; inset: 0; width: 100%; padding: 20px 0 0; height: 640px; border: 0; border-radius: 0; background: none; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.tm-hit { position: absolute; inset: 0; width: 100%; padding: 44px 0 0; height: 640px; border: 0; border-radius: 0; background: none; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .tm-hit:focus-visible { outline: 6px solid var(--hit); outline-offset: -12px; }
 .tm-hit .lv-sig { --d: clamp(130px, 14.5vw, 230px); margin-bottom: 14px; }
 .tm-big { font-size: clamp(76px, 7.6vw, 120px); font-weight: 700; line-height: 1.15; letter-spacing: -0.06em; white-space: nowrap; }
@@ -14,7 +14,7 @@ main { display: grid; grid-template: "go ear" auto "go eye" 1fr / minmax(0, 1fr)
 .tm-go:has([data-st="wait"]) { background: #571f16; } .tm-go:has([data-st="go"]) { background: var(--go); }
 .tm-head { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: baseline; padding: 14px 32px 0 var(--gut); pointer-events: none; }
 .tm-head a { pointer-events: auto; }
-.tm-head h1 { font-size: 48px; line-height: 1.3; } .tm-head small { margin-left: 18px; font-size: 19px; font-weight: 400; }
+.tm-head h1 { font-size: clamp(36px, 3.6vw, 48px); line-height: 1.3; } .tm-head :is(h1, h2) { white-space: nowrap; } .tm-head small { display: block; font-size: 19px; font-weight: 400; line-height: 1.2; }
 .tm-scale { position: absolute; left: var(--gut); right: 32px; top: 610px; pointer-events: none; }
 .tm-line { position: relative; height: 44px; border-bottom: 2px solid #ffffff; }
 .tm-line i { position: absolute; bottom: -34px; width: 60px; margin-left: -30px; text-align: center; font-size: 17px; font-style: normal; }
@@ -55,8 +55,8 @@ main { display: grid; grid-template: "go ear" auto "go eye" 1fr / minmax(0, 1fr)
 }
 @media (max-width: 800px) {
   html[data-genre="tamesu"] main h2 { font-size: 20px; }
-  .tm-go { height: 420px; min-height: 0; } .tm-hit { height: 100%; padding: 40px 0 84px; } .tm-hit .lv-sig { --d: 112px; margin-bottom: 6px; } .tm-big { font-size: 60px; } .tm-sub { font-size: 20px; }
-  .tm-head { padding-top: 6px; } .tm-head h1 { font-size: 36px; } .tm-head small { margin-left: 12px; font-size: 16px; }
+  .tm-go { height: 440px; min-height: 0; } .tm-hit { height: 100%; padding: 60px 0 84px; } .tm-hit .lv-sig { --d: 112px; margin-bottom: 6px; } .tm-big { font-size: 60px; } .tm-sub { font-size: 20px; }
+  .tm-head { padding-top: 6px; } .tm-head h1 { font-size: clamp(24px, 7.3vw, 30px); } .tm-head small { font-size: 16px; }
   .tm-scale { top: auto; bottom: 10px; } .tm-line { height: 34px; } .tm-line b { height: 22px; width: 6px; } .tm-line b.is-best { height: 32px; } .tm-line i { font-size: 15px; } .tm-best { font-size: 17px; margin-top: 34px; }
   .tm-ear { padding: 10px var(--gut) 20px; } .tm-row { font-size: 17px; }
   .tm-hz { gap: 0 6px; font-size: 20px; } .tm-hz b { min-width: 3.3em; font-size: 58px; } .tm-yes { min-width: 92px; min-height: 56px; padding: 0; font-size: 19px; }
@@ -65,4 +65,4 @@ main { display: grid; grid-template: "go ear" auto "go eye" 1fr / minmax(0, 1fr)
   .tm-top { font-size: 19px; }
   .tm-eye { padding: 10px var(--gut) 24px; } .tm-read { font-size: 18px; } .tm-chart span { letter-spacing: 0.14em; }
 }
-@media (max-width: 359px) { .tm-hz b { font-size: 48px; } .tm-yes { min-width: 78px; font-size: 17px; } .tm-head h1 { font-size: 30px; } .tm-head small { margin-left: 8px; font-size: 14px; } html[data-genre="tamesu"] main h2 { font-size: 18px; } }
+@media (max-width: 359px) { .tm-hz b { font-size: 48px; } .tm-yes { min-width: 78px; font-size: 17px; } .tm-head small { font-size: 14px; } html[data-genre="tamesu"] main h2 { font-size: 17px; } }

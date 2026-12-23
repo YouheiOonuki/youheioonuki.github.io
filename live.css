@@ -86,7 +86,8 @@ html .lv-then.is-on a { min-height: 32px; margin: 6px 0; background: var(--t); c
   .lv-wheel, .lv-flag { gap: 18px; }
   .lv-react { height: 190px; }
   .lv-react .lv-sig { --d: 58px; margin-bottom: 4px; }
-  .lv-ans { min-height: 228px; }
+  .lv-flag { position: relative; } .lv-ans { min-height: 184px; }
+  .lv-ans .lv-next { position: absolute; left: 0; bottom: 0; width: auto; }   /* 次の問題は旗の下 */
   .lv-ans button:not(.lv-next) { height: 46px; min-height: 46px; font-size: 16px; }
   .lv-names { gap: 0 20px; }
   .lv-names a { font-size: 16px; }

@@ -493,7 +493,7 @@ export function buildApiHtml(ds, api) {
       <h2 id="list">ファイル</h2>
       <div class="wrap">
       <table>
-        <thead><tr><th scope="col">データ</th><th scope="col">中身</th><th scope="col">ライセンス</th><th scope="col">確認日</th><th scope="col">生成日</th><th scope="col">出典</th></tr></thead>
+        <thead><tr><th scope="col">データ</th><th scope="col">内容</th><th scope="col">ライセンス</th><th scope="col">確認日</th><th scope="col">生成日</th><th scope="col">出典</th></tr></thead>
         <tbody>
 ${rows}
         </tbody>
@@ -509,7 +509,7 @@ ${rows}
         <dd><code>${esc(API)}/v1/&lt;名前&gt;</code> に GET（入力はクエリ）か POST（JSON の本文、${MAX_BODY / 1024} KB まで）。計算の一覧は <a href="${esc(API)}/v1">/v1</a>、入力と答えの形は <a href="./openapi.json">openapi.json</a>（OpenAPI 3.1）にあります。</dd>
       </dl>
 
-      <h2 id="use">使うときに</h2>
+      <h2 id="use">利用上の注意</h2>
       <ul>
         <li>確認日は出典の原文を確かめた日、生成日はファイルの中身が変わった日です。制度の値は改正で変わるので、判断には出典の原文を確かめてください。</li>
         <li>表示の義務はありませんが、「出典: yorozu-craft（各ページの URL）」と書いてもらえると、どこで使われているかが分かって助かります。</li>

@@ -12,7 +12,7 @@ import { PUBLISHED, DESC, sitemapWith } from '../tools/top/genre.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SIB = process.env.SIBLINGS_DIR || join(ROOT, '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
-const NAMES = { hoshi: '星空', ongaku: '音楽', atsumari: '集まり', tamesu: 'ためす', gakko: '学校', kazoku: '家族・介護', it: '情シス・PC' };
+const NAMES = { hoshi: '星空', ongaku: '音楽', atsumari: 'イベント・幹事', tamesu: 'セルフチェック', gakko: '学校', kazoku: '家族・介護', it: '情シス・PC' };
 const nav = (h) => h.match(/<nav class="g-nav"[\s\S]*?<\/nav>/)[0].replace(/ aria-current="page"/g, '').replace(/href="(?:\.\.?\/)/g, 'href="');
 
 test('7 つのジャンルのトップ: h1 は 1 つでジャンルの名前だけ、総合と同じ帯で自分に印、終わりにすべての道具', () => {
