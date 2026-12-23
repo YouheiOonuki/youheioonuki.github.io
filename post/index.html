@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>作ってほしい道具を投書 | yorozu-craft</title>
-  <meta name="description" content="yorozu-craft への「こんな道具がほしい」「ここが使いにくい」を 200 字まで送れる投書箱です。名前や連絡先は要りません。送った文は道具を作る・直すためにだけ読み、1 年たつと自動で消します。">
+  <title>ご要望・不具合の報告 | yorozu-craft</title>
+  <meta name="description" content="yorozu-craft への「こんな道具がほしい」「ここが使いにくい」を 200 字まで送信できます。名前や連絡先は要りません。送った文は道具を作る・直すためにだけ読み、1 年たつと自動で消します。">
   <meta name="robots" content="index, follow">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://yorozu-craft.com/post/">
-  <meta property="og:title" content="作ってほしい道具を投書｜yorozu-craft">
-  <meta property="og:description" content="yorozu-craft への「こんな道具がほしい」「ここが使いにくい」を 200 字まで送れる投書箱です。名前や連絡先は要りません。送った文は道具を作る・直すためにだけ読み、1 年たつと自動で消します。">
+  <meta property="og:title" content="ご要望・不具合の報告｜yorozu-craft">
+  <meta property="og:description" content="yorozu-craft への「こんな道具がほしい」「ここが使いにくい」を 200 字まで送信できます。名前や連絡先は要りません。送った文は道具を作る・直すためにだけ読み、1 年たつと自動で消します。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/post/">
   <meta property="og:image" content="https://yorozu-craft.com/og-image.png">
@@ -45,16 +45,16 @@
 
   <main>
     <article>
-      <h1>作ってほしい道具を投書</h1>
+      <h1>ご要望・不具合の報告</h1>
 
       <!-- data-keep: 個人情報を書かせない注意（返事をしない旨も）。送る欄の手前に置くと決めた文 -->
       <p class="note" data-keep>名前や連絡先は書かないでください。書かれていても返事はしません。不具合のときは、道具の名前と、何をしたらどうなったかを書いてください。</p>
 
       <form id="post-form" class="post-form">
-        <label for="post-body">送る文（「こんな道具がほしい」「ここが使いにくい」など。200 字まで）</label>
+        <label for="post-body">ご要望・不具合の内容（「こんな道具がほしい」「ここが使いにくい」など。200 字まで）</label>
         <textarea id="post-body" name="body" maxlength="200" rows="5" required></textarea>
         <fieldset class="post-kind">
-          <legend>種類（選ばなくても送れます）</legend>
+          <legend>種類（選ばなくても送信できます）</legend>
           <label><input type="radio" name="kind" value="要望"> 要望</label>
           <label><input type="radio" name="kind" value="不具合"> 不具合</label>
           <label><input type="radio" name="kind" value="その他"> その他</label>
@@ -63,11 +63,11 @@
         <div class="cf-turnstile" data-sitekey="0x4AAAAAAFS2Hb_fUz5Ogkvf"></div>
         <input type="hidden" name="lang" value="ja">
         <input type="hidden" name="from" id="post-from" value="">
-        <button type="submit">送る</button>
+        <button type="submit">送信</button>
         <p id="post-result" role="status" aria-live="polite"></p>
       </form>
 
-      <h2 id="data">送った文の扱い</h2>
+      <h2 id="data">送信した内容の扱い</h2>
       <!-- data-keep: 集める情報の開示（何を保存し、いつ消し、何に使うか）。送る画面に置く -->
       <ul data-keep>
         <li>送った文は、運営者が道具を作る・直すためにだけ読みます。</li>
@@ -86,7 +86,7 @@
         <li><a href="../about.html">運営者情報</a></li>
         <li><a href="../privacy-policy.html">プライバシーポリシー</a></li>
 <li><a href="../updates/">更新情報</a></li>
-<li><a href="https://lab.yorozu-craft.com/">lab（試作の別館）</a></li>
+<li><a href="https://lab.yorozu-craft.com/">lab（ゲーム・シミュレーション）</a></li>
 <li><a href="https://stopboard.yorozu-craft.com/">ストップボード（サービスの障害と予定）</a></li>
 <li><a href="https://endboard.yorozu-craft.com/">エンドボード</a></li>
       </ul>
@@ -114,7 +114,7 @@
           .then(function (r) { return r.json(); })
           .then(function (j) {
             if (j && j.ok === true) {
-              result.textContent = '届きました。返信はできませんが、作るときは ';
+              result.textContent = '送信しました。返信はできませんが、作るときは ';
               var link = document.createElement('a');
               link.href = '../all/';
               link.textContent = '/all/';
@@ -124,11 +124,11 @@
               form.querySelectorAll('input[name="kind"]').forEach(function (r) { r.checked = false; });
               window.yzUsed?.();
             } else {
-              result.textContent = '送れませんでした。時間をおいてもう一度お試しください。';
+              result.textContent = '送信できませんでした。時間をおいてもう一度お試しください。';
             }
           })
           .catch(function () {
-            result.textContent = '送れませんでした。時間をおいてもう一度お試しください。';
+            result.textContent = '送信できませんでした。時間をおいてもう一度お試しください。';
           })
           .then(function () {
             // Turnstile の札は 1 回しか使えないので、成功でも失敗でも作り直す（失敗のあともう一度送れるように）

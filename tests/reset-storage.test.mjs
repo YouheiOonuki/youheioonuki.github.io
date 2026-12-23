@@ -1,4 +1,4 @@
-// 保存した内容をすべて消す reset-storage.js（yorozu-plans ROADMAP K123）の正本 tools/common/reset-storage.js と写しの門（Q-506）:
+// 保存したデータをすべて削除 reset-storage.js（yorozu-plans ROADMAP K123）の正本 tools/common/reset-storage.js と写しの門（Q-506）:
 // ファイルまるごとが正本の写しで、share-card.js と同じ道（sync-common.mjs の WHOLE の表）で --check が比べ、--write が置き換える。
 // 写しは root の reset-storage.js と道具の repo の 27 本。道具の repo の作業コピーはここでは読まない（順は「正本が先」。Q-463）
 // テストの本体 reset-storage.test.js（正本 tools/common/reset-storage.test.js）も WHOLE の表に入り、各 repo の tests/ の下の写しを比べる（D706・Q-918）
