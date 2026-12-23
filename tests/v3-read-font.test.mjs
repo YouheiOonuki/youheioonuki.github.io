@@ -26,3 +26,10 @@ test('入らない表は字を下げず、行の名を上の段に出す（.stac
     assert.ok(rules.some(([s, b]) => s.includes(`.v3-read .${c} thead`) && /clip-path/.test(b)), c + ' の見出しは読み上げに残す');
   }
 });
+
+test('公開データの一覧（/api/）: 頁だけの css にも 15px より小さい字が無く、1240px 以下は名を上の段に出す', () => {
+  const s = fs.readFileSync(new URL('../tools/build-agent.mjs', import.meta.url), 'utf8');
+  const px = [...s.matchAll(/font-size: ([\d.]+)px/g)].map((m) => +m[1]);
+  assert.ok(px.length > 0 && px.every((n) => n >= 15), px.join());
+  assert.match(s, /@media \(max-width: 1240px\) \{[^\n]*\n\s*thead \{ display: none; \}/);
+});
