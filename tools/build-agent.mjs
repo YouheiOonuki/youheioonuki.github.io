@@ -466,14 +466,13 @@ export function buildApiHtml(ds, api) {
     table { border-collapse: collapse; width: 100%; font-size: 15px; }
     th, td { border-bottom: 1px solid var(--border); padding: 0.45rem 0.9rem 0.45rem 0; text-align: left; vertical-align: top; }
     thead th { font-weight: 400; color: var(--muted); }
-    @media (min-width: 641px) { td:nth-of-type(n+2):not(:last-child), td:last-child summary { white-space: nowrap; } }
-    .fmt { font-weight: 400; font-size: 14px; color: var(--muted); }
-    @media (min-width: 641px) { td > details { margin-top: -10px; } }
-    @media (min-width: 641px) and (max-width: 1100px) { th, td { padding-right: 0.3rem; font-size: 14px; } }
+    @media (min-width: 1241px) { td:nth-of-type(n+2):not(:last-child), td:last-child summary { white-space: nowrap; } }
+    .fmt { font-weight: 400; font-size: 15px; color: var(--muted); }
+    @media (min-width: 1241px) { td > details { margin-top: -10px; } }
     .src { margin: 0.3rem 0 0; padding-left: 1rem; }
-    .src li { overflow-wrap: anywhere; font-size: 14px; }
+    .src li { overflow-wrap: anywhere; font-size: 15px; }
     code { overflow-wrap: anywhere; }
-    @media (max-width: 640px) {
+    @media (max-width: 1240px) {   /* 6 列が入らない幅: 名を上の段に、値を下に並べる */
       thead { display: none; }
       table, tbody, tr, th, td { display: block; width: auto; }
       tr { border-bottom: 1px solid var(--border); padding: 0.4rem 0; }
@@ -504,7 +503,7 @@ export function buildApiHtml(ds, api) {
       <section class="card">
         <h2 id="list">ファイル</h2>
         <div class="wrap">
-        <table>
+        <table class="files">
           <thead><tr><th scope="col">データ</th><th scope="col">内容</th><th scope="col">ライセンス</th><th scope="col">確認日</th><th scope="col">生成日</th><th scope="col">出典</th></tr></thead>
           <tbody>
 ${rows}
