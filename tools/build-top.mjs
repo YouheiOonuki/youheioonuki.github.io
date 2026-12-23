@@ -8,7 +8,7 @@
 //   now      … トップの例の面 3 つ（data/top-examples.json。node tools/top/examples.mjs が、その頁の開いた時の例と同じ入力・同じ関数で作る）
 //   ほかに search-index.json（検索の一覧。道具の頁の頭の探す窓が、触った時に読む。screen-v3.js）
 //   data     … 検索の一覧と季節表の JSON（top.js が読む）  new-tools … 新しいツール（英語トップだけ。公開日の新しい順に newCount 件）
-//   cards    … 看板の節（kanban）は話題（topics）ごとの札、ほかの節は「ほかの道具」の 1 段（節 1 つが 1 行の棚。行は priority の上位、残りは「ほかに N 件」）
+//   cards    … 看板の節（kanban）は話題（topics）ごとの札、ほかの節は「ほかの道具」の 1 段（節 1 つが 1 行の棚。行は priority の上位、残りは「もっと見る（N 件）」）
 //   next     … これからの改定。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が配信フォルダの seido-keisan/data/kaitei.json から今日より後の 3 件を入れる
 //   updates  … 更新の記録。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が /updates/ と同じ行の上から 5 件を入れる
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
@@ -68,12 +68,12 @@ function newToolsHtml(data, base = './', rows = newest(data), icon = true) {
 }
 
 // ---- 節 ＝ 札（yorozu-plans docs/advice/2026-11-23_site-strategy-v2.md 3.1〜3.5）----
-// 1 ページ ＝ 1 用途。節（section）はページごとに持つ。note（一言）のあるページが札の行の候補。note の無いページは「ほかに N 件」と /all/ にだけ出る
+// 1 ページ ＝ 1 用途。節（section）はページごとに持つ。note（一言）のあるページが札の行の候補。note の無いページは「もっと見る（N 件）」と /all/ にだけ出る
 // 行の並び: pin を先に（柱の節は 2 件まで、ほかは 1 件まで）、priority の降順、同点は 入口ページ（/<ツール>/）＞ 子ページ、次に公開日の古い方（同じ日は pages.json の順。7.24.2 の 2）
 // 看板の節（kanban。1 つで、先頭）: トップの最初の画面。話題（topics）ごとの札に、その話題のページ（page.topic）を全部並べる（「ほかに」は無い）。topic はほかの節のページも持てる（節は変えずに札へ移す。看板の節の行の後に並ぶ。D1610。自分の節の棚からは外れる。D1619）。話題の wide は、PC で札を 2 つ分の幅にして行を 2 列に並べる印。節の脚（foot）のページだけは topic を持たなくてよい。
 //   field は分野の色（skin-v3.css の data-field。yorozu-plans DESIGN 3.4）
 // ほかの節: 層の見出し「ほかの道具」の下の棚。棚に出す行は SHELF（別館の行は数えない。節に visible があればその数。情シス・PC は別館 2 行 ＋ 1 行）。スマホも同じ数（別館の行も数える）。
-// 残りは棚の「ほかに N 件」の中に名前で全部。層（layer）は節の上の束。先頭の層（看板）には見出しを置かない
+// 残りは棚の「もっと見る（N 件）」の中に名前で全部。層（layer）は節の上の束。先頭の層（看板）には見出しを置かない
 const SHELF = 3;
 const EN_ROWS = 5;   // 英語トップの節に出す行
 const rowName = (p) => p.name || label(p);
@@ -121,7 +121,7 @@ export function sectionsJa(data) {
 export function topicRows(secs, id) {
   return [...secs.filter((s) => s.kanban), ...secs.filter((s) => !s.kanban)].flatMap((s) => s.rows.filter((r) => r.topic === id));
 }
-// 入口では 1 つの頁は 1 か所にだけ出す: 話題の札に出した頁（topic を持つ頁）は、自分の節の棚の行（「ほかに N 件」も）から外す。
+// 入口では 1 つの頁は 1 か所にだけ出す: 話題の札に出した頁（topic を持つ頁）は、自分の節の棚の行（「もっと見る（N 件）」も）から外す。
 // 外すのは入口（index.html と id="yt-cards"）だけで、section・/all/・検索の節は動かさない（D1619）
 export function cardsJa(data) {
   const row = (r) => ({ p: r.path, t: r.name, ...(r.note != null ? { n: r.note } : {}) });
@@ -250,8 +250,8 @@ const TEXT = {
   ja: { label: '道具を探す', ph: '年末調整、席替え、ふりがな…', list: '道具を探すの候補', empty: '見つかりません。', all: 'すべての道具を見る', allHref: 'all/' },
   en: { label: 'Find a tool', ph: 'Tax, furigana, bingo…', list: 'Tool suggestions', empty: 'No match.', all: 'See the Japanese tool list', allHref: 'all/' },
 };
-// トップの窓（7.96 D366・K192 段 3 の 1）: 日本語のトップと道具の頁の頭（v3）だけ、問いの形（見える字は例の一行）。/all/・/for/・英語は「道具を探す」のまま
-const ASK = { label: '何に困っていますか', ph: '親の医療費が高い、年末調整', list: '道具の候補' };
+// トップの窓（7.96 D366・K192 段 3 の 1）: 日本語のトップと道具の頁の頭（v3）だけ、窓の形（見える字は例の一行）。/all/・/for/・英語は「道具を探す」のまま
+const ASK = { label: 'ツールを検索', ph: '親の医療費が高い、年末調整', list: '検索候補' };
 // トップ（日本語と英語）の押す所と、送ることの 1 行（D604・D625）。英文は yorozu-plans ROADMAP 続き 42 の答えの文案（関門を通したもの）
 const SEND = {
   ja: { go: '探す' },   // 送ることの 1 行は、トップの頭の整理で外した（送る内容は privacy-policy.html の 7.11）

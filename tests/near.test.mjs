@@ -1,4 +1,4 @@
-// 道具のページの「近い道具」（yorozu-plans ROADMAP 7.98 D368 の改）: 0 個は欄なし・置き場・2 度差し込まない・near_click は道と event だけ
+// 道具のページの「関連するツール」（yorozu-plans ROADMAP 7.98 D368 の改）: 0 個は欄なし・置き場・2 度差し込まない・near_click は道と event だけ
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
@@ -12,7 +12,7 @@ test('0 個なら欄を出さない。中身はエスケープし、日英で見
   assert.equal(nearBlock([]), '');
   assert.equal(injectNear('<main>x</main>', []), '<main>x</main>');
   const b = nearBlock(items);
-  assert.match(b, /<h2 id="yz-near-h">近い道具<\/h2>/);
+  assert.match(b, /<h2 id="yz-near-h">関連するツール<\/h2>/);
   assert.match(b, /<a href="\/seido-keisan\/iryohi\/" data-near-link>医療費控除の計算<\/a><span>いくら戻るかの目安<\/span>/);
   assert.match(b, /健診グラフ&lt;b&gt;/);
   assert.match(nearBlock(items, 'en'), /<h2 id="yz-near-h">Related tools<\/h2>/);

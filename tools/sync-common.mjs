@@ -19,7 +19,7 @@
 // （後に書いた :root や規則が勝つので、入れるだけでは見た目は変わらない。トークンの重複は配ったあとに消してよい）
 // v1 から v2 に替えたとき、v1 の見た目（和紙の色・body・リンク）は各ファイルの end の直後に /* yorozu-v1-carry … */〜/* yorozu-v1-carry:end */ で持ち込んだ。
 // 段 3 の 2〜4 で各ページを v2 のトークンに載せ替えるときに消す。--status が残りの数を出す
-// ファイルまるごとが正本の写し（WHOLE の表: used.js〈道具が使われた回数。yorozu-plans D468〉・share-card.js〈結果カード。K124・Q-464〉・reset-storage.js〈保存した内容をすべて消す。K123・Q-506〉・
+// ファイルまるごとが正本の写し（WHOLE の表: used.js〈道具が使われた回数。yorozu-plans D468〉・share-card.js〈結果カード。K124・Q-464〉・reset-storage.js〈保存したデータをすべて削除。K123・Q-506〉・
 // share-stub.mjs と make-share-og.mjs〈共有される結果の着地ページと OG 画像。各 repo の tools/ に置く。K124・D667・Q-867〉・zip.js〈zip の読み書き。ai-log・fitbit-export。D685・Q-887〉・
 // reset-storage.test.js〈reset-storage.js のテストの本体。各 repo の tests/ に置き、repo の値は同じフォルダの reset-storage.values.json だけが持つ。D683・D706・Q-918〉・
 // screen.js〈上端の固定バーと折りたたみの状態。D667・D682〉・

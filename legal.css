@@ -124,5 +124,5 @@ footer nav ul { list-style: none; padding: 0; display: flex; justify-content: ce
 footer nav li + li { margin-top: 0; }
 footer nav a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--muted); }
 footer nav a[aria-current="page"] { color: var(--accent); }
-/* プライバシーポリシー 3 章の「このサイトのすべてのツールの保存内容を消す」（../reset-storage.js。yorozu-plans K123） */
+/* プライバシーポリシー 3 章の「このサイトのすべてのツールの保存データを削除」（../reset-storage.js。yorozu-plans K123） */
 .reset-all { margin-top: var(--sp-2); font-size: var(--fs-m); min-height: var(--tap); padding: var(--sp-2) var(--sp-4); border-radius: var(--radius); border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }

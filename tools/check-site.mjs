@@ -247,7 +247,7 @@ async function pageCode(html, url, skip = null) {
   return code;
 }
 const sendClaims = new Map(); // ページ → judgeSendClaim の結果（「送らない」の字と送る口。群の入口はあとでまとめて見る）
-const resetButtons = []; // { p, prefixes, legacy }（ツールの画面の「保存した内容をすべて消す」）
+const resetButtons = []; // { p, prefixes, legacy }（ツールの画面の「保存したデータをすべて削除」）
 
 // 3. 各ページの中身
 const internalLinks = new Map(); // リンク先 → 出現元
@@ -257,12 +257,12 @@ await pool([...pages], 6, async (url) => {
   const r = await get(url);
   if (r.status !== 200) { fail(p, `status ${r.status}`); return; }
   const html = r.body;
-  // ブラウザに保存するページには「保存した内容をすべて消す（初期状態に戻す）」ボタンがある（README「ツールを追加するとき」27。yorozu-plans K123）
+  // ブラウザに保存するページには「保存したデータをすべて削除（初期状態に戻す）」ボタンがある（README「ツールを追加するとき」27。yorozu-plans K123）
   // ボタンは <button data-reset-storage="<接頭辞>"> と reset-storage.js。noindex のページも対象
   const resetTag = (html.match(RESET_TAG) || [])[0];
   if (await usesStorage(html, url)) {
-    if (!resetTag) fail(p, 'ブラウザに保存する（localStorage を使う）のに、「保存した内容をすべて消す」ボタン（data-reset-storage）が無い');
-    else if (!/reset-storage\.js["'?#]/.test(html)) fail(p, '「保存した内容をすべて消す」ボタンはあるが reset-storage.js を読み込んでいない');
+    if (!resetTag) fail(p, 'ブラウザに保存する（localStorage を使う）のに、「保存したデータをすべて削除」ボタン（data-reset-storage）が無い');
+    else if (!/reset-storage\.js["'?#]/.test(html)) fail(p, '「保存したデータをすべて削除」ボタンはあるが reset-storage.js を読み込んでいない');
   }
   if (resetTag && !COMMON_JA.concat(COMMON_EN).includes(p)) resetButtons.push({ p, prefixes: attr(resetTag, 'data-reset-storage'), legacy: attr(resetTag, 'data-reset-legacy') });
   // 同じオリジンの <script src> を集める（あとで確認日を読む。noindex のページも対象）
@@ -493,7 +493,7 @@ await pool(Object.entries(YT_PAGES), 3, async ([t, to]) => {
 });
 notes.push(`YouTube の着地 /yt/: ${Object.keys(YT_PAGES).length} ページ`);
 
-// 5b. プライバシーポリシー 3 章の「このサイトのすべてのツールの保存内容を消す」が、各ツールの消すボタンのキーをすべて含むか（K123）
+// 5b. プライバシーポリシー 3 章の「このサイトのすべてのツールの保存データを削除」が、各ツールの消すボタンのキーをすべて含むか（K123）
 // 全ツールが同じオリジンなので、接頭辞の一覧で全部消す。ツールを足して接頭辞が増えたら、ここで気づく
 {
   const pages = [];
@@ -503,7 +503,7 @@ notes.push(`YouTube の着地 /yt/: ${Object.keys(YT_PAGES).length} ページ`);
   }
   const { failures: resetFails, all } = resetListCheck(pages, resetButtons, toolsOnTop);   // 決まりは tools/reset-list.mjs の 1 か所（Q-2148。試験も同じ関数を呼ぶ）
   for (const [where, what] of resetFails) fail(where, what);
-  if (all) notes.push(`「保存した内容をすべて消す」ボタン: ${resetButtons.length} ページ（プライバシーポリシーの一括消去: 接頭辞 ${all.prefixes.length}・旧キー ${all.legacy.length}）`);
+  if (all) notes.push(`「保存したデータをすべて削除」ボタン: ${resetButtons.length} ページ（プライバシーポリシーの一括消去: 接頭辞 ${all.prefixes.length}・旧キー ${all.legacy.length}）`);
 }
 
 // Q-019: 広告の条件の判定（/for/kaigo/ に載る道具も不可）。審査中なので結果は全部「不可」として扱い、内訳だけメモに出す

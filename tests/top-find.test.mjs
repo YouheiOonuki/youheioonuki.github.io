@@ -86,19 +86,19 @@ test('top.js は通信しないまま、打った語と件数・ぴったりか�
   assert.doesNotMatch(top, /fetch\(|sendBeacon|XMLHttpRequest/);
   assert.match(top, /new CustomEvent\('yt-go', \{ cancelable: true, detail: \{ q: q, hits: results\.length, exact: exact/);
   assert.doesNotMatch(top, /yt-query/, '打つたびの合図は出さない（D604）');
-  assert.match(top, /class="yt-near-h">' \+ \(en \? 'Closest tools' : '近い道具'\)/);
+  assert.match(top, /class="yt-near-h">' \+ \(en \? 'Closest tools' : '関連するツール'\)/);
   assert.match(top, /new CustomEvent\('yt-pick'/);
   assert.match(read('index.html'), /<script src="\.\/top-find\.js" defer><\/script>/);
   assert.match(read('en/index.html'), /<script src="\.\.\/top-find\.js" defer><\/script>/);
   for (const f of ['all/index.html', 'for/it/index.html', 'for/kaigo/index.html', 'for/teachers/index.html']) assert.doesNotMatch(read(f), /top-find\.js/, f);
-  assert.match(read('privacy-policy.html'), /7\.11 近い道具を探す（トップの検索・LINE 版・メール）/);
+  assert.match(read('privacy-policy.html'), /7\.11 ツールの検索（トップの検索・LINE 版・メール）/);
   assert.match(read('privacy-policy.html'), /道具の名前と同じ語（名前の頭が同じものを含む）のときは送りません/);
   assert.match(read('en/privacy-policy.html'), /When your words are a tool's name \(or the start of one\), nothing is sent/);
 });
 
 test('accessibility-review の 3 点: 近い道具に読み上げの印、描き直しても選んだ行を残す、選んだ行に本文の色の線', () => {
   const top = read('top.js');
-  assert.match(top, /r\.near \? '<span class="visually-hidden">' \+ \(en \? '\(closest tool\)' : '（近い道具）'\)/);
+  assert.match(top, /r\.near \? '<span class="visually-hidden">' \+ \(en \? '\(closest tool\)' : '（関連するツール）'\)/);
   assert.match(top, /paint\(\);\s*if \(active >= 0\) setActive\(active\);/);
   assert.match(read('top.css'), /\[role="option"\]\[aria-selected="true"\] \{ border-left: 4px solid var\(--text\); padding-left: calc\(var\(--sp-3\) - 4px\); \}/);
 });

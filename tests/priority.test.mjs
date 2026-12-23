@@ -115,7 +115,7 @@ test('「ほかに」（site-strategy-v2 3.5）: 札に出ない行は名前で�
   const h = YT.cardBodyHtml(card, [], './');
   assert.match(h, /<li><a href="\.\/a\/"><span class="yt-cn">A<\/span> <span class="yt-cs">a<\/span><\/a><\/li>/);
   assert.match(h, /<li class="yt-mh"><a href="\.\/b\/">/, '2 行目はスマホで隠す');
-  assert.match(h, /<span class="yt-pc">ほかに 2 件<\/span><span class="yt-sp">ほかに 3 件<\/span>/);
+  assert.match(h, /<span class="yt-pc">もっと見る（2 件）<\/span><span class="yt-sp">もっと見る（3 件）<\/span>/);
   assert.match(h, /<li class="yt-mo"><a href="\.\/b\/">B<\/a><\/li>/);
   assert.match(h, /<li><a href="\.\/c\/">C<\/a><\/li>/, '一言の無い行は「ほかに」にだけ');
   // いまの時期の行は札の頭に上がり、一言の代わりに理由。元の行は「ほかに」から外れる
