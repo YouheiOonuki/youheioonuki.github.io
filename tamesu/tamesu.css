@@ -2,56 +2,62 @@
 html[data-genre="tamesu"] { --lamp: #7a2e22; --go: #1f7a3a; --cream: #ffe9d6; --hit: #f0c95a; --sheet: #ffffff; --sheet-ink: #14181b; }
 main h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
 html[data-genre="tamesu"] main h2 { font-size: 24px; }
-.tm-go { position: relative; height: 620px; background: var(--lamp); color: #ffffff; }
-.tm-hit { position: absolute; inset: 0; width: 100%; padding: 60px 0 90px; border: 0; border-radius: 0; background: none; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+main { display: grid; grid-template: "go ear" auto "go eye" 1fr / minmax(0, 1fr) minmax(0, 1.05fr); }
+.tm-go { grid-area: go; } .tm-ear { grid-area: ear; border-left: 2px solid #ffffff; } .tm-eye { grid-area: eye; }
+.tm-go { position: relative; min-height: 656px; background: var(--lamp); color: #ffffff; }
+.tm-hit { position: absolute; inset: 0; width: 100%; padding: 20px 0 0; height: 640px; border: 0; border-radius: 0; background: none; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .tm-hit:focus-visible { outline: 6px solid var(--hit); outline-offset: -12px; }
-.tm-big { font-size: min(18vw, 236px); font-weight: 700; line-height: 1.15; letter-spacing: -0.06em; white-space: nowrap; }
+.tm-hit .lv-sig { --d: clamp(130px, 14.5vw, 230px); margin-bottom: 14px; }
+.tm-big { font-size: clamp(76px, 7.6vw, 120px); font-weight: 700; line-height: 1.15; letter-spacing: -0.06em; white-space: nowrap; }
 .tm-big small { margin-left: 0.25em; font-size: 0.24em; letter-spacing: 0; }
 .tm-sub { min-height: 1.6em; font-size: 26px; }
 .tm-go:has([data-st="wait"]) { background: #571f16; } .tm-go:has([data-st="go"]) { background: var(--go); }
-.tm-head { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: baseline; padding: 20px var(--gut) 0; pointer-events: none; }
+.tm-head { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: baseline; padding: 14px 32px 0 var(--gut); pointer-events: none; }
 .tm-head a { pointer-events: auto; }
-.tm-head h1 { font-size: 60px; line-height: 1.3; } .tm-head small { margin-left: 24px; font-size: 24px; font-weight: 400; }
-.tm-scale { position: absolute; left: var(--gut); right: var(--gut); bottom: 18px; pointer-events: none; }
-.tm-line { position: relative; height: 62px; border-bottom: 2px solid #ffffff; }
+.tm-head h1 { font-size: 48px; line-height: 1.3; } .tm-head small { margin-left: 18px; font-size: 19px; font-weight: 400; }
+.tm-scale { position: absolute; left: var(--gut); right: 32px; top: 610px; pointer-events: none; }
+.tm-line { position: relative; height: 44px; border-bottom: 2px solid #ffffff; }
 .tm-line i { position: absolute; bottom: -34px; width: 60px; margin-left: -30px; text-align: center; font-size: 17px; font-style: normal; }
 .tm-line i::before { content: ""; position: absolute; left: 50%; top: -11px; height: 11px; border-left: 2px solid #ffffff; }
 .tm-line i:first-child { margin-left: 0; text-align: left; } .tm-line i:first-child::before { left: 0; }
 .tm-line i:nth-child(5) { margin-left: -60px; text-align: right; } .tm-line i:nth-child(5)::before { left: auto; right: 0; }
-.tm-line b { position: absolute; bottom: 0; width: 8px; height: 40px; margin-left: -4px; background: var(--cream); opacity: 0.6; }
-.tm-line b.is-best { height: 58px; background: var(--hit); opacity: 1; }
-.tm-best { margin-top: 38px; text-align: center; font-size: 20px; }
+.tm-line b { position: absolute; bottom: 0; width: 8px; height: 28px; margin-left: -4px; background: var(--cream); opacity: 0.6; }
+.tm-line b.is-best { height: 42px; background: var(--hit); opacity: 1; }
+.tm-best { margin-top: 40px; text-align: center; font-size: 20px; }
 
 .tm-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 32px; font-size: 20px; }
-.tm-ear { padding: 22px var(--gut) 30px; background: var(--lamp); color: #ffffff; border-top: 2px solid #ffffff; }
-.tm-hz { display: flex; white-space: nowrap; align-items: baseline; gap: 16px; font-size: 40px; } .tm-hz b { min-width: 3.35em; font-size: 128px; line-height: 1.15; letter-spacing: -0.04em; }
-.tm-yes { align-self: center; margin-left: auto; min-width: 210px; min-height: 72px; border: 0; border-radius: 0; background: var(--hit); color: #14181b; font-size: 26px; font-weight: 700; cursor: pointer; }
+.tm-ear { padding: 14px var(--gut) 14px 32px; background: var(--lamp); color: #ffffff; }
+.tm-hz { display: flex; white-space: nowrap; align-items: baseline; gap: 12px; font-size: 26px; } .tm-hz b { min-width: 3.35em; font-size: clamp(64px, 6.4vw, 104px); line-height: 1.15; letter-spacing: -0.04em; }
+.tm-yes { align-self: center; margin-left: auto; min-width: 140px; min-height: 60px; border: 0; border-radius: 0; background: var(--hit); color: #14181b; font-size: 22px; font-weight: 700; cursor: pointer; }
 .tm-yes:disabled { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; opacity: 0.55; cursor: default; }
 .tm-waves { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); margin-top: 10px; border: 2px solid #ffffff; }
 .tm-waves button { min-width: 0; padding: 0 0 8px; border: 0; border-radius: 0; background: none; color: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .tm-waves button + button { border-left: 1px solid rgb(255 255 255 / 0.4); }
-.tm-waves svg { display: block; width: 100%; height: 260px; pointer-events: none; } .tm-waves path { fill: none; stroke: var(--cream); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
-.tm-waves span { font-size: 20px; font-weight: 700; }
+.tm-waves svg { display: block; width: 100%; height: 116px; pointer-events: none; } .tm-waves path { fill: none; stroke: var(--cream); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+.tm-waves span { font-size: 17px; font-weight: 700; }
 .tm-waves .is-heard { background: #a5442f; }
 .tm-waves .is-on { background: var(--hit); color: #14181b; } .tm-waves .is-on path { stroke: #14181b; stroke-width: 3; }
 .tm-waves button:focus-visible { outline: 4px solid var(--hit); outline-offset: 2px; position: relative; z-index: 1; }
-.tm-top { margin-top: 12px; font-size: 22px; }
+.tm-top { margin-top: 6px; font-size: 18px; }
 
-.tm-eye { padding: 22px var(--gut) 34px; background: var(--sheet); color: var(--sheet-ink); }
-.tm-read { font-size: 22px; font-weight: 700; }
-.tm-chart { margin-top: 8px; }
-.tm-chart button { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 5px 0; border: 0; border-top: 1px solid #c9ced2; border-radius: 0; background: none; color: inherit; cursor: pointer; }
+.tm-eye { padding: 8px var(--gut) 16px 32px; background: var(--sheet); color: var(--sheet-ink); }
+.tm-read { font-size: 19px; font-weight: 700; }
+.tm-chart { margin-top: 2px; }
+.tm-chart button { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 3px 0; border: 0; border-top: 1px solid #c9ced2; border-radius: 0; background: none; color: inherit; cursor: pointer; }
 .tm-chart span { position: absolute; left: 50%; top: 50%; font-size: 40px; line-height: 1; letter-spacing: 0.3em; white-space: nowrap; transform: translate(-50%, -50%) scale(var(--k)); }   /* 端末の「最小の字」の設定で大きくならないよう、40px の字を縮めて出す */
 .tm-chart small { position: absolute; right: 8px; font-size: 16px; }
 @media (hover: hover) { .tm-chart button:hover { background: #f1f3f4; } }
-.tm-hub { margin-top: 14px; } .tm-hub a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 20px; font-weight: 700; }
+.tm-hub { margin-top: 6px; } .tm-hub a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 20px; font-weight: 700; }
 .tm-chart .is-on { background: var(--hit); }
 
+@media (max-width: 1000px) {
+  main { display: block; } .tm-ear { padding: 16px var(--gut) 24px; border: 0; border-top: 2px solid #ffffff; } .tm-eye { padding: 16px var(--gut) 24px; } .tm-head { padding-right: var(--gut); } .tm-scale { right: var(--gut); }
+}
 @media (max-width: 800px) {
   html[data-genre="tamesu"] main h2 { font-size: 20px; }
-  .tm-go { height: 440px; } .tm-hit { padding: 50px 0 80px; } .tm-big { font-size: 22vw; } .tm-sub { font-size: 20px; }
+  .tm-go { height: 420px; min-height: 0; } .tm-hit { height: 100%; padding: 40px 0 84px; } .tm-hit .lv-sig { --d: 112px; margin-bottom: 6px; } .tm-big { font-size: 60px; } .tm-sub { font-size: 20px; }
   .tm-head { padding-top: 6px; } .tm-head h1 { font-size: 36px; } .tm-head small { margin-left: 12px; font-size: 16px; }
-  .tm-scale { bottom: 12px; } .tm-line { height: 46px; } .tm-line b { height: 30px; width: 6px; } .tm-line b.is-best { height: 42px; } .tm-line i { font-size: 15px; } .tm-best { font-size: 17px; margin-top: 34px; }
+  .tm-scale { top: auto; bottom: 10px; } .tm-line { height: 34px; } .tm-line b { height: 22px; width: 6px; } .tm-line b.is-best { height: 32px; } .tm-line i { font-size: 15px; } .tm-best { font-size: 17px; margin-top: 34px; }
   .tm-ear { padding: 10px var(--gut) 20px; } .tm-row { font-size: 17px; }
   .tm-hz { gap: 0 6px; font-size: 20px; } .tm-hz b { min-width: 3.3em; font-size: 58px; } .tm-yes { min-width: 92px; min-height: 56px; padding: 0; font-size: 19px; }
   .tm-waves { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tm-waves svg { height: 118px; } .tm-waves span { font-size: 18px; }
@@ -59,3 +65,4 @@ html[data-genre="tamesu"] main h2 { font-size: 24px; }
   .tm-top { font-size: 19px; }
   .tm-eye { padding: 10px var(--gut) 24px; } .tm-read { font-size: 18px; } .tm-chart span { letter-spacing: 0.14em; }
 }
+@media (max-width: 359px) { .tm-hz b { font-size: 48px; } .tm-yes { min-width: 78px; font-size: 17px; } .tm-head h1 { font-size: 30px; } .tm-head small { margin-left: 8px; font-size: 14px; } html[data-genre="tamesu"] main h2 { font-size: 18px; } }

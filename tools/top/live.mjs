@@ -74,7 +74,7 @@ export const parts = {
           <div class="lv-disc" aria-hidden="true"></div>
           <div class="lv-side"><p class="lv-res" aria-live="polite">${esc(L.wheel.title)}</p><button type="button" class="lv-btn">回す</button></div>
         </div>`,
-  react: (L, base) => `<button type="button" class="lv-react" data-live="react" data-base="${base}"><span class="lv-ttl">反射神経</span><span class="lv-big">スタート</span><span class="lv-sub">緑になったら押す</span></button>`,
+  react: (L, base) => `<button type="button" class="lv-react" data-live="react" data-base="${base}"><span class="lv-sig" aria-hidden="true"><i></i><i></i></span><span class="lv-big">スタート</span><span class="lv-sub">緑になったら押す</span></button>`,
   flag: (L, base) => `<div class="lv-flag" data-live="flag" data-base="${base}" data-flags="${esc(L.flags.map((f) => f.join(':')).join('|'))}">
           <div class="lv-pic"><img alt="国旗" width="640" height="480"></div>
           <div class="lv-ans"></div>

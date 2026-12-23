@@ -15,6 +15,27 @@ const page = (path) => { const p = pages.find((x) => x.path === path); if (!p) t
 const name = (path) => { const p = page(path); return p.name || p.short || p.title.replace(/（[^）]*）/g, '').trim(); };
 const link = (base, path, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${base}${path.slice(1)}">${esc(name(path))}</a>`;
 
+/** ジャンルの 7 枚を公開するか。公開の日に true にして、この file と tools/build-top.mjs を回す（robots と sitemap.xml が替わる） */
+export const PUBLISHED = false;
+const SITE = 'https://yorozu-craft.com/';
+// 検索と共有に出す 1 文: そのジャンルのページで、開いた時に動いている物（企画書 136 の 5 章）
+export const DESC = {
+  hoshi: '東京の今夜の星空を、18時から翌朝まで動かして見られます。月と惑星の出入り、15日分の月の形、次の満月や流星群までの日数、12の星座も。',
+  ongaku: '画面の鍵盤を弾くと五線に音符が出ます。ドラムマシン、メトロノーム、ギターのカポ・移調の計算も、同じページで音を出して使えます。',
+  atsumari: 'ビンゴの抽選、ルーレット、あみだくじ、割り勘をその場で使えます。早押しボタン、席替え、当番表、日程調整、旅のしおりも。',
+  tamesu: '信号が緑になったら押す反射神経テスト、8,000〜20,000Hzのモスキート音テスト、小さい字の老眼チェックを、1つのページで続けて試せます。',
+  gakko: '九九12問の答え合わせ、都道府県の地図クイズ、国旗クイズ、出席日数の計算。学習プリント、ふりがな、暗記カード、席替えも。',
+  kazoku: '季語つきの日めくりカレンダー、大人向けの間違い探し、血圧などの健診グラフ。詐欺メールの確認、スマホの手順カード、家族の年表も。',
+  it: 'サブネット計算、userAccountControl、FILETIMEの変換をその場で。Windowsなどのサポート終了日、e-Taxなどのメンテナンス予定、JSON・CSV・PDFのツールも。',
+};
+/** sitemap.xml の、ジャンルの 7 枚の区間を PUBLISHED に合わせる */
+export function sitemapWith(xml, on = PUBLISHED) {
+  const bare = xml.replace(/  <!-- genre:begin -->[\s\S]*?<!-- genre:end -->\r?\n/, '');
+  if (!on) return bare;
+  const rows = Object.keys(DESC).map((d) => `  <url>\n    <loc>${SITE}${d}/</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`).join('');
+  return bare.replace('</urlset>', `  <!-- genre:begin -->\n${rows}  <!-- genre:end -->\n</urlset>`);
+}
+
 // 並びはどの頁でも同じ。頁がまだ無いジャンルは /all/ の節へ
 export const GENRES = [
   ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', '集まり', 'atsumari/'], ['tamesu', 'ためす', 'tamesu/'],
@@ -49,10 +70,10 @@ const BIT = {
   okane: '<svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg>',
 };
 /** ジャンルの帯。どの頁にも同じ形で置く。cur は今いるジャンル（総合は ''） */
-export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span>${n}${SUB[id] ? `<br><small>${SUB[id]}</small>` : ''}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
+export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span><b>${n}</b>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
 
-// 結果が出た後に目立つ、次の道具（反応の後・旗の後）
-const THEN = ['/tameshite/mimi/', '/todofuken-quiz/'];
+// 結果が出た後に目立つ、次の道具（旗の後）
+const THEN = ['/todofuken-quiz/'];
 const names = (base, list) => `<ul class="lv-names">${list.map((p) => `<li${THEN.includes(p) ? ' class="lv-then"' : ''}>${link(base, p)}</li>`).join('')}</ul>`;
 // 情シスの面の、日付つきの 2 行（data/top-board.json）。別館は別の host なので、この頁からは読まない。組んだ時点の次の 1 件を焼き、開いた時に live.js が選び直す
 const BOARD = JSON.parse(readFileSync(join(ROOT, 'data/top-board.json'), 'utf8'));
@@ -67,17 +88,24 @@ const dated = (kind, url, n) => {
   return `<tr data-dated="${esc(JSON.stringify(list))}"><th scope="row"><a href="${url}">${n}</a><td>${hit ? esc(hit[1]) : ''}${hit ? `<td${kind === 'end' ? ' class="is-end"' : ''}>${esc(hit[2])}` : ''}`;
 };
 const ioHtml = (b) => `<table class="g-io"><tbody>${dated('end', 'https://endboard.yorozu-craft.com/', 'エンドボード')}${dated('stop', 'https://stopboard.yorozu-craft.com/', 'ストップボード')}<tr><th scope="row">${link(b, '/filetime/')}<td data-ft>&nbsp;<td data-now>&nbsp;</tbody></table>`;
+// 「ためす」の面の下: 聴力（低い音から高い音への波）と老眼（だんだん小さくなる字）の、その物の絵。押すとその道具
+const SMALL = [6, 4.6, 3.6, 2.8, 2.1];   // 字の高さ（mm）
+const objHtml = (b) => {
+  const wave = [...Array(721)].map((_, i) => { const x = i / 720; return `${(x * 200).toFixed(1)} ${(46 - 36 * Math.sin(2 * Math.PI * (2.5 * x + 9 * x * x))).toFixed(1)}`; }).join('L');
+  let y = 0; const rows = SMALL.map((mm) => { const k = mm * 96 / 25.4 / 40; y += 40 * k + 4.5; return `<text transform="translate(100 ${(y - 5 * k).toFixed(1)}) scale(${k.toFixed(3)})" font-size="40" text-anchor="middle" fill="currentColor">あさひ 3869</text>`; }).join('');
+  return `<div class="g-obj"><a href="${b}tameshite/mimi/"><svg viewBox="0 0 200 92" preserveAspectRatio="none" aria-hidden="true"><path d="M${wave}"/></svg><span>${esc(name('/tameshite/mimi/'))}</span></a><a href="${b}tameshite/roogan/"><svg viewBox="0 0 200 92" aria-hidden="true">${rows}</svg><span>${esc(name('/tameshite/roogan/'))}</span></a></div>`;
+};
 /** 総合のトップの 8 つの面。now は例の面 3 つの HTML */
 export function topHtml(now) {
   const L = loadLive(), b = './';
-  const g = (id, live, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<br><small>${SUB[id]}</small>` : ''}</h2>
+  const g = (id, live, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</h2>
         ${live}
-        ${names(b, list)}</section>`; };
+        ${list ? names(b, list) : objHtml(b)}</section>`; };
   return `<div class="g-all">
 ${g('hoshi', parts.sky(L, b), ['/hoshizora-sanpo/', '/hoshizora-sanpo/zukan/', '/hoshizora-sanpo/calendar/'])}
 ${g('ongaku', parts.piano(L, b), ['/web-metronome/', '/web-metronome/piano/', '/web-metronome/drum/', '/web-metronome/capo/'])}
 ${g('atsumari', parts.wheel(L, b), ['/web-roulette/', '/bingo/', '/easy-split/'])}
-${g('tamesu', parts.react(L, b), ['/tameshite/hansha/', '/tameshite/mimi/', '/tameshite/roogan/'])}
+${g('tamesu', parts.react(L, b) + `<ul class="lv-names"><li>${link(b, '/tameshite/hansha/')}</li></ul>`, null)}
 ${g('gakko', parts.flag(L, b), ['/quiz-hiroba/kokki/', '/todofuken-quiz/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
 ${g('kazoku', parts.clock(), ['/otasuke/tokei/', '/otasuke/notore/', '/otasuke/kenshin/'])}
 ${g('it', ioHtml(b), ['/pac-tester/', '/ADSearch/', '/henkan/'])}
@@ -102,8 +130,18 @@ function shell({ id, dir, title, css, js, main }) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title}｜yorozu-craft</title>
-  <meta name="robots" content="noindex">
+  <title>${title}の道具｜yorozu-craft</title>
+  <meta name="description" content="${esc(DESC[id])}">
+  <meta name="robots" content="${PUBLISHED ? 'index, follow' : 'noindex'}">
+  <link rel="canonical" href="${SITE}${dir}/">
+  <meta property="og:title" content="${title}の道具｜yorozu-craft">
+  <meta property="og:description" content="${esc(DESC[id])}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${SITE}${dir}/">
+  <meta property="og:site_name" content="yorozu-craft">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="${SITE}og-image.png">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
 ${style}
   <link rel="stylesheet" href="${base}skin-v3.css">
@@ -176,5 +214,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(ROOT, 'ongaku/index.html'), ongaku());
   const L = loadLive(), kit = { shell, link, name, page, parts, L, wedge, ring, board: BOARD, jstNow };
   for (const d of Object.keys(five)) { mkdirSync(join(ROOT, d), { recursive: true }); writeFileSync(join(ROOT, d, 'index.html'), five[d](kit)); }
+  writeFileSync(join(ROOT, 'sitemap.xml'), sitemapWith(readFileSync(join(ROOT, 'sitemap.xml'), 'utf8')));
   console.log(`書いた: ${['hoshi', 'ongaku', ...Object.keys(five)].join('/ ')}/`);
 }

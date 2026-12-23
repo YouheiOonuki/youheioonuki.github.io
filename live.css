@@ -45,10 +45,12 @@
 .lv-react .lv-big { font-size: clamp(44px, 5vw, 68px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
 .lv-react .lv-big small { font-size: 0.36em; letter-spacing: 0; margin-left: 0.2em; }
 .lv-react .lv-sub { font-size: 18px; font-weight: 400; }
-.lv-react .lv-ttl { font-size: 20px; font-weight: 700; }
-.lv-react:is([data-st="wait"], [data-st="go"]) .lv-ttl { visibility: hidden; }
-.lv-react[data-st="wait"] { background: #7a2e22; color: #ffffff; }
-.lv-react[data-st="go"] { background: #1f7a3a; color: #ffffff; }
+/* 信号の灯 2 つ。左の赤が消えて右の緑がつくと、押す合図 */
+.lv-sig { display: flex; gap: calc(var(--d) * 0.16); padding: calc(var(--d) * 0.12); border-radius: 999px; background: #1a0d0a; }
+.lv-sig i { width: var(--d); height: var(--d); border-radius: 50%; }
+.lv-sig i:first-child { background: #ff5b47; } .lv-sig i:last-child { background: #1c3a26; }
+[data-st="go"] .lv-sig i:first-child { background: #46170f; } [data-st="go"] .lv-sig i:last-child { background: #62e58a; }
+.lv-react .lv-sig { --d: 92px; margin-bottom: 12px; }
 
 /* 国旗 */
 .lv-flag { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
@@ -83,9 +85,10 @@ html .lv-then.is-on a { min-height: 32px; margin: 6px 0; background: var(--t); c
   .lv-k:nth-child(8) .lv-b { display: none; }
   .lv-wheel, .lv-flag { gap: 18px; }
   .lv-react { height: 190px; }
+  .lv-react .lv-sig { --d: 58px; margin-bottom: 4px; }
   .lv-ans { min-height: 228px; }
   .lv-ans button:not(.lv-next) { height: 46px; min-height: 46px; font-size: 16px; }
   .lv-names { gap: 0 20px; }
   .lv-names a { font-size: 16px; }
-  .lv-clock .lv-hm { font-size: 34vw; }
+  .lv-clock .lv-hm { font-size: 27vw; }
 }

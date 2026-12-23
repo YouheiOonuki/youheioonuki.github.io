@@ -148,7 +148,9 @@ export function zeiHtml(data, dir) {
           <h2 id="${x.id}-h">${esc(s.topics[i].name)}</h2>
           ${YT.topicBodyHtml(x, '../').trim()}
         </section>`).join('\n');
+  const jump = `<nav class="hub-jump" aria-label="分野">${t.map((x, i) => `<a href="#${x.id}">${esc(s.topics[i].name.split(/[・と]/)[0])}</a>`).join('')}</nav>`;   // スマホだけ。5 つを 1 行に、名前の最初の語で
   return `${hyoHtml(dir)}
+    ${jump}
     <div class="yt-cards">
       <div class="v3-idx">
 ${topics}

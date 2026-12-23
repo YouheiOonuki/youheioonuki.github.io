@@ -22,7 +22,7 @@ export function it({ shell, link, board, jstNow }) {
   const rows = [
     ['/pac-tester/', 'https://www.example.com/', 'PROXY proxy.example.net:8080'], ['/ADSearch/', 'Get-ADComputer pc001', 'pc001$（RSAT なし）'],
     ['/infra-calc/ipv6/', v6, V6.calc(v6).rows.find((x) => x.head === '省略した形').value], ['/henkan/zenkaku/', wide, K.convert(wide, { alnum: 'half', symbol: 'half' }).text],
-    ['/henkan/json/', '{"id":1,"ok":true}', '整形、エラーの行番号'], ['/henkan/csv/', 'Shift_JIS の .csv', 'UTF-8 の .csv'], ['/henkan/diff/', '2 つのテキスト', '違う行と文字に色'], ['/henkan/pdf/', '.pdf', '結合・分割・回転'],
+    ['/henkan/', 'テキスト', '差分・整形・全角半角'], ['/henkan/json/', '{"id":1,"ok":true}', '整形、エラーの行番号'], ['/henkan/csv/', 'Shift_JIS の .csv', 'UTF-8 の .csv'], ['/henkan/diff/', '2 つのテキスト', '違う行と文字に色'], ['/henkan/pdf/', '.pdf', '結合・分割・回転'],
     ['/md-viewer/', '.md', 'プレビュー（Mermaid の図つき）'], ['/ai-log/', 'conversations.json', '会話ごとの .md'], ['/fitbit-export/', '書き出しの .zip', '日ごとの .csv'],
   ];
   const at = 134424444000000000n, jst = C.formatInZone(at, 'Asia/Tokyo').text.slice(0, 19), utc = C.formatUtc(at).slice(0, 19);
@@ -65,7 +65,7 @@ export function atsumari({ shell, link, page, L }) {
   // 割り勘
   const WHO = [['部長', 2], ['先輩', 1.3], ['同期', 1], ['新人', 0.5]], LV = [[2, '多め'], [1.3, 'やや多め'], [1, 'ふつう'], [0.5, '少なめ']];
   const total = 24000, sp = E.computeSplit({ total, people: WHO.map(([name, weight], id) => ({ id, name, weight, fixed: null })), organizerId: 0 });
-  const more = ['/quiz-hiroba/hayaoshi/', '/web-roulette/odai/', '/easy-split/quick/', '/nittei-kouho/', '/toban/', '/toban/group/', '/toban/kondate/', '/tabi-shiori/'];
+  const more = ['/quiz-hiroba/hayaoshi/', '/web-roulette/odai/', '/easy-split/quick/', '/nittei-kouho/', '/toban/', '/toban/group/', '/sekigae/', '/toban/kondate/', '/tabi-shiori/'];
   return shell({ id: 'atsumari', dir: 'atsumari', title: '集まり', css: ['atsumari/atsumari.css'], js: ['atsumari/atsumari.js'], main: `    <section class="at-bingo" aria-labelledby="a-bingo" data-drawn="${drawn.join(',')}">
       <div class="at-side"><h1>集まり</h1><h2 id="a-bingo">${link(b, '/bingo/')}</h2>
         <p class="at-ball c-${B.letterOf(last, 1, 75)}" aria-live="polite"><span>${B.letterOf(last, 1, 75)}</span><b>${last}</b></p>
@@ -112,7 +112,7 @@ export function gakko({ shell, link, page, parts, L }) {
 }
 
 /** 家族・介護: 壁の日めくり。主役は、めくれる今日の 1 枚（季語つき）。段は 1 列で、字がいちばん大きい頁 */
-export function kazoku({ shell, link, jstNow }) {
+export function kazoku({ shell, link, page, jstNow }) {
   const C = req('./otasuke/constants.js'), S = req('./otasuke/kigo/sheet.js'), DATA = req('./otasuke/kigo/kigo-data.js'), H = req('./seido-keisan/lib/holidays-values.js').HOLIDAYS;
   const N = req('./otasuke/notore/gen.js'), K = req('./otasuke/kenshin/kenshin-calc.js');
   const t0 = Date.parse(jstNow().slice(0, 10)), days = [...Array(21)].map((_, i) => {
@@ -136,7 +136,7 @@ export function kazoku({ shell, link, jstNow }) {
       <div class="kz-chart is-wide">${chart(1168, 420, 22)}</div><div class="kz-chart is-slim">${chart(358, 330, 15)}</div>
       <input type="range" id="bp" min="100" max="180" value="${last}">
       <p class="kz-key"><span class="is-refer">受診勧奨判定値 140 以上</span><span class="is-guide">保健指導判定値 130 以上</span></p></section>
-    <ul class="kz-more">${more.map((p) => `<li>${link(b, p)}</li>`).join('')}</ul>` });
+    <ul class="kz-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}</ul>` });
 }
 
 /** ためす: 合図の灯。頁の頭が全部 1 つのボタンで、赤茶から緑に変わる。下は、押している間だけ鳴る波の帯と、字の表 */
@@ -146,9 +146,9 @@ export function tamesu({ shell, link }) {
   const strip = (f) => { const n = f / 1000, d = []; for (let i = 0; i <= n * 12; i++) d.push(`${(X / 2 + 34 * Math.sin(i / 6 * Math.PI)).toFixed(1)} ${(i / (n * 12) * Y).toFixed(1)}`); return `<svg viewBox="0 0 ${X} ${Y}" preserveAspectRatio="none" aria-hidden="true"><path d="M${d.join('L')}"/></svg>`; };
   const hz = (f) => f.toLocaleString('ja-JP');
   return shell({ id: 'tamesu', dir: 'tamesu', title: 'ためす（耳・目・反射）', css: ['tamesu/tamesu.css'], js: ['tamesu/tamesu.js'], main: `    <section class="tm-go" aria-labelledby="k-go">
-      <button type="button" class="tm-hit" aria-describedby="tm-sub"><span class="tm-big">スタート</span><span class="tm-sub" id="tm-sub">緑になったら押す</span></button>
+      <button type="button" class="tm-hit" aria-describedby="tm-sub"><span class="lv-sig" aria-hidden="true"><i></i><i></i></span><span class="tm-big">スタート</span><span class="tm-sub" id="tm-sub">緑になったら押す</span></button>
       <div class="tm-head"><h1>ためす<small>耳・目・反射</small></h1><h2 id="k-go">${link(b, '/tameshite/hansha/')}</h2></div>
-      <div class="tm-scale"><div class="tm-line">${[100, 200, 300, 400, 500].map((m) => `<i style="left:${(m - 100) / 4}%">${m}</i>`).join('')}</div><p class="tm-best" aria-live="polite">&nbsp;</p></div></section>
+      <div class="tm-scale"><div class="tm-line">${[100, 200, 300, 400, 500].map((m) => `<i style="left:${(m - 100) / 4}%">${m}</i>`).join('')}</div><p class="tm-best" aria-live="polite">ミリ秒</p></div></section>
     <section class="tm-ear" aria-labelledby="k-ear"><div class="tm-row"><h2 id="k-ear">${link(b, '/tameshite/mimi/')}</h2><p>音量は小さめに</p></div>
       <p class="tm-hz"><b>${hz(T.TEST_FREQS[0])}</b> Hz<button type="button" class="tm-yes" disabled>聞こえた</button></p>
       <div class="tm-waves">${T.TEST_FREQS.map((f) => `<button type="button" data-f="${f}" aria-label="${hz(f)} Hz を鳴らす">${strip(f)}<span>${f / 1000}k</span></button>`).join('')}</div>

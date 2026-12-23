@@ -98,3 +98,4 @@ html[data-genre="atsumari"] main h2 { font-size: 24px; }
   .at-total input { font-size: 38px; } .at-bill li b { font-size: 24px; }
   .at-more { gap: 10px 20px; } .at-more a { font-size: 17px; } .at-more span { font-size: 14px; }
 }
+@media (max-width: 359px) { .at-side { grid-template-columns: 124px minmax(0, 1fr); } .at-ball { width: 124px; height: 124px; border-width: 11px; } .at-ball b { font-size: 56px; } .at-btn { min-width: 0; padding: 0 18px; } }

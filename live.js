@@ -300,8 +300,7 @@
   // ---- 反射神経テスト（1 回だけ測る） ----
   setup.react = function (b) {
     var big = b.querySelector('.lv-big'), sub = b.querySelector('.lv-sub'), st = '', t0 = 0, timer = 0, C = null;
-    var after = b.parentNode.querySelector('.lv-then');
-    function set(s, x, y) { st = s; if (after) after.classList.toggle('is-on', s === 'done'); b.dataset.st = s; big.textContent = x; sub.textContent = y; }
+    function set(s, x, y) { st = s; b.dataset.st = s; big.textContent = x; sub.textContent = y; }
     function press(e) {
       var t = e.timeStamp > 0 && e.timeStamp <= performance.now() + 1 ? e.timeStamp : performance.now();
       if (st === 'wait') { clearTimeout(timer); set('', 'フライング', 'もう一度'); return; }

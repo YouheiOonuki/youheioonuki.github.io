@@ -58,6 +58,8 @@ main table td:last-child { padding-right: 0; }
 .it-list td:last-child { font-weight: 700; }
 
 @media (max-width: 800px) {
+  html[data-genre="it"] main { display: flex; flex-direction: column; reading-flow: flex-visual; }   /* スマホは、道具の表を計算のすぐ下に */
+  .it-net { order: -2; } .it-list { order: -1; }
   .it-top { padding: 12px var(--gut) 4px; }
   .it-top h1 { font-size: 30px; }
   .it-tape { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 28px; }

@@ -1,5 +1,5 @@
 /* 家族・介護の頁: 壁の日めくり。この頁だけ、本文の字が 22px から始まる。段は 1 列 */
-html[data-genre="kazoku"] { --ink: #0b6b3a; --red: #c4231b; --bar: #0b6b3a; --leaf: #ffffff; --wall: #dfe9e2; }
+html[data-genre="kazoku"] { --ink: #0b6b3a; --red: #c4231b; --bar: #0b6b3a; --leaf: #ffffff; --wall: #ffffff; }
 @media (prefers-color-scheme: dark) { html[data-genre="kazoku"] { color-scheme: dark; --bg: #0c1510; --bg-2: #16221b; --card: #0c1510; --text: #ffffff; --muted: #b7c7bd; --border: #37463d; --input-border: #7f9487; --field-ink: #ffffff; --ink: #7fd3a2; --red: #ff9a8c; --bar: #1f5a3a; --leaf: #16221b; --wall: #0c1510; } }
 main h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
 html[data-genre="kazoku"] main h2 { font-size: 28px; }
@@ -9,7 +9,7 @@ html[data-genre="kazoku"] main { font-size: 22px; }
 .kz-head h1 { margin-right: auto; font-size: 60px; line-height: 1.3; }
 .kz-pad { position: relative; margin-top: 14px; border-top: 34px solid var(--bar); perspective: 1800px; }
 .kz-pad::before { content: ""; position: absolute; left: 50%; top: -26px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--wall); }
-.kz-leaf { display: grid; grid-template: "ym d w" 1fr "kigo d w" auto / minmax(0, 1fr) auto auto; gap: 0 36px; align-items: center; min-height: 440px; padding: 20px 44px 24px; background: var(--leaf); color: var(--ink); transform-origin: 50% 0; }
+.kz-leaf { display: grid; grid-template: "ym d w" 1fr "kigo d w" auto / minmax(0, 1fr) auto auto; gap: 0 36px; align-items: center; min-height: 440px; padding: 20px 44px 24px; border: 2px solid var(--bar); border-top: 0; background: var(--leaf); color: var(--ink); transform-origin: 50% 0; }
 .kz-pad .kz-old { position: absolute; inset: 0; z-index: 2; backface-visibility: hidden; }
 .kz-leaf.is-red .kz-d, .kz-leaf.is-red .kz-w, .kz-leaf.is-red .kz-ym { color: var(--red); }
 .kz-ym { grid-area: ym; font-size: 30px; } .kz-ym b { display: block; font-size: 88px; white-space: nowrap; line-height: 1.15; }
@@ -45,7 +45,8 @@ html[data-genre="kazoku"] main { font-size: 22px; }
 
 .kz-more { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
 .kz-more li { border-bottom: 1px solid var(--border); }
-.kz-more a { display: flex; align-items: center; min-height: 66px; padding: 6px var(--gut); font-size: 26px; font-weight: 700; }
+.kz-more li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; min-height: 66px; padding: 6px var(--gut); font-size: 20px; }
+.kz-more a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 26px; font-weight: 700; }
 html[data-genre="kazoku"] .g-next a { font-size: 24px; }
 
 @media (max-width: 1180px) and (min-width: 801px) { .kz-d { font-size: 300px; } .kz-leaf { min-height: 330px; gap: 0 24px; padding: 16px 24px; } .kz-ym b { font-size: 72px; } .kz-w { font-size: 40px; } }
@@ -65,5 +66,5 @@ html[data-genre="kazoku"] .g-next a { font-size: 24px; }
   .kz-kenshin { padding: 14px var(--gut) 22px; } .kz-bp :is(b, output) { font-size: 60px; } .kz-bp b { margin-left: 0; } .kz-bp label { display: block; }
   .kz-chart.is-wide { display: none; } .kz-chart.is-slim { display: block; }
   .kz-kenshin .k-data { stroke-width: 3.5; } .kz-key { font-size: 18px; }
-  .kz-more a { min-height: 60px; font-size: 22px; }
+  .kz-more li { min-height: 60px; font-size: 18px; } .kz-more a { font-size: 22px; }
 }

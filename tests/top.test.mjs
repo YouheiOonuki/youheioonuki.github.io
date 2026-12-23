@@ -112,14 +112,14 @@ test('入口: h1 は 1 つで屋号の外。8 つのジャンルが、帯と同�
   assert.deepEqual([...html.matchAll(/<h1>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')), ['星空から年末調整までの道具箱']);
   assert.match(html, /<a class="v3-logo" href="\.\/" aria-current="page">yorozu-craft<\/a>/, '屋号は h1 の外');
   const nav = html.match(/<nav class="g-nav"[\s\S]*?<\/nav>/)[0];
-  assert.deepEqual([...nav.matchAll(/<a class="g-([a-z]+)" href="([^"]+)"><span>([^<]+)/g)].map((m) => [m[1], m[3], m[2]]), GENRE);
+  assert.deepEqual([...nav.matchAll(/<a class="g-([a-z]+)" href="([^"]+)"><span><b>([^<]+)/g)].map((m) => [m[1], m[3], m[2]]), GENRE);
   assert.deepEqual([...html.matchAll(/<section class="gx g-([a-z]+)"[^>]*><h2[^>]*><a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[3], m[2]]), GENRE);
   const LIVE = { hoshi: 'sky', ongaku: 'piano', atsumari: 'wheel', tamesu: 'react', gakko: 'flag', kazoku: 'clock' };
   const byPath = new Map(data.pages.map((p) => [p.path, p]));
   for (const [id] of GENRE) {
     const p = pane(html, id);
     if (LIVE[id]) assert.ok(p.includes(`data-live="${LIVE[id]}"`), id);
-    const links = [...p.match(/<ul class="lv-names">[\s\S]*?<\/ul>/)[0].matchAll(/<a href="\.([^"]+)">([^<]+)<\/a>/g)];
+    const links = [...p.slice(p.indexOf('<ul class="lv-names">')).matchAll(/<a href="\.([^"]+)">([\s\S]*?)<\/a>/g)].map((m) => [m[0], m[1], m[2].replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '')]);   // 「ためす」は、下の 2 つの絵もリンク
     assert.ok(links.length >= 3, id);
     for (const [, path, name] of links) { const r = byPath.get(path); assert.ok(r, path); assert.equal(name, r.name || r.short || r.title.replace(/（[^）]*）/g, '').trim(), path); }
     assert.equal(new Set(links.map((m) => m[1])).size, links.length, id + ' に同じ頁が 2 回');
@@ -261,7 +261,7 @@ test('D849・Q-1081（v2）: title・og:title、description・og:description が
   const top = read('index.html');
   const meta = (re) => (top.match(re) || [])[1];
   const title = meta(/<title>([^<]+)<\/title>/), desc = meta(/<meta name="description" content="([^"]+)">/);
-  assert.equal(title, 'yorozu-craft｜星空から年末調整までの道具箱');
+  assert.equal(title, '星空から年末調整まで 計算ツールと道具箱｜yorozu-craft');
   assert.equal(meta(/<meta property="og:title" content="([^"]+)">/), title);
   assert.equal(meta(/<meta property="og:description" content="([^"]+)">/), desc);
   for (const w of ['無料ツール集', 'ちょっと便利', '便利ツール', '少しずつ増やして']) assert.ok(!(title + desc).includes(w), w);
