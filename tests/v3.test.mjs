@@ -129,5 +129,5 @@ test('出力を作る画面（main.v3-make）: 面の色は --field だけ、2 �
   assert.match(make, /\.v3-make > h1 \{ background: var\(--field\); color: #ffffff;/);
   assert.match(make, /@media screen and \(min-width: 800px\) \{\n {2}\.v3-make \{ display: grid;/);
   const skin2 = read('tools/common/v2/skin.css'), font = skin2.match(/--font-ui: ([^;]+);/)[1], body = skin2.match(/--lh-body: ([\d.]+); --lh-tight: ([\d.]+);/);
-  assert.ok(make.includes(`html body > .print-area { --lh-body: ${body[1]}; --lh-tight: ${body[2]}; font: 400 1rem/${body[1]} ${font};`), '紙の字体は v2 の皮と同じ');
+  assert.ok(make.includes(`html body:has(> .v3-make) > .print-area { --lh-body: ${body[1]}; --lh-tight: ${body[2]}; font: 400 1rem/${body[1]} ${font};`), '紙の字体は v2 の皮と同じ');
 });
