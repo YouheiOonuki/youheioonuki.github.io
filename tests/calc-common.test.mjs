@@ -47,7 +47,7 @@ const withoutSourceOf = (V) => { const m = { ...V.mangaku }; for (const k of ['s
 const KAITEI_ADDED = {
   items: ['2027-01-furusato', '2027-01-kyugen', '2027-04-shokuhin', '2029-04-shokuhin'],
   tools: ['gensen'],
-  sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw'],
+  sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw', 'taiko9'],
   // 法律の成立で書き換えた出典と、施行日の決まった行へ移した案（2026-12-22、Q-2281 飲食料品の消費税1%）は、移す前の字に戻して比べる
   sourceBefore: {
     hikisage: { where: '「飲食料品に係る２年間の消費税率引下げ」／「なお、内容については、今後、法案が国会に提出され、審議を経た上で可決・成立した場合のものです。」' },
@@ -56,7 +56,10 @@ const KAITEI_ADDED = {
   pendingBefore: [
     { status: '法案（未成立）', cat: 'zei', title: '飲食料品の消費税率を1%に（2027年4月1日〜2029年3月31日の案）', what: '2026年9月15日に大綱が閣議決定された段階で、法律は成立していない', tools: [{ key: 'invoice', note: '飲食料品（軽減税率）は扱っていない' }], src: ['hikisage', 'hikisageLeaflet'] },
   ],
-  whereBefore: { chiho2027: '292条 同一生計配偶者・扶養親族の合計所得金額 58万円→62万円以下' },
+  whereBefore: {
+    chiho2027: '292条 同一生計配偶者・扶養親族の合計所得金額 58万円→62万円以下',
+    sochi2027: '41条の17 セルフメディケーション税制: スイッチOTC医薬品は平成29年1月1日以後（期限なし）、それ以外は令和13年12月31日まで',
+  },
 };
 const withoutAddedKaitei = (V) => ({
   ...V,
@@ -65,10 +68,11 @@ const withoutAddedKaitei = (V) => ({
     const w = KAITEI_ADDED.whereBefore[s.key];
     if (w === undefined) return s;
     assert.ok(s.where.startsWith(w), `${s.key} の where が移す前の文で始まらない`);
-    return { ...s, where: w };
+    const { checked, ...rest } = s;
+    return { ...rest, where: w };
   }),
   TOOLS: Object.fromEntries(Object.entries(V.TOOLS).filter(([k]) => !KAITEI_ADDED.tools.includes(k))),
-  PENDING: [...KAITEI_ADDED.pendingBefore, ...V.PENDING],
+  PENDING: [...KAITEI_ADDED.pendingBefore, ...V.PENDING.filter((p) => !p.draft)],   // 税制改正大綱の案（2026-12-24、Q-2599）は後から足した
   ITEMS: V.ITEMS.filter((i) => !KAITEI_ADDED.items.includes(i.id))
     .map((i) => ({ ...i, tools: i.tools.filter((t) => !KAITEI_ADDED.tools.includes(t.key)) })),
 });

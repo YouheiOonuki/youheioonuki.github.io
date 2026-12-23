@@ -196,7 +196,7 @@ test('値のファイル（module.exports を持つ script）が投げた群は�
 
 test('/updates/ の並び: h1 の直後に道具の更新の行、その後ろに見出しつきの「出典を確かめた日」（Q-2292）。repo の区間は空で、印の間だけを書き換える', () => {
   const tpl = readFileSync(new URL('../updates/index.html', import.meta.url), 'utf8');
-  assert.match(tpl, /<h1>更新情報<\/h1>\s*<!-- updates:begin -->\s*<!-- updates:end -->/, '更新の行は h1 の直後');
+  assert.match(tpl, /<h1>更新情報<\/h1>\s*<section class="card">\s*<!-- updates:begin -->\s*<!-- updates:end -->/, '更新の行は h1 の直後');
   assert.ok(tpl.includes('<!-- checked:begin --><!-- checked:end -->'), 'repo の区間は空');
   const out = fillChecked(tpl, checkedRows(PAGES, read, TODAY));
   assert.match(out, /<h2 id="checked-h">出典を確かめた日<\/h2>/);

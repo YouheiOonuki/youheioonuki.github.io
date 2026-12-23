@@ -29,90 +29,117 @@
   <!-- legal.css より先に描かれてもブラウザ既定の余白（8px）で画面がずれないよう、余白の打ち消しだけ直接書く -->
   <style>body{margin:0}</style>
   <link rel="stylesheet" href="./legal.css">
+  <link rel="stylesheet" href="./skin-v3.css">
 </head>
 <body>
 
-  <header class="site-bar"><a href="./">yorozu-craft</a> <p class="lang-switch"><a href="./en/privacy-policy.html" hreflang="en" lang="en">English</a></p></header>
+  <header class="v3-head">
+    <a class="v3-logo" href="./">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="./en/privacy-policy.html" lang="en" hreflang="en">English</a>
+  </header>
 
-  <main>
-    <article>
+  <main class="v3-read">
       <h1>プライバシーポリシー</h1>
       <p class="last-updated">最終更新日: 2026年11月26日</p>
 
-      <h2>1. はじめに</h2>
-      <p>yorozu-craft（以下「当サイト」）は、ユーザーのプライバシーを尊重し、個人情報の保護に努めています。本プライバシーポリシーは、yorozu-craft.com とそのサブドメイン（stopboard.yorozu-craft.com など）で公開しているすべてのツールに共通して適用されます。</p>
+      <section class="card">
+        <h2>1. はじめに</h2>
+        <p>yorozu-craft（以下「当サイト」）は、ユーザーのプライバシーを尊重し、個人情報の保護に努めています。本プライバシーポリシーは、yorozu-craft.com とそのサブドメイン（stopboard.yorozu-craft.com など）で公開しているすべてのツールに共通して適用されます。</p>
+      </section>
 
-      <h2>2. 収集する情報</h2>
-      <p>当サイトの運営者は、氏名・メールアドレス・電話番号など、個人を特定できる情報を収集しません。多くのツールは、計算や処理をブラウザの中だけで行います。入力された内容をサーバーに送るのは、7 章に挙げたツールと機能だけです。送る内容と、保存するかどうか・保存する期間は、7 章のそれぞれの項に書いています。</p>
-      <p>ただし、LINE 公式アカウント（7.5）に送られたメッセージは、返信のためにサーバーで処理します（保存はしません）。ご要望・不具合の報告（7.6）から送られた文は、サーバーに保存します。やさしい日本語の言い換えに貼った文と、計算の道具の「音声で入力」で話した声（7.7）は、サーバーで処理します（保存はしません）。ビンゴの「みんなで」（7.9）は、引いた番号の列をサーバーに 3 時間だけ置きます。</p>
+      <section class="card">
+        <h2>2. 収集する情報</h2>
+        <p>当サイトの運営者は、氏名・メールアドレス・電話番号など、個人を特定できる情報を収集しません。多くのツールは、計算や処理をブラウザの中だけで行います。入力された内容をサーバーに送るのは、7 章に挙げたツールと機能だけです。送る内容と、保存するかどうか・保存する期間は、7 章のそれぞれの項に書いています。</p>
+        <p>ただし、LINE 公式アカウント（7.5）に送られたメッセージは、返信のためにサーバーで処理します（保存はしません）。ご要望・不具合の報告（7.6）から送られた文は、サーバーに保存します。やさしい日本語の言い換えに貼った文と、計算の道具の「音声で入力」で話した声（7.7）は、サーバーで処理します（保存はしません）。ビンゴの「みんなで」（7.9）は、引いた番号の列をサーバーに 3 時間だけ置きます。</p>
+      </section>
 
-      <h2>3. ブラウザに保存するデータ</h2>
-      <p>一部のツールは、使い勝手のために、設定・入力内容・履歴などをお使いのブラウザ（ローカルストレージ）に保存します。保存されたデータはブラウザの中にあります。サーバーに送る機能（7 章）を使った時だけ、その機能に要る内容を送ります。ブラウザに保存されたデータは、ブラウザのサイトデータを消去すると削除されます。何を保存するかは、各ツールの使い方のページに記載しています。各ツールの画面の「保存したデータをすべて削除（初期状態に戻す）」ボタンでも削除できます。</p>
-      <p>このサイトのすべてのツールの保存データをまとめて削除するときは、次のボタンを押します（ほかのサイトのデータは削除されません）。<br><button type="button" class="reset-all" data-reset-storage="ADSearch_ ai-log_ bingo_ denki-dai_ easy-split_ filetime_ fitbit-export_ furigana_ gakko-keisan_ gakushu-print_ gengo_ henkan_ hoshizora-sanpo_ hoshizora-night_ infra-calc_ lifeplan_ loan-sim_ md-viewer_ nittei-kouho_ otasuke_ pac-tester_ quiz-hiroba_ seido-keisan_ sekigae_ shaho-check_ tabi-shiori_ tameshite_ toban_ todofuken-quiz_ unplugged_ web-metronome_ web-roulette_ easysplit_ hzs_ hade_" data-reset-legacy="roulette_candidates roulette_settings roulette_history metronome-settings bpm" data-reset-confirm="このサイト（yorozu-craft.com）のすべてのツールがこの端末のブラウザに保存したデータ（入力・履歴・設定）をまとめて削除します。削除したデータは元に戻せません。よろしいですか？">このサイトのすべてのツールの保存データを削除</button></p>
-      <p>一部のツールは、電波の届きにくい場所でも使えるように、Service Worker という仕組みでツール自体のファイル（ページ、スタイル、プログラム、画像）をブラウザに保存します。保存されるのはツールのファイルだけで、入力内容や操作の記録は含みません。</p>
+      <section class="card">
+        <h2>3. ブラウザに保存するデータ</h2>
+        <p>一部のツールは、使い勝手のために、設定・入力内容・履歴などをお使いのブラウザ（ローカルストレージ）に保存します。保存されたデータはブラウザの中にあります。サーバーに送る機能（7 章）を使った時だけ、その機能に要る内容を送ります。ブラウザに保存されたデータは、ブラウザのサイトデータを消去すると削除されます。何を保存するかは、各ツールの使い方のページに記載しています。各ツールの画面の「保存したデータをすべて削除（初期状態に戻す）」ボタンでも削除できます。</p>
+        <p>このサイトのすべてのツールの保存データをまとめて削除するときは、次のボタンを押します（ほかのサイトのデータは削除されません）。<br><button type="button" class="reset-all" data-reset-storage="ADSearch_ ai-log_ bingo_ denki-dai_ easy-split_ filetime_ fitbit-export_ furigana_ gakko-keisan_ gakushu-print_ gengo_ henkan_ hoshizora-sanpo_ hoshizora-night_ infra-calc_ lifeplan_ loan-sim_ md-viewer_ nittei-kouho_ otasuke_ pac-tester_ quiz-hiroba_ seido-keisan_ sekigae_ shaho-check_ tabi-shiori_ tameshite_ toban_ todofuken-quiz_ unplugged_ web-metronome_ web-roulette_ easysplit_ hzs_ hade_" data-reset-legacy="roulette_candidates roulette_settings roulette_history metronome-settings bpm" data-reset-confirm="このサイト（yorozu-craft.com）のすべてのツールがこの端末のブラウザに保存したデータ（入力・履歴・設定）をまとめて削除します。削除したデータは元に戻せません。よろしいですか？">このサイトのすべてのツールの保存データを削除</button></p>
+        <p>一部のツールは、電波の届きにくい場所でも使えるように、Service Worker という仕組みでツール自体のファイル（ページ、スタイル、プログラム、画像）をブラウザに保存します。保存されるのはツールのファイルだけで、入力内容や操作の記録は含みません。</p>
+      </section>
 
-      <h2>4. 端末の機能の利用</h2>
-      <p>位置情報など端末の機能を使うツールでは、その機能を使う操作をしたときだけ、ブラウザが利用の許可を求めます。許可しなくても、ほかの方法でツールをお使いいただけます。得られた情報はそのツールの計算にだけ使い、外部に送信しません。位置情報を保存する場合は、精度を落とした値だけを保存します。</p>
+      <section class="card">
+        <h2>4. 端末の機能の利用</h2>
+        <p>位置情報など端末の機能を使うツールでは、その機能を使う操作をしたときだけ、ブラウザが利用の許可を求めます。許可しなくても、ほかの方法でツールをお使いいただけます。得られた情報はそのツールの計算にだけ使い、外部に送信しません。位置情報を保存する場合は、精度を落とした値だけを保存します。</p>
+      </section>
 
-      <h2>5. 共有リンク</h2>
-      <p>結果を共有する機能があるツールでは、共有用のリンクに、同じ結果を開くための入力内容が含まれる場合があります。リンクを受け取った人や、送信に使ったサービス（LINE など）が、その内容を見られる状態になります。入力内容は URL の「#」以降に入っているため、リンクを開いても当サイトのサーバーには送信されません。実名などを共有したくない場合は、ニックネームなどで入力してください。</p>
+      <section class="card">
+        <h2>5. 共有リンク</h2>
+        <p>結果を共有する機能があるツールでは、共有用のリンクに、同じ結果を開くための入力内容が含まれる場合があります。リンクを受け取った人や、送信に使ったサービス（LINE など）が、その内容を見られる状態になります。入力内容は URL の「#」以降に入っているため、リンクを開いても当サイトのサーバーには送信されません。実名などを共有したくない場合は、ニックネームなどで入力してください。</p>
+      </section>
 
-      <h2>6. Cookie およびトラッキング</h2>
-      <p>各ツール自体は Cookie を使用しません。アクセス解析（7.3）も Cookie を使わない方式です。ただし、広告配信（7.1）では、Google が Cookie を使用する場合があります。</p>
+      <section class="card">
+        <h2>6. Cookie およびトラッキング</h2>
+        <p>各ツール自体は Cookie を使用しません。アクセス解析（7.3）も Cookie を使わない方式です。ただし、広告配信（7.1）では、Google が Cookie を使用する場合があります。</p>
+      </section>
 
-      <h2 id="third-party">7. 第三者サービス</h2>
+      <section class="card">
+        <h2 id="third-party">7. 第三者サービス</h2>
 
-      <h3>7.1 Google AdSense</h3>
-      <p>当サイトでは、広告配信のために Google AdSense を使用しています。Google などの第三者配信事業者は、Cookie を使用して、ユーザーが当サイトや他のウェブサイトに過去にアクセスした際の情報に基づいて広告を配信することがあります。全画面で操作するツールの画面など、広告を表示しないページもあります。</p>
-      <p>詳しくは <a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener noreferrer">Google の広告に関するポリシー</a>をご確認ください。ユーザーは <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google の広告設定ページ</a>から、パーソナライズ広告を無効にできます。また、<a href="https://youradchoices.com/" target="_blank" rel="noopener noreferrer">youradchoices.com</a> にアクセスすると、パーソナライズ広告に使われる第三者配信事業者の Cookie を無効にできます。</p>
+        <h3>7.1 Google AdSense</h3>
+        <p>当サイトでは、広告配信のために Google AdSense を使用しています。Google などの第三者配信事業者は、Cookie を使用して、ユーザーが当サイトや他のウェブサイトに過去にアクセスした際の情報に基づいて広告を配信することがあります。全画面で操作するツールの画面など、広告を表示しないページもあります。</p>
+        <p>詳しくは <a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener noreferrer">Google の広告に関するポリシー</a>をご確認ください。ユーザーは <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google の広告設定ページ</a>から、パーソナライズ広告を無効にできます。また、<a href="https://youradchoices.com/" target="_blank" rel="noopener noreferrer">youradchoices.com</a> にアクセスすると、パーソナライズ広告に使われる第三者配信事業者の Cookie を無効にできます。</p>
 
-      <h3>7.2 Cookie の利用に関する同意（EEA・英国・スイスの方）</h3>
-      <p>欧州経済領域（EEA）、英国、スイスからアクセスされた方には、Google が認定した同意管理プラットフォーム（Google の同意管理ツール）により、広告のために Cookie などを利用することへの同意を確認するメッセージが表示されます。</p>
-      <p>メッセージでは「同意する」「同意しない」「オプションを管理する」から選ぶことができます。同意しない場合でも、各ツールの機能はそのままお使いいただけます（表示される広告が制限される、または表示されない場合があります）。それ以外の地域からアクセスされた方には、このメッセージは表示されません。</p>
+        <h3>7.2 Cookie の利用に関する同意（EEA・英国・スイスの方）</h3>
+        <p>欧州経済領域（EEA）、英国、スイスからアクセスされた方には、Google が認定した同意管理プラットフォーム（Google の同意管理ツール）により、広告のために Cookie などを利用することへの同意を確認するメッセージが表示されます。</p>
+        <p>メッセージでは「同意する」「同意しない」「オプションを管理する」から選ぶことができます。同意しない場合でも、各ツールの機能はそのままお使いいただけます（表示される広告が制限される、または表示されない場合があります）。それ以外の地域からアクセスされた方には、このメッセージは表示されません。</p>
 
-      <h3>7.3 アクセス解析ツール</h3>
-      <p>当サイトでは、利用状況を把握し改善に役立てるため、Cloudflare, Inc. が提供するアクセス解析ツール「Cloudflare Web Analytics」を使用しています。このツールは Cookie やローカルストレージを使用せず、個人を特定する情報や、サイトをまたいだ行動の追跡に使える情報を収集しません。収集されるのは、閲覧されたページ、参照元、ブラウザ・OS・端末の種類、国・地域、ページの表示速度などの統計情報です。各ツールに入力された内容は収集されません。</p>
-      <p>詳しくは <a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare のプライバシーポリシー</a>をご確認ください。</p>
-      <p>トップページを「ホーム画面に追加」して開いたときだけ、その回数を数えるために、ページの場所（/）と「ホーム画面から開いた」という印だけを Cloudflare, Inc. のサーバー（Workers Analytics Engine）に送ります。入力した内容・Cookie・端末の情報は送りません。</p>
-      <p>トップページの最初の画面に見えているリンクを押したときは、押された回数を数えるために、移った先のページの場所と「最初の画面から」という印だけを同じサーバーに送ります。</p>
-      <p>トップページは「次の改定」の 1 行を出すために、このサイトの計算 API（Cloudflare Workers）から改定の日付を読み込みます。入力した内容は送りません。</p>
-      <p>トップページは、いま障害を発表しているサービスの名前を出すために、当サイトの別館「ストップボード」（stopboard.yorozu-craft.com。Cloudflare Workers）から今の状態を読み込みます。入力した内容は送りません。</p>
-      <p>無料の印刷物（<a href="./print/">/print/</a>）の PDF をダウンロードするボタンを押したときも、回数を数えるために、PDF の場所と「ダウンロード」という印だけを同じサーバーに送ります。</p>
-      <p>道具を操作して最初に結果が出たときは、使われた回数を数えるために、ページの場所と「使われた」という印だけを同じサーバーに送ります（1 回の表示で 1 回だけです。入力した内容と結果は送りません）。</p>
+        <h3>7.3 アクセス解析ツール</h3>
+        <p>当サイトでは、利用状況を把握し改善に役立てるため、Cloudflare, Inc. が提供するアクセス解析ツール「Cloudflare Web Analytics」を使用しています。このツールは Cookie やローカルストレージを使用せず、個人を特定する情報や、サイトをまたいだ行動の追跡に使える情報を収集しません。収集されるのは、閲覧されたページ、参照元、ブラウザ・OS・端末の種類、国・地域、ページの表示速度などの統計情報です。各ツールに入力された内容は収集されません。</p>
+        <p>詳しくは <a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare のプライバシーポリシー</a>をご確認ください。</p>
+        <p>トップページを「ホーム画面に追加」して開いたときだけ、その回数を数えるために、ページの場所（/）と「ホーム画面から開いた」という印だけを Cloudflare, Inc. のサーバー（Workers Analytics Engine）に送ります。入力した内容・Cookie・端末の情報は送りません。</p>
+        <p>トップページの最初の画面に見えているリンクを押したときは、押された回数を数えるために、移った先のページの場所と「最初の画面から」という印だけを同じサーバーに送ります。</p>
+        <p>トップページは「次の改定」の 1 行を出すために、このサイトの計算 API（Cloudflare Workers）から改定の日付を読み込みます。入力した内容は送りません。</p>
+        <p>トップページは、いま障害を発表しているサービスの名前を出すために、当サイトの別館「ストップボード」（stopboard.yorozu-craft.com。Cloudflare Workers）から今の状態を読み込みます。入力した内容は送りません。</p>
+        <p>無料の印刷物（<a href="./print/">/print/</a>）の PDF をダウンロードするボタンを押したときも、回数を数えるために、PDF の場所と「ダウンロード」という印だけを同じサーバーに送ります。</p>
+        <p>道具を操作して最初に結果が出たときは、使われた回数を数えるために、ページの場所と「使われた」という印だけを同じサーバーに送ります（1 回の表示で 1 回だけです。入力した内容と結果は送りません）。</p>
 
-      <h3>7.5 LINE 公式アカウント（LINE 版）</h3>
-      <p>当サイトの LINE 公式アカウントにメッセージを送ると、Cloudflare, Inc. のサーバー上のプログラムが、サイトと同じ計算で返信します。送られたメッセージ、LINE のユーザー ID、返信の内容は保存しません。保存するのは、その日の件数（返信・AI・音声・写真の回数）だけです（1 日の上限のため。翌日に消します）。こちらからメッセージを送ることはありません。例文の形で読めない文は、どの計算の質問かを読み取るためだけに、Cloudflare, Inc. の AI（Workers AI）に渡すことがあります。渡した文と AI の出力も保存しません（Cloudflare も AI の学習に使いません）。音声メッセージは、文字に直すために Cloudflare, Inc. の AI（Workers AI）に渡します。音声は保存しません。写真を送ると、写っている文字を読んでやさしい日本語に言い換えるために、同じ AI に渡します。写真・読んだ文・言い換えは保存しません。</p>
-      <p>メッセージは LY株式会社 が提供する LINE のサーバーを通ります。LINE での取り扱いは、<a href="https://www.lycorp.co.jp/ja/company/privacypolicy/" target="_blank" rel="noopener noreferrer">LY株式会社のプライバシーポリシー</a>をご確認ください。</p>
+        <h3>7.5 LINE 公式アカウント（LINE 版）</h3>
+        <p>当サイトの LINE 公式アカウントにメッセージを送ると、Cloudflare, Inc. のサーバー上のプログラムが、サイトと同じ計算で返信します。送られたメッセージ、LINE のユーザー ID、返信の内容は保存しません。保存するのは、その日の件数（返信・AI・音声・写真の回数）だけです（1 日の上限のため。翌日に消します）。こちらからメッセージを送ることはありません。例文の形で読めない文は、どの計算の質問かを読み取るためだけに、Cloudflare, Inc. の AI（Workers AI）に渡すことがあります。渡した文と AI の出力も保存しません（Cloudflare も AI の学習に使いません）。音声メッセージは、文字に直すために Cloudflare, Inc. の AI（Workers AI）に渡します。音声は保存しません。写真を送ると、写っている文字を読んでやさしい日本語に言い換えるために、同じ AI に渡します。写真・読んだ文・言い換えは保存しません。</p>
+        <p>メッセージは LY株式会社 が提供する LINE のサーバーを通ります。LINE での取り扱いは、<a href="https://www.lycorp.co.jp/ja/company/privacypolicy/" target="_blank" rel="noopener noreferrer">LY株式会社のプライバシーポリシー</a>をご確認ください。</p>
 
-      <h3>7.6 ご要望・不具合の報告</h3>
-      <p><a href="./post/">ご要望・不具合の報告</a>から送られた文は、Cloudflare, Inc. のサーバー（Cloudflare D1）に保存し、運営者が道具を作る・直すためにだけ読みます。保存するのは、送られた文・日時・どのページから来たか（ページの場所だけ）・ページの言語で、IP アドレス・ブラウザの情報・Cookie・名前・連絡先は保存しません。保存した文は 1 年たつと自動で消します。名前や連絡先は書かないでください。書かれていても返事はしません。運営者は、保存した本文を AI の道具（Cloudflare Workers AI）で分類することがあります。学習には使われません。</p>
-      <p>機械による大量の送信を防ぐため、送るときに Cloudflare, Inc. の「Cloudflare Turnstile」で確認をします。短い時間に続けて送られたときは、Cloudflare の機能で受け付けを止めることがあります（このとき使われる情報を運営者は保存しません）。Turnstile での取り扱いは <a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare のプライバシーポリシー</a>をご確認ください。</p>
+        <h3>7.6 ご要望・不具合の報告</h3>
+        <p><a href="./post/">ご要望・不具合の報告</a>から送られた文は、Cloudflare, Inc. のサーバー（Cloudflare D1）に保存し、運営者が道具を作る・直すためにだけ読みます。保存するのは、送られた文・日時・どのページから来たか（ページの場所だけ）・ページの言語で、IP アドレス・ブラウザの情報・Cookie・名前・連絡先は保存しません。保存した文は 1 年たつと自動で消します。名前や連絡先は書かないでください。書かれていても返事はしません。運営者は、保存した本文を AI の道具（Cloudflare Workers AI）で分類することがあります。学習には使われません。</p>
+        <p>機械による大量の送信を防ぐため、送るときに Cloudflare, Inc. の「Cloudflare Turnstile」で確認をします。短い時間に続けて送られたときは、Cloudflare の機能で受け付けを止めることがあります（このとき使われる情報を運営者は保存しません）。Turnstile での取り扱いは <a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare のプライバシーポリシー</a>をご確認ください。</p>
 
-      <h3 id="yasashii">7.7 やさしい日本語の言い換えと声の入力</h3>
-      <p>「やさしい日本語に言い換え」（<a href="./otasuke/yasashii/">くらしのおたすけ</a>）に貼った文は、言い換えのために Cloudflare, Inc. のサーバー上の AI（Workers AI）に渡します。貼った文と言い換えた文は保存しません（Cloudflare も AI の学習に使いません）。保存するのは、その日の回数だけです（1 日の上限のため。翌日に消します）。名前や住所など、個人が分かる部分は消してから貼ってください。お知らせの写真から読み取るときは、写真も同じ AI に渡し、保存しません。ほかの言葉に訳すときも、言い換えた文を同じ AI に渡し、保存しません。「読んでもらう」は、お使いの端末（ブラウザ）の読み上げ機能で声にします。読む文は端末の外に出ず、文も声も保存しません。</p>
-      <p>計算の道具（<a href="./seido-keisan/kogaku-ryoyohi/">高額療養費</a>・<a href="./seido-keisan/nenkin-kuriage/">年金の繰上げ・繰下げ</a>・<a href="./seido-keisan/iryohi/">医療費控除</a>）の「🎤 音声で入力」を押して話した声は、文字にして入力欄の値を読み取るために同じ AI に渡します。声・文字にした文・読み取った値は保存しません。マイクを使うのはボタンを押したときだけです。声で入れた値は画面の入力欄に入るだけで、計算はご自身で確かめてから行ってください。ほかの入力は、これまでどおり端末の外に出ません。</p>
+        <h3 id="yasashii">7.7 やさしい日本語の言い換えと声の入力</h3>
+        <p>「やさしい日本語に言い換え」（<a href="./otasuke/yasashii/">くらしのおたすけ</a>）に貼った文は、言い換えのために Cloudflare, Inc. のサーバー上の AI（Workers AI）に渡します。貼った文と言い換えた文は保存しません（Cloudflare も AI の学習に使いません）。保存するのは、その日の回数だけです（1 日の上限のため。翌日に消します）。名前や住所など、個人が分かる部分は消してから貼ってください。お知らせの写真から読み取るときは、写真も同じ AI に渡し、保存しません。ほかの言葉に訳すときも、言い換えた文を同じ AI に渡し、保存しません。「読んでもらう」は、お使いの端末（ブラウザ）の読み上げ機能で声にします。読む文は端末の外に出ず、文も声も保存しません。</p>
+        <p>計算の道具（<a href="./seido-keisan/kogaku-ryoyohi/">高額療養費</a>・<a href="./seido-keisan/nenkin-kuriage/">年金の繰上げ・繰下げ</a>・<a href="./seido-keisan/iryohi/">医療費控除</a>）の「🎤 音声で入力」を押して話した声は、文字にして入力欄の値を読み取るために同じ AI に渡します。声・文字にした文・読み取った値は保存しません。マイクを使うのはボタンを押したときだけです。声で入れた値は画面の入力欄に入るだけで、計算はご自身で確かめてから行ってください。ほかの入力は、これまでどおり端末の外に出ません。</p>
 
-      <h3>7.8 メール（Cloudflare Email Routing）</h3>
-      <p>運営者のメールアドレス（hello@yorozu-craft.com）に届いたメールは、Cloudflare, Inc. の「Cloudflare Email Routing」で運営者のメールボックスに転送します。転送の記録として、差出人・宛先・件名・Message-ID が Cloudflare に約 31 日残り、運営者は管理画面でその記録を見られます。転送の取り扱いは <a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare のプライバシーポリシー</a>をご確認ください。</p>
+        <h3>7.8 メール（Cloudflare Email Routing）</h3>
+        <p>運営者のメールアドレス（hello@yorozu-craft.com）に届いたメールは、Cloudflare, Inc. の「Cloudflare Email Routing」で運営者のメールボックスに転送します。転送の記録として、差出人・宛先・件名・Message-ID が Cloudflare に約 31 日残り、運営者は管理画面でその記録を見られます。転送の取り扱いは <a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare のプライバシーポリシー</a>をご確認ください。</p>
 
-      <h3>7.9 ビンゴの「みんなで」</h3>
-      <p><a href="./bingo/">大人数ビンゴ抽選</a>で「部屋を作る」と、司会が引いた番号を参加者のスマホにも同時に出すため、Cloudflare, Inc. のサーバー（Durable Objects）に部屋を作ります。部屋に保存するのは、引いた番号の列・数の範囲・作った時刻・「ビンゴが出た」の数だけで、3 時間たつと部屋ごと自動で消します（司会が閉じたときはその時点で消します）。名前・カード・IP アドレス・ブラウザの情報は部屋に保存しません。参加者のカードはそのスマホの中で作り、送りません。1 つの回線から同時に作れる部屋の数を数えるため、IP アドレスをサーバーのメモリの中でだけ使います（保存しません）。</p>
+        <h3>7.9 ビンゴの「みんなで」</h3>
+        <p><a href="./bingo/">大人数ビンゴ抽選</a>で「部屋を作る」と、司会が引いた番号を参加者のスマホにも同時に出すため、Cloudflare, Inc. のサーバー（Durable Objects）に部屋を作ります。部屋に保存するのは、引いた番号の列・数の範囲・作った時刻・「ビンゴが出た」の数だけで、3 時間たつと部屋ごと自動で消します（司会が閉じたときはその時点で消します）。名前・カード・IP アドレス・ブラウザの情報は部屋に保存しません。参加者のカードはそのスマホの中で作り、送りません。1 つの回線から同時に作れる部屋の数を数えるため、IP アドレスをサーバーのメモリの中でだけ使います（保存しません）。</p>
 
-      <h3>7.10 メールで聞く</h3>
-      <p>kiku@yorozu-craft.com にメールを送ると、Cloudflare, Inc. のサーバー上のプログラムが、LINE 版（7.5）と同じ読み取りと計算で、送った方のアドレスにだけ返信します。読むのは本文の最初の 2,000 字だけで、添付は読みません。このプログラムは、送られたメール、メールアドレス、返信の内容を保存しません。Cloudflare のメールの記録には、7.8 と同じく、差出人・宛先・件名・Message-ID が約 31 日残ります。保存するのは、その日の件数（返信・AI の回数）と、送り主ごとのその日の件数だけです（1 日の上限のため。送り主はメールアドレスから作った符号で数え、アドレスそのものは保存しません。翌日に消します）。例文の形で読めない文は、どの計算の質問かを読み取るためだけに Cloudflare, Inc. の AI（Workers AI）に渡すことがあり、渡した文と AI の出力も保存しません。返信のほかに、こちらからメールを送ることはありません。メールは Cloudflare Email Routing（7.8）を通ります。</p>
+        <h3>7.10 メールで聞く</h3>
+        <p>kiku@yorozu-craft.com にメールを送ると、Cloudflare, Inc. のサーバー上のプログラムが、LINE 版（7.5）と同じ読み取りと計算で、送った方のアドレスにだけ返信します。読むのは本文の最初の 2,000 字だけで、添付は読みません。このプログラムは、送られたメール、メールアドレス、返信の内容を保存しません。Cloudflare のメールの記録には、7.8 と同じく、差出人・宛先・件名・Message-ID が約 31 日残ります。保存するのは、その日の件数（返信・AI の回数）と、送り主ごとのその日の件数だけです（1 日の上限のため。送り主はメールアドレスから作った符号で数え、アドレスそのものは保存しません。翌日に消します）。例文の形で読めない文は、どの計算の質問かを読み取るためだけに Cloudflare, Inc. の AI（Workers AI）に渡すことがあり、渡した文と AI の出力も保存しません。返信のほかに、こちらからメールを送ることはありません。メールは Cloudflare Email Routing（7.8）を通ります。</p>
 
-      <h3>7.11 ツールの検索（トップの検索・LINE 版・メール）</h3>
-      <p>トップページか、道具のページの上にある検索の箱に 3〜200 字を入れて、Enter か「探す」を押すと、その文を Cloudflare, Inc. のサーバーに送り、Cloudflare, Inc. の AI（Workers AI）で文の意味が近い道具を 3 つ探して、名前で当たった道具の下に表示します。道具の名前と同じ語（名前の頭が同じものを含む）のときは送りません。検索を使った回数と、近い道具から進んだ回数は、ページの場所だけを付けて数えます（数えるときに、入れた文は送りません）。LINE 版（7.5）とメール（7.10）で、どの例文の形でも読めなかった文も、最初の 200 字を同じように使って近い道具を 3 つ探し、返信の使い方の前に添えます。送った文と、そこから作った数値（埋め込み）は保存しません。保存するのは、その日の件数（1 日の上限のため。翌日に消します）と、文が日本語か英語かの別だけを付けた件数です。</p>
+        <h3>7.11 ツールの検索（トップの検索・LINE 版・メール）</h3>
+        <p>トップページか、道具のページの上にある検索の箱に 3〜200 字を入れて、Enter か「探す」を押すと、その文を Cloudflare, Inc. のサーバーに送り、Cloudflare, Inc. の AI（Workers AI）で文の意味が近い道具を 3 つ探して、名前で当たった道具の下に表示します。道具の名前と同じ語（名前の頭が同じものを含む）のときは送りません。検索を使った回数と、近い道具から進んだ回数は、ページの場所だけを付けて数えます（数えるときに、入れた文は送りません）。LINE 版（7.5）とメール（7.10）で、どの例文の形でも読めなかった文も、最初の 200 字を同じように使って近い道具を 3 つ探し、返信の使い方の前に添えます。送った文と、そこから作った数値（埋め込み）は保存しません。保存するのは、その日の件数（1 日の上限のため。翌日に消します）と、文が日本語か英語かの別だけを付けた件数です。</p>
+      </section>
 
-      <h2>8. 未成年者のプライバシー</h2>
-      <p>当サイトは、未成年者を含むすべてのユーザーから、個人情報を意図的に収集することはありません。お子さんが位置情報などの利用を許可するときは、保護者の方がいっしょに確認してください。</p>
+      <section class="card">
+        <h2>8. 未成年者のプライバシー</h2>
+        <p>当サイトは、未成年者を含むすべてのユーザーから、個人情報を意図的に収集することはありません。お子さんが位置情報などの利用を許可するときは、保護者の方がいっしょに確認してください。</p>
+      </section>
 
-      <h2>9. プライバシーポリシーの変更</h2>
-      <p>当サイトは、必要に応じて本プライバシーポリシーを更新することがあります。変更があった場合は、このページに掲載します。</p>
-    </article>
+      <section class="card">
+        <h2>9. プライバシーポリシーの変更</h2>
+        <p>当サイトは、必要に応じて本プライバシーポリシーを更新することがあります。変更があった場合は、このページに掲載します。</p>
+      </section>
   </main>
 
-  <footer>
+  <footer class="v3-foot">
     <nav aria-label="フッターナビゲーション">
       <ul>
         <li><a href="./">yorozu-craft トップ</a></li>
@@ -128,6 +155,7 @@
   </footer>
 
   <script src="./reset-storage.js"></script>
+  <script src="./screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -102,3 +102,11 @@ test('screen-v3.js の others: 条件の 1 行に名前の出ない欄で答え�
   others(s, base, groups, (x) => x.a);
   assert.equal(JSON.stringify(s), was, '渡した入力は変えない');
 });
+
+test('読み物の頁（main.v3-read）: 分野の色と答えの面を使わない。2 列は 961px 以上の画面だけ（Q-2391）', () => {
+  const read2 = css.slice(css.indexOf('/* 読み物の頁'), css.indexOf('/* 途中で折らないひとかたまり */'));
+  assert.ok(read2.length > 1000);
+  assert.doesNotMatch(read2, /--field|#[0-9a-f]{3,6}\b|box-shadow/);
+  assert.match(read2, /@media screen and \(min-width: 961px\) \{\n {2}\.v3-read \{[^}]*display: grid/);
+  assert.match(css, /\.js-loading :is\(\.v3-tool, \.v3-read\) \{ visibility: hidden; \}/);
+});

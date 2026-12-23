@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { esc } from './common/share-stub.mjs';
 
+/** 表の中の数と単位（esc を通した字）を、折れない印で包む */
+export const nb = (s) => s.replace(/\d[\d,.]*\s?(?:[万億]\s?)?(?:円|人|歳|か月|年|月|日|%|kWh)/g, '<span class="v3-nb">$&</span>');
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const RECENT_DAYS = 30;
 export const MIN_ROWS = 12;
@@ -256,9 +259,9 @@ function checkedTable(days, label, indent) {
   const body = days.map((d) => {
     const trs = [`${indent}    <tr><th colspan="2" scope="colgroup"><time datetime="${d.date}">${d.date}</time></th></tr>`];
     for (const l of d.lines) {
-      const shown = l.sources.slice(0, CHECKED_NAMES).map((s) => `<a href="${esc(s.url)}">${esc(s.name)}</a>`).join('、');
+      const shown = l.sources.slice(0, CHECKED_NAMES).map((s) => `<a href="${esc(s.url)}">${nb(esc(s.name))}</a>`).join('、');
       const rest = l.sources.length - CHECKED_NAMES;
-      trs.push(`${indent}    <tr><th scope="row"><a href="${esc(l.path)}">${esc(l.tool)}</a></th><td>${shown}${rest > 0 ? `、ほか ${rest} 件` : ''}</td></tr>`);
+      trs.push(`${indent}    <tr><th scope="row"><a href="${esc(l.path)}">${nb(esc(l.tool))}</a></th><td>${shown}${rest > 0 ? `、ほか ${rest} 件` : ''}</td></tr>`);
     }
     return `${indent}  <tbody>\n${trs.join('\n')}\n${indent}  </tbody>`;
   }).join('\n');
