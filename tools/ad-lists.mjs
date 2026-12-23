@@ -2,7 +2,7 @@
 // check-site.mjs から切り出した（2026-11-03。check-site は読み込むだけで本番の巡回が走るため、ほかから import できない）
 // 集合は 2 つで、意味が違う（yorozu-plans D898）。どちらのページも広告スクリプトを入れず所有確認の meta だけ（README「ツールを追加するとき」5）
 //   META_ONLY_PAGES・META_ONLY_PREFIXES … 約束。広告を置かないと決めている画面（全画面の本体・子ども・高齢者・親と家族向け・ド派手版）。ページが「広告なし」と名乗れる。承認の後も変わらない
-//   REVIEW_HOLD_PAGES                    … 待ち。今は script を外しているだけ（道具の画面・文の薄いページ・審査員の目で外したページ・入口と案内）。「広告なし」と名乗れない（check-site が止める）。
+//   REVIEW_HOLD_PAGES・REVIEW_HOLD_PREFIXES … 待ち。今は script を外しているだけ（道具の画面・文の薄いページ・審査員の目で外したページ・入口と案内）。「広告なし」と名乗れない（check-site が止める）。
 //                                          承認の後に戻すかは、その時に決める。入口・案内・/print/ は戻さない
 const NO_AD_SCREENS = [
   '/hoshizora-sanpo/',     // プラネタリウムの全画面の本体
@@ -88,5 +88,8 @@ export const REVIEW_HOLD_PAGES = new Set([
   // ナビゲーション・運営情報の画面（Google のポリシー「ナビゲーション・アラート目的の画面には広告を置かない」に合わせる。2026-10-04）
   '/', '/all/', '/en/', '/about.html', '/privacy-policy.html', '/en/about.html', '/en/privacy-policy.html',
 ]);
+// 配下のページをすべて待ちにするパス。図説 RFC は script を持たない
+export const REVIEW_HOLD_PREFIXES = ['/zusetsu-rfc/'];
+export const isReviewHold = (p) => REVIEW_HOLD_PAGES.has(p) || REVIEW_HOLD_PREFIXES.some((x) => p.startsWith(x));
 // 広告の script が在るページか。script を置かない集合の全部（META_ONLY・その配下・REVIEW_HOLD）の外なら在る。check-site の「script が 0 か 1 か」と同じ集合（Q-1118）
-export const hasAdScript = (p) => !isMetaOnly(p) && !REVIEW_HOLD_PAGES.has(p);
+export const hasAdScript = (p) => !isMetaOnly(p) && !isReviewHold(p);
