@@ -88,3 +88,17 @@ test('例のままの値の字（--ex）は、明るい地・暗い地のどち�
   assert.match(css, /html \.v3-tool :is\(input, select\)\.is-ex \{ color: var\(--ex\); \}/);
   assert.match(read('tools/common/v3/screen-v3.js'), /api\.example = function \(id, on\)/);
 });
+
+test('screen-v3.js の others: 条件の 1 行に名前の出ない欄で答えが変わる時の「・ほか N 項目」（D2119）', () => {
+  const { others } = createRequire(import.meta.url)('../tools/common/v3/screen-v3.js');
+  const base = { a: 0, b: { x: 0, y: null }, c: 0, list: [] }, groups = [['a'], ['b.x', 'b.y'], ['c'], ['list']];
+  const run = (o, f) => others(Object.assign({}, base, o), base, groups, f || ((s) => s.a + s.b.x + (s.b.y || 0) + s.list.length));
+  assert.equal(run({}), '');
+  assert.equal(run({ c: 5 }), '', '答えを変えない欄は数えない');
+  assert.equal(run({ a: 5 }), '・ほか\u00a01\u00a0項目');
+  assert.equal(run({ a: 5, b: { x: 1, y: 2 }, c: 9, list: [1] }), '・ほか\u00a03\u00a0項目', 'まとまりの中の 2 つは 1 つ');
+  assert.equal(run({ a: 1, c: 1 }, (s) => (s.a || s.c ? 1 : 0)), '・ほか\u00a02\u00a0項目', '1 つずつ戻しても替わらず、全部を戻すと替わる');
+  const s = { a: 5, b: { x: 1, y: 2 }, c: 0, list: [1] }, was = JSON.stringify(s);
+  others(s, base, groups, (x) => x.a);
+  assert.equal(JSON.stringify(s), was, '渡した入力は変えない');
+});

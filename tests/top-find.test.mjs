@@ -150,3 +150,30 @@ test('D604・D595: privacy-policy の 7.11 は押した時に送ると書き、�
   assert.match(read('privacy-policy.html'), /送った文と、そこから作った数値（埋め込み）は保存しません/);
   assert.doesNotMatch(read('index.html'), /入力は端末の外に出ません/);
 });
+
+// 欄に薄く出している例の語は、そのまま入れる人がいる。例と一覧のどちらを替えても、0 件に戻らない事をここで見る（端末の中の一覧だけ。サーバーの近い道具は当てにしない）
+const YT = (() => { const w = {}; w.window = w; vm.runInNewContext(read('top.js'), { window: w, globalThis: w }); return w.YorozuTop; })();
+const rowsOf = (html) => JSON.parse(html.match(/<script type="application\/json" id="yt-index">([\s\S]*?)<\/script>/)[1]).rows;
+const placeholderOf = (html) => html.match(/<input id="yt-q"[^>]*placeholder="([^"]*)"/)[1];
+
+test('検索の欄の例の語は、どれを入れても 1 件以上出る（例の全部を続けて入れても出る）', () => {
+  for (const f of ['index.html', 'all/index.html', 'en/index.html', 'for/it/index.html', 'for/kaigo/index.html', 'for/teachers/index.html']) {
+    const html = read(f), rows = rowsOf(html), ph = placeholderOf(html);
+    const words = ph.replace(/…$/, '').split(/[、,]/).map((x) => x.trim()).filter(Boolean);
+    assert.ok(words.length >= 2, `${f}: ${ph}`);
+    for (const w of [...words, ph]) assert.ok(YT.search(rows, w, 8).length >= 1, `${f}「${w}」が 0 件`);
+  }
+});
+
+test('一覧に無い語が混ざっても、残りの語で出る。関係の無い語だけなら 0 件のまま', () => {
+  const rows = rowsOf(read('index.html'));
+  const find = (q) => Array.from(YT.search(rows, q, 8), (r) => r.p);
+  const iryo = find('医療費が高い');
+  assert.ok(iryo.includes('/seido-keisan/kogaku-ryoyohi/'));
+  assert.deepEqual(find('親の医療費が高い'), iryo);
+  assert.deepEqual(find('親の　医療費が高い').sort(), [...iryo].sort());
+  assert.equal(find('席替えをしたい')[0], '/sekigae/');
+  assert.ok(find('子どもの予防接種はいつ').includes('/seido-keisan/yobosesshu/'));
+  for (const q of ['親の医療費が高い、年末調整', '会社を辞めた後の住民税']) assert.ok(find(q).length <= 3, '一部だけ当たる時は 3 件まで（D365）');
+  for (const q of ['背が高い', '教えてください', 'xyz', 'abcde', '犬の散歩', 'is it ok']) assert.deepEqual(find(q), [], q);
+});
