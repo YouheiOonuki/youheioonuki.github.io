@@ -25,9 +25,10 @@ export const NOT_ON_TOP = ['zusetsu-rfc'];   // トップの行（data/pages.jso
 export const NOINDEX_ON_TOP = ['/easy-split/quick/'];
 // sitemap の URL のうち、data/pages.json に 1 行ずつ載せる道具のページ: /<ツール>/ と、その下 2 段までのフォルダ（/seido-keisan/iryohi/meisai/ など）。
 // 英語（/en/ を含む。英語は pages.json の en.pages）・印刷の着地（/print/）・共有の着地（/s/）・サイト本体の案内（/for/ /api/ /yt/ /all/ /updates/）・.html の頁（使い方・読み物）は数えない
-// 図説 RFC の 1 本ずつ（/zusetsu-rfc/<番号>/）も数えない。pages.json に載せるのは一覧（/zusetsu-rfc/）の 1 行で、冊は一覧から届く。冊が増えても、このリポジトリに足す物は無い
-export const BOOKS = /^\/zusetsu-rfc\/\d+\/$/;
-export const isToolPage = (p) => !BOOKS.test(p) && /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
+// 一覧のページ 1 行で載せ、その下の 1 枚ずつは pages.json に書かないフォルダ（1 枚ずつへは一覧から行く）
+export const SHEET_DIRS = ['/zusetsu-rfc/'];
+export const isSheet = (p) => SHEET_DIRS.some((d) => p.startsWith(d) && p !== d);
+export const isToolPage = (p) => !isSheet(p) && /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
 const BEGIN = '<!-- new-tools:begin -->';
 const END = '<!-- new-tools:end -->';
 
