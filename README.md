@@ -42,6 +42,8 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | https://yorozu-craft.com/ai-log/ | [ai-log](https://github.com/YouheiOonuki/ai-log)（日英） |
 | https://yorozu-craft.com/ADSearch/ | [ADSearch](https://github.com/YouheiOonuki/ADSearch)（PowerShell ライブラリ。紹介ページは `docs/` から公開） |
 | https://yorozu-craft.com/infra-calc/ | [infra-calc](https://github.com/YouheiOonuki/infra-calc)（インフラの計算機） |
+| https://yorozu-craft.com/yomeru-hondana/ | yomeru-hondana（学年の漢字で読める青空文庫。手元だけのリポジトリ。`site/` から公開。本文と `index.json` は別の配る単位） |
+| https://yorozu-craft.com/zusetsu-rfc/ | zusetsu-rfc（図説 RFC。手元だけのリポジトリ。`docs/` から公開。1 本ずつは `/zusetsu-rfc/<番号>/`） |
 
 ## ファイル
 

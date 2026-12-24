@@ -47,11 +47,12 @@ export function injectNear(html, items, lang = 'ja', anchors = SCREEN_ANCHORS) {
 /** 使い方のファイルか（同じフォルダの guide.html と guide-*.html。D897） */
 export const isGuideFile = (name) => /^guide(?:-[^/]+)?\.html$/.test(name);
 
-// 0 個の行でも同じ節から入れない道具（D905）。この 3 行は欄を出さない
+// 0 個の行でも同じ節から入れない道具（D905）。この 4 行は欄を出さない
 export const NO_SECTION_FALLBACK = [
   '/post/',            // 投書の口で、道具でない
   '/todofuken-quiz/',  // 同じ repo の道具が無く、節の上の 2 つのうち 1 つ（内申点）がこどもの画面に合わない
   '/shaho-check/',     // 同じ repo の道具が無く、節の上の 2 つのうち 1 つ（高校無償化）が合わない
+  '/zusetsu-rfc/',      // 見た目を自分で持つページで、欄の css（共通のトークン）が無い
 ];
 
 /** 英語の path の日本語の対（/en/ の区切りを 1 つ除く。D905） */
@@ -72,7 +73,7 @@ function sectionPool(path, pages) {
 /**
  * near.json の行が 0 個の道具に出す 2 つまで（D897・D905）: 同じ節（section）・同じ言語の道具から、自分と NOT_ON_TOP・NOINDEX_ON_TOP を除いた候補のうち、
  * 自分と同じ repo（path の最初の区切り）の道具が 1 つでも在れば同じ repo だけから、無ければ節の全部から、priority の高い順に 2 つまで（同じ priority は path の順）。
- * NO_SECTION_FALLBACK の 3 行・節の無い行（対の無い英語）・同じ節に当たる道具が無い時・一覧に無い道具は []
+ * NO_SECTION_FALLBACK の 4 行・節の無い行（対の無い英語）・同じ節に当たる道具が無い時・一覧に無い道具は []
  */
 export function sectionFallback(path, pages, n = 2) {
   if (NO_SECTION_FALLBACK.includes(path)) return [];

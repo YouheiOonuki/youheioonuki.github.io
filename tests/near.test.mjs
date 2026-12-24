@@ -142,7 +142,7 @@ test('同じ repo の道具が 1 つしか無ければ 1 つだけ（節の道�
 });
 
 test('名前で外す 3 行は、同じ節に道具が在っても欄なし（D905）', () => {
-  assert.deepEqual(NO_SECTION_FALLBACK, ['/post/', '/todofuken-quiz/', '/shaho-check/']);
+  assert.deepEqual(NO_SECTION_FALLBACK, ['/post/', '/todofuken-quiz/', '/shaho-check/', '/zusetsu-rfc/']);
   for (const p of NO_SECTION_FALLBACK) assert.deepEqual(sectionFallback(p, PAGES), [], p);
 });
 

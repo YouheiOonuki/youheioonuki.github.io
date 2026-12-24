@@ -63,7 +63,7 @@
       <section class="card">
         <h2>3. ブラウザに保存するデータ</h2>
         <p>一部のツールは、使い勝手のために、設定・入力内容・履歴などをお使いのブラウザ（ローカルストレージ）に保存します。保存されたデータはブラウザの中にあります。サーバーに送る機能（7 章）を使った時だけ、その機能に要る内容を送ります。ブラウザに保存されたデータは、ブラウザのサイトデータを消去すると削除されます。何を保存するかは、各ツールの使い方のページに記載しています。各ツールの画面の「保存したデータをすべて削除（初期状態に戻す）」ボタンでも削除できます。</p>
-        <p>このサイトのすべてのツールの保存データをまとめて削除するときは、次のボタンを押します（ほかのサイトのデータは削除されません）。<br><button type="button" class="reset-all" data-reset-storage="ADSearch_ ai-log_ bingo_ denki-dai_ easy-split_ filetime_ fitbit-export_ furigana_ gakko-keisan_ gakushu-print_ gengo_ henkan_ hoshizora-sanpo_ hoshizora-night_ infra-calc_ lifeplan_ loan-sim_ md-viewer_ nittei-kouho_ otasuke_ pac-tester_ quiz-hiroba_ seido-keisan_ sekigae_ shaho-check_ tabi-shiori_ tameshite_ toban_ todofuken-quiz_ unplugged_ web-metronome_ web-roulette_ easysplit_ hzs_ hade_" data-reset-legacy="roulette_candidates roulette_settings roulette_history metronome-settings bpm" data-reset-confirm="このサイト（yorozu-craft.com）のすべてのツールがこの端末のブラウザに保存したデータ（入力・履歴・設定）をまとめて削除します。削除したデータは元に戻せません。よろしいですか？">このサイトのすべてのツールの保存データを削除</button></p>
+        <p>このサイトのすべてのツールの保存データをまとめて削除するときは、次のボタンを押します（ほかのサイトのデータは削除されません）。<br><button type="button" class="reset-all" data-reset-storage="ADSearch_ ai-log_ bingo_ denki-dai_ easy-split_ filetime_ fitbit-export_ furigana_ gakko-keisan_ gakushu-print_ gengo_ henkan_ hoshizora-sanpo_ hoshizora-night_ infra-calc_ lifeplan_ loan-sim_ md-viewer_ nittei-kouho_ otasuke_ pac-tester_ quiz-hiroba_ seido-keisan_ sekigae_ shaho-check_ tabi-shiori_ tameshite_ toban_ todofuken-quiz_ unplugged_ web-metronome_ web-roulette_ zusetsu-rfc_ easysplit_ hzs_ hade_ yomeru-hondana_" data-reset-legacy="roulette_candidates roulette_settings roulette_history metronome-settings bpm" data-reset-confirm="このサイト（yorozu-craft.com）のすべてのツールがこの端末のブラウザに保存したデータ（入力・履歴・設定）をまとめて削除します。削除したデータは元に戻せません。よろしいですか？">このサイトのすべてのツールの保存データを削除</button></p>
         <p>一部のツールは、電波の届きにくい場所でも使えるように、Service Worker という仕組みでツール自体のファイル（ページ、スタイル、プログラム、画像）をブラウザに保存します。保存されるのはツールのファイルだけで、入力内容や操作の記録は含みません。</p>
       </section>
 
@@ -101,7 +101,7 @@
         <p>トップページは「次の改定」の 1 行を出すために、このサイトの計算 API（Cloudflare Workers）から改定の日付を読み込みます。入力した内容は送りません。</p>
         <p>トップページは、いま障害を発表しているサービスの名前を出すために、当サイトの別館「ストップボード」（stopboard.yorozu-craft.com。Cloudflare Workers）から今の状態を読み込みます。入力した内容は送りません。</p>
         <p>無料の印刷物（<a href="./print/">/print/</a>）の PDF をダウンロードするボタンを押したときも、回数を数えるために、PDF の場所と「ダウンロード」という印だけを同じサーバーに送ります。</p>
-        <p>道具を操作して最初に結果が出たときは、使われた回数を数えるために、ページの場所と「使われた」という印だけを同じサーバーに送ります（1 回の表示で 1 回だけです。入力した内容と結果は送りません）。</p>
+        <p>道具や図を操作して最初に結果が出たときは、使われた回数を数えるために、ページの場所と「使われた」という印だけを同じサーバーに送ります（1 回の表示で 1 回だけです。入力した内容と結果は送りません）。</p>
 
         <h3>7.5 LINE 公式アカウント（LINE 版）</h3>
         <p>当サイトの LINE 公式アカウントにメッセージを送ると、Cloudflare, Inc. のサーバー上のプログラムが、サイトと同じ計算で返信します。送られたメッセージ、LINE のユーザー ID、返信の内容は保存しません。保存するのは、その日の件数（返信・AI・音声・写真の回数）だけです（1 日の上限のため。翌日に消します）。こちらからメッセージを送ることはありません。例文の形で読めない文は、どの計算の質問かを読み取るためだけに、Cloudflare, Inc. の AI（Workers AI）に渡すことがあります。渡した文と AI の出力も保存しません（Cloudflare も AI の学習に使いません）。音声メッセージは、文字に直すために Cloudflare, Inc. の AI（Workers AI）に渡します。音声は保存しません。写真を送ると、写っている文字を読んでやさしい日本語に言い換えるために、同じ AI に渡します。写真・読んだ文・言い換えは保存しません。</p>
