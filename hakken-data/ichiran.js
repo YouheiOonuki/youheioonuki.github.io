@@ -1,0 +1,52 @@
+{
+const f = n => n.toFixed(1), $ = s => document.querySelector(s), L = (c, x1, y1, x2, y2) => `<line class="${c}" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>`, T = (x, y, s, a = 'start', c = '') => `<text class="${c}" x="${f(x)}" y="${f(y)}" text-anchor="${a}">${s}</text>`;
+const P = (c, x, y, r) => `<circle class="${c}" cx="${f(x)}" cy="${f(y)}" r="${r}"/>`;
+const ZU = {
+  // 月ごとの死亡率。1841-12 は表に数が無いので切る
+  a1(W, H) { const x0 = 48, x1 = W - 6, y0 = H - 22, X = i => x0 + i / 99 * (x1 - x0), Y = v => y0 - v / 33 * (y0 - 4); let h = '', d = '', t = 'M', p = '';
+    for (const v of [0, 10, 20, 30]) h += L(v ? 'me' : 'jk', x0, Y(v), x1, Y(v)) + (v % 20 === 10 && v < 30 ? '' : T(x0 - 6, Y(v) + 5, v + (v === 30 ? '%' : ''), 'end', 'su'));
+    for (let y = 0; y < 9; y++) { h += L('jk', X(y * 12), y0, X(y * 12), y0 + 5); if (y < 8 && (W > 480 || y % 2 === 0)) h += T(X(y * 12 + 6), y0 + 19, 1841 + y, 'middle', 'su'); }
+    TSUKI.forEach((m, i) => { if (!m) { t = 'M'; return; } const v = 100 * m[1] / m[0]; d += t + f(X(i + .5)) + ' ' + f(Y(v)); t = 'L'; p += P('tn', X(i + .5), Y(v), W > 480 ? 2.2 : 1.6); });
+    return h + `<path class="or" d="${d}"/>` + p; },
+  // 年あたり、兵 1,000 人に対する死者。左は棒、右は同じ数を面積に取った扇形
+  a3(W, H) { const R = (r, k) => r[k] * 12000 / r[0], na = W < 560, r = na ? 52 : 62, fw = na ? 2 * r + 4 : 4 * r + 34, x0 = 58, x1 = W - fw - (na ? 14 : 30), y0 = H - 22, m = (x1 - x0) / 24, Y = v => y0 - v / 1200 * (y0 - 24), MX = Math.max(...HEI.map(d => R(d, 1))); let h = T(0, 13, W < 340 ? '死者（千人あたり年率）' : '死者（兵 1,000 人あたり、年率）');
+    for (const v of [0, 500, 1000]) h += L(v ? 'me' : 'jk', x0, Y(v), x1, Y(v)) + T(x0 - 6, Y(v) + 5, v.toLocaleString('en-US'), 'end', 'su');
+    HEI.forEach((d, i) => { let u = 0; [['z', 1], ['w', 2], ['o', 3]].forEach(([c, k]) => { const v = R(d, k); if (v) h += `<rect class="${c}" x="${f(x0 + i * m + .75)}" width="${f(m - 1.5)}" y="${f(Y(u + v))}" height="${(Y(u) - Y(u + v)).toFixed(2)}"/>`; u += v; }); });
+    [[0, 9], [9, 21], [21, 24]].forEach(([a, b], k) => { h += L('jk', x0 + a * m, y0, x0 + a * m, y0 + 5) + (k < 2 ? T(x0 + (a + b) / 2 * m, y0 + 19, k && m < 7 ? '55' : 1854 + k, 'middle', 'su') : T(na ? x1 + 6 : x0 + 22.5 * m, y0 + 19, m < 9 ? '56' : 1856, na ? 'end' : 'middle', 'su')); });
+    [['z', '感染症など'], ['w', '負傷'], ['o', 'その他']].forEach(([c, n], i) => { const x = na ? W - 2 * r + 14 : x1 - 78, y = (na ? 7 : 30) + i * 19; h += `<rect class="${c}" x="${f(x - 15)}" y="${y - 5}" width="10" height="10"/>` + T(x, y + 5, n, 'start', 'fz'); });
+    for (let k = 0; k < (na ? 1 : 2); k++) { const cx = na ? W - r - 2 : W - fw + r + k * (2 * r + 30), cy = H - (na ? 43 : 23) - r;
+      h += `<circle class="me" cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}"/>` + T(na ? W : cx, H - (na ? 23 : 3), k ? '1855 年 4 月〜' : '1854 年 4 月〜', na ? 'end' : 'middle');
+      for (let i = 0; i < 12; i++) { const d = HEI[k * 12 + i], a = (180 + i * 30) * Math.PI / 180, b = a + Math.PI / 6; [['z', 1], ['w', 2], ['o', 3]].map(([c, j]) => [c, r * Math.sqrt(R(d, j) / MX)]).sort((p, q) => q[1] - p[1]).forEach(([c, q]) => { if (q > 0) h += `<path class="${c}" d="M${f(cx)} ${f(cy)}L${f(cx + q * Math.sin(a))} ${f(cy - q * Math.cos(a))}A${f(q)} ${f(q)} 0 0 1 ${f(cx + q * Math.sin(b))} ${f(cy - q * Math.cos(b))}Z"/>`; }); } }
+    return h; },
+  // 太陽の縁での光の曲がり（秒角）
+  a4(W, H) { const na = W < 480, x0 = na ? 90 : 178, x1 = W - 14, y0 = H - 22, ue = 24, X = v => x0 + v / 2.5 * (x1 - x0), g = (y0 - ue) / 3; let h = L('jk', x0, y0, x1, y0);
+    for (const v of [0, 1, 2]) h += L('jk', X(v), y0, X(v), y0 + 5) + T(X(v), y0 + 19, v + '″', 'middle', 'su');
+    h += L('y2', X(.87), ue - 2, X(.87), y0) + L('y1', X(1.75), ue - 2, X(1.75), y0) + T(X(.87) - (W < 320 ? 8 : 0), 14, na ? 'ニュートン' : 'ニュートンの重力', 'middle', 'fz') + T(X(1.75) + (W < 320 ? 6 : 0), 14, W < 320 ? '相対論' : '一般相対論', 'middle', 'fz');
+    h += T(X(1.5), y0 + 19, '秒角', 'middle'); KAN.forEach(([n, s, v, e, t], i) => { const y = ue + g * (i + .5); const g2 = na ? s.split('|') : [n]; g2.forEach((w, j) => { h += T(x0 - 12, y + 5 + (j - (g2.length - 1) / 2) * 17, w, 'end', 'fz'); }); if (i) h += L('me', 0, ue + g * i, x1, ue + g * i); if (e) h += L('kg', X(v - e), y, X(v + e), y); const ok = []; [...t].sort((a, b) => a - b).forEach(u => { const q = na ? 3 : 4, x = X(u), c = [0, -1, 1, -2, 2].map(j => y + j * q * 2.2).find(z => ok.every(o => Math.hypot(o[0] - x, o[1] - z) >= q * 2)) ?? y; ok.push([x, c]); h += P('kt', x, c, q); }); h += L('kn', X(v), y - 11, X(v), y + 11); });
+    return h; },
+  // 24 個の銀河
+  a5(W, H) { const x0 = 62, x1 = Math.min(W - 24, 640), y0 = H - 24, X = v => x0 + v / 2.15 * (x1 - x0), Y = v => y0 - (v + 300) / 1450 * (y0 - 6); let h = '';
+    for (const v of [0, 500, 1000]) h += L('me', x0, Y(v), x1, Y(v)) + T(x0 - 7, Y(v) + 5, v.toLocaleString('en-US'), 'end', 'su');
+    h += L('jk', x0, y0, x1, y0) + L('jk', x0, 6, x0, y0) + T(x0 + 8, 15, '速度（km/s）'); for (const v of [0, 1, 2]) h += L('jk', X(v), y0, X(v), y0 + 5) + T(X(v), y0 + 20, v, 'middle', 'su'); h += T(x1, y0 - 9, '距離（百万パーセク）', 'end');
+    GIN.forEach(([r, v]) => { h += P('tn', X(r), Y(v), 4); }); return h; },
+  // 水道会社別の死者数
+  a2(W, H) { const m = W - 92, g = H / 3, b = Math.min(24, g - 27), MX = Math.max(...SUI.map(s => s[2])); return `<defs><pattern id="ha1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" style="fill:var(--bg)"/><rect width="3.5" height="7" style="fill:var(--ao)"/></pattern></defs>` + [...SUI].sort((p, q) => q[2] - p[2]).map(([c, n, d], i) => T(0, i * g + 13, n, 'start', 'fz') + `<rect class="${c}" x="1" y="${f(i * g + 20)}" width="${f(d / MX * m)}" height="${f(b)}"/>` + T(d / MX * m + 9, i * g + 20 + b / 2 + 5, d.toLocaleString('en-US') + (i ? '' : ' 人'), 'start', 'su')).join(''); },
+  // 23 回の打ち上げ。0 件の段は点が多いので広い
+  a6(W, H) { const x0 = 48, x1 = Math.min(W - 8, 640), y0 = H - 22, X = v => x0 + (v - 25) / 60 * (x1 - x0), g = (y0 - 20) / 5, Y = n => n ? y0 - (n + 1.5) * g : y0 - g, R = W < 480 ? 3.4 : 4.2, ok = [], xj = X(31); let h = L('jk', x0, y0, x1, y0);
+    for (let i = 0; i < 4; i++) h += (i ? L('me', x0, y0 - (i + 1) * g, x1, y0 - (i + 1) * g) : '') + T(x0 - 7, Y(i) + 5, i + ' 件', 'end', 'su');
+    for (let v = 30; v <= 80; v += 10) h += L('jk', X(v), y0, X(v), y0 + 5) + T(X(v), y0 + 19, v + (v === 80 ? ' °F' : ''), 'middle', 'su');
+    h += L('jh', xj, 4, xj, y0) + T(xj + 7, 14, '1986 年 1 月 28 日 31 °F', 'start', 'jj');
+    [...UCHI].sort((a, b) => a[0] - b[0]).forEach(([t, n]) => { const x = X(t), s = 2 * R + 1.8, y = [0, -1, 1, -2, 2].map(k => Y(n) + k * s).find(y => ok.every(o => Math.hypot(o[0] - x, o[1] - y) >= s - .1)) ?? Y(n); ok.push([x, y]); h += P(n ? 'tn' : 't0', x, y, n ? R + .4 : R - .3); }); return h; },
+};
+const SETSU = { a1: '第一産科の 98 か月の死亡率の折れ線', a2: '水道会社別のコレラの死者数の横棒。残りのロンドン 1,422、サザーク・アンド・ヴォクソール社 1,263、ランベス社 98', a3: '24 か月の死者の率。感染症など・負傷・その他を、棒と、面積に取った扇形で描いた', a4: '3 つの観測の値。ソブラル 4 インチ 1.98、プリンシペ 1.61、ソブラル天体写真儀 0.93 秒角', a5: '24 個の銀河の距離と速度の散布図', a6: '23 回の打ち上げの継ぎ目の温度と、フィールド継ぎ目の O リングの損傷件数' };
+const NEN = [[1841, 1849.25], [1854.52, 1854.65], [1854.25, 1856.25], [1919.41, 1919.41], [1929, 1929], [1981.3, 1986.05]];
+function kaku() {
+  for (const k in ZU) { const e = $('#' + k + ' .zu'), W = e.clientWidth, H = e.clientHeight; e.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${SETSU[k]}">${ZU[k](W, H)}</svg>`; }
+  const m = $('#mo'), b = m.getBoundingClientRect(), W = b.width, H = b.height, yoko = H < 100; m.setAttribute('viewBox', `0 0 ${W} ${H}`); let h = '';
+  if (yoko) { const X = y => 4 + (y - 1840) / 150 * (W - 8), y = 30; h += L('jk', X(1840), y, X(1990), y); for (let n = 1840; n <= 1990; n += 10) h += L('jk', X(n), y, X(n), y + (n % 50 ? 5 : 9)); for (const [n, a] of W < 340 ? [[1840, 'start'], [1890, 'middle'], [1940, 'middle'], [1990, 'end']] : [[1840, 'start'], [1870, 'middle'], [1900, 'middle'], [1930, 'middle'], [1960, 'middle'], [1990, 'end']]) h += T(X(n) + (a === 'start' ? -4 : a === 'end' ? 4 : 0), y + 25, n, a, 'su'); NEN.forEach(([a, z], i) => { h += `<rect class="hb" x="${f(X(a) - (a === z ? 2.5 : 0))}" y="${y - (i === 1 ? 30 : 14)}" width="${f(Math.max(5, X(z) - X(a)))}" height="14"/>`; }); }
+  else { const Y = y => 8 + (y - 1840) / 150 * (H - 16), x = 50; h += L('jk', x, Y(1840), x, Y(1990)); for (let n = 1840; n <= 1990; n += 10) { h += L('jk', x - 5, Y(n), x, Y(n)); if (n % 20 === 0 || n === 1990) h += T(x - 10, Y(n) + 5, n, 'end', 'su'); }
+    NEN.forEach(([a, z], i) => { const u = document.getElementById('a' + (i + 1)).offsetTop + .75, c = Y(i === 2 ? 1856 : (a + z) / 2); const o = i === 1 ? 14 : 0; /* スノウの年はナイチンゲールの年の中なので、横に並べる */ h += `<rect class="hb" x="${x + o}" y="${f(Y(a) - (a === z ? 2.5 : 0))}" width="12" height="${f(Math.max(5, Y(z) - Y(a)))}"/><path class="hk" d="M${x + 12 + o} ${f(i === 1 ? Y(a) + 2.5 : c)}H${x + 22 + o / 2}L${W - 14} ${f(u)}H${W}"/>`; }); }
+  m.innerHTML = h;
+}
+kaku(); new ResizeObserver(kaku).observe($('#na')); document.fonts.ready.then(kaku);
+}

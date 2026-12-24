@@ -1,0 +1,9 @@
+table	period	group	houses	deaths	printed_rate_per_10000_houses
+p80	4 weeks to 1854-08-05	Southwark and Vauxhall	40046	286	71
+p80	4 weeks to 1854-08-05	Lambeth	26107	14	5
+p81	4 weeks to 1854-08-05	Rest of London (Lambeth included)	287345	277	9
+IX	7 weeks to 1854-08-26	Southwark and Vauxhall	40046	1263	315
+IX	7 weeks to 1854-08-26	Lambeth	26107	98	37
+IX	7 weeks to 1854-08-26	Rest of London	256423	1422	59
+X	7 weeks to 1854-10-14	Southwark and Vauxhall	40046	2353	537
+X	7 weeks to 1854-10-14	Lambeth	26107	302	115

@@ -85,13 +85,14 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/hoshizora-sanpo/anohi/', '/hoshizora-sanpo/anohi/meigetsuki/', '/hoshizora-sanpo/anohi/mochizuki/', '/hoshizora-sanpo/anohi/nanohana/', '/hoshizora-sanpo/anohi/saigyo/', '/hoshizora-sanpo/anohi/sekiheki/', '/hoshizora-sanpo/anohi/tosa/',   // 古典に書かれた空の再現（一覧と 6 枚）
   '/hoshizora-sanpo/calendar/new-moon.html', '/hoshizora-sanpo/en/calendar/new-moon.html',
   '/web-roulette/odai/',
+  '/hakken-data/', '/hakken-data/semmelweis/', '/hakken-data/snow-cholera/', '/hakken-data/nightingale/', '/hakken-data/nisshoku-1919/', '/hakken-data/hubble-1929/', '/hakken-data/challenger/', // 発見の元データ。画面いっぱいの図を動かすページで、人が亡くなった記録も扱う
   '/print/',               // 無料の印刷物のセット（K173）。介護施設に配る案内のページで、広告を置かない
   // ナビゲーション・運営情報の画面（Google のポリシー「ナビゲーション・アラート目的の画面には広告を置かない」に合わせる。2026-10-04）
   '/hoshi/', '/ongaku/', '/atsumari/', '/tamesu/', '/gakko/', '/kazoku/', '/it/',   // ジャンルのトップ
   '/', '/all/', '/en/', '/about.html', '/privacy-policy.html', '/en/about.html', '/en/privacy-policy.html',
 ]);
-// 配下のページをすべて待ちにするパス。図説 RFC は script を持たない
-export const REVIEW_HOLD_PREFIXES = ['/zusetsu-rfc/'];
+// 配下のページをすべて待ちにするパス。どれも script を持たない（青空文庫は本文を読む画面）
+export const REVIEW_HOLD_PREFIXES = ['/zusetsu-rfc/', '/yomeru-hondana/'];
 export const isReviewHold = (p) => REVIEW_HOLD_PAGES.has(p) || REVIEW_HOLD_PREFIXES.some((x) => p.startsWith(x));
 // 広告の script が在るページか。script を置かない集合の全部（META_ONLY・その配下・REVIEW_HOLD）の外なら在る。check-site の「script が 0 か 1 か」と同じ集合（Q-1118）
 export const hasAdScript = (p) => !isMetaOnly(p) && !isReviewHold(p);

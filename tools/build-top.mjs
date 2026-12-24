@@ -25,7 +25,7 @@ export const NOINDEX_ON_TOP = ['/easy-split/quick/'];
 // sitemap の URL のうち、data/pages.json に 1 行ずつ載せる道具のページ: /<ツール>/ と、その下 2 段までのフォルダ（/seido-keisan/iryohi/meisai/ など）。
 // 英語（/en/ を含む。英語は pages.json の en.pages）・印刷の着地（/print/）・共有の着地（/s/）・サイト本体の案内（/for/ /api/ /yt/ /all/ /updates/）・ジャンルのトップ（/hoshi/ など 7 つ）・.html の頁（使い方・読み物）は数えない
 // 一覧のページ 1 行で載せ、その下の 1 枚ずつは pages.json に書かないフォルダ（1 枚ずつへは一覧から行く）
-export const SHEET_DIRS = ['/hoshizora-sanpo/anohi/', '/zusetsu-rfc/'];
+export const SHEET_DIRS = ['/hoshizora-sanpo/anohi/', '/zusetsu-rfc/', '/hakken-data/', '/yomeru-hondana/'];
 export const isSheet = (p) => SHEET_DIRS.some((d) => p.startsWith(d) && p !== d);
 export const isToolPage = (p) => !isSheet(p) && /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates|hoshi|ongaku|atsumari|tamesu|gakko|kazoku|it)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
 // ジャンルのトップのフォルダ（税とお金は seido-keisan の repo に在るので入れない）

@@ -42,6 +42,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | https://yorozu-craft.com/ai-log/ | [ai-log](https://github.com/YouheiOonuki/ai-log)（日英） |
 | https://yorozu-craft.com/ADSearch/ | [ADSearch](https://github.com/YouheiOonuki/ADSearch)（PowerShell ライブラリ。紹介ページは `docs/` から公開） |
 | https://yorozu-craft.com/infra-calc/ | [infra-calc](https://github.com/YouheiOonuki/infra-calc)（インフラの計算機） |
+| https://yorozu-craft.com/yomeru-hondana/ | yomeru-hondana（学年の漢字で読める青空文庫。手元だけのリポジトリ。`site/` から公開。本文と `index.json` は別の配る単位） |
 | https://yorozu-craft.com/zusetsu-rfc/ | zusetsu-rfc（図説 RFC。手元だけのリポジトリ。`docs/` から公開。1 本ずつは `/zusetsu-rfc/<番号>/`） |
 
 ## ファイル
@@ -70,6 +71,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | `data/pages.json` / `data/season.json` / `tools/build-top.mjs` / `top.js` / `top.css` / `all/index.html` / `tests/top.test.mjs` | トップの構成（yorozu-plans ROADMAP 7.23。2026-10-03）。`data/pages.json` は道具と子ページの一覧・公開日・別名（`aliases`、検索だけに使う）・用途の節（`sections`）・英語トップの行（`en`）。ページは節（`section`、1 つ）と話題（`topic`、看板の節の `topics` の id。無くてよい）を別に持つ。節は `/all/`・検索・「ほかの道具」の棚の置き場、話題はトップの看板の札の置き場で、看板でない節のページも `topic` を持てば、節はそのままに札へ移る（看板の節の行の後に並ぶ。例: `/gengo/` は節が家族・介護、話題が期限と予定。yorozu-plans D1610）。トップでは 1 つのページは 1 か所にだけ出すので、`topic` を持つページは自分の節の棚（「もっと見る（N 件）」も）から外れ、いまの時期の行も札の側だけに上がる。`/all/`・検索の節は `section` のまま（D1619）。`data/season.json` は「いまの時期」（月 → 最大 3 ページと理由 1 文と出典）。`tools/build-top.mjs` がそこからトップ・英語トップ・すべての道具（`/all/`）・用途別の入口の欄（`<!-- top:<欄>:begin -->`〜`end` と `new-tools`）を作る（手で書かない。`--check` で最新か）。`top.js` は検索（端末の中だけで絞る。送信しない）と月の入れ替え、`top.css` は共有の部品。`top.js` の `ROOT_DIRS`（`en`・`all`・`line`）は、道具のリポジトリではなくこのリポジトリの中にある最上位のフォルダ: トップの行のアイコンは本体の `favicon.svg` を指し、check-site は道具として数えない（sitemap・404・保存内容の一覧を求めない）。本体に最上位のページを足すときはここに足す（`/line/` は yorozu-plans 企画書 76）。テストは `node --test tests/*.test.mjs` |
 | `tools/top/priority.mjs` / `tools/top/ledger.mjs` / `data/priority-input.json` / `tests/priority.test.mjs` | トップの行の順（`priority`。yorozu-plans ROADMAP 7.24.1。2026-10-03）。下の「トップの行の順（priority）」 |
 | `tools/common/v2/base.css`・`skin.css` / `tools/sync-common.mjs` | 共通の土台と皮の正本と、それを各ツール・このリポジトリのページに配る・確かめるスクリプト（下の「共通の部品とトークン」） |
+| `hakken-data/` / `tools/hakken-data/` / `tests/hakken-*.test.js` | 発見の元データ（`/hakken-data/` と、産科病院・コレラ・ナイチンゲール・日食・ハッブル・チャレンジャーの 6 枚）。元の表から写した数は `tools/hakken-data/*.tsv`、照らす計算は同じフォルダの `check-*.py` とその出力 `kekka-*.txt`（試験はこの出力と照らす）。写した数は 2026-12-23 に Claude が元の本・論文の表と照らした。STS-9 の打ち上げ日は 2026-12-24 に NASA の公式のページで確かめた。OG 画像は `tools/hakken-data/og.mjs` で撮る。`data/pages.json` には一覧の 1 行だけを置き、1 枚ずつは載せない（`tools/build-top.mjs` の `SHEET_DIRS`） |
 | `tools/common/v3/skin-v3.css`・`screen-v3.js` / `tests/v3.test.mjs` | v3 の皮「答えが主役」の正本（下の「v3 の皮」） |
 | `tools/top/examples.mjs` / `data/top-examples.json` | トップの例の面 3 つの数字。隣の repo（loan-sim・seido-keisan）の、頁が開いた時の例と同じ入力・同じ計算の関数から出す（手で書かない）。計算や例を変えたら `node tools/top/examples.mjs` → `node tools/build-top.mjs` |
 | `search-index.json` | 道具のページの頭の探す窓が、触った時に読む一覧。トップに埋めた一覧と同じ中身を `tools/build-top.mjs` が書く |

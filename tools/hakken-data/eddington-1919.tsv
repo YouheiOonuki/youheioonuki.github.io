@@ -1,0 +1,25 @@
+instrument	plate	comparison	stars	d	e	alpha_rev	alpha_limb_arcsec	five_star_rhs	source
+Sobral astrographic	1	18-4	7	0.051	0.089	0.033	1.28	0.056	p310 IX, p311
+Sobral astrographic	2	18-4	11	-0.009	0.059	0.025	0.97	0.049	p310 IX, p311
+Sobral astrographic	3	18-4	8	-0.074	0.101	0.028	1.09	0.047	p310 IX, p311
+Sobral astrographic	4	18-4	11	-0.168	0.091	0.033	1.28	0.059	p310 IX, p311
+Sobral astrographic	5	11-3	10	0.094	0.076	0.025	0.97	0.050	p310 IX, p311
+Sobral astrographic	6	11-3	11	0.186	0.082	0.021	0.82	0.059	p310 IX, p311
+Sobral astrographic	7	14-3	12	0.006	0.119	0.000	0.00	0.036	p310 IX, p311
+Sobral astrographic	7	18-3	7	-0.054	0.166	0.000	0.00		p310 IX
+Sobral astrographic	8	14-3	10	0.093	0.064	0.021	0.82	0.046	p310 IX, p311
+Sobral astrographic	9	17-4	7	-0.096	0.129	0.008	0.31	0.035	p310 IX, p311
+Sobral astrographic	10	17-4	10	0.090	0.045	0.026	1.01	0.048	p310 IX, p311
+Sobral astrographic	11	11-1	10	0.073	0.061	0.032	1.24	0.045	p310 IX, p311
+Sobral astrographic	12	11-1	11	-0.009	0.102	0.049	1.91	0.059	p310 IX, p311
+Sobral astrographic	12	17-2	7	-0.102	0.114	0.019	0.74		p310 IX
+Sobral astrographic	15	15-3	6	0.111	0.036	0.018	0.70	0.026	p310 IX, p311
+Sobral astrographic	16	15-3	7	-0.002	0.037	0.018	0.70	0.024	p310 IX, p311
+Sobral astrographic	17	17-2	8	-0.022	0.109	0.012	0.47	0.028	p310 IX, p311
+Sobral astrographic	18	17-2	7	0.045	0.000	0.030	1.17	0.029	p310 IX, p311
+Principe	X	G					1.94		p327
+Principe	X	H					1.44		p327
+Principe	W	D					1.55		p327
+Principe	W	I					1.67		p327
+Sobral 4-inch	declination mean						1.94		p330
+Sobral 4-inch	right ascension mean						2.06		p330

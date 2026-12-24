@@ -1,0 +1,33 @@
+sub_district	supply	population_1851	4w_deaths	4w_sv	4w_lambeth	4w_pump	4w_thames_ditch	4w_unknown	7w_deaths	7w_sv	7w_lambeth	7w_pump	7w_thames_ditch	7w_unknown	7w_supply_estimated	deaths_1849	deaths_1854
+St. Saviour, Southwark	sv_only	19709	26	24	0	0	2	0	125	115	0	0	10	0	1	283	371
+St. Olave, Southwark	sv_only	8015	19	15	0	0	2	2	53	43	0	0	5	5	1	157	161
+St. John, Horsleydown	sv_only	11360	18	17	0	0	1	0	51	48	0	0	3	0	1	192	148
+St. James, Bermondsey	sv_only	18899	29	23	0	0	6	0	123	102	0	0	21	0	1	249	362
+St. Mary Magdalen	sv_only	13934	20	19	0	0	1	0	87	83	0	0	4	0	1	259	244
+Leather Market	sv_only	15295	23	23	0	0	0	0	81	81	0	0	0	0	1	226	237
+Rotherhithe	sv_only	17805	26	17	0	0	9	0	103	68	0	0	35	0	1	352	282
+Battersea	sv_only	10560	13	10	0	1	2	0	54	42	0	4	8	0	1	111	171
+Wandsworth	sv_only	9611	2	0	0	0	2	0	11	1	0	2	8	0	0	97	59
+Putney	sv_only	5280	1	0	0	1	0	0	1	0	0	1	0	0	0	8	9
+Camberwell	sv_only	17742	19	19	0	0	0	0	96	96	0	0	0	0	1	235	240
+Peckham	sv_only	19444	4	4	0	0	0	0	59	59	0	0	0	0	1	92	174
+Christchurch, Southwk.	both	16022	3	2	1	0	0	0	25	11	13	0	0	1	0	256	113
+Kent Road	both	18126	8	7	1	0	0	0	57	52	5	0	0	0	0	267	174
+Borough Road	both	15862	21	20	1	0	0	0	71	61	7	0	0	3	0	312	270
+London Road	both	17836	9	5	4	0	0	0	29	21	8	0	0	0	0	257	93
+Trinity, Newington	both	20922	14	14	0	0	0	0	58	52	6	0	0	0	0	318	210
+St. Peter, Walworth	both	29861	20	20	0	0	0	0	90	84	4	0	0	2	0	446	388
+St. Mary, Newington	both	14033	5	5	0	0	0	0	21	19	1	1	0	0	0	143	92
+Waterloo Road (1st)	both	14088	5	5	0	0	0	0	10	9	1	0	0	0	0	193	58
+Waterloo Road (2nd)	both	18348	5	5	0	0	0	0	36	25	8	1	2	0	0	243	117
+Lambeth Church (1st)	both	18409	5	2	1	0	1	1	18	6	9	0	1	2	0	215	49
+Lambeth Church (2nd)	both	26784	10	7	2	0	0	1	53	34	13	1	0	5	0	544	193
+Kennington (1st)	both	24261	11	9	1	1	0	0	71	63	5	3	0	0	0	187	303
+Kennington (2nd)	both	18848	3	3	0	0	0	0	38	34	3	1	0	0	0	153	142
+Brixton	both	14610	1	0	1	0	0	0	9	5	2	0	0	2	0	81	48
+Clapham	both	16290	5	4	0	1	0	0	24	19	0	5	0	0	1	114	165
+St. George, Camberwell	both	15849	9	7	2	0	0	0	42	30	9	2	0	1	0	176	132
+Norwood	lambeth_only	3977	0	0	0	0	0	0	8	0	2	1	5	0	0	2	10
+Streatham	lambeth_only	9023	0	0	0	0	0	0	6	0	1	5	0	0	0	154	15
+Dulwich	lambeth_only	1632	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
+Sydenham	lambeth_only	4501	0	0	0	0	0	0	4	0	1	2	0	1	0	5	12

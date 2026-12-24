@@ -1,0 +1,12 @@
+// 発見の元データ（/hakken-data/challenger/）の計算。写した表（tools/hakken-data/challenger.tsv）と、元の論文・本の値に照らす
+const { test } = require('node:test'), A = require('node:assert/strict'), K = require('../hakken-data/challenger/keisan.js'), fs = require('fs');
+const oya = __dirname + '/../tools/hakken-data/', T = fs.readFileSync(oya + 'challenger.tsv', 'utf8').trim().split(/\r?\n/).slice(1).map(l => l.split('\t')), f = v => v.toFixed(2);
+const P = fs.readFileSync(oya + 'kekka-challenger.txt', 'utf8');
+test('23 回の数が写した表と同じ', () => { const a = T.filter(r => r[9] === '1'); A.equal(a.length, 23); A.deepEqual(K.KAI.map(d => [d.na, d.hi, d.t, d.n, d.e, d.b, d.h]), a.map(r => [r[0], r[1], +r[2], +r[3], +r[6], +r[7], +r[8]])); });
+test('入れていない 2 回は STS-4 と 51-L。51-L は 31 °F', () => { const a = T.filter(r => r[9] !== '1'); A.deepEqual(a.map(r => r[0]), ['STS-4', 'STS 51-L']); A.equal(+a[1][2], K.JIKO); });
+test('順位相関係数 −0.13・−0.44・−0.20（Q-2510）', () => { A.equal(f(K.r({ v: 's', j: 'f' })), '-0.13'); A.equal(f(K.r({ v: 'a', j: 'f' })), '-0.44'); A.equal(f(K.r({ v: 'a', j: 'z' })), '-0.20'); A.ok(Number.isNaN(K.r({ v: 's', j: 'z' }))); });
+test('道具の出力と同じ', () => { const g = [...P.matchAll(/順位の相関 (-?[\d.]+)/g)].map(m => m[1]); A.equal(g[0], f(K.r({ v: 's', j: 'f' }))); A.equal(g[1], f(K.r({ v: 'a', j: 'f' }))); A.equal(g[3], f(K.r({ v: 'a', j: 'z' }))); A.equal(g[5], '-0.11'); });
+test('65 以下と 66 以上の回数', () => { A.deepEqual(K.kazu('f'), { hiku: [4, 4], taka: [3, 19] }); A.deepEqual(K.kazu('z'), { hiku: [4, 4], taka: [8, 19] }); });
+test('見える回: 7・23・12・23。件数 0 の 16 回は全部 66 °F 以上', () => { const n = (v, j) => K.mieru({ v, j }).length; A.deepEqual([n('s', 'f'), n('a', 'f'), n('s', 'z'), n('a', 'z')], [7, 23, 12, 23]); const z = K.KAI.filter(d => !d.n); A.equal(z.length, 16); A.ok(z.every(d => d.t >= 66)); });
+test('出典の欄の数: 温度の幅、22 度、熱の跡だけの 2 回を足すと 19 回中 10 回', () => { const t = K.KAI.map(d => d.t); A.equal(Math.min(...t), 53); A.equal(Math.max(...t), 81); const h = K.KAI.filter(d => d.h && !d.z); A.deepEqual(h.map(d => d.na), ['STS-6', 'STS 51-F']); A.equal(K.KAI.filter(d => d.t > 65 && (d.z || d.h)).length, 10); A.equal(f(K.soukan(t, K.KAI.map(d => d.z || d.h ? 1 : 0))), '-0.11'); });
+test('URL の行き来と、壊れた URL', () => { let n = 0; for (const v of 'sa') for (const j of 'fz') for (const p of [-1, ...K.mieru({ v, j })]) { const s = { v, j, p }; A.deepEqual(K.fromHash('#' + K.toHash(s)), s); n++; } A.equal(n, 69); for (const h of ['', '#x', '#h-s-f-0', '#h-b-f-x', '#h-s-f-99', '#h-s-f-1']) A.deepEqual(K.fromHash(h), K.HAJIME()); });
