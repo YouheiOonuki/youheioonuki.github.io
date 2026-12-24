@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>銀河の距離と後退速度（ハッブル、1929 年）｜yorozu-craft</title>
+  <meta name="description" content="ハッブルが 1929 年の論文に載せた 24 個の銀河の距離と速度の散布図。図に直線を引くと傾き（ハッブル定数）が出て、論文の値と現在の値に並ぶ。点の除外、太陽の運動の補正、グループ平均、距離の倍率で値が変わる。">
+  <meta name="robots" content="index, follow">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://yorozu-craft.com/hakken-data/hubble-1929/">
+  <meta property="og:title" content="銀河の距離と後退速度（ハッブル、1929 年）">
+  <meta property="og:description" content="ハッブルが 1929 年の論文に載せた 24 個の銀河の距離と速度の散布図。図に直線を引くと傾き（ハッブル定数）が出て、論文の値と現在の値に並ぶ。点の除外、太陽の運動の補正、グループ平均、距離の倍率で値が変わる。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yorozu-craft.com/hakken-data/hubble-1929/">
+  <meta property="og:image" content="https://yorozu-craft.com/hakken-data/og/hubble-1929.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="yorozu-craft">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "銀河の距離と後退速度（ハッブル、1929 年）",
+ "description": "ハッブルが 1929 年の論文に載せた 24 個の銀河の距離と速度の散布図。図に直線を引くと傾き（ハッブル定数）が出て、論文の値と現在の値に並ぶ。点の除外、太陽の運動の補正、グループ平均、距離の倍率で値が変わる。",
+ "url": "https://yorozu-craft.com/hakken-data/hubble-1929/",
+ "image": "https://yorozu-craft.com/hakken-data/og/hubble-1929.jpg",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "All",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "JPY"
+ },
+ "inLanguage": "ja",
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "yorozu-craft",
+  "url": "https://yorozu-craft.com/"
+ }
+}
+  </script>
+  <!-- Google AdSense: サイト所有確認の meta だけ（画面いっぱいの図を動かすページなので、広告は置かない） -->
+  <meta name="google-adsense-account" content="ca-pub-5375267956079717">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <style>body{margin:0}</style>
+  <link rel="stylesheet" href="../../legal.css">
+  <link rel="stylesheet" href="../../skin-v3.css">
+  <link rel="stylesheet" href="../hakken.css">
+  <link rel="stylesheet" href="./hubble-1929.css">
+</head>
+<body>
+
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+  </header>
+
+<div class="hk">
+<nav class="ue" aria-label="上の階層"><a href="../">発見の元データ</a></nav>
+<main>
+<h1><span>銀河の距離と</span><span>後退速度</span><span class="n">（ハッブル、1929 年）</span></h1>
+<div id="zu">
+ <svg id="s" role="group" aria-label="24 個の銀河の距離と速度の散布図"></svg>
+ <button class="jiku yo" id="jy" data-y="v">速度（km/s）</button>
+ <button class="jiku yo" id="jx" data-y="r">距離（百万パーセク）</button>
+ <p id="iu" aria-live="polite"></p>
+</div>
+<div id="sita">
+ <div id="ba"><button class="yo" data-y="k">距離の倍率</button><input id="k" type="range" min="10" max="100" step="1" value="10" aria-label="距離の倍率"><output id="ko" for="k">1 倍</output></div>
+ <fieldset><legend class="v">点のまとめ方</legend><label><input type="radio" name="g" id="g0" checked>銀河ごと</label><label><input type="radio" name="g" id="g1">グループ平均</label></fieldset>
+ <label class="sw" id="ls"><input type="checkbox" role="switch" id="f"><span>最小二乗法</span></label>
+ <button class="li" id="hi">直線を引く</button>
+</div>
+<div id="ne" aria-live="polite">
+ <p class="hd1" data-i="at" hidden>直線の傾き<br>（ハッブル定数、km/s/Mpc）</p>
+ <div class="ka jib" data-i="jib" hidden><svg class="hon" viewBox="0 0 34 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6H34" fill="none" stroke="var(--aka)" stroke-width="4.5" vector-effect="non-scaling-stroke"/></svg><b></b><span><span class="na"></span><small></small></span></div>
+ <div class="ka sai" data-i="sai" hidden><svg class="hon" viewBox="0 0 34 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6H34" fill="none" stroke="var(--mid)" stroke-width="3.5" vector-effect="non-scaling-stroke" stroke-dasharray="16 5 3.5 5"/></svg><b></b><span class="na">最小二乗法</span><small></small></div>
+ <div class="fu ron" data-i="ron" hidden><p><span class="ku">論文</span><span class="ku">（太陽の運動を補正）</span></p><div><svg class="hon" viewBox="0 0 34 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6H34" fill="none" stroke="var(--sumi)" stroke-width="1.75" vector-effect="non-scaling-stroke"/></svg><b>465</b><small>24 個</small></div><div><svg class="hon" viewBox="0 0 34 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6H34" fill="none" stroke="var(--sumi)" stroke-width="1.75" vector-effect="non-scaling-stroke" stroke-dasharray="9 6"/></svg><b>513</b><small>9 グループ</small></div></div>
+ <div class="fu gen" data-i="gen" hidden><p>現在の値</p><div><b>67.4</b><small>宇宙背景放射</small></div><div><b>73.0</b><small>超新星</small></div></div>
+ <p class="chu" data-i="chu" hidden></p>
+</div>
+<div id="ue">
+ <label class="sw" id="ho"><input type="checkbox" role="switch" id="c"><span>太陽の運動を補正</span></label>
+ <div class="bt" id="bt"><button class="li" id="re">リセット</button><button class="li" id="co">リンクをコピー</button></div>
+ <input id="li" readonly hidden aria-label="リンク">
+ <span id="yo" class="v" aria-live="polite"></span>
+</div>
+</main>
+<section id="de">
+<h2>出典</h2>
+<dl>
+<dt>距離と速度、465 と 513</dt><dd>Edwin Hubble, <a href="https://doi.org/10.1073/pnas.15.3.168" target="_blank" rel="noopener noreferrer">A Relation between Distance and Radial Velocity among Extra-Galactic Nebulae</a>, PNAS 15 (1929), 168–173。表 1 と 170 ページ。</dd>
+<dt>現在の値 67.4</dt><dd>67.4 ± 0.5。宇宙背景放射から求めた値。<a href="https://arxiv.org/abs/1807.06209" target="_blank" rel="noopener noreferrer">Planck Collaboration, Planck 2018 results. VI</a></dd>
+<dt>現在の値 73.0</dt><dd>73.04 ± 1.04。セファイドと Ia 型超新星から求めた値。<a href="https://arxiv.org/abs/2112.04510" target="_blank" rel="noopener noreferrer">Riess ほか（2022 年）</a>。2 つの値が合わない理由は<a href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-constant-and-tension/" target="_blank" rel="noopener noreferrer">分かっていない（NASA）</a>。</dd>
+<dt>太陽の運動の補正</dt><dd>論文 170 ページの式 v = Kr + X cosα cosδ + Y sinα cosδ + Z sinδ を最小二乗法で解き、X・Y・Z の分を速度から引いた。計算値は 465。点を除外しても、補正の量は 24 個で解いた値のまま。グループ平均の補正は、9 グループの値で解き直した別の解。</dd>
+<dt>当時の距離</dt><dd>ハッブルが使った距離は、実際より短く見積もられていた（<a href="https://arxiv.org/abs/1504.03606" target="_blank" rel="noopener noreferrer">MacCallum、2015 年</a>）。2 種類の変光星を区別せず、電離した水素の雲の一部を明るい星と見ていた。どちらも 1950 年代に直された（<a href="https://ned.ipac.caltech.edu/level5/March03/Livio/Livio7.html" target="_blank" rel="noopener noreferrer">Livio、NASA/IPAC の NED に掲載</a>）。</dd>
+<dt>グループの分け方</dt><dd>論文に 9 グループの内訳は無い。論文の図 1 にあるグループの距離から推定した。この分け方の計算値は 518、論文の値は 513。</dd>
+<dt>銀河の方向</dt><dd><a href="https://irsa.ipac.caltech.edu/data/LGA/summary.html" target="_blank" rel="noopener noreferrer">2MASS Large Galaxy Atlas</a>（NASA/IPAC）。大マゼラン雲は <a href="https://science.nasa.gov/asset/roman/large-magellanic-cloud/" target="_blank" rel="noopener noreferrer">NASA の画像の位置</a>、小マゼラン雲は<a href="https://heasarc.gsfc.nasa.gov/W3Browse/all/smcdfscxo.html" target="_blank" rel="noopener noreferrer">チャンドラの観測 2 か所</a>の中間。</dd>
+</dl>
+<h2>24 個の銀河</h2>
+<table><thead><tr><th>名前</th><th>距離<br>Mpc</th><th>速度<br>km/s</th><th>補正後<br>銀河ごと</th><th>グループ<br>推定</th></tr></thead><tbody id="hy"></tbody></table>
+<h2>ほかの表</h2>
+<ul class="hoka">
+<li><a href="../semmelweis/">ウィーン産科病院の月別死亡率</a><span>1841〜1849 年</span></li>
+<li><a href="../snow-cholera/">水道会社別のコレラ死者数</a><span>1854 年</span></li>
+<li><a href="../nightingale/">ナイチンゲールとファーの図</a><span>1854〜1856 年</span></li>
+<li><a href="../nisshoku-1919/">1919 年の日食の観測</a><span>1919 年</span></li>
+<li><a href="../challenger/">打ち上げ時の継ぎ目の温度と O リングの損傷</a><span>1981〜1986 年</span></li>
+</ul>
+</section>
+</div>
+
+  <footer class="v3-foot">
+    <nav aria-label="フッターナビゲーション">
+      <ul>
+        <li><a href="../../">yorozu-craft トップ</a></li>
+        <li><a href="../../about.html">運営者情報</a></li>
+        <li><a href="../../privacy-policy.html">プライバシーポリシー</a></li>
+      </ul>
+    </nav>
+    <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
+  </footer>
+
+  <script src="../../used.js"></script>
+  <script src="./keisan.js"></script>
+  <script src="./gamen.js"></script>
+  <script src="../../screen-v3.js"></script>
+  <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -162,7 +162,7 @@ for (const sm of sitemaps) {
 // 2. トップのツール一覧と robots.txt の sitemap が一致しているか
 const top = await get(BASE);
 // サイト本体の中のページ（英語のトップ ./en/・すべての道具 ./all/・LINE 版の案内 ./line/）はツールではない。一覧は top.js の ROOT_DIRS
-const { loadTop, NOT_ON_TOP: NOT_ON_TOP_LIST, NOINDEX_ON_TOP: NOINDEX_ON_TOP_LIST, isToolPage } = await import('./build-top.mjs');
+const { loadTop, NOT_ON_TOP: NOT_ON_TOP_LIST, NOINDEX_ON_TOP: NOINDEX_ON_TOP_LIST, isToolPage, isSheet } = await import('./build-top.mjs');
 const ROOT_DIRS = new Set(loadTop().ROOT_DIRS);
 const toolsOnTop = toolsOnTopOf(top.body, ROOT_DIRS);
 // ツールの sitemap は /<ツール>/sitemap.xml。ドメイン直下の /sitemap.xml（トップ自身）は除く
@@ -614,7 +614,7 @@ const NOT_TOOL_SCREENS = {
   const screens = new Set();
   for (const url of pages) {
     const p = path(url);
-    if (!p.endsWith('/') || p in NOT_TOOL_SCREENS) continue;
+    if (!p.endsWith('/') || p in NOT_TOOL_SCREENS || isSheet(p)) continue;   // 一覧の 1 行で載せる物の 1 枚ずつは、行を持たない（build-top.mjs の SHEET_DIRS）
     const r = await get(url);
     if (r.status !== 200 || /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(r.body)) continue;
     screens.add(p);

@@ -25,7 +25,10 @@ export const NOT_ON_TOP = [];
 export const NOINDEX_ON_TOP = ['/easy-split/quick/'];
 // sitemap の URL のうち、data/pages.json に 1 行ずつ載せる道具のページ: /<ツール>/ と、その下 2 段までのフォルダ（/seido-keisan/iryohi/meisai/ など）。
 // 英語（/en/ を含む。英語は pages.json の en.pages）・印刷の着地（/print/）・共有の着地（/s/）・サイト本体の案内（/for/ /api/ /yt/ /all/ /updates/）・.html の頁（使い方・読み物）は数えない
-export const isToolPage = (p) => /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
+// 一覧のページ 1 行で載せ、その下の 1 枚ずつは pages.json に書かないフォルダ（1 枚ずつへは一覧から行く）
+export const SHEET_DIRS = ['/hakken-data/'];
+export const isSheet = (p) => SHEET_DIRS.some((d) => p.startsWith(d) && p !== d);
+export const isToolPage = (p) => !isSheet(p) && /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
 const BEGIN = '<!-- new-tools:begin -->';
 const END = '<!-- new-tools:end -->';
 

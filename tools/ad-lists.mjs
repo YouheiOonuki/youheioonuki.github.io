@@ -84,6 +84,7 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/keizu.html', '/hoshizora-sanpo/shinwa/hyoki.html',
   '/hoshizora-sanpo/calendar/new-moon.html', '/hoshizora-sanpo/en/calendar/new-moon.html',
   '/web-roulette/odai/',
+  '/hakken-data/', '/hakken-data/semmelweis/', '/hakken-data/snow-cholera/', '/hakken-data/nightingale/', '/hakken-data/nisshoku-1919/', '/hakken-data/hubble-1929/', '/hakken-data/challenger/', // 発見の元データ。画面いっぱいの図を動かすページで、人が亡くなった記録も扱う
   '/print/',               // 無料の印刷物のセット（K173）。介護施設に配る案内のページで、広告を置かない
   // ナビゲーション・運営情報の画面（Google のポリシー「ナビゲーション・アラート目的の画面には広告を置かない」に合わせる。2026-10-04）
   '/', '/all/', '/en/', '/about.html', '/privacy-policy.html', '/en/about.html', '/en/privacy-policy.html',

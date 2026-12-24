@@ -1,0 +1,26 @@
+/* 発見の元データ（/hakken-data/）の 7 枚に共通の土台。legal.css と skin-v3.css の後、ページごとの css の前に読む。
+   地・字・補足の色と書体は skin-v3.css の物。図の色だけをページごとの css が持つ */
+/* ″（秒角）は日本語の書体だと全角の幅になるので、端末に在る欧文の書体の字を使う（読み込みはしない） */
+@font-face { font-family: hk-byokaku; src: local("Segoe UI"), local("Helvetica Neue"), local("Roboto"), local("Arial"); unicode-range: U+2033; }
+.hk {
+  --font-ui: hk-byokaku, "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif;
+  font-family: var(--font-ui);
+  --zu: var(--bg-2); --sumi: var(--text); --usu: var(--muted);
+  --atama: 132px;   /* 頭の帯 88px と、上の階層の行 44px */
+  font-size: 16px; line-height: 1.6; color: var(--sumi); overflow-x: clip; word-break: normal;
+}
+:where(.hk) * { min-width: 0; }
+.hk :is(p, dl, dd, h1, h2, ul, fieldset) { margin: 0; }
+.hk :is(h1, h2) { border: 0; padding: 0; color: inherit; letter-spacing: normal; }
+.hk :is(b, th, button, label) { font-weight: 400; }
+.hk :is(button, input) { font: inherit; color: inherit; }
+.hk button { background: none; border: 0; border-radius: 0; padding: 0; min-height: 0; cursor: pointer; }
+.hk [hidden] { display: none !important; }
+.hk .v { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hk .ue { padding: 0 var(--gut); }
+.hk .ue a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+.hk #de { background: var(--bg); border-top: 1px solid var(--border); padding-inline: var(--gut); }
+.hk .hoka { list-style: none; padding: 0; }
+.hk .hoka li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; border-top: 1px solid var(--border); }
+.hk .hoka a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.hk .hoka span { font-size: 15px; color: var(--usu); }
