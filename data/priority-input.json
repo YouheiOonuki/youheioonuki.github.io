@@ -87,6 +87,7 @@
       "/otasuke/honmono/": "K118",
       "/hoshizora-sanpo/shinwa/": "K119",
       "/hoshizora-sanpo/anohi/": "K275",
+      "/zusetsu-rfc/": "K270",
       "/otasuke/tejun/": "K121",
       "/hoshizora-night/": "K132"
     },
@@ -309,6 +310,7 @@
       "K235": "なし",
       "K187": "C",
       "K151": "なし",
+      "K270": "なし",
       "K275": "なし"
     }
   }

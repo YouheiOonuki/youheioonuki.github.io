@@ -34,7 +34,7 @@ const BEACON_TOKEN = 'b79bf821e1fd4b6683866d493b1de426';
 import { META_ONLY_PAGES, META_ONLY_PREFIXES, isMetaOnly, CHILD_SCREEN_PAGES } from './ad-lists.mjs';   // 広告なしの画面の一覧（正本は ad-lists.mjs）
 import { ldBlocks, nameMismatches, faqDiff } from './jsonld.mjs';                     // JSON-LD と画面の突き合わせ（Q-074）
 import { judge as judgeSendClaim, groupEntries, stripComments } from './send-claim.mjs';   // 「送らない」の字と送る口（yorozu-plans D1017・Q-1212）
-import { REVIEW_HOLD_PAGES } from './ad-lists.mjs';
+import { isReviewHold } from './ad-lists.mjs';
 import { hrefs, toolsOnTopOf, attr, RESET_TAG, resetListCheck } from './reset-list.mjs';   // 一括消去の一覧の決まり（Q-2148）   // 審査の間 広告 script を外すページ（正本は ad-lists.mjs。yorozu-plans の content-classes.csv も読む。Q-1118）
 // 日本語版の無い英語だけのページ（hreflang は en と x-default の自己参照だけ。D248）
 const EN_ONLY_PAGES = new Set([
@@ -72,6 +72,8 @@ const visibleText = html => html.replace(/^[\s\S]*?<body\b[^>]*>/i, '').replace(
   .replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
 // 共通ページへの直リンクを持たなくてよいページ（全画面の本体。運営者情報へは「このアプリについて」から 1 ホップ）
 const NO_COMMON_LINK_PAGES = new Set(['/hoshizora-sanpo/', '/hoshizora-sanpo/en/']);
+// 共通の土台と皮（yorozu-common）を持たないツール。図説 RFC は 1 枚で完結するページで、見た目と書体を自分で持つ
+const OWN_CSS = new Set(['zusetsu-rfc']);
 
 const failures = [];
 const notes = [];
@@ -162,7 +164,7 @@ for (const sm of sitemaps) {
 // 2. トップのツール一覧と robots.txt の sitemap が一致しているか
 const top = await get(BASE);
 // サイト本体の中のページ（英語のトップ ./en/・すべての道具 ./all/・LINE 版の案内 ./line/）はツールではない。一覧は top.js の ROOT_DIRS
-const { loadTop, NOT_ON_TOP: NOT_ON_TOP_LIST, NOINDEX_ON_TOP: NOINDEX_ON_TOP_LIST, isToolPage, GENRE_DIRS, SHEET_DIRS } = await import('./build-top.mjs');
+const { loadTop, NOT_ON_TOP: NOT_ON_TOP_LIST, NOINDEX_ON_TOP: NOINDEX_ON_TOP_LIST, isToolPage, GENRE_DIRS, isSheet } = await import('./build-top.mjs');
 const ROOT_DIRS = new Set(loadTop().ROOT_DIRS);
 const allTools = await get(BASE + 'all/');   // 全部の道具はすべての道具（/all/）に並ぶ。トップとジャンルのトップには、選んだ物だけが載る
 const toolsOnTop = toolsOnTopOf(top.body + allTools.body, ROOT_DIRS);
@@ -310,7 +312,7 @@ await pool([...pages], 6, async (url) => {
     adFacts.push({ p, chars, reasons });
   }
   if (isMetaOnly(p)) { if (script !== 0) fail(p, '広告なしのページ（META_ONLY。tools/ad-lists.mjs）に広告スクリプトがある'); }
-  else if (REVIEW_HOLD_PAGES.has(p)) { if (script !== 0) fail(p, 'AdSense 審査中は広告 script を外すページ（REVIEW_HOLD_PAGES）に広告スクリプトがある'); }
+  else if (isReviewHold(p)) { if (script !== 0) fail(p, 'AdSense 審査中は広告 script を外すページ（REVIEW_HOLD_PAGES・REVIEW_HOLD_PREFIXES）に広告スクリプトがある'); }
   else if (script !== 1) fail(p, `AdSense のスクリプトが ${script} 個（1 個のはず）`);
   if (/class="adsbygoogle"|広告スペース|ad-placeholder/.test(html)) fail(p, '手動の広告枠・空の広告枠がある');
 
@@ -615,7 +617,7 @@ const NOT_TOOL_SCREENS = {
   const screens = new Set();
   for (const url of pages) {
     const p = path(url);
-    if (!p.endsWith('/') || p in NOT_TOOL_SCREENS || GENRE_DIRS.includes(p.slice(1, -1)) || SHEET_DIRS.some((d) => p.startsWith(d) && p !== d)) continue;   // ジャンルのトップと、一覧 1 行で載せるフォルダの 1 枚ずつは pages.json に行を持たない
+    if (!p.endsWith('/') || p in NOT_TOOL_SCREENS || GENRE_DIRS.includes(p.slice(1, -1)) || isSheet(p) || NOT_ON_TOP.has(p.split('/')[1])) continue;   // ジャンルのトップと、一覧 1 行で載せるフォルダの 1 枚ずつは pages.json に行を持たない
     const r = await get(url);
     if (r.status !== 200 || /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(r.body)) continue;
     screens.add(p);
@@ -655,7 +657,7 @@ const NOT_TOOL_SCREENS = {
   }
   // sitemap に 1 ページも無いツール（全ページ noindex）は、巡回するページが無いので数えない
   const withPages = new Set([...pages].map(toolOf));
-  for (const t of [...toolsInRobots, '(トップ)']) if (withPages.has(t) && !marked.has(t)) fail(t, '共通の土台と皮（yorozu-common:begin〜end）が配られていない');
+  for (const t of [...toolsInRobots, '(トップ)']) if (withPages.has(t) && !marked.has(t) && !OWN_CSS.has(t)) fail(t, '共通の土台と皮（yorozu-common:begin〜end）が配られていない');
   notes.push(`共通の土台と皮: 印のあるファイル ${total} 件のうち正本と同じ ${same} 件（${marked.size} 個のツールとトップ）`);
 }
 // 道具をまたいで使う計算の写しの同一性（yorozu-plans D484・企画書 102 の 4 章）: 公開されている写し（/<repo>/<場所>）が「生成物の印の 1 行＋正本（root の tools/common/calc）」と同じ。
