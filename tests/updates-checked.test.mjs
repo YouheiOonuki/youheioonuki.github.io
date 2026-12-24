@@ -183,7 +183,7 @@ test('値のファイル（module.exports を持つ script）が投げた群は�
   try {
     for (const d of ['updates', 'denki-dai']) mkdirSync(join(site, d));
     writeFileSync(join(site, 'updates', 'index.html'), tpl);
-    writeFileSync(join(site, 'index.html'), '<!-- top:updates:begin --><!-- top:updates:end --><!-- top:next:begin --><!-- top:next:end -->');
+    writeFileSync(join(site, 'index.html'), '<!-- top:updates:begin --><!-- top:updates:end -->');
     writeFileSync(join(site, 'denki-dai', 'index.html'), '<script src="./constants.js"></script>');
     writeFileSync(join(site, 'denki-dai', 'constants.js'), umd(`  var V = { SOURCES: [ { name: '出典', url: 'https://d.example/', checked: '2026-11-01' } ], X: undefined.y };`));
     const r = spawnSync(process.execPath, [join(root, 'tools', 'build-updates.mjs')], { env: { ...process.env, UPDATES_SITE_DIR: site }, encoding: 'utf8' });

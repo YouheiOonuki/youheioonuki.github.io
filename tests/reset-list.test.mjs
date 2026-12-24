@@ -1,5 +1,5 @@
-// プライバシーポリシーの「このサイトのすべてのツールの保存データを削除」の一覧に、トップに載るツールの接頭辞が全部在るか（yorozu-plans QUEUE Q-2148、D1811 の (2)）:
-// check-site.mjs が本番で見る決まり（tools/reset-list.mjs の resetListCheck）を、手元の index.html・日英の privacy-policy.html で回し、main に入れる前に止める。
+// プライバシーポリシーの「このサイトのすべてのツールの保存データを削除」の一覧に、トップと「すべての道具」に載るツールの接頭辞が全部在るか（yorozu-plans QUEUE Q-2148、D1811 の (2)）:
+// check-site.mjs が本番で見る決まり（tools/reset-list.mjs の resetListCheck）を、手元の index.html・all/index.html・日英の privacy-policy.html で回し、main に入れる前に止める。
 // 12-19 朝、しくみを通すをトップに載せて配った後に check-site が 4 件で止めた（日英の一覧に shikumi_ が無かった）。各ツールの画面の消すボタンは道具の repo に在るので、ここでは見ない（[]）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,9 +9,9 @@ import { loadTop } from '../tools/build-top.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const PAGES = () => [{ c: '/privacy-policy.html', body: read('privacy-policy.html') }, { c: '/en/privacy-policy.html', body: read('en/privacy-policy.html') }];
-const TOP = () => toolsOnTopOf(read('index.html'), new Set(loadTop().ROOT_DIRS));
+const TOP = () => toolsOnTopOf(read('index.html') + read('all/index.html'), new Set(loadTop().ROOT_DIRS));
 
-test('手元の main: トップに載るツールの接頭辞が日英の一覧に全部在り、日英の一覧が同じ', () => {
+test('手元の main: トップと「すべての道具」に載るツールの接頭辞が日英の一覧に全部在り、日英の一覧が同じ', () => {
   const top = TOP();
   assert.ok(top.size > 10, `トップのツールが読めていない（${top.size}）`);
   assert.ok(top.has('infra-calc'), 'トップに infra-calc が在る');

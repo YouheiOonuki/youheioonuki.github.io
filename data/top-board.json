@@ -1,0 +1,17 @@
+{
+  "about": "総合の情シスの面と /it/ に出す、日付つきの行。開いた時に end を過ぎていない、上から最初の 1 件（一覧では全件）を出す。date・time は JST",
+  "end": [
+    { "name": "Windows Server 2016", "end": "2027-01-12", "source": "https://learn.microsoft.com/ja-jp/lifecycle/products/windows-server-2016", "checked": "2026-12-23" },
+    { "name": "SQL Server 2017", "end": "2027-10-12", "source": "https://learn.microsoft.com/ja-jp/lifecycle/products/sql-server-2017", "checked": "2026-12-23" },
+    { "name": "Windows 11 25H2（Home・Pro）", "end": "2027-10-12", "source": "https://learn.microsoft.com/ja-jp/lifecycle/products/windows-11-home-and-pro", "checked": "2026-12-23" },
+    { "name": "Windows 11 26H1（Home・Pro）", "end": "2028-03-14", "source": "https://learn.microsoft.com/ja-jp/lifecycle/products/windows-11-home-and-pro", "checked": "2026-12-23" },
+    { "name": "Windows 11 26H2（Home・Pro）", "end": "2028-10-09", "source": "https://learn.microsoft.com/ja-jp/lifecycle/products/windows-11-home-and-pro", "checked": "2026-12-23" }
+  ],
+  "stop": [
+    { "name": "e-Tax", "kind": "一部制限", "start": "2026-12-28T17:15", "end": "2026-12-29T00:00", "source": "https://www.e-tax.nta.go.jp/topics/2026/topics_20261204_nozeitetsuzuki.htm", "checked": "2026-12-21" },
+    { "name": "ゆうちょダイレクト", "kind": "メンテナンス", "start": "2026-12-31T23:55", "end": "2027-01-04T06:30", "source": "https://www.jp-bank.japanpost.jp/", "checked": "2026-12-21" },
+    { "name": "ゆうちょダイレクト", "kind": "一部制限", "start": "2027-01-08T15:00", "end": "2027-01-12T08:30", "source": "https://www.jp-bank.japanpost.jp/", "checked": "2026-12-21" },
+    { "name": "Zoom", "kind": "メンテナンス", "start": "2027-02-07T10:00", "end": "2027-02-07T11:00", "source": "https://www.zoomstatus.com/incidents/l5qcg1bm3z2z", "checked": "2026-12-23" },
+    { "name": "Salesforce", "kind": "メンテナンス", "start": "2027-02-21T01:00", "end": "2027-02-21T01:30", "source": "https://status.salesforce.com/", "checked": "2026-12-23" }
+  ]
+}

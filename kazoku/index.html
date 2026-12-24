@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja" data-genre="kazoku">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家族・介護の道具｜yorozu-craft</title>
+  <meta name="description" content="季語つきの日めくりカレンダー、大人向けの間違い探し、血圧などの健診グラフ。詐欺メールの確認、スマホの手順カード、家族の年表も。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://yorozu-craft.com/kazoku/">
+  <meta property="og:title" content="家族・介護の道具｜yorozu-craft">
+  <meta property="og:description" content="季語つきの日めくりカレンダー、大人向けの間違い探し、血圧などの健診グラフ。詐欺メールの確認、スマホの手順カード、家族の年表も。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yorozu-craft.com/kazoku/">
+  <meta property="og:site_name" content="yorozu-craft">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://yorozu-craft.com/og-image.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="google-adsense-account" content="ca-pub-5375267956079717">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <style>
+/* yorozu-common:begin v2 — サイト共通の土台と皮。正本は youheioonuki.github.io の tools/common/v2/base.css と skin.css（yorozu-plans DESIGN.md）。
+   この begin〜end の間は手で直さない（tools/sync-common.mjs で全ツールに配る。ツール固有の上書きは end の後に書く） */
+/* yorozu-common v2 土台の層（yorozu-plans ROADMAP 7.98 D369、DESIGN.md）。すべてのページ（見せる・遊ぶ・世界を持つページも）に当てる。
+   見た目（色・字・面）は持たない: リセット、押せる高さ、フォーカスの輪、入力の字の大きさ、読み上げの隠し字、動きを減らす設定、印刷で広告を出さない。
+   色の値は各ページか共通の皮（skin.css）が --focus-ring・--focus・--muted・--error を決める。無ければ下の既定
+   出どころ（v1 から引き継ぎ。2026-10-03 確認、yorozu-plans 企画書 59）: デジタル庁デザインシステム https://design.digital.go.jp/dads/ のコンテンツを加工して作成
+   （フォーカスの輪・字の大きさの下限・入力欄のエラー表示。値は @digital-go-jp/design-tokens 2.0.1、MIT, (c) 2023 デジタル庁）。
+   GOV.UK Frontend 6.5.1（MIT, (c) Crown copyright）の考え方: visually-hidden、エラーの文の前に読み上げ用の語 */
+:root { --tap: 44px; --sp-1: 0.25rem; --sp-2: 0.5rem; --sp-3: 0.75rem; --sp-4: 1rem; --sp-6: 1.5rem; --sp-8: 2rem; --fs-s: 0.875rem; --fs-m: 1rem; --fs-l: 1.25rem; --fs-xl: 1.625rem; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 4px solid var(--focus-ring, #000); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus, #ffd43d);
+}
+@media (forced-colors: active) { :where(a, button, input, select, textarea, summary):focus-visible { outline-color: Highlight; } }
+:where(input, select, textarea, button) { font: inherit; color: inherit; }
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { font-size: max(1rem, 16px); }
+:where(button, summary, [role="button"]) { min-height: var(--tap); }
+/* 1 つだけで置くリンク（nav の並び、使い方から道具へ戻るカード、言語の切り替え、パンくず）も押せる高さに。文中のリンクは対象外（WCAG 2.5.8。K192 の全巡回） */
+:where(nav li > a, p.card > a:only-child, .lang-switch a, .crumb a) { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); }
+[aria-invalid="true"] { border-color: var(--error, #ce0000) !important; }
+.field-error { color: var(--error, #ce0000); font-weight: 700; margin-top: var(--sp-1); }
+.visually-hidden {
+  position: absolute !important; width: 1px !important; height: 1px !important; margin: 0 !important; padding: 0 !important;
+  overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+@media print { ins.adsbygoogle, .google-auto-placed, iframe[id^="aswift"], iframe[id^="google_ads"] { display: none !important; } }
+/* yorozu-common v2 共通の皮（B「静かな道具」。yorozu-plans ROADMAP 7.94〜7.99 D364・D366・D369、正典は DESIGN.md）。
+   当てるのは計算・制度・道具・読み物・案内（docs/content-classes.csv の「皮」が「共通」）。base.css の後、ページ自身の CSS の前に読む（ページが上書きできる）。
+   土台だけのページは <html data-skin="base">（CSV の「皮」から機械で付ける）で、この皮はすべて外れる。同じ CSS を共通と土台のページが使っていても出し分けられる。
+   どの規則も :where() で詳細度を上げない（トークンは 0、要素の規則は要素 1 つ分のまま）。影・装飾・2 色以上の強調・端末依存の明朝は使わない */
+:where(html:not([data-skin="base"])) {
+  color-scheme: light dark;
+  --bg: #eef0f2; --bg-2: #e2e6ea; --card: #fbfcfd; --text: #1d2125; --muted: #4c565f;
+  --accent: #0e5a6b; --accent-soft: #dcecef; --on-accent: #ffffff;
+  --border: #c5ccd3; --input-border: #6b7782;
+  --error: #ce0000; --ok: #197a4b; --focus: #ffd43d; --focus-ring: #000;
+  --font-ui: "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  --lh-body: 1.7; --lh-tight: 1.4; --radius: 6px; --line-input: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  :where(html:not([data-skin="base"])) {
+    --bg: #15191d; --bg-2: #1c2227; --card: #1a1f24; --text: #e8ecef; --muted: #a8b3bc;
+    --accent: #6fc3d4; --accent-soft: #14323a; --on-accent: #0b1a1e;
+    --border: #2f373e; --input-border: #7a8792; --error: #ff8a7a; --ok: #6fcf97; --focus: #000; --focus-ring: #ffd43d;
+  }
+}
+:where(html:not([data-skin="base"])) body { font-family: var(--font-ui); background: var(--bg); color: var(--text); line-height: var(--lh-body); font-variant-numeric: tabular-nums; }
+:where(html:not([data-skin="base"])) h1 { font-size: var(--fs-xl); font-weight: 800; line-height: var(--lh-tight); }
+:where(html:not([data-skin="base"])) h2 { font-size: var(--fs-l); font-weight: 800; line-height: var(--lh-tight); }
+:where(html:not([data-skin="base"])) h3 { font-size: var(--fs-m); font-weight: 800; }
+:where(html:not([data-skin="base"])) a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (hover: hover) { :where(html:not([data-skin="base"])) a:hover { text-decoration-thickness: 3px; } }
+:where(html:not([data-skin="base"])) :where(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+/* 部品: 入力の箱 */
+:where(html:not([data-skin="base"])) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { border: var(--line-input) solid var(--input-border); border-radius: var(--radius); background: var(--card); min-height: var(--tap); padding: var(--sp-1) var(--sp-3); }
+:where(html:not([data-skin="base"])) :where(input, select, textarea):focus { border-color: var(--text); }
+/* 部品: ボタン（主は塗り、副は線）。線と角丸は .btn を持たない .btn-primary（<a class="btn-primary">）にも当てる（yorozu-plans D695・Q-905） */
+:where(html:not([data-skin="base"])) :where(button, .btn, .btn-primary) { border: 1px solid var(--input-border); border-radius: var(--radius); }
+:where(html:not([data-skin="base"])) :where(button, .btn) { background: var(--card); color: var(--text); font-weight: 700; padding: 0 var(--sp-4); cursor: pointer; }
+:where(html:not([data-skin="base"])) :where(button[type="submit"], .btn-primary) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* <a> のボタンは a { color } に負けないよう、詳細度を 1 段だけ上げる（D416。主は副の後に書いて勝たせる） */
+:where(html:not([data-skin="base"])) a.btn { color: var(--text); }
+:where(html:not([data-skin="base"])) a.btn-primary { color: var(--on-accent); }
+/* 部品: チップ・面・折りたたみ（開閉の印 ▶ を残すため list-item のまま、高さは上下の余白と土台の min-height で）・結果の数字・注意の帯・固定バー */
+:where(html:not([data-skin="base"])) :where(.chip) { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--input-border); border-radius: var(--radius); color: var(--text); text-decoration: none; font-weight: 700; }
+:where(html:not([data-skin="base"])) :where(.card) { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-4); }
+:where(html:not([data-skin="base"])) :where(details) > summary { padding-block: var(--sp-2); cursor: pointer; font-weight: 700; }
+:where(html:not([data-skin="base"])) :where(.result-num, .money, output) { font-size: var(--fs-xl); font-weight: 800; }
+:where(html:not([data-skin="base"])) :where(.notice, [data-keep]) { border-left: 4px solid var(--text); background: var(--bg-2); padding: var(--sp-2) var(--sp-3); }
+/* 部品: ページの脚（body の直下の footer）の字は 14px（--fs-s。yorozu-plans D695） */
+:where(html:not([data-skin="base"])) :where(body > footer) { font-size: var(--fs-s); }
+:where(html:not([data-skin="base"])) :where(.fixed-bar) { position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--border); padding: var(--sp-2) var(--sp-4); }
+/* yorozu-common:end */
+  </style>
+  <link rel="stylesheet" href="../skin-v3.css">
+  <link rel="stylesheet" href="../live.css">
+  <link rel="stylesheet" href="../genre.css">
+  <link rel="stylesheet" href="../kazoku/kazoku.css">
+</head>
+<body>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <!-- top:search:begin --><div class="yt-search" role="search" data-base="/" data-lazy>
+        <label for="yt-q" class="visually-hidden">ツールを検索</label>
+        <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="今夜の星座、年末調整"><button type="button" class="yt-go">探す</button></div>
+        <ul id="yt-q-list" role="listbox" aria-label="検索候補" hidden></ul>
+        <p class="yt-status visually-hidden" aria-live="polite"></p>
+        <p class="yt-empty" hidden>見つかりません。<a href="../all/">すべての道具を見る</a></p>
+      </div><!-- top:search:end -->
+    <a class="v3-lang" href="../en/" hreflang="en" lang="en">English</a>
+  </header>
+  <nav class="g-nav" aria-label="ジャンル"><a class="g-hoshi" href="../hoshi/"><span><b>星空</b></span><i aria-hidden="true"><svg viewBox="22 6 56 88" class="g-fig"><path d="M29.4 20.3L59.9 24.6M29.4 20.3L49.7 10.0M59.9 24.6L49.7 10.0M59.9 24.6L52.9 51.7M29.4 20.3L44.0 58.4M52.9 51.7L48.6 55.4M48.6 55.4L44.0 58.4M52.9 51.7L70.6 84.0M44.0 58.4L36.9 90.0M70.6 84.0L36.9 90.0"/><circle cx="29.4" cy="20.3" r="3.9"/><circle cx="70.6" cy="84.0" r="4.1"/><circle cx="59.9" cy="24.6" r="3.0"/><circle cx="52.9" cy="51.7" r="2.5"/><circle cx="48.6" cy="55.4" r="2.9"/><circle cx="44.0" cy="58.4" r="2.9"/><circle cx="36.9" cy="90.0" r="2.6"/><circle cx="49.7" cy="10.0" r="1.7"/></svg></i></a><a class="g-ongaku" href="../ongaku/"><span><b>音楽</b></span><i aria-hidden="true"><svg viewBox="0 0 48 40"><path fill="#fff" d="M0 0h15v40H0zM16.500 0h15v40h-15zM33 0h15v40H33z"/><path fill="#14181b" d="M11 0h9v24h-9zM28 0h9v24h-9z"/></svg></i></a><a class="g-atsumari" href="../atsumari/"><span><b>イベント・<wbr>幹事</b></span><i aria-hidden="true"><svg viewBox="-20 -20 40 40"><path stroke="#14181b" stroke-width="1" fill="#e79a86" d="M0 0L0.0 -18.0A18 18 0 0 1 12.7 -12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#8fb8dc" d="M0 0L12.7 -12.7A18 18 0 0 1 18.0 0.0Z"/><path stroke="#14181b" stroke-width="1" fill="#93c79f" d="M0 0L18.0 0.0A18 18 0 0 1 12.7 12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#eaae6e" d="M0 0L12.7 12.7A18 18 0 0 1 0.0 18.0Z"/><path stroke="#14181b" stroke-width="1" fill="#e79a86" d="M0 0L0.0 18.0A18 18 0 0 1 -12.7 12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#8fb8dc" d="M0 0L-12.7 12.7A18 18 0 0 1 -18.0 0.0Z"/><path stroke="#14181b" stroke-width="1" fill="#93c79f" d="M0 0L-18.0 0.0A18 18 0 0 1 -12.7 -12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#eaae6e" d="M0 0L-12.7 -12.7A18 18 0 0 1 -0.0 -18.0Z"/></svg></i></a><a class="g-tamesu" href="../tamesu/"><span><b>セルフ<wbr>チェック</b><small>耳・目・反射</small></span><i aria-hidden="true"><svg viewBox="-20 -20 40 40"><path transform="translate(0 0) rotate(0)" fill="currentColor" d="M17 -3.4A17.34 17.34 0 1 0 17 3.4H9.622A10.2 10.2 0 1 1 9.622 -3.4Z"/></svg></i></a><a class="g-gakko" href="../gakko/"><span><b>学校</b></span><i aria-hidden="true"><svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="14.500" transform="rotate(-18 20 20)" fill="none" stroke="var(--maru)" stroke-width="3.500"/></svg></i></a><a class="g-kazoku" href="../kazoku/" aria-current="page"><span><b>家族・介護</b></span><i aria-hidden="true"><b class="g-day" data-day>&nbsp;</b></i></a><a class="g-it" href="../it/"><span><b>情シス・PC</b></span><i aria-hidden="true"><svg viewBox="0 0 44 40"><path stroke="currentColor" stroke-width="2" fill="none" d="M1 8h42M1 20h42M1 32h42M16 8v24"/><path fill="#b3261e" d="M20 23.500h12v5H20z"/></svg></i></a><a class="g-okane" href="../seido-keisan/"><span><b>税とお金</b></span><i aria-hidden="true"><svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg></i></a></nav>
+  <main id="main">
+    <section class="kz-wall" aria-labelledby="k-cal" data-days="2026-12-24||氷|こおり|水が冷えて固まったもの。
+2026-12-25||クリスマス||十二月二十五日の、イエス・キリストの誕生を祝う日。
+2026-12-26||雪|ゆき|空から降る白い氷の結晶。
+2026-12-27||蜜柑|みかん|冬の、こたつで食べる果物。
+2026-12-28||手袋|てぶくろ|手を寒さから守るもの。
+2026-12-29||霜|しも|寒い朝、地面や草に白くつく氷の粒。
+2026-12-30||白鳥|はくちょう|冬に北から渡ってくる白い大きな鳥。
+2026-12-31||大晦日|おおみそか|一年の最後の日。
+2027-01-01|元日|元日|がんじつ|一月一日。
+2027-01-02||年玉|としだま|新年に子どもなどに贈るお金や品。お年玉。
+2027-01-03||双六|すごろく|さいころを振って進む正月の遊び。
+2027-01-04||正月|しょうがつ|一年のはじめの月。また、年のはじめを祝う期間。
+2027-01-05||鏡餅|かがみもち|丸く平たい餅を重ねて供える正月の飾り。
+2027-01-06||初詣|はつもうで|新年にはじめて神社やお寺にお参りすること。
+2027-01-07||七草|ななくさ|一月七日に七種の若菜を入れたかゆを食べる風習。
+2027-01-08||大根|だいこん|冬においしい白くて長い野菜。
+2027-01-09||襟巻|えりまき|首に巻いて寒さを防ぐもの。マフラー。
+2027-01-10||水仙|すいせん|寒い時期に咲く、香りのよい花。
+2027-01-11|成人の日|雪達磨|ゆきだるま|雪を丸めて作る人形。
+2027-01-12||初雪|はつゆき|その冬はじめて降る雪。
+2027-01-13||日向ぼこ|ひなたぼこ|日の当たる所で暖まること。">
+      <div class="kz-head"><h1>家族・介護</h1><h2 id="k-cal"><a href="../otasuke/tokei/">日めくり大時計</a></h2><h2><a href="../otasuke/kigo/">季語カレンダー</a></h2></div>
+      <div class="kz-pad"><div class="kz-leaf" aria-live="polite"><p class="kz-ym"><span>2026年</span> <b>12月</b></p><p class="kz-d">24</p><p class="kz-w">木曜日<small></small></p>
+        <p class="kz-kigo"><ruby>氷<rt>こおり</rt></ruby><span>水が冷えて固まったもの。</span></p></div></div>
+      <p class="kz-act"><button type="button" class="kz-btn" id="turn">めくる</button><button type="button" class="kz-sub" id="today" hidden>今日に戻る</button></p></section>
+    <section class="kz-find" aria-labelledby="k-find" data-hit="2,9,10" data-seed="3"><div class="kz-row"><h2 id="k-find"><a href="../otasuke/notore/">脳トレプリント</a></h2><p class="kz-left" aria-live="polite">間違い探し　あと <b>3</b> つ</p></div>
+      <div class="kz-pair"><div><svg class="nt-panel" viewBox="0 0 182 104" width="182mm" height="104mm" role="img" aria-label="図形の絵"><defs><pattern id="sta" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="2.4" fill="#fff"/><line x1="0" y1="0" x2="0" y2="2.4" stroke="#000" stroke-width="1"/></pattern><pattern id="dta" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#fff"/><circle cx="1.5" cy="1.5" r="0.75" fill="#000"/></pattern></defs><rect x="0.3" y="0.3" width="181.4" height="103.4" fill="#fff" stroke="#000" stroke-width="0.6"/><polygon points="-4.09,-12.03 4.09,-12.03 4.09,-4.09 12.03,-4.09 12.03,4.09 4.09,4.09 4.09,12.03 -4.09,12.03 -4.09,4.09 -12.03,4.09 -12.03,-4.09 -4.09,-4.09" fill="#000" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(25.22 14.1)"/><polygon points="-3.84,-11.3 3.84,-11.3 3.84,-3.84 11.3,-3.84 11.3,3.84 3.84,3.84 3.84,11.3 -3.84,11.3 -3.84,3.84 -11.3,3.84 -11.3,-3.84 -3.84,-3.84" fill="url(#sta)" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(109.7 21.64)"/><polygon points="11.14,0 5.57,9.65 -5.57,9.65 -11.14,0 -5.57,-9.65 5.57,-9.65" fill="#fff" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(160.39 16.48)"/><polygon points="0,-10.83 2.86,-3.94 10.3,-3.35 4.63,1.51 6.36,8.76 0,4.87 -6.36,8.76 -4.63,1.51 -10.3,-3.35 -2.86,-3.94" fill="#fff" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(29.27 46.85)"/><polygon points="0,-12.54 8.78,0 0,12.54 -8.78,0" fill="url(#sta)" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(64.39 52.19)"/><path d="M0 11.93 C -16.33 -1.26 -6.91 -13.19 0 -5.65 C 6.91 -13.19 16.33 -1.26 0 11.93 Z" fill="#fff" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(109.79 53.8)"/><polygon points="0,-12.3 3.25,-4.48 11.7,-3.8 5.26,1.71 7.23,9.95 0,5.54 -7.23,9.95 -5.26,1.71 -11.7,-3.8 -3.25,-4.48" fill="url(#sta)" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(161.65 49.21)"/><path d="M0 11.29 C -15.44 -1.19 -6.53 -12.47 0 -5.35 C 6.53 -12.47 15.44 -1.19 0 11.29 Z" fill="#fff" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(27.65 89.6)"/><polygon points="0,-11.95 8.36,0 0,11.95 -8.36,0" fill="url(#sta)" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(63.07 86.89)"/><polygon points="0,-12.77 12.13,9.19 -12.13,9.19" fill="url(#sta)" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(112.23 84.45)"/><circle cx="155.36" cy="83.53" r="12.08" fill="#fff" stroke="#000" stroke-width="0.6" stroke-linejoin="round"/></svg></div><div><svg class="nt-panel" viewBox="0 0 182 104" width="182mm" height="104mm" role="img" aria-label="図形の絵"><defs><pattern id="stb" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="2.4" fill="#fff"/><line x1="0" y1="0" x2="0" y2="2.4" stroke="#000" stroke-width="1"/></pattern><pattern id="dtb" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#fff"/><circle cx="1.5" cy="1.5" r="0.75" fill="#000"/></pattern></defs><rect x="0.3" y="0.3" width="181.4" height="103.4" fill="#fff" stroke="#000" stroke-width="0.6"/><polygon points="-4.09,-12.03 4.09,-12.03 4.09,-4.09 12.03,-4.09 12.03,4.09 4.09,4.09 4.09,12.03 -4.09,12.03 -4.09,4.09 -12.03,4.09 -12.03,-4.09 -4.09,-4.09" fill="#000" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(25.22 14.1)"/><polygon points="11.14,0 5.57,9.65 -5.57,9.65 -11.14,0 -5.57,-9.65 5.57,-9.65" fill="#fff" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(160.39 16.48)"/><polygon points="0,-10.83 2.86,-3.94 10.3,-3.35 4.63,1.51 6.36,8.76 0,4.87 -6.36,8.76 -4.63,1.51 -10.3,-3.35 -2.86,-3.94" fill="#fff" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(29.27 46.85)"/><polygon points="0,-12.54 8.78,0 0,12.54 -8.78,0" fill="url(#stb)" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(64.39 52.19)"/><path d="M0 11.93 C -16.33 -1.26 -6.91 -13.19 0 -5.65 C 6.91 -13.19 16.33 -1.26 0 11.93 Z" fill="#fff" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(109.79 53.8)"/><polygon points="0,-12.3 3.25,-4.48 11.7,-3.8 5.26,1.71 7.23,9.95 0,5.54 -7.23,9.95 -5.26,1.71 -11.7,-3.8 -3.25,-4.48" fill="url(#stb)" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(161.65 49.21)"/><path d="M0 11.29 C -15.44 -1.19 -6.53 -12.47 0 -5.35 C 6.53 -12.47 15.44 -1.19 0 11.29 Z" fill="#fff" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(27.65 89.6)"/><polygon points="0,-11.95 8.36,0 0,11.95 -8.36,0" fill="#000" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(63.07 86.89)"/><polygon points="0,-12.77 3.38,-4.65 12.14,-3.94 5.46,1.78 7.5,10.33 0,5.74 -7.5,10.33 -5.46,1.78 -12.14,-3.94 -3.38,-4.65" fill="url(#stb)" stroke="#000" stroke-width="0.6" stroke-linejoin="round" transform="translate(112.23 84.45)"/><circle cx="155.36" cy="83.53" r="12.08" fill="#fff" stroke="#000" stroke-width="0.6" stroke-linejoin="round"/></svg></div></div>
+      <p class="kz-act"><button type="button" class="kz-btn" id="next">次の問題</button><span class="kz-time" aria-live="polite"></span></p></section>
+    <section class="kz-kenshin" aria-labelledby="k-ken"><div class="kz-row"><h2 id="k-ken"><a href="../otasuke/kenshin/">健診グラフ</a></h2><p>見本</p></div>
+      <p class="kz-bp"><label for="bp">収縮期血圧 2024年6月</label> <b><output for="bp">133</output></b> mmHg</p>
+      <div class="kz-chart is-wide"><svg class="kchart" viewBox="0 0 1168 420" width="1168" height="420" role="img" aria-label="収縮期血圧（mmHg）の推移。2019年6月 124、2020年6月 128、2021年7月 131、2022年6月 136、2023年6月 138、2024年6月 133。線: 保健指導判定値 ≧130、受診勧奨判定値 ≧140" font-size="22"><line x1="53" x2="1155" y1="383" y2="383" class="k-grid"/><text x="50" y="390.7" text-anchor="end" class="k-muted">120</text><line x1="53" x2="1155" y1="310.4" y2="310.4" class="k-grid"/><text x="50" y="318.1" text-anchor="end" class="k-muted">125</text><line x1="53" x2="1155" y1="237.8" y2="237.8" class="k-grid"/><text x="50" y="245.5" text-anchor="end" class="k-muted">130</text><line x1="53" x2="1155" y1="165.2" y2="165.2" class="k-grid"/><text x="50" y="172.9" text-anchor="end" class="k-muted">135</text><line x1="53" x2="1155" y1="92.6" y2="92.6" class="k-grid"/><text x="50" y="100.3" text-anchor="end" class="k-muted">140</text><line x1="53" x2="1155" y1="20" y2="20" class="k-grid"/><text x="50" y="27.7" text-anchor="end" class="k-muted">145</text><line x1="53" x2="53" y1="20" y2="383" class="k-grid"/><text x="144.8" y="410.1" text-anchor="middle" class="k-muted">2019</text><line x1="236.7" x2="236.7" y1="20" y2="383" class="k-grid"/><text x="328.5" y="410.1" text-anchor="middle" class="k-muted">2020</text><line x1="420.3" x2="420.3" y1="20" y2="383" class="k-grid"/><text x="512.2" y="410.1" text-anchor="middle" class="k-muted">2021</text><line x1="604" x2="604" y1="20" y2="383" class="k-grid"/><text x="695.8" y="410.1" text-anchor="middle" class="k-muted">2022</text><line x1="787.7" x2="787.7" y1="20" y2="383" class="k-grid"/><text x="879.5" y="410.1" text-anchor="middle" class="k-muted">2023</text><line x1="971.3" x2="971.3" y1="20" y2="383" class="k-grid"/><text x="1063.2" y="410.1" text-anchor="middle" class="k-muted">2024</text><rect x="53" y="20" width="1102" height="363" class="k-frame"/><line x1="53" x2="1155" y1="92.6" y2="92.6" class="k-line k-refer"/><text x="1153" y="87.1" text-anchor="end" class="k-linelabel">140</text><line x1="53" x2="1155" y1="237.8" y2="237.8" class="k-line k-guide" stroke-dasharray="12.1 7.7"/><text x="1153" y="232.3" text-anchor="end" class="k-linelabel">130</text><polyline class="k-data" points="137.2,324.9 320.8,266.8 519.8,223.3 688.2,150.7 871.8,121.6 1055.5,194.2"/><circle cx="137.2" cy="324.9" r="7" class="k-pt"/><text x="137.2" text-anchor="middle" y="312.8" class="k-val">124</text><circle cx="320.8" cy="266.8" r="7" class="k-pt"/><text x="320.8" text-anchor="middle" y="254.7" class="k-val">128</text><circle cx="519.8" cy="223.3" r="7" class="k-pt"/><text x="519.8" text-anchor="middle" y="211.2" class="k-val">131</text><circle cx="688.2" cy="150.7" r="7" class="k-pt"/><text x="688.2" text-anchor="middle" y="138.6" class="k-val">136</text><circle cx="871.8" cy="121.6" r="7" class="k-pt"/><text x="871.8" text-anchor="middle" y="109.5" class="k-val">138</text><circle cx="1055.5" cy="194.2" r="7" class="k-pt"/><text x="1055.5" text-anchor="middle" y="182.1" class="k-val">133</text></svg></div><div class="kz-chart is-slim"><svg class="kchart" viewBox="0 0 358 330" width="358" height="330" role="img" aria-label="収縮期血圧（mmHg）の推移。2019年6月 124、2020年6月 128、2021年7月 131、2022年6月 136、2023年6月 138、2024年6月 133。線: 保健指導判定値 ≧130、受診勧奨判定値 ≧140" font-size="15"><line x1="36" x2="349" y1="304" y2="304" class="k-grid"/><text x="33" y="309.3" text-anchor="end" class="k-muted">120</text><line x1="36" x2="349" y1="246" y2="246" class="k-grid"/><text x="33" y="251.3" text-anchor="end" class="k-muted">125</text><line x1="36" x2="349" y1="188" y2="188" class="k-grid"/><text x="33" y="193.3" text-anchor="end" class="k-muted">130</text><line x1="36" x2="349" y1="130" y2="130" class="k-grid"/><text x="33" y="135.3" text-anchor="end" class="k-muted">135</text><line x1="36" x2="349" y1="72" y2="72" class="k-grid"/><text x="33" y="77.3" text-anchor="end" class="k-muted">140</text><line x1="36" x2="349" y1="14" y2="14" class="k-grid"/><text x="33" y="19.3" text-anchor="end" class="k-muted">145</text><line x1="36" x2="36" y1="14" y2="304" class="k-grid"/><text x="62.1" y="323.25" text-anchor="middle" class="k-muted">2019</text><line x1="88.2" x2="88.2" y1="14" y2="304" class="k-grid"/><text x="114.3" y="323.25" text-anchor="middle" class="k-muted">2020</text><line x1="140.3" x2="140.3" y1="14" y2="304" class="k-grid"/><text x="166.4" y="323.25" text-anchor="middle" class="k-muted">2021</text><line x1="192.5" x2="192.5" y1="14" y2="304" class="k-grid"/><text x="218.6" y="323.25" text-anchor="middle" class="k-muted">2022</text><line x1="244.7" x2="244.7" y1="14" y2="304" class="k-grid"/><text x="270.8" y="323.25" text-anchor="middle" class="k-muted">2023</text><line x1="296.8" x2="296.8" y1="14" y2="304" class="k-grid"/><text x="322.9" y="323.25" text-anchor="middle" class="k-muted">2024</text><rect x="36" y="14" width="313" height="290" class="k-frame"/><line x1="36" x2="349" y1="72" y2="72" class="k-line k-refer"/><text x="347" y="68.3" text-anchor="end" class="k-linelabel">140</text><line x1="36" x2="349" y1="188" y2="188" class="k-line k-guide" stroke-dasharray="8.3 5.3"/><text x="347" y="184.3" text-anchor="end" class="k-linelabel">130</text><polyline class="k-data" points="59.9,257.6 112.1,211.2 168.6,176.4 216.4,118.4 268.6,95.2 320.7,153.2"/><circle cx="59.9" cy="257.6" r="4.8" class="k-pt"/><text x="59.9" text-anchor="middle" y="249.4" class="k-val">124</text><circle cx="112.1" cy="211.2" r="4.8" class="k-pt"/><text x="112.1" text-anchor="middle" y="203" class="k-val">128</text><circle cx="168.6" cy="176.4" r="4.8" class="k-pt"/><text x="168.6" text-anchor="middle" y="168.2" class="k-val">131</text><circle cx="216.4" cy="118.4" r="4.8" class="k-pt"/><text x="216.4" text-anchor="middle" y="110.2" class="k-val">136</text><circle cx="268.6" cy="95.2" r="4.8" class="k-pt"/><text x="268.6" text-anchor="middle" y="87" class="k-val">138</text><circle cx="320.7" cy="153.2" r="4.8" class="k-pt"/><text x="320.7" text-anchor="middle" y="145" class="k-val">133</text></svg></div>
+      <input type="range" id="bp" min="100" max="180" value="133">
+      <p class="kz-key"><span class="is-refer">受診勧奨判定値 140 以上</span><span class="is-guide">保健指導判定値 130 以上</span></p></section>
+    <ul class="kz-more"><li><a href="../otasuke/yasashii/">やさしい日本語に言い換え</a><span>役所の文を短くふりがなつきに</span></li><li><a href="../otasuke/honmono/">詐欺メール・SMS の確認</a><span>メールの送信元を読む</span></li><li><a href="../otasuke/tejun/">親のスマホ手順カード</a></li><li><a href="../otasuke/reizoko/">救急情報シート・服薬カレンダー・血圧記録表</a></li><li><a href="../quiz-hiroba/showa/">昭和クイズ</a><span>回想法のカード</span></li><li><a href="../gengo/nenpyo/">家族の年表</a></li><li><a href="../otasuke/daicho/">アカウント・サブスクの一覧表</a><span>ID・支払い・解約先を紙に</span></li><li><a href="../otasuke/shakyo/">写経用紙を印刷</a></li><li><a href="../otasuke/">くらしのおたすけ</a><span>大きな字の紙と時計</span></li><li><a href="../line/">LINE で計算</a><span>送ると計算して返信</span></li></ul>
+  </main>
+  <footer class="v3-foot">
+    <div>
+      <nav aria-label="サイトの情報">
+        <a href="../about.html">運営者情報・免責事項・連絡</a>
+        <a href="../about.html#kakunin">計算の根拠</a>
+        <a href="../api/">公開データ</a>
+        <a href="../privacy-policy.html">プライバシーポリシー</a>
+        <a href="../post/">ご要望・不具合の報告</a>
+        <a href="../updates/">更新情報</a>
+        <a href="../all/">すべての道具</a>
+        <a href="https://lab.yorozu-craft.com/">lab（ゲーム・シミュレーション）</a>
+        <a href="https://stopboard.yorozu-craft.com/">ストップボード（サービスの障害と予定）</a>
+        <a href="https://endboard.yorozu-craft.com/">エンドボード</a>
+        <small>&copy; 2026 yorozu-craft. All rights reserved.</small>
+      </nav>
+    </div>
+  </footer>
+  <script src="../screen-v3.js"></script>
+  <script src="../live.js" defer></script>
+  <script src="../kazoku/kazoku.js" defer></script>
+  <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

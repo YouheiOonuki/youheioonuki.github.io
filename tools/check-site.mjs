@@ -162,9 +162,10 @@ for (const sm of sitemaps) {
 // 2. トップのツール一覧と robots.txt の sitemap が一致しているか
 const top = await get(BASE);
 // サイト本体の中のページ（英語のトップ ./en/・すべての道具 ./all/・LINE 版の案内 ./line/）はツールではない。一覧は top.js の ROOT_DIRS
-const { loadTop, NOT_ON_TOP: NOT_ON_TOP_LIST, NOINDEX_ON_TOP: NOINDEX_ON_TOP_LIST, isToolPage, isSheet } = await import('./build-top.mjs');
+const { loadTop, NOT_ON_TOP: NOT_ON_TOP_LIST, NOINDEX_ON_TOP: NOINDEX_ON_TOP_LIST, isToolPage, GENRE_DIRS, SHEET_DIRS } = await import('./build-top.mjs');
 const ROOT_DIRS = new Set(loadTop().ROOT_DIRS);
-const toolsOnTop = toolsOnTopOf(top.body, ROOT_DIRS);
+const allTools = await get(BASE + 'all/');   // 全部の道具はすべての道具（/all/）に並ぶ。トップとジャンルのトップには、選んだ物だけが載る
+const toolsOnTop = toolsOnTopOf(top.body + allTools.body, ROOT_DIRS);
 // ツールの sitemap は /<ツール>/sitemap.xml。ドメイン直下の /sitemap.xml（トップ自身）は除く
 const toolsInRobots = new Set(sitemaps.map(s => path(s).split('/').filter(Boolean)).filter(seg => seg.length >= 2).map(seg => seg[0]));
 for (const t of toolsOnTop) if (!toolsInRobots.has(t)) fail('robots.txt', `トップに載っている ${t} の Sitemap が無い`);
@@ -173,8 +174,8 @@ const NOT_ON_TOP = new Set(NOT_ON_TOP_LIST);
 const NOINDEX_ON_TOP = new Set(NOINDEX_ON_TOP_LIST);
 for (const t of toolsOnTop) if (NOT_ON_TOP.has(t)) fail('index.html', `${t} は AdSense の結果が出るまでトップに載せない（NOT_ON_TOP）`);
 // 入口の頁を持たないツール（gengo は /gengo/gakunen/ と /gengo/nenpyo/ だけ）は、その下の頁へのリンクで載っていると数える
-const linkedUnder = t => hrefs(top.body).some(h => h.startsWith(`./${t}/`));
-for (const t of toolsInRobots) if (!toolsOnTop.has(t) && !linkedUnder(t) && !NOT_ON_TOP.has(t)) fail('index.html', `robots.txt にある ${t} がトップのツール一覧に無い`);
+const linkedUnder = t => hrefs(allTools.body).some(h => h.startsWith(`../${t}/`));
+for (const t of toolsInRobots) if (!toolsOnTop.has(t) && !linkedUnder(t) && !NOT_ON_TOP.has(t)) fail('index.html', `robots.txt にある ${t} がトップにも「すべての道具」にも無い`);
 
 // 2b. 英語のトップ（/en/）の一覧と、sitemap に英語ページ（/<ツール>/en/）を載せているツールが一致しているか（README「ツールを追加するとき」23）
 // ルートの sitemap.xml に /en/ が載っているときだけ確かめる（英語のトップを公開する前の本番でも通るように）
@@ -189,7 +190,7 @@ if (pages.has(BASE + 'en/')) {
 // 2c. 道具のページの一覧（data/pages.json）と、トップからの届きやすさ（yorozu-plans 企画書 59）
 //  - sitemap にある道具のページ（build-top.mjs の isToolPage）が data/pages.json に全部ある
 //    （無ければ新しいページ: 公開日を 1 行足して node tools/build-top.mjs）
-//  - トップに「更新の記録」の欄が在る（行は配信の組み立てで build-updates.mjs が /updates/ と同じ行の上から 5 件を入れる。repo の index.html の区間は空）
+//  - トップに「更新情報」の欄が在る（行は配信の組み立てで build-updates.mjs が /updates/ と同じ行の上から 5 件を入れる。repo の index.html の区間は空）
 //  - どのページもトップから 2 クリック以内（トップに直接か、トップにある入口のページから）。新しい順の上位はトップに直接
 {
   const pj = await get(BASE + 'data/pages.json');
@@ -201,16 +202,16 @@ if (pages.has(BASE + 'en/')) {
     for (const u of pages) { const p = path(u); if (usePage(p) && !regPaths.has(p)) fail('/data/pages.json', `新しいページ ${p} が無い（公開日を足して node tools/build-top.mjs）`); }
     // 一覧に残して索引から外したページ（build-top.mjs の NOINDEX_ON_TOP。D899）は sitemap の外でよい。noindex は sitemap の外の HTML の検査（D372）が見る
     for (const p of regPaths) if (!NOINDEX_ON_TOP.has(p) && ![...pages].some(u => path(u) === p)) fail('/data/pages.json', `${p} が sitemap に無い（消したなら一覧からも消す）`);
-    if (!top.body.includes('<h2 id="new-h">更新の記録</h2>')) fail('index.html', '「更新の記録」の欄が無い（配信の組み立ての build-updates.mjs）');
+    if (!top.body.includes('<h2 id="new-h">更新情報</h2>')) fail('index.html', '「更新情報」の欄が無い（配信の組み立ての build-updates.mjs）');
     const onTop = new Set(hrefs(top.body).filter(h => h.startsWith('./')).map(h => '/' + h.slice(2).replace(/[?#].*$/, '')));
     const twoClick = new Set(onTop);
-    for (const e of [...onTop].filter(p => /^\/[^/]+\/$/.test(p) && regPaths.has(p))) {
+    for (const e of [...onTop].filter(p => /^\/[^/]+\/$/.test(p) && (regPaths.has(p) || GENRE_DIRS.includes(p.slice(1, -1))))) {   // 道具の入口と、ジャンルのトップ
       const r = await get(BASE + e.slice(1));
       for (const h of hrefs(r.body)) { try { twoClick.add(new URL(h, BASE + e.slice(1)).pathname); } catch {} }
     }
-    for (const p of regPaths) if (!twoClick.has(p)) fail(p, 'トップから 2 クリックで届かない（トップの節か、その道具の入口ページにリンクを置く）');
+    for (const p of regPaths) if (!twoClick.has(p)) fail(p, 'トップから 2 クリックで届かない（ジャンルのトップか、その道具の入口ページにリンクを置く）');
     // すべての道具（/all/）に全ページがある・季節表（data/season.json）の行が実在して出典がある（ROADMAP 7.23）
-    const all = await get(BASE + 'all/');
+    const all = allTools;
     if (all.status !== 200) fail('/all/', `status ${all.status}`);
     else {
       const onAll = new Set(hrefs(all.body).map(h => { try { return new URL(h, BASE + 'all/').pathname; } catch { return ''; } }));
@@ -614,7 +615,7 @@ const NOT_TOOL_SCREENS = {
   const screens = new Set();
   for (const url of pages) {
     const p = path(url);
-    if (!p.endsWith('/') || p in NOT_TOOL_SCREENS || isSheet(p)) continue;   // 一覧の 1 行で載せる物の 1 枚ずつは、行を持たない（build-top.mjs の SHEET_DIRS）
+    if (!p.endsWith('/') || p in NOT_TOOL_SCREENS || GENRE_DIRS.includes(p.slice(1, -1)) || SHEET_DIRS.some((d) => p.startsWith(d) && p !== d)) continue;   // ジャンルのトップと、一覧 1 行で載せるフォルダの 1 枚ずつは pages.json に行を持たない
     const r = await get(url);
     if (r.status !== 200 || /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(r.body)) continue;
     screens.add(p);

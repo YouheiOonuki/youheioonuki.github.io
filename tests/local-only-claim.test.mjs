@@ -8,10 +8,10 @@ const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('/all/ と llms.txt の生成元に、入力を端末の外に出さないと言い切る字が無い', () => {
   const all = read('all/index.html');
-  assert.match(all, /<p class="lead">用途の節ごとに、すべてのページを並べています。<\/p>/);
+  assert.doesNotMatch(all, /<p class="lead">/, '頭に説明の文を置かない');
   assert.match(all, /href="\.\.\/otasuke\/yasashii\/"/);
   const agent = read('tools/build-agent.mjs');
-  for (const [f, s] of [['all/index.html', all], ['tools/build-agent.mjs', agent]]) {
+  for (const [f, s] of [['index.html', read('index.html')], ['all/index.html', all], ['tools/build-agent.mjs', agent]]) {
     assert.doesNotMatch(s, /入力は端末の外に出ません|サーバーに送りません|入力は端末の中で計算し/, f);
   }
 });

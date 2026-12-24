@@ -24,31 +24,14 @@ function exampleOf(src, now) {
   const sets = [...src.matchAll(/^\s*(EXAMPLE\.\w+ = [^\n]*;)$/gm)].map((x) => x[1]);
   return vm.runInNewContext(`var EXAMPLE = ${m[1]};\n${sets.join('\n')}\nEXAMPLE`, { now });
 }
-// 住宅ローンの画面の defaults()（保存した条件が無い人に出す条件）
-function defaultsOf(src) {
-  const pick = (name) => { const i = src.indexOf(`  function ${name}() {`), j = src.indexOf('\n  }\n', i); if (i < 0 || j < 0) throw new Error(`function ${name}() が無い`); return src.slice(i, j + 4); };
-  return vm.runInNewContext(`${pick('nextMonth')}\n${pick('defaults')}\ndefaults()`, {});
-}
-
 const ROWS = [
   { href: '/seido-keisan/juminzei/', field: 'jumin', name: '住民税', go: '自分の数字で計算する', of(dir) {
     const d = join(dir, 'seido-keisan'), ex = exampleOf(readFileSync(join(d, 'juminzei', 'app.js'), 'utf8').replace(/\r/g, ''), new Date());
     const J = require(join(d, 'lib', 'juminzei.js')), V = require(join(d, 'lib', 'juminzei-values.js'));
-    return { if: `給与${man(ex.income)}なら、年`, value: comma(J.calc(J.normalizeInput(ex), V.CURRENT).total) };
-  } },
-  { href: '/seido-keisan/nenkin-kuriage/', field: 'kyufu', name: '年金の繰下げ', go: '受け取る年齢で比べる', of(dir) {
-    const now = new Date(), ex = exampleOf(readFileSync(join(dir, 'seido-keisan', 'nenkin-kuriage', 'app.js'), 'utf8').replace(/\r/g, ''), now);
-    const C = require(join(dir, 'seido-keisan', 'lib', 'kuriage.js'));
-    return { if: `${ex.age}歳から受け取ると、年`, value: comma(C.calc(ex, `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`).total) };
-  } },
-  { href: '/loan-sim/', field: 'kakei', name: '住宅ローン 返済', go: '金利が上がると？', of(dir) {
-    const s = defaultsOf(readFileSync(join(dir, 'loan-sim', 'main.js'), 'utf8').replace(/\r/g, '')), C = require(join(dir, 'loan-sim', 'calc.js'));
-    const principal = s.mode === 'direct' ? s.loan * 10000 : C.loanFromPurchase(s.price * 10000, s.down * 10000, s.costsUnit === 'pct' ? s.price * 100 * s.costs : s.costs * 10000);
-    const r = C.simulate({ principal, months: s.years * 12, method: s.method, rates: [{ from: 1, rate: s.rate0 }], rule5: s.rule5, rule125: s.rule125, prepayments: [], prepayFee: s.fee });
-    return { if: `${man(principal)}を${s.years}年、${s.rate0}%で、毎月`, value: comma(r.payments[0].payment) };
+    return { if: `年収${man(ex.income)}なら、年`, value: comma(J.calc(J.normalizeInput(ex), V.CURRENT).total) };
   } },
 ];
-export const REPOS = ['seido-keisan', 'loan-sim'];
+export const REPOS = ['seido-keisan'];
 export const examples = (dir = projectsOf(ROOT)) => ROWS.map(({ of, ...r }) => ({ ...r, ...of(dir) }));
 export const have = (dir = projectsOf(ROOT)) => REPOS.every((r) => existsSync(join(dir, r)));
 

@@ -73,6 +73,8 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | `tools/common/v3/skin-v3.css`・`screen-v3.js` / `tests/v3.test.mjs` | v3 の皮「答えが主役」の正本（下の「v3 の皮」） |
 | `tools/top/examples.mjs` / `data/top-examples.json` | トップの例の面 3 つの数字。隣の repo（loan-sim・seido-keisan）の、頁が開いた時の例と同じ入力・同じ計算の関数から出す（手で書かない）。計算や例を変えたら `node tools/top/examples.mjs` → `node tools/build-top.mjs` |
 | `search-index.json` | 道具のページの頭の探す窓が、触った時に読む一覧。トップに埋めた一覧と同じ中身を `tools/build-top.mjs` が書く |
+| `tools/top/genres.mjs` | ジャンルの 8 つと公開の切り替え（下の「ジャンルのトップの公開」） |
+| `data/genre-more.json` | ジャンルのトップの一覧の終わりに足す行（下の「ジャンルの一覧に、公開したページを 1 行足す」） |
 | `tools/common/calc/*.js` | 道具をまたいで使う計算の正本（`sync-common.mjs --calc` で各リポジトリに配る。下の「道具をまたいで使う計算」。D484） |
 | `LICENSE` | MIT License（著作権者 Youhei Oonuki） |
 
@@ -171,7 +173,23 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
     - **コミットの作者のメールは GitHub の noreply（`136089805+YouheiOonuki@users.noreply.github.com`）**。実メールは公開リポジトリに残るので使わない（yorozu-plans REVIEW C7 R1。2026-09-25 に作業環境の git identity を修正）。GitHub の「Block command line pushes that expose my email」を有効にしておくと、誤った設定の push は止まる
 27. **ブラウザに保存するツールは「保存したデータをすべて削除（初期状態に戻す）」ボタンを置く**（yorozu-plans ROADMAP K123。2026-09-25）。置き場は画面の「データの扱い」の定型文（WRITING.md 2 章「書き出し・読み込み・消去はこの画面のボタンから」）の直下か、「ファイルに書き出す」「ファイルから読み込む」の隣。部品はこのリポジトリの `reset-storage.js`（ツールの直下に同じものを写す）で、`<button type="button" data-reset-storage="<リポジトリ名>_">保存したデータをすべて削除（初期状態に戻す）</button>` と `<script src="./reset-storage.js"></script>` を書くだけ。押すと確認を 1 回出し、その接頭辞で始まるキーだけを消して、ページを開き直す（`#` 以降も外す）。文言は全ツールで同じ（英語ページは `Delete everything saved (reset)`）。1 つのリポジトリに別々の道具があるときは、画面ごとのキー（`gakko-keisan_naishin` など）に絞ってよい。接頭辞の無い旧キーは `data-reset-legacy` に並べる。こどもが遊ぶ画面は `data-reset-hold`（1 秒の長押しで確認を出す）。**新しい接頭辞・旧キーを使うときは、`privacy-policy.html`・`en/privacy-policy.html` 3 章の「このサイトのすべてのツールの保存データを削除」ボタンの `data-reset-storage`・`data-reset-legacy` にも足す**（check-site が、localStorage を使うページにボタンがあることと、一括消去の一覧に漏れが無いことを確かめる）。テストは `tests/reset-storage.test.js`（bingo などと同じもの。接頭辞の一覧だけ書き換える）
 28. **子どもが使う画面（遊ぶ画面）に外部リンク（GitHub・X・note など）を置かない**（REVIEW C7 R7。外へのリンクは保護者向けの使い方ページに）。check-site が `tools/ad-lists.mjs` の `CHILD_SCREEN_PAGES` で見る（`META_ONLY_PAGES` は「広告の script を置かない」だけの集合。D882）
-29. 最後に、このファイル冒頭の **URL 表にもツールの行を足す**
+29. **脚の「yorozu-craft トップ」の隣に、ジャンルへ戻る道の印を置く**: `<!-- yorozu-foot:begin genre li --><!-- yorozu-foot:end -->`（`<li>` の外。形は `tools/common/foot.json` の `genre`）。間の字は `node tools/sync-common.mjs --foot <リポジトリのフォルダ>` が `data/pages.json` の節から入れる。使い方のページと英語のページには置かない
+30. 最後に、このファイル冒頭の **URL 表にもツールの行を足す**
+
+### ジャンルのトップの公開
+
+切り替えは `tools/top/genres.mjs` の `PUBLISHED` の 1 か所。`false` の間は、7 枚とも noindex で sitemap に載らず、道具のページの戻る道も空。
+
+1. `PUBLISHED = true` にして、`node tools/top/genre.mjs` と `node tools/build-top.mjs` を実行する（robots・sitemap.xml・総合のトップ）
+2. `node tools/sync-common.mjs --foot <道具のリポジトリのフォルダ ...>` で、道具のページの印の間を埋め、各リポジトリのテストを通す
+3. このリポジトリと道具のリポジトリを、同じ 1 回の配信で公開する（道だけが先に出ると、noindex のページへ送る）
+
+### ジャンルの一覧に、公開したページを 1 行足す
+
+`data/genre-more.json` の `rows` に 1 行足して、`node tools/top/genre.mjs` を実行する。公開前の物は書かない（書いた行はそのまま出る）。
+
+- このサイトの中のページ: 先に `data/pages.json` に 1 行足し、`{ "genre": "it", "url": "/zusetsu-rfc/" }`。名前と説明は `pages.json` の物
+- 別の host のページ: `{ "genre": "it", "url": "https://…", "name": "名前", "note": "15 字ほどの説明" }`
 
 ### トップの行の順（priority）
 

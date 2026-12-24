@@ -5,6 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+// すべての道具（/all/）は v3 の皮で、皮の h1 の規則は道具の頁（.v3-tool）とトップ（.v3-top）の物。どちらでもない一覧の頁なので、見出しの 1 行（広い幅・スマホで 1 つずつ）だけをここに名指しで許す
+const OWN = { 'all/index.html': ['main h1', 'main h1'] };
 const FILES = ['index.html', 'en/index.html', 'all/index.html', 'legal.css'];
 
 for (const f of FILES) {
@@ -16,6 +18,6 @@ for (const f of FILES) {
     const hits = [...own.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter(m => /\bh1\b/.test(m[1]) && /font-(size|weight)\s*:/.test(m[2]) && !/html\[data-skin="base"\]/.test(m[1]))
       .map(m => m[1].trim());
-    assert.deepEqual(hits, []);
+    assert.deepEqual(hits, OWN[f] || []);
   });
 }

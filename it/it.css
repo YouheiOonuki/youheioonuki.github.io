@@ -1,0 +1,88 @@
+/* 情シス・PC の頁: 管理コンソール。灰の地に罫線と等幅の字。塗るのは、ネットワーク部（黒）と、切れ目・終了（赤）だけ */
+html[data-genre="it"] { --bg: #dfe5e1; --bg-2: #d2dad5; --card: #dfe5e1; --text: #14181b; --muted: #434d48; --border: #a3afa8; --input-border: #5d6a64; --cut: #b3261e; --sheet: #ffffff; --ink: #14181b; --on-ink: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-genre="it"] { color-scheme: dark; --bg: #14191b; --bg-2: #20272a; --card: #14191b; --text: #e8ecef; --muted: #a9b5b9; --border: #3b464a; --input-border: #7f8c90; --cut: #ff8a7d; --sheet: #20272a; --ink: #e8ecef; --on-ink: #14191b; } }
+html[data-genre="it"] main { font-family: "BIZ UDGothic", Consolas, monospace; font-variant-numeric: tabular-nums; }
+.it-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 36px; padding: 26px var(--gut) 10px; }
+.it-top h1 { font-size: 40px; line-height: 1.2; }
+html[data-genre="it"] main h2 { font-size: 22px; line-height: 1.3; }
+main h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
+main h2 small { margin-left: 16px; font-size: 16px; font-weight: 400; color: var(--muted); }
+.it-net { padding-bottom: 34px; }
+.it-tape { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 var(--gut); touch-action: pan-y; user-select: none; cursor: ew-resize; }
+.it-oct { min-width: 0; }
+.it-oct input { display: block; width: 100%; height: 104px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); font: 700 clamp(48px, 7vw, 104px)/1 "BIZ UDGothic", Consolas, monospace; letter-spacing: -0.04em; cursor: text; }
+.it-oct input:focus-visible { outline: 3px solid var(--cut); outline-offset: -3px; }
+.it-oct input[aria-invalid="true"] { color: var(--cut); }
+.it-bits { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.it-bits i { display: grid; place-items: center; height: 96px; border: 1px solid var(--ink); border-left-width: 0; background: var(--sheet); font-style: normal; font-size: 26px; }
+.it-oct:first-child i:first-child { border-left-width: 1px; }
+.it-bits i.is-net { background: var(--ink); color: var(--on-ink); border-color: var(--ink) var(--bg-2) var(--ink) var(--ink); }
+.it-cut { position: absolute; width: 0; border-left: 5px solid var(--cut); transform: translateX(-3px); cursor: ew-resize; }
+.it-cut b { position: absolute; left: -3px; bottom: 100%; padding: 6px 12px; background: var(--cut); color: var(--bg); font-size: 30px; line-height: 1.2; white-space: nowrap; }
+.it-cut.is-end b { left: auto; right: 0; }
+.it-cut:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.it-out { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 28px; margin: 26px var(--gut) 0; }
+.it-out dt { font-size: 16px; color: var(--muted); }
+.it-out dd { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+
+.it-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+.it-two > section { min-width: 0; padding: 16px var(--gut) 30px; }
+.it-two > section + section { border-left: 1px solid var(--border); padding-left: 32px; }
+.it-two > section:first-child { padding-right: 32px; }
+html[data-genre="it"] main table { width: 100%; border-collapse: collapse; }
+main table :is(th, td) { padding: 11px 12px 11px 0; border-top: 1px solid var(--border); text-align: left; font-size: 17px; font-weight: 400; line-height: 1.4; vertical-align: top; }
+main table td:last-child { padding-right: 0; }
+.it-two table td { white-space: nowrap; }
+.it-left { text-align: right; }
+.it-two tr:first-child .it-left, .it-two .is-soon { color: var(--cut); font-weight: 700; }
+.it-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; margin: 4px 0 14px; min-height: 60px; }
+.it-num b { font-size: clamp(34px, 4vw, 52px); line-height: 1.2; letter-spacing: -0.04em; }
+.it-num span { font-size: 20px; }
+.it-uac ul { list-style: none; margin: 0; padding: 0; }
+.it-uac li label { display: flex; align-items: center; gap: 12px; min-height: 46px; border-top: 1px solid var(--border); font-size: 17px; cursor: pointer; }
+.it-uac li b { margin-left: auto; font-weight: 400; color: var(--muted); }
+.it-uac li span { overflow-wrap: anywhere; }
+.it-uac input { flex: none; width: 22px; height: 22px; accent-color: var(--cut); }
+.it-uac li:has(:checked) :is(span, b) { font-weight: 700; color: var(--text); }
+.it-in span { display: block; font-size: 16px; color: var(--muted); }
+.it-in input { width: 100%; height: 56px; padding: 0 12px; border: 1px solid var(--input-border); border-radius: 0; background: var(--sheet); color: var(--text); font: 400 22px "BIZ UDGothic", Consolas, monospace; }
+.it-in input[aria-invalid="true"] { border: 2px solid var(--cut); }
+.it-ft dl { margin-top: 14px; }
+.it-ft dl div { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--border); }
+.it-ft dt { flex: none; width: 96px; font-size: 16px; color: var(--muted); }
+.it-ft dd { font-size: 20px; }
+.it-list { border-top: 2px solid var(--ink); padding: 14px var(--gut) 40px; }
+.it-list thead th { border-top: 0; font-size: 16px; color: var(--muted); }
+.it-list tbody :is(th, td) { padding: 0 20px 0 0; height: 48px; vertical-align: middle; overflow-wrap: anywhere; }
+.it-list a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.it-list td:last-child { font-weight: 700; }
+
+@media (max-width: 800px) {
+  html[data-genre="it"] main { display: flex; flex-direction: column; reading-flow: flex-visual; }   /* スマホは、道具の表を計算のすぐ下に */
+  .it-net { order: -2; } .it-list { order: -1; }
+  .it-top { padding: 12px var(--gut) 4px; }
+  .it-top h1 { font-size: 30px; }
+  .it-tape { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 28px; }
+  .it-oct { display: grid; grid-template-columns: 82px minmax(0, 1fr); }
+  .it-oct input { height: 56px; font-size: 42px; }
+  .it-bits i { height: 56px; font-size: 20px; border-left-width: 0; }
+  .it-bits i:first-child { border-left-width: 1px; }
+  .it-cut b { left: -3px; font-size: 20px; padding: 0 8px; line-height: 27px; }
+  .it-out { display: block; margin-top: 14px; }
+  .it-out div { border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; padding: 7px 0; }
+  .it-out dt { font-size: 15px; } .it-out dd { font-size: 18px; }
+  .it-two { grid-template-columns: minmax(0, 1fr); }
+  .it-two > section, .it-two > section:first-child { padding: 10px var(--gut) 22px; }
+  .it-two > section + section { padding-left: var(--gut); border-left: 0; border-top: 2px solid var(--ink); }
+  .it-two tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--border); padding: 8px 0; }
+  .it-two table :is(th, td) { border: 0; padding: 1px 0; }
+  .it-two table th { grid-column: 1 / -1; }
+  .it-num b { font-size: 32px; }
+  .it-in input { font-size: 19px; }
+  .it-list thead { display: none; }
+  .it-list tr { display: block; border-top: 1px solid var(--border); padding: 2px 0 10px; }
+  .it-list tbody :is(th, td) { display: inline; border: 0; padding: 0; font-size: 16px; }
+  .it-list tbody th { display: block; }
+  .it-list .it-new td:last-child::before { content: none; }
+  .it-list tbody tr:not(.it-new) td:last-child::before { content: " → "; white-space: pre; font-weight: 400; }
+}

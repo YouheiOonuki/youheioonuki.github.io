@@ -4,6 +4,7 @@
 //   node tools/sync-common.mjs --write <リポジトリのフォルダかファイル ...>   … begin〜end と写しを正本で置き換える
 //   node tools/sync-common.mjs --insert <リポジトリのフォルダ ...> … 印の無い style.css の先頭（最初のコメントの後）に入れる
 //   node tools/sync-common.mjs --status <リポジトリのフォルダ ...>  … リポジトリごとに 済（同じ版）／古い／未（印なし）／枠の外（本館の配信に乗らない repo）を 1 行ずつ（配る前後の確認）
+//   node tools/sync-common.mjs --foot <リポジトリのフォルダ ...>    … 頁の脚の印の間だけを正本で置き換える（枠と写しは見ない）
 //   node tools/sync-common.mjs --used <リポジトリのフォルダ ...>    … 渡したフォルダの直下に used.js（正本 tools/common/used.js の写し）を置く・同じにする（最上位かは見ない。ファイルや無い道を渡すと「なし」で終了コード 1。yorozu-plans Q-1668）
 // --check と --write が何を対象にするかは、渡した物で決まる（yorozu-plans Q-1650 で現物の動きに合わせた）:
 //   リポジトリの最上位 … その下（node_modules と . で始まる名を除く）の印のある .css・.html・sw.js、脚の印のある .html、下の WHOLE の写し（tests/ などの下も）、その repo の CALC の行
@@ -35,7 +36,7 @@
 // 計算の写しは「先頭の 1 行（生成物の印）＋ 正本のまま」。--check と --write はリポジトリのフォルダ（git の最上位）を渡すと、その repo の CALC の行も比べる・置き換える。
 // 写しは 1 字も変えないので、正本の中の require('./…') と window の名は配り先の名のまま（例: pension.js は './kuriage-values.js' を読む）
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
-import { join, dirname, basename, resolve } from 'node:path';
+import { join, dirname, basename, resolve, relative, sep } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -125,7 +126,8 @@ const FOOT_BEGIN = /<!-- yorozu-foot:begin ([a-z]+) ([a-z]+) -->/g;
 const FOOT_END = '<!-- yorozu-foot:end -->';
 export const footMaster = () => JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'common', 'foot.json'), 'utf8'));
 // 印の組を前から順に取り出す。形が崩れていれば（begin の形が違う・end が無い・end の前に次の begin・組の無い end・正本に無い言語か名）throw する
-export function footBlocks(text, m = footMaster()) {
+// genre は、道具のページからジャンルのトップへ戻る道。genre（{ url, name }。公開前は null）で {url}・{name} を埋め、null なら空
+export function footBlocks(text, m = footMaster(), genre = null) {
   const out = [];
   for (const b of text.matchAll(FOOT_BEGIN)) {
     const start = b.index + b[0].length;
@@ -134,18 +136,30 @@ export function footBlocks(text, m = footMaster()) {
     if (text.slice(start, e).includes(FOOT_MARK)) throw new Error(`yorozu-foot:begin ${b[1]} ${b[2]} の end の前に次の begin`);
     const want = m[b[1]] && Object.hasOwn(m[b[1]], b[2]) ? m[b[1]][b[2]] : null;
     if (typeof want !== 'string') throw new Error(`正本 tools/common/foot.json に ${b[1]} ${b[2]} が無い`);
-    out.push({ lang: b[1], name: b[2], start, end: e, body: text.slice(start, e), want });
+    const fill = b[1] !== 'genre' ? want : genre ? want.replace('{url}', genre.url).replace('{name}', genre.name) : '';
+    out.push({ lang: b[1], name: b[2], start, end: e, body: text.slice(start, e), want: fill });
   }
   if (text.split(FOOT_MARK).length - 1 !== out.length) throw new Error('yorozu-foot:begin の形が「<!-- yorozu-foot:begin <言語> <名> -->」でない');
   if (text.split(FOOT_END).length - 1 !== out.length) throw new Error('組の無い yorozu-foot:end');
   return out;
 }
 // 印の間を正本の字にした全文（印の無い頁はそのまま返す）
-export function replaceFoot(text, m = footMaster()) {
+export function replaceFoot(text, m = footMaster(), genre = null) {
   let r = '', at = 0;
-  for (const x of footBlocks(text, m)) { r += text.slice(at, x.start) + x.want; at = x.end; }
+  for (const x of footBlocks(text, m, genre)) { r += text.slice(at, x.start) + x.want; at = x.end; }
   return r + text.slice(at);
 }
+
+// 頁のファイル → サイトの中の道（/〈repo〉/…/）。repo の名は git の本体のフォルダの名（worktree でも同じ）。
+// git の外のフォルダ（配信の合成結果 dist。yorozu-plans の check.ps1）は、渡されたフォルダ site をサイトの根と見る
+export function pathOf(file, site) {
+  const dir = dirname(resolve(file)); let prefix;
+  try { prefix = execFileSync('git', ['rev-parse', '--show-prefix'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
+  catch { const r = relative(resolve(site), dir).split(sep).join('/'); return r ? `/${r}/` : '/'; }
+  return `/${repoOf(join(dir, prefix.split('/').filter(Boolean).map(() => '..').join('/') || '.'))}/${prefix}`;
+}
+// その頁の戻る道。印が無い・公開前なら null。genres は tools/top/genres.mjs（下の実行の所で読む。yorozu-plans の calc-copies.mjs が、このファイルと calc/ と robots.txt だけを取り出して読むので、頭で import しない）
+export const genreFor = (file, text, { PUBLISHED: on, genreOf }, site) => (on && text.includes(`${FOOT_MARK} genre `) ? genreOf(pathOf(file, site)) : null);
 
 // begin から end までを取り出す（無ければ null）
 export function extract(text) {
@@ -176,8 +190,8 @@ function walk(p, out = []) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [mode, ...targets] = process.argv.slice(2);
-  if (!['--check', '--write', '--insert', '--status', '--used', '--calc'].includes(mode) || !targets.length) {
-    console.error('使い方: node tools/sync-common.mjs --check|--write|--insert|--status|--used|--calc <ファイルかフォルダ ...>'); process.exit(2);
+  if (!['--check', '--write', '--insert', '--status', '--used', '--calc', '--foot'].includes(mode) || !targets.length) {
+    console.error('使い方: node tools/sync-common.mjs --check|--write|--insert|--status|--used|--calc|--foot <ファイルかフォルダ ...>'); process.exit(2);
   }
   const block = master(); let bad = 0;
   if (mode === '--status') {
@@ -233,8 +247,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       else { writeFileSync(css, insertBlock(s, block)); console.log(`追加  ${css}`); }
       continue;
     }
-    const all = walk(t);
-    const files = all.filter(f => !wholeOf(f) && extract(readFileSync(f, 'utf8')));
+    const footOnly = mode === '--foot';
+    const all = walk(t).filter((f) => !footOnly || f.endsWith('.html'));
+    const files = footOnly ? [] : all.filter(f => !wholeOf(f) && extract(readFileSync(f, 'utf8')));
     const feet = all.filter(f => f.endsWith('.html') && readFileSync(f, 'utf8').includes(FOOT_MARK));   // 脚の印（Q-1625）のある頁
     const top = statSync(t).isDirectory() ? repoOf(t) : null;
     const bare = !files.length && !feet.length;
@@ -255,12 +270,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       else { console.log(`違う  ${f}（${version(s)}。正本は ${version(want)}）`); bad++; }
     }
     if (feet.length) {
-      const fm = footMaster();
+      const fm = footMaster(), genres = await import('./top/genres.mjs');
       for (const f of feet) {
         const s = readFileSync(f, 'utf8'); let r;
-        try { r = replaceFoot(s, fm); } catch (e) { console.log(`壊れ  ${f}（脚の印: ${e.message}）`); bad++; continue; }
+        try { r = replaceFoot(s, fm, genreFor(f, s, genres, t)); } catch (e) { console.log(`壊れ  ${f}（脚の印: ${e.message}）`); bad++; continue; }
         if (r === s) { console.log(`同じ  ${f}（脚）`); continue; }
-        if (mode === '--write') { writeFileSync(f, r); console.log(`更新  ${f}（脚）`); }
+        if (mode === '--write' || footOnly) { writeFileSync(f, r); console.log(`更新  ${f}（脚）`); }
         else { console.log(`違う  ${f}（脚の印の間が正本 tools/common/foot.json と違う）`); bad++; }
       }
     }

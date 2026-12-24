@@ -86,6 +86,7 @@
       "/otasuke/kigo/": "K117",
       "/otasuke/honmono/": "K118",
       "/hoshizora-sanpo/shinwa/": "K119",
+      "/hoshizora-sanpo/anohi/": "K275",
       "/hakken-data/": "K278",
       "/otasuke/tejun/": "K121",
       "/hoshizora-night/": "K132"
@@ -309,6 +310,7 @@
       "K235": "なし",
       "K187": "C",
       "K151": "なし",
+      "K275": "なし",
       "K278": "なし"
     }
   }
