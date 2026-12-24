@@ -6,6 +6,7 @@ let S = K.fromHash(location.hash), W = 0, H = 0, ima = '';
 const TANI = { nk: '死者数（人）', rk: '家 1 万軒あたりの死者数（人）', nc: '死者数（人）', rc: '人口 1 万人あたりの死者数（人）' };
 const nagasa = o => K.atai(o, S) / Math.max(...K.hyo(S).map(p => K.atai(p, S)));
 function egaku() {
+  if (W < 200) return;   // 幅がまだ決まっていない時は描かない（決まると ResizeObserver が描く）
   const na = W < 600, x0 = na ? 14 : 28, T = K.narabi(S), ue = 48, g = (H - ue - 12) / 3, ya = na ? 20 : 24, bh = Math.max(24, Math.min(110, g - ya - (na ? 40 : 54))), wm = W - x0 - (na ? 88 : 124), wi = W - x0 - (na ? 152 : 172), hm = Math.max(...T.map(o => o.h)), ie = S.m === 'k';
   if (ima !== S.m) { // 行を作り直すのは、まとめ方を替えた時だけ。ほかは同じ行が動く
     ima = S.m; const p = (i, w) => `<pattern id="${i}" width="${w}" height="${w}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${w}" height="${w}" style="fill:var(--zu)"/><rect width="${w / 2}" height="${w}" style="fill:var(--ao)"/></pattern>`;
