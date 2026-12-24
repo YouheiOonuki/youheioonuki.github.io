@@ -45,7 +45,7 @@ const withoutSourceOf = (V) => { const m = { ...V.mangaku }; for (const k of ['s
 // 改定カレンダーに移した後で足したもの（行・ツール・出典の where の書き足し）は外して比べる。今ある行の値は 1 つも変えていない。
 // 足すたびにここへ書き、where は移す前の文で始まることを確かめてから移す前の文に戻す（2026-11-12、Q-196 ふるさと納税の上限）
 const KAITEI_ADDED = {
-  items: ['2027-01-furusato', '2027-01-kyugen', '2027-04-shokuhin', '2029-04-shokuhin'],
+  items: ['2027-01-furusato', '2027-01-kyugen', '2027-01-nenkin280', '2027-01-aoiro', '2027-01-okuchoe', '2027-04-shokuhin', '2029-04-shokuhin'],
   tools: ['gensen'],
   sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw', 'taiko9'],
   // 法律の成立で書き換えた出典と、施行日の決まった行へ移した案（2026-12-22、Q-2281 飲食料品の消費税1%）は、移す前の字に戻して比べる
@@ -57,6 +57,7 @@ const KAITEI_ADDED = {
     { status: '法案（未成立）', cat: 'zei', title: '飲食料品の消費税率を1%に（2027年4月1日〜2029年3月31日の案）', what: '2026年9月15日に大綱が閣議決定された段階で、法律は成立していない', tools: [{ key: 'invoice', note: '飲食料品（軽減税率）は扱っていない' }], src: ['hikisage', 'hikisageLeaflet'] },
   ],
   whereBefore: {
+    shotoku2027: '81条 ひとり親控除 35万円→38万円',
     chiho2027: '292条 同一生計配偶者・扶養親族の合計所得金額 58万円→62万円以下',
     sochi2027: '41条の17 セルフメディケーション税制: スイッチOTC医薬品は平成29年1月1日以後（期限なし）、それ以外は令和13年12月31日まで',
   },
