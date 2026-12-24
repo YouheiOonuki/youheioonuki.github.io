@@ -142,9 +142,10 @@ const isTarget = (r) => !EXCLUDED.kinds[r['種類']] && ['計算・制度', '道
 const P = projectsOf(ROOT);
 const isRepo = (name) => !!name && existsSync(join(P, name, '.git'));
 // csv の「ファイル」（root からの道）→ [リポジトリのフォルダ, リポジトリの中の道]。最初の段がリポジトリでなければ root
+const PAGES_SOURCE = { ADSearch: 'docs', 'zusetsu-rfc': 'docs', 'yomeru-hondana': 'site' };   // 公開元が最上位でない repo（reach.test.mjs と同じ）
 function locate(file) {
   const [first, ...rest] = file.split('/');
-  return isRepo(first) && first !== 'youheioonuki.github.io' ? [join(P, first), rest.join('/')] : [join(P, 'youheioonuki.github.io'), file];
+  return isRepo(first) && first !== 'youheioonuki.github.io' ? [join(P, first, PAGES_SOURCE[first] || ''), rest.join('/')] : [join(P, 'youheioonuki.github.io'), file];
 }
 function readCsv(text) {
   const rows = []; let row = [], cell = '', q = false;
@@ -204,7 +205,7 @@ test('逆向き: used.js を読むページは、送る画面の集合の中だ�
     return out;
   };
   for (const repo of repos) {
-    const name = relative(P, repo);
+    const name = relative(P, repo).split(sep)[0];
     for (const f of walk(repo)) {
       if (!usedSrc(readFileSync(f, 'utf8'))) continue;
       const rel = relative(repo, f).split(sep).join('/');
