@@ -23,7 +23,7 @@
     "5": [
       {"path": "/seido-keisan/juminzei/", "reason": "住民税の決定通知書が届く時期です", "source": "GROWTH 5-3（5 月下旬）・MAINTENANCE L42"},
       {"path": "/tabi-shiori/", "reason": "夏の旅行の計画に、しおりを", "source": "7.23 初版（GROWTH 5-3 の旅行は 4 月中旬・7 月中旬）"},
-      {"path": "/otasuke/", "reason": "母の日に、親に紹介する道具を", "source": "7.23 初版（季節の行事）"}
+      {"path": "/otasuke/", "reason": "母の日に、親に紹介するツールを", "source": "7.23 初版（季節の行事）"}
     ],
     "6": [
       {"path": "/seido-keisan/kogaku-ryoyohi/", "reason": "年間の上限額は 8 月から翌 7 月で数えます", "source": "MAINTENANCE L28・健康保険法施行令 41 条の 3（seido-keisan lib/kogaku-values.js の出典）"},

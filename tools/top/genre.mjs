@@ -139,11 +139,11 @@ function shell({ id, dir, title, css, js, main }) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title}の道具｜yorozu-craft</title>
+  <title>${title}のツール｜yorozu-craft</title>
   <meta name="description" content="${esc(DESC[id])}">
   <meta name="robots" content="${PUBLISHED ? 'index, follow' : 'noindex'}">
   <link rel="canonical" href="${SITE}${dir}/">
-  <meta property="og:title" content="${title}の道具｜yorozu-craft">
+  <meta property="og:title" content="${title}のツール｜yorozu-craft">
   <meta property="og:description" content="${esc(DESC[id])}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${SITE}${dir}/">

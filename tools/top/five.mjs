@@ -44,7 +44,7 @@ export function it({ shell, link, board, jstNow, moreRows }) {
         <label class="it-in"><span>FILETIME・Unix 秒</span><input type="text" inputmode="numeric" value="${at}" autocomplete="off" spellcheck="false"></label>
         <dl aria-live="polite"><div><dt>日本時間</dt><dd data-f="jst">${jst}</dd></div><div><dt>UTC</dt><dd data-f="utc">${utc}</dd></div><div><dt>16 進</dt><dd data-f="hex">${C.toHex64(at)}</dd></div><div><dt>Unix 秒</dt><dd data-f="unix">${C.ticksToUnixSeconds(at)}</dd></div></dl></section>
     </div>
-    <section class="it-list" aria-label="ほかの道具"><table><thead><tr><th scope="col">道具<th scope="col">入力<th scope="col">結果</thead><tbody>${rows.map((x) => `<tr><th scope="row">${link(b, x[0])}<td>${esc(x[1])}<td>${esc(x[2])}`).join('')}${moreRows('it', b).map((x) => `<tr class="it-new"><th scope="row">${x.a}<td colspan="2">${x.note}`).join('')}</tbody></table><p>${link(b, '/infra-calc/')}</p></section>` });
+    <section class="it-list" aria-label="ほかのツール"><table><thead><tr><th scope="col">ツール<th scope="col">入力<th scope="col">結果</thead><tbody>${rows.map((x) => `<tr><th scope="row">${link(b, x[0])}<td>${esc(x[1])}<td>${esc(x[2])}`).join('')}${moreRows('it', b).map((x) => `<tr class="it-new"><th scope="row">${x.a}<td colspan="2">${x.note}`).join('')}</tbody></table><p>${link(b, '/infra-calc/')}</p></section>` });
 }
 
 /** イベント・幹事: 宴会の卓。主役は、途中まで進んだビンゴ（1 回の抽選で、球・番号の板・3 枚のカードが動く） */

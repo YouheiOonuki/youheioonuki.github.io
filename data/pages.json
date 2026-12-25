@@ -113,13 +113,13 @@
   ],
   "sections": [
     {"id": "okane", "name": "税とお金", "layer": "看板", "kanban": true, "pillar": true, "topics": [{"id": "nenmatsu", "name": "年末調整・申告", "field": "shinkoku"}, {"id": "kyufu", "name": "給付金・年金", "field": "kyufu"}, {"id": "kakei", "name": "住宅ローン・家計", "field": "kakei"}, {"id": "juminzei", "name": "住民税・社会保険料", "field": "jumin"}, {"id": "yotei", "name": "期限と予定", "field": "kigen"}], "lead": "年末調整は令和 8 年分、住民税は令和 9 年度の制度で計算します。", "tagFromLead": true, "foot": [{"name": "制度の計算機", "href": "/seido-keisan/"}]},
-    {"id": "gakko", "name": "学校", "layer": "ほかの道具", "pillar": true, "lead": "内申点は、東京・神奈川・埼玉・千葉・大阪・兵庫の入試の式で計算します。", "foot": [{"name": "学校の計算機", "href": "/gakko-keisan/"}, {"name": "先生向けの道具", "href": "/for/teachers/"}]},
-    {"id": "it", "name": "情シス・PC", "layer": "ほかの道具", "pillar": true, "visible": 1, "lead": "ADSearch は、RSAT を入れられない端末で Active Directory を読む PowerShell モジュールで、ここで配っています。", "annex": [{"name": "ストップボード", "href": "https://stopboard.yorozu-craft.com/", "note": "サービスの障害と休止の予定", "aliases": ["障害", "メンテナンス", "休止", "稼働状況", "StopBoard"]}, {"name": "エンドボード", "href": "https://endboard.yorozu-craft.com/", "note": "サポート終了日", "aliases": ["サポート期限", "EOL", "EOS", "Windows 10", "EndBoard"]}], "foot": [{"name": "情シス向けの道具", "href": "/for/it/"}]},
-    {"id": "kazoku", "name": "家族・介護", "layer": "ほかの道具", "foot": [{"name": "くらしのおたすけ", "href": "/otasuke/"}, {"name": "介護・デイサービス向けの道具", "href": "/for/kaigo/"}]},
-    {"id": "atsumari", "name": "イベント・幹事", "layer": "ほかの道具"},
-    {"id": "hoshi", "name": "星空", "layer": "ほかの道具", "lead": "星の位置と月の出入りはこのサイトの天文計算で、流星群と日食・月食の日時は国立天文台の発表で載せています。", "foot": [{"name": "ほしぞらさんぽ", "href": "/hoshizora-sanpo/"}]},
-    {"id": "oto", "name": "音楽", "layer": "ほかの道具"},
-    {"id": "tamesu", "name": "セルフチェック（耳・目・反射）", "layer": "ほかの道具", "foot": [{"name": "聴力・反射神経・老眼のセルフチェック", "href": "/tameshite/"}]},
+    {"id": "gakko", "name": "学校", "layer": "ほかのツール", "pillar": true, "lead": "内申点は、東京・神奈川・埼玉・千葉・大阪・兵庫の入試の式で計算します。", "foot": [{"name": "学校の計算機", "href": "/gakko-keisan/"}, {"name": "先生向けのツール", "href": "/for/teachers/"}]},
+    {"id": "it", "name": "情シス・PC", "layer": "ほかのツール", "pillar": true, "visible": 1, "lead": "ADSearch は、RSAT を入れられない端末で Active Directory を読む PowerShell モジュールで、ここで配っています。", "annex": [{"name": "ストップボード", "href": "https://stopboard.yorozu-craft.com/", "note": "サービスの障害と休止の予定", "aliases": ["障害", "メンテナンス", "休止", "稼働状況", "StopBoard"]}, {"name": "エンドボード", "href": "https://endboard.yorozu-craft.com/", "note": "サポート終了日", "aliases": ["サポート期限", "EOL", "EOS", "Windows 10", "EndBoard"]}], "foot": [{"name": "情シス向けのツール", "href": "/for/it/"}]},
+    {"id": "kazoku", "name": "家族・介護", "layer": "ほかのツール", "foot": [{"name": "くらしのおたすけ", "href": "/otasuke/"}, {"name": "介護・デイサービス向けのツール", "href": "/for/kaigo/"}]},
+    {"id": "atsumari", "name": "イベント・幹事", "layer": "ほかのツール"},
+    {"id": "hoshi", "name": "星空", "layer": "ほかのツール", "lead": "星の位置と月の出入りはこのサイトの天文計算で、流星群と日食・月食の日時は国立天文台の発表で載せています。", "foot": [{"name": "ほしぞらさんぽ", "href": "/hoshizora-sanpo/"}]},
+    {"id": "oto", "name": "音楽", "layer": "ほかのツール"},
+    {"id": "tamesu", "name": "セルフチェック（耳・目・反射）", "layer": "ほかのツール", "foot": [{"name": "聴力・反射神経・老眼のセルフチェック", "href": "/tameshite/"}]},
     {"id": "site", "name": "このサイト"}
   ],
   "en": {

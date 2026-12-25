@@ -136,7 +136,7 @@ test('llms.txt: H1・要約・作成日（check.ps1 が読む形）、計算の 
   assert.ok(t.includes(`- [OpenAPI 3.1](${SITE}api/openapi.json)`));
   assert.ok(t.includes(`- [MCP](${API}/mcp): `) && t.includes(`ツール ${fx.tools.length} 本: `));
   const heads = [...t.matchAll(/^##+ (.+)$/gm)].map((m) => m[1]);
-  assert.deepEqual(heads, ['計算の API と MCP', 'データ（CC0）', '入口', '道具（日本語）', 'お金と制度', '情シス・PC', 'English', 'Optional']);
+  assert.deepEqual(heads, ['計算の API と MCP', 'データ（CC0）', '入口', 'ツール（日本語）', 'お金と制度', '情シス・PC', 'English', 'Optional']);
   assert.ok(t.indexOf('[計算 B]') < t.indexOf('[計算 A]'), '節の中は priority の高い順');
 });
 
@@ -145,7 +145,7 @@ test('llms.txt: 道具の行に使い方と英語の対、英語の行に日本�
   assert.ok(t.includes(`- [計算 A](${SITE}t/a/): A の説明（使い方: ${SITE}t/a/guide.html）（English: ${SITE}t/en/a/）`));
   assert.ok(t.includes(`- [計算 B](${SITE}t/b/): B の説明\n`), '対も使い方も無い行は説明だけ');
   assert.ok(t.includes(`- [Calc A](${SITE}t/en/a/): About A (guide: ${SITE}t/en/a/guide.html) (Japanese: ${SITE}t/a/)`));
-  const entry = t.slice(t.indexOf('## 入口'), t.indexOf('## 道具'));
+  const entry = t.slice(t.indexOf('## 入口'), t.indexOf('## ツール'));
   assert.ok(entry.includes(`(${SITE}all/)`) && entry.includes(`(${SITE}en/)`));
   assert.ok(!entry.includes(`(${SITE}t/a/)`), 'pages.json の道具は入口に出さない');
 });

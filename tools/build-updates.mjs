@@ -266,7 +266,7 @@ function checkedTable(days, label, indent) {
     return `${indent}  <tbody>\n${trs.join('\n')}\n${indent}  </tbody>`;
   }).join('\n');
   return `${indent}<table class="ck" aria-labelledby="${label}">
-${indent}  <thead><tr><th scope="col">道具</th><th scope="col">出典</th></tr></thead>
+${indent}  <thead><tr><th scope="col">ツール</th><th scope="col">出典</th></tr></thead>
 ${body}
 ${indent}</table>`;
 }

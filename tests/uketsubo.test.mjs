@@ -7,12 +7,12 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const data = JSON.parse(read('data/pages.json'));
 const row = (path) => data.pages.find((x) => x.path === path);
 
-test('Q-1219: /for/it/ の「期限と停止」の別館 2 行は pages.json の annex の名前と一言（句点つき）で、h2「道具」の上にある。頭の文に「入力は送信しません」は無い', () => {
+test('Q-1219: /for/it/ の「期限と停止」の別館 2 行は pages.json の annex の名前と一言（句点つき）で、h2「ツール」の上にある。頭の文に「入力は送信しません」は無い', () => {
   const html = read('for/it/index.html');
   const annex = data.sections.find((s) => s.id === 'it').annex;
   assert.equal(annex.length, 2);
   const h = html.indexOf('<h2 id="kigen">期限と停止</h2>');
-  assert.ok(h > 0 && h < html.indexOf('<h2 id="tools">道具</h2>'));
+  assert.ok(h > 0 && h < html.indexOf('<h2 id="tools">ツール</h2>'));
   let at = h;
   for (const a of annex) {
     const li = `<li><a class="go" href="${a.href}"><strong>${a.name}</strong><span>${a.note}。</span></a></li>`;
@@ -45,7 +45,7 @@ test('Q-1219: /for/kaigo/ の description と /en/ の description・og:descript
 
 test('Q-1227: /for/it/ の最初の 1 行は誰の棚かを言う。「決まりごと」の節は足さない', () => {
   const html = read('for/it/index.html');
-  assert.ok(html.indexOf('<h1>情シス向けの道具</h1>\n      <p class="lead">システムの開発・保守をする IT 部門の人のための道具です。</p>') > 0);
+  assert.ok(html.indexOf('<h1>情シス向けのツール</h1>\n      <p class="lead">システムの開発・保守をする IT 部門の人のためのツールです。</p>') > 0);
   assert.ok(!html.includes('決まりごと'));
 });
 
@@ -54,5 +54,5 @@ test('Q-1239: /for/it/ の og:description は lead と同じ字（description �
   const lead = html.match(/<p class="lead">([^<]*)<\/p>/)[1];
   const og = html.match(/<meta property="og:description" content="([^"]*)">/)[1];
   assert.equal(og, lead);
-  assert.equal(lead, 'システムの開発・保守をする IT 部門の人のための道具です。');
+  assert.equal(lead, 'システムの開発・保守をする IT 部門の人のためのツールです。');
 });

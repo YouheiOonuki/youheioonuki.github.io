@@ -37,7 +37,7 @@ test('ジャンルのトップの頭: title・description・canonical・OG が�
   assert.equal(sitemapWith(map), map, 'sitemap.xml が PUBLISHED と食い違う（node tools/top/genre.mjs）');
   for (const d of GENRE_DIRS) {
     const h = read(`${d}/index.html`), at = (re) => (h.match(re) || [])[1], url = `https://yorozu-craft.com/${d}/`, title = at(/<title>([^<]+)/), desc = at(/<meta name="description" content="([^"]+)">/);
-    assert.equal(title, `${NAMES[d]}${d === 'tamesu' ? '（耳・目・反射）' : ''}の道具｜yorozu-craft`);
+    assert.equal(title, `${NAMES[d]}${d === 'tamesu' ? '（耳・目・反射）' : ''}のツール｜yorozu-craft`);
     assert.equal(desc, DESC[d]); assert.ok(desc.length >= 50 && desc.length <= 120, `${d}: ${desc.length} 字`);
     assert.equal(at(/<link rel="canonical" href="([^"]+)">/), url);
     assert.equal(at(/property="og:title" content="([^"]+)"/), title); assert.equal(at(/property="og:description" content="([^"]+)"/), desc); assert.equal(at(/property="og:url" content="([^"]+)"/), url);
