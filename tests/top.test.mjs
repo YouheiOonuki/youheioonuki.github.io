@@ -109,7 +109,7 @@ const pane = (html, id) => { const i = html.indexOf(`<section class="gx g-${id}"
 const GENRE = [['hoshi', '星空', './hoshi/'], ['ongaku', '音楽', './ongaku/'], ['atsumari', 'イベント・幹事', './atsumari/'], ['tamesu', 'セルフチェック', './tamesu/'], ['gakko', '学校', './gakko/'], ['kazoku', '家族・介護', './kazoku/'], ['it', '情シス・PC', './it/'], ['okane', '税とお金', './seido-keisan/']];
 test('入口: h1 は 1 つで屋号の外。8 つのジャンルが、帯と同じ順・同じ行き先で並び、どれも開いた所で動かせる物と、道具へのリンクを持つ', () => {
   const html = read('index.html');
-  assert.deepEqual([...html.matchAll(/<h1>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')), ['星空から年末調整までのツール']);
+  assert.deepEqual([...html.matchAll(/<h1>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')), ['星空から年末調整までの道具箱']);
   assert.match(html, /<a class="v3-logo" href="\.\/" aria-current="page">yorozu-craft<\/a>/, '屋号は h1 の外');
   const nav = html.match(/<nav class="g-nav"[\s\S]*?<\/nav>/)[0].replaceAll('<wbr>', '');
   assert.deepEqual([...nav.matchAll(/<a class="g-([a-z]+)" href="([^"]+)"><span><b>([^<]+)/g)].map((m) => [m[1], m[3], m[2]]), GENRE);

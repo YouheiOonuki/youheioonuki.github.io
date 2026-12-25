@@ -11,7 +11,7 @@ test('Q-1235: /for/teachers/ の lead と og:description から「登録なし�
   assert.ok(html.includes('<p class="lead">教室でそのまま使えるツール。印刷して配るもの、黒板の前で動かすもの。</p>'));
   assert.ok(html.includes('<meta property="og:description" content="教室でそのまま使えるツール。印刷して配るもの、黒板の前で動かすもの。">'));
   assert.ok(!html.includes('端末の外'));
-  assert.ok(html.includes('<title>先生向けの無料の道具（席替え・当番表・ビンゴ・学習プリント）登録なし｜yorozu-craft</title>'));
+  assert.ok(html.includes('<title>先生向けの無料のツール（席替え・当番表・ビンゴ・学習プリント）登録なし｜yorozu-craft</title>'));
 });
 
 test('Q-1235: /for/kaigo/ の lead の段落が無く、og:title から「広告なし」を外した。title は変えない', () => {
