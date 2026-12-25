@@ -75,19 +75,21 @@
     return function () { clearInterval(id); };
   }
   var at = function (ctx, t, f) { setTimeout(f, Math.max(0, (t - ctx.currentTime) * 1000)); };
+  var wait = false;   // 部品を読んでいる間（続けて押しても、鳴らすのは 1 回）
   function drumStop() { if (dc && dc.on) { dc.on(); dc.on = null; } press(go, false); pads.forEach(function (p) { p.classList.remove('is-now'); }); stopOther = null; }
   go.addEventListener('click', function () {
     if (dc && dc.on) { drumStop(); return; }
-    if (stopOther) stopOther();
+    if (wait) return; wait = true;
     (window.DrumSynth ? Promise.resolve() : load('drum/drum-core.js').then(function () { return load('drum/drum-synth.js'); })).then(function () {
       if (!dc) { var c = new (window.AudioContext || window.webkitAudioContext)(); dc = { ctx: c, kit: window.DrumSynth.makeKit(c, 'standard', 0.7) }; }
+      if (stopOther) stopOther();
       dc.ctx.resume(); press(go, true); stopOther = drumStop;
       dc.on = clock(dc.ctx, function () { return 15 / bpm; }, function (i, t) {
         var k = i % 16;
         pads.forEach(function (p) { if (+p.dataset.i === k && p.getAttribute('aria-pressed') === 'true') dc.kit.hit(p.dataset.t, t, p.hasAttribute('data-soft') ? 1 : 2); });
         at(dc.ctx, t, function () { if (dc.on) pads.forEach(function (p) { p.classList.toggle('is-now', +p.dataset.i === k); }); });
       });
-    });
+    }).finally(function () { wait = false; });
   });
 
   // ---- メトロノーム ----
@@ -96,12 +98,13 @@
   function metroStop() { if (mon) mon(); mon = null; press(mb, false); lamps.forEach(function (l) { l.classList.remove('is-on'); }); stopOther = null; }
   mb.addEventListener('click', function () {
     if (mon) { metroStop(); return; }
-    if (stopOther) stopOther();
+    if (wait) return; wait = true;
     (window.PianoSynth ? Promise.resolve() : load('piano/piano-core.js').then(function () { return load('piano/synth.js'); })).then(function () {
       ms = ms || new window.PianoSynth(); if (!ms.unlock()) return;
+      if (stopOther) stopOther();
       press(mb, true); stopOther = metroStop;
       mon = clock(ms.ctx, function () { return 60 / tempo.value; }, function (i, t) { ms.click(t, i % 4 === 0); at(ms.ctx, t, function () { if (mon) lamps.forEach(function (l, k) { l.classList.toggle('is-on', k === i % 4); }); }); });
-    });
+    }).finally(function () { wait = false; });
   });
 
   // ---- カポ。指板の上を押すと、押さえる形が替わる（鳴る音は同じ） ----

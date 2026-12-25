@@ -1,0 +1,130 @@
+// ジャンルのトップを実際に触る: 続けて押した時・回っている間の書き換え・端の入力・専用のツールとの値の一致
+// 部品は隣の repo（SIBLINGS_DIR）の物をそのまま読む。Playwright か隣の repo が無ければ飛ばす
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
+import { join, dirname, extname } from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { projectsOf } from '../tools/sync-common.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SIB = process.env.SIBLINGS_DIR || projectsOf(ROOT);
+const need = createRequire(import.meta.url);
+let chromium = null;
+try { ({ chromium } = createRequire(process.env.NODE_PATH ? import.meta.url : join(homedir(), '.yorozu', 'pw', 'node_modules', 'x.js'))('playwright')); } catch { /* 無い環境では飛ばす */ }
+const PARTS = ['web-metronome', 'web-roulette', 'tameshite', 'filetime', 'infra-calc', 'hoshizora-sanpo'];
+const skip = (!chromium && 'Playwright が無い') || (PARTS.some((r) => !existsSync(join(SIB, r))) && '隣の repo が無い');
+const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+
+/** 本館と隣の repo を 1 つの site として配り、fn(newPage, base) を呼ぶ。slow = 隣の repo の JS を遅らせる ms */
+async function site(fn, slow = 0) {
+  const srv = createServer((q, r) => {
+    const u = decodeURIComponent(q.url.split('?')[0]), part = PARTS.includes(u.split('/')[1]);
+    let f = join(part ? SIB : ROOT, u); if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
+    if (!existsSync(f)) { r.writeHead(404); return r.end(); }
+    const send = () => { r.writeHead(200, { 'content-type': TYPE[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); };
+    if (part && f.endsWith('.js') && slow) setTimeout(send, slow); else send();
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined }), errors = [];
+  try {
+    await fn(async (opt) => {
+      const cx = await browser.newContext({ timezoneId: 'Asia/Tokyo', ...opt });
+      await cx.route(/^https:/, (r) => r.abort());
+      const p = await cx.newPage(); p.on('pageerror', (e) => errors.push(e.message));
+      return p;
+    }, `http://127.0.0.1:${srv.address().port}`);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); srv.close(); }
+}
+
+test('音楽: 部品を読む間に続けて押しても、時計は 1 本で、停止で 0 本。別の音を押したら先の音は止まる', { skip }, () => site(async (open, base) => {
+  const p = await open();
+  await p.addInitScript(() => {
+    const set = window.setInterval, clear = window.clearInterval; window.ticking = new Set();
+    window.setInterval = (f, ms, ...a) => { const i = set(f, ms, ...a); if (ms === 25) window.ticking.add(i); return i; };
+    window.clearInterval = (i) => { window.ticking.delete(i); clear(i); };
+  });
+  const n = () => p.evaluate(() => window.ticking.size);
+  for (const id of ['#drum', '#metro']) {
+    await p.goto(`${base}/ongaku/`); await p.click(id); await p.click(id); await p.waitForTimeout(900);
+    assert.equal(await n(), 1, `${id} 再生`); await p.click(id); assert.equal(await n(), 0, `${id} 停止`);
+  }
+  await p.goto(`${base}/ongaku/`); await p.click('#drum'); await p.click('#metro'); await p.waitForTimeout(900);
+  assert.equal(await n(), 1, '鳴り続ける物は 1 つだけ');
+}, 200));
+
+test('反射: 部品を読む間に押し直しても、待つ時計は 1 本（セルフチェックと総合）', { skip }, () => site(async (open, base) => {
+  for (const [url, sel] of [['/tamesu/', '.tm-hit'], ['/', '[data-live="react"]']]) {
+    const p = await open();
+    await p.addInitScript(() => { const set = window.setTimeout; window.long = 0; window.setTimeout = (f, ms, ...a) => { if (ms >= 1000 && ms < 10000) window.long++; return set(f, ms, ...a); }; });
+    await p.goto(base + url); const b = p.locator(sel); await b.scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
+    await p.evaluate(() => { window.long = 0; });
+    for (let i = 0; i < 3; i++) await b.dispatchEvent('pointerdown', { button: 0 });
+    await p.waitForTimeout(500);
+    assert.equal(await p.evaluate(() => window.long), 1, url);
+  }
+}, 200));
+
+test('ルーレット: 回っている間に書き換えた候補が次から当たる。13 個目からも輪に入る', { skip }, () => site(async (open, base) => {
+  const p = await open({ reducedMotion: 'no-preference' });
+  await p.goto(`${base}/atsumari/`); const names = p.locator('.at-in input'), res = p.locator('.at-res'), spin = p.locator('#spin');
+  await spin.scrollIntoViewIfNeeded(); await p.waitForSelector('.wheel-sector');
+  await spin.dispatchEvent('click'); await p.waitForTimeout(300); await names.fill('甲、乙');
+  await p.waitForFunction(() => document.querySelector('.at-res').textContent.trim(), null, { timeout: 8000 });
+  await spin.dispatchEvent('click'); await p.waitForFunction(() => /^[甲乙]$/.test(document.querySelector('.at-res').textContent), null, { timeout: 8000 });
+  assert.equal(await p.locator('.wheel-sector').count(), 2);
+  await names.fill(Array.from({ length: 15 }, (_, i) => `人${i + 1}`).join('、')); await p.waitForTimeout(200);
+  assert.equal(await p.locator('.wheel-sector').count(), 15);
+  await names.fill(''); await p.waitForTimeout(100); await spin.dispatchEvent('click'); await p.waitForTimeout(200); assert.equal((await res.textContent()).trim(), '');
+}));
+
+test('情シス・PC: FILETIME の欄は /filetime/ と同じ読み方・同じ値', { skip }, () => site(async (open, base) => {
+  const src = readFileSync(join(SIB, 'filetime', 'main.js'), 'utf8'), lead = (t) => ({ ...vm.runInNewContext(`(${/\{ accountExpiresNever: '無期限'[^}]*\}/.exec(t)[0]})`) });
+  assert.deepEqual(lead(readFileSync(join(ROOT, 'it', 'it.js'), 'utf8')), lead(src), '日時でない値の名前');
+  const vals = ['2026-12-26 09:00', '2026/1/2', '2026年12月26日 9時5分', '2026-12-26T00:00:00Z', '20261226000000.0Z', '0', '-1', '-36288000000000', '9223372036854775807', '-9223372036854775808', '9223372036854775808', '134424444000000000',
+    '1797970800', '1797970800000', '0x01DD9251D1BFD800', '0xFFFFFFFFFFFFFFFF', '999999999', '１２３', '', 'abc', 'accountExpires: 0', 'pwdLastSet: 0', 'pwdLastSet: -1', 'maxPwdAge: -9223372036854775808', '2147483647', '1', '2650467743999999999', '2026-02-30', '1600-01-01', '99999-01-01 00:00'];
+  for (let i = 0; i < 40; i++) vals.push(String(116444736000000000n + BigInt(i) * 77777777777777773n));
+  const a = await open(), b = await open(), box = a.locator('.it-in input'); await a.goto(`${base}/it/`); await b.goto(`${base}/filetime/`);
+  await box.fill('1'); await a.waitForFunction(() => window.Calc);
+  let same = 0;
+  for (const v of vals) {
+    await box.fill(v); await a.waitForTimeout(15);
+    const it = await a.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-f]')].map((e) => [e.dataset.f, e.textContent])));
+    if (!v) { assert.deepEqual(it, { jst: '—', utc: '—', hex: '—', unix: '—' }); continue; }   // 専用のツールは、空の時に例を出す
+    await b.fill('#value', v);
+    const ft = await b.evaluate(() => {
+      const row = (re) => { const d = [...document.querySelectorAll('#result .v3-pair')].find((x) => re.test(x.querySelector('dt').textContent)); return d ? d.querySelector('.v3-val').textContent : ''; };
+      return { bad: document.querySelector('#value').ariaInvalid === 'true', lead: document.querySelector('#result .v3-range').textContent.trim(), zone: row(/Asia\/Tokyo/), utc: row(/^UTC/), hex: row(/16 進/), unix: row(/^Unix.*秒/), span: row(/^期間$/) };
+    });
+    const day = /^\d+年/.test(ft.lead), sec = (s) => s.split('.')[0] || '—';
+    assert.deepEqual(it, ft.bad ? { jst: '—', utc: '—', hex: '—', unix: '—' } : { jst: day ? sec(ft.zone) : ft.span || ft.lead, utc: sec(ft.utc), hex: ft.hex, unix: ft.unix || '—' }, v + ' ' + JSON.stringify(ft));
+    same++;
+  }
+  assert.ok(same >= 65, String(same));
+}));
+
+test('情シス・PC: どの入力欄に端の値を続けて入れても例外が出ない', { skip }, () => site(async (open, base) => {
+  const p = await open(); await p.goto(`${base}/it/`);
+  const boxes = p.locator('main input:not([type=checkbox])'), n = await boxes.count(); assert.ok(n >= 5, String(n));
+  for (const last of ['', '-1', '999999999', '１２３', '08', '1']) {   // 計算が済む前に、読める値から last に替わる
+    await p.evaluate((end) => { for (const v of ['', '0', '-1', '999999999', '１２３', '08', 'abc', '1', end]) for (const e of document.querySelectorAll('main input:not([type=checkbox])')) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } }, last);
+    await p.waitForTimeout(300);
+  }
+  for (let i = 0; i < n; i++) for (const v of ['', '0', '-1', '999999999', '１２３']) await boxes.nth(i).fill(v).catch(() => {});
+  await p.waitForTimeout(300);
+}, 100));
+
+test('星空: 月の出・南中・月の入りの字は、月の出入りのツールと同じ', { skip }, () => site(async (open, base) => {
+  const R = need(join(SIB, 'hoshizora-sanpo', 'tsuki', 'moonrise.js'));
+  const l = vm.runInNewContext(`${readFileSync(join(SIB, 'hoshizora-sanpo', 'data.js'), 'utf8')};LOCS`, {}).find((x) => x.id === 'tokyo'), pos = [l.lat, l.lon];
+  for (const d of [26, 28, 30]) {
+    const p = await open(); await p.clock.setFixedTime(new Date(`2026-12-${d}T12:00:00+09:00`)); await p.goto(`${base}/hoshi/`); await p.waitForSelector('.hs-rise span');
+    const r = R.moonDay(2026, 12, d, ...pos), want = [['月の出', r.rise], ['南中', r.transit], ['月の入り', r.set]].filter((x) => x[1]).sort((x, y) => x[1].ms - y[1].ms).map((x) => `${x[0]} ${R.hm(x[1].ms)}`);
+    assert.deepEqual(await p.locator('.hs-rise span').allTextContents(), want, `12/${d}`);
+  }
+}));

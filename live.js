@@ -299,7 +299,7 @@
 
   // ---- 反射神経テスト（1 回だけ測る） ----
   setup.react = function (b) {
-    var big = b.querySelector('.lv-big'), sub = b.querySelector('.lv-sub'), st = '', t0 = 0, timer = 0, C = null;
+    var big = b.querySelector('.lv-big'), sub = b.querySelector('.lv-sub'), st = '', t0 = 0, timer = 0, turn = 0, C = null;
     function set(s, x, y) { st = s; b.dataset.st = s; big.textContent = x; sub.textContent = y; }
     function press(e) {
       var t = e.timeStamp > 0 && e.timeStamp <= performance.now() + 1 ? e.timeStamp : performance.now();
@@ -309,9 +309,9 @@
         if (j.kind === 'ok') { set('done', Math.round(j.ms), 'もう一度'); big.insertAdjacentHTML('beforeend', '<small>ミリ秒</small>'); } else set('', 'フライング', 'もう一度');
         return;
       }
-      set('wait', '待って', '緑になったら押す');
+      set('wait', '待って', '緑になったら押す'); var mine = ++turn;   // 部品が届く前に押し直した時は、最後の 1 回だけを測る
       load(b.dataset.base + 'tameshite/calc.js').then(function () {
-        C = window.Calc;
+        C = window.Calc; if (st !== 'wait' || mine !== turn) return;
         timer = setTimeout(function () { requestAnimationFrame(function (ts) { if (st === 'wait') { set('go', '押す', '\u00a0'); t0 = ts; } }); }, C.hanshaWait(Math.random()));
       }, function () { location.href = b.dataset.base + 'tameshite/hansha/'; });
     }

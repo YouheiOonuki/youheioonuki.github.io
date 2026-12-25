@@ -85,9 +85,8 @@
     var j = new Date(D.from + 9 * HOUR), s1 = document.createElement('script');
     s1.src = '../hoshizora-sanpo/tsuki/moonrise.js';
     s1.onload = function () {
-      var api = window.MoonRise || window.Moonrise, f = api ? api.moonDay : window.moonDay; if (!f) return;
-      var r = f(j.getUTCFullYear(), j.getUTCMonth() + 1, j.getUTCDate(), D.lat, D.lon), p = document.querySelector('.hs-rise');
-      [['月の出', r.rise], ['南中', r.transit], ['月の入り', r.set]].filter(function (x) { return x[1]; }).sort(function (a, b) { return a[1].ms - b[1].ms; }).forEach(function (x) { var e = document.createElement('span'); e.textContent = x[0] + ' ' + hm(x[1].ms); p.append(e); });
+      var M = window.MoonRise, r = M.moonDay(j.getUTCFullYear(), j.getUTCMonth() + 1, j.getUTCDate(), D.lat, D.lon), p = document.querySelector('.hs-rise');
+      [['月の出', r.rise], ['南中', r.transit], ['月の入り', r.set]].filter(function (x) { return x[1]; }).sort(function (a, b) { return a[1].ms - b[1].ms; }).forEach(function (x) { var e = document.createElement('span'); e.textContent = x[0] + ' ' + M.hm(x[1].ms); p.append(e); });
     };
     document.head.append(s1);
   }
