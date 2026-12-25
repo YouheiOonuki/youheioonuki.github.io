@@ -24,7 +24,7 @@ function parseBackup(text, tool, required) {
   let o; try { o = JSON.parse(text); } catch { o = null; }
   if (!o || typeof o !== 'object' || Array.isArray(o) || typeof o.tool !== 'string') return no('unreadable', 'ファイルを読み取れませんでした');
   if (o.tool !== tool) return no('otherTool', 'ほかのツール（' + o.tool + '）のファイルです', { tool: o.tool });
-  if (o.version !== 1) return no(typeof o.version === 'number' && o.version > 1 ? 'newer' : 'format', typeof o.version === 'number' && o.version > 1 ? '新しい版のファイルです' : '形が違います');
+  if (o.version !== 1) return no(typeof o.version === 'number' && o.version > 1 ? 'newer' : 'format', typeof o.version === 'number' && o.version > 1 ? '新しいバージョンのファイルです' : '形が違います');
   if (!o.data || typeof o.data !== 'object' || Array.isArray(o.data)) return no('format', '形が違います');
   if ((required || []).some((k) => !(k in o.data))) return no('missing', '中身が欠けています');
   return { ok: true, data: o.data };
