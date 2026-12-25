@@ -35,6 +35,12 @@ test('about の文は privacy-policy の 7 章へリンクし、7 章の見出�
   }
 });
 
+test('トップと情シス・PC のトップは、開いただけでは計算 API とストップボードの口を読まない。読むと書いた文も無い', () => {
+  for (const f of ['index.html', 'en/index.html', 'it/index.html', 'it/it.js', 'live.js']) assert.doesNotMatch(read(f), /now\.json|\/api\/v1|\/v1\/kaitei/, f);
+  assert.doesNotMatch(read('top.js'), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|new Image/, 'top.js は通信をしない');
+  for (const f of ['privacy-policy.html', 'en/privacy-policy.html']) assert.doesNotMatch(read(f), /次の改定|今の状態を読み込|next revision|loads the current status/, f);
+});
+
 // メールの記録（yorozu-plans Q-802、D624）: Cloudflare Email Routing は差出人・宛先・件名・Message-ID を約 31 日残すので、
 // 「転送するだけで保存しません」と言い切らず、7.8 と 7.10 に記録の 4 つと期間を書く。
 test('privacy-policy の 7.8・7.10 に、メールを保存しないと言い切る文が無く、記録の 4 つと期間が在る', () => {

@@ -5,6 +5,7 @@
 // 404 は存在しない URL で開くので、リポジトリの CSS を読めない前提で色を inline に持つ。値の正本は tools/common/v2/skin.css と base.css で、
 // ここは読んで写すだけ（値を書かない）。文は見出し 1 行とトップへのリンク 1 つ（説明文なし: WRITING 2.1）。
 // リポジトリごとの違いは manifest だけ: 直下に manifest.webmanifest があれば /<リポジトリ>/manifest.webmanifest、無ければ本体の /manifest.webmanifest
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,8 +30,13 @@ export function tokens(skin = readFileSync(join(V2, 'skin.css'), 'utf8'), base =
 
 const COLORS = ['--bg', '--text', '--accent', '--on-accent', '--focus', '--focus-ring'];
 
+// repo の中のフォルダ → その repo の名。git の外なら null
+function parentRepo(dir) {
+  try { return repoOf(resolve(dir, execFileSync('git', ['rev-parse', '--show-cdup'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim())); } catch { return null; }
+}
+
 export function manifestHref(repoDir) {
-  const name = repoOf(repoDir) ?? basename(resolve(repoDir));   // worktree でも作業コピーの名（QUEUE Q-134）
+  const name = repoOf(repoDir) ?? parentRepo(repoDir) ?? basename(resolve(repoDir));   // worktree でも作業コピーの名（QUEUE Q-134）。repo の中のフォルダ（site/・docs/）は、その repo の名
   return name !== ROOT_REPO && existsSync(join(repoDir, 'manifest.webmanifest')) ? `/${name}/manifest.webmanifest` : '/manifest.webmanifest';
 }
 

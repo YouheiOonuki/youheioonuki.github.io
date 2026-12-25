@@ -12,15 +12,21 @@
       .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
       .replace(/\s+/g, ' ').trim();
   }
+  // 行の字を比べる形にした物（t・s・a・g・n）。打つたびに作り直さない
+  var made = new WeakMap();
+  function normed(row) {
+    var m = made.get(row);
+    if (!m) made.set(row, m = { t: norm(row.t), s: norm(row.s || ''), a: (row.a || []).map(norm), g: norm(row.g), n: norm(row.n || '') });
+    return m;
+  }
   // 1 行の点（小さいほど上）。語ごとに、題名の完全一致 0・先頭一致 1・題名に含む 2・別名 3・節や一言 4。どこにも無ければ null
   function scoreTerm(row, term) {
-    var t = norm(row.t), s = norm(row.s || '');
+    var m = normed(row), t = m.t, s = m.s, a = m.a;
     if (t === term || s === term) return 0;
     if (t.indexOf(term) === 0 || s.indexOf(term) === 0) return 1;
     if (t.indexOf(term) >= 0 || s.indexOf(term) >= 0) return 2;
-    var a = (row.a || []).map(norm);
     for (var i = 0; i < a.length; i++) if (a[i].indexOf(term) >= 0) return 3;
-    if (norm(row.g).indexOf(term) >= 0 || norm(row.n || '').indexOf(term) >= 0) return 4;
+    if (m.g.indexOf(term) >= 0 || m.n.indexOf(term) >= 0) return 4;
     return null;
   }
   // 語（空白で区切る）がすべて当たる行を、点の小さい順（同点は一覧の順）に limit 件まで。1 件も無ければ searchPart
@@ -30,7 +36,7 @@
     var hit = [];
     rows.forEach(function (row, i) {
       var sum = 0;
-      if (norm(row.t) === full || norm(row.s || '') === full) sum = -1; // 題名そのものは必ず先頭
+      if (normed(row).t === full || normed(row).s === full) sum = -1; // 題名そのものは必ず先頭
       else for (var k = 0; k < terms.length; k++) { var v = scoreTerm(row, terms[k]); if (v === null) return; sum += v; }
       hit.push({ row: row, sum: sum, i: i });
     });
@@ -40,27 +46,30 @@
   }
   // 一覧に無い語が混ざった文（「親の医療費が高い」）: 語ごとに、どれかの行に当たるいちばん長い部分だけで探す。当たった字の多い順に 3 件まで（D365）
   // 部分にするのは、漢字・カタカナが 2 字以上か英数字が 3 字以上のもの（「高い」「たい」だけでは探さない）。カタカナと英数字の続きは途中で切らない
+  // 長い文でも打つ間に終わるように、始まりの字ごとに、一覧のどこかに在る所まで伸ばす（部分が在れば、それより短い部分も必ず在る）。PART_MAX 字より長い文は部分に分けない
+  var PART_MAX = 200;
   function searchPart(rows, q, limit) {
+    if (String(q).length > PART_MAX) return [];
+    var text = rows.map(function (row) { var m = normed(row); return [m.t, m.s, m.g, m.n].concat(m.a).join('\n'); }).join('\n');
     var found = rows.map(function (row, i) { return { row: row, len: 0, sum: 0, i: i }; });
     String(q).normalize('NFKC').toLowerCase().split(/[\s、。,.!?・…]+/).forEach(function (word) {
-      var units = word.match(/[a-z0-9]+|[ァ-ヶー]+|[^]/g) || [], n = units.length;
-      for (var size = n; size > 0; size--) {
-        var any = false, best = {};
-        for (var at = 0; at + size <= n; at++) {
-          var part = units.slice(at, at + size).join('');
-          if (part.replace(/[^一-龠々ァ-ヶ]/g, '').length < 2 && !/[a-z0-9]{3}/.test(part)) continue;
-          var term = norm(part);
-          rows.forEach(function (row, i) {
-            var v = scoreTerm(row, term);
-            if (v === null) return;
-            any = true;
-            if (!best[i] || term.length > best[i].len || (term.length === best[i].len && v < best[i].sum)) best[i] = { len: term.length, sum: v };
-          });
-        }
-        if (!any) continue;
-        Object.keys(best).forEach(function (i) { found[i].len += best[i].len; found[i].sum += best[i].sum; });
-        return;
+      var units = word.match(/[a-z0-9]+|[ァ-ヶー]+|[^]/g) || [], n = units.length, end = 0, size = 0, terms = [], best = {};
+      for (var at = 0; at < n; at++) {
+        end = Math.max(end, at);
+        while (end < n && text.indexOf(norm(units.slice(at, end + 1).join(''))) >= 0) end++;
+        var part = units.slice(at, end).join('');
+        if (end - at < size || (part.replace(/[^一-龠々ァ-ヶ]/g, '').length < 2 && !/[a-z0-9]{3}/.test(part))) continue;
+        if (end - at > size) { size = end - at; terms = []; }
+        terms.push(norm(part));
       }
+      terms.forEach(function (term) {
+        rows.forEach(function (row, i) {
+          var v = scoreTerm(row, term);
+          if (v === null) return;
+          if (!best[i] || term.length > best[i].len || (term.length === best[i].len && v < best[i].sum)) best[i] = { len: term.length, sum: v };
+        });
+      });
+      Object.keys(best).forEach(function (i) { found[i].len += best[i].len; found[i].sum += best[i].sum; });
     });
     return found.filter(function (h) { return h.len; })
       .sort(function (a, b) { return b.len - a.len || a.sum - b.sum || a.i - b.i; })
@@ -213,6 +222,7 @@
     var goBtn = box.querySelector('.yt-go');
     if (goBtn) goBtn.addEventListener('click', function () { input.focus(); go(); });
     input.addEventListener('keydown', function (e) {
+      if (e.isComposing || e.keyCode === 229) return;   // 変換を決める Enter・矢印は、検索に使わない
       var n = results.length;
       if (e.key === 'ArrowDown') { e.preventDefault(); if (lb.hidden && n) { lb.hidden = false; input.setAttribute('aria-expanded', 'true'); } if (n) setActive((active + 1) % n); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); if (n) setActive(active <= 0 ? n - 1 : active - 1); }

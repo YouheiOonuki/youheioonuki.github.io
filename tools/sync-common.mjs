@@ -57,12 +57,10 @@ const CALC_DIR = join(dirname(fileURLToPath(import.meta.url)), 'common', 'calc')
 // 計算の正本 → 配り先（repo の名とその中の場所）。repo の名は git の本体のフォルダの名（worktree でも同じ）
 export const CALC = [
   { master: 'loan.js', repo: 'loan-sim', to: 'calc.js' },
-  { master: 'loan.js', repo: 'seido-keisan', to: 'lib/loan.js' },
   { master: 'pension.js', repo: 'seido-keisan', to: 'lib/kuriage.js' },
   { master: 'pension-values.js', repo: 'seido-keisan', to: 'lib/kuriage-values.js' },
   { master: 'kaitei-data.js', repo: 'seido-keisan', to: 'lib/kaitei-values.js' },
   { master: 'gakunen.js', repo: 'gengo', to: 'gakunen-calc.js' },
-  { master: 'gakunen.js', repo: 'seido-keisan', to: 'lib/gakunen.js' },
   { master: 'yakudoshi.js', repo: 'gengo', to: 'yakudoshi-calc.js' },
   // インフラダッシュボード（本館の外の repo。yorozu-plans Q-799）: infra-board.js は require('./teishi.js') なので同じフォルダに置く。
   // 置き場は site/calc/ の 1 か所で、画面（calc/）も Worker（../site/calc/）も同じ 1 本を読む（yorozu-plans D661・Q-842）

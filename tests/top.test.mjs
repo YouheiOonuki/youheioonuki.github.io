@@ -315,3 +315,17 @@ test('救急情報シートの頁の名は、どの頁・どのデータでも�
     assert.ok(read(f).includes('救急情報シート・服薬カレンダー・血圧記録表'), f);
   }
 });
+
+test('検索: 長い文（一覧に無い語）でも 1 打の計算が短い。200 字を超える文は部分に分けない', () => {
+  const rows = JSON.parse(read('search-index.json')).rows, text = '来週の会議で使う資料をまとめて作りたいけれど何から始めるか迷っている'.repeat(10);
+  YT.search(rows, text.slice(0, 200), 8);
+  const at = performance.now(); for (let i = 0; i < 5; i++) YT.search(rows, text.slice(0, 200), 8);
+  assert.ok((performance.now() - at) / 5 < 25, `200 字 ${(performance.now() - at) / 5} ms`);
+  assert.equal(YT.search(rows, `年末調整${text.slice(0, 197)}`, 8).length, 0);
+  assert.equal(YT.search(rows, `親の医療費が高い`, 8).length, 3);
+});
+
+test('検索の欄は、変換を決める Enter（isComposing・keyCode 229）で探さない（top.js と screen-v3.js）', () => {
+  assert.match(read('top.js'), /addEventListener\('keydown', function \(e\) \{\s*if \(e\.isComposing \|\| e\.keyCode === 229\) return;/);
+  assert.match(read('screen-v3.js'), /e\.key === 'Enter' && !e\.isComposing && e\.keyCode !== 229/);
+});

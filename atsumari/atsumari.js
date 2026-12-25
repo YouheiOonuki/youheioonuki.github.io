@@ -47,7 +47,7 @@
 
   // ---- 輪 ----
   var disc = $('.lv-disc'), spin = $('#spin'), res = $('.at-res'), names = $('.at-in input'), wheel = null, list = [], turning = false;
-  function read() { return names.value.split(/[、,，\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12); }
+  function read() { return names.value.split(/[、,，\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
   function ready() {
     return load('web-roulette/wheel.js').then(function () { if (!wheel) { wheel = window.RouletteWheel.create(disc); put(); } });
   }
@@ -55,6 +55,7 @@
   function turn() {
     if (turning) return; turning = true;
     ready().then(function () {
+      if (read().join('\n') !== list.join('\n')) put();   // 回っている間に書き換えた候補
       if (!list.length) { turning = false; return; }
       var hit = Math.floor(Math.random() * list.length), end = function () { turning = false; spin.setAttribute('aria-disabled', 'false'); res.textContent = list[hit]; wheel.mark([], hit); };
       wheel.mark([], -1); res.innerHTML = '&nbsp;';

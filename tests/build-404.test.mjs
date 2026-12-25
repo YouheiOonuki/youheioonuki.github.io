@@ -1,7 +1,10 @@
 // 404.html の生成（tools/build-404.mjs、yorozu-plans ROADMAP 7.134 (2)）の門: 値は皮から写す、v1 の色が無い、check-site が見る題とビーコン、文は見出しとリンクだけ、本体の 404.html が生成物
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tokens, render, manifestHref } from '../tools/build-404.mjs';
 
@@ -37,6 +40,15 @@ test('画面の文は見出しとリンクだけ（説明文なし）', () => {
 test('manifest: 本体は直下、道具は自分の manifest があればそれ', () => {
   assert.equal(manifestHref(fileURLToPath(new URL('..', import.meta.url))), '/manifest.webmanifest');
   assert.ok(render({ manifest: '/x/manifest.webmanifest', t }).includes('<link rel="manifest" href="/x/manifest.webmanifest">'));
+});
+
+test('manifest: repo の中のフォルダ（site/）から配る道具は、フォルダの名でなく repo の名', () => {
+  const d = mkdtempSync(join(tmpdir(), 'yz-404-')), site = join(d, 'yomeru-x', 'site');
+  try {
+    mkdirSync(site, { recursive: true }); writeFileSync(join(site, 'manifest.webmanifest'), '{}');
+    execFileSync('git', ['init', '-q'], { cwd: join(d, 'yomeru-x') });
+    assert.equal(manifestHref(site), '/yomeru-x/manifest.webmanifest');
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
 test('本体の 404.html は生成物と同じ', () => {

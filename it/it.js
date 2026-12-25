@@ -17,8 +17,9 @@
     if (ok) oct.forEach(function (o, i) { var s = ('0000000' + (+o.value).toString(2)).slice(-8); for (var k = 0; k < 8; k++) cells[i * 8 + k].textContent = s[k]; });
     place();
     return load('infra-calc/constants.js').then(function () { return load('infra-calc/lib/subnet.js'); }).then(function () {
-      if (!ok) return;
-      var S = window.Subnet, r = S.calc(S.parseIp(oct.map(function (o) { return +o.value; }).join('.')), p);
+      var S = window.Subnet, ip = S.parseIp(oct.map(function (o) { return o.value; }).join('.'));
+      if (ip === null) return;   // 読める 4 つの数でない時（部品を読む間に書き換えた時も）
+      var r = S.calc(ip, p);
       var v = { network: r.network, hosts: r.first === r.last ? r.first : r.first + ' 〜 ' + r.last, broadcast: r.broadcast || 'なし', mask: r.mask, count: r.count.toLocaleString('ja-JP') };
       Object.keys(v).forEach(function (k) { $('[data-k="' + k + '"]').textContent = v[k]; });
     }, function () { /* 部品が読めない時は、帯だけ動く */ });
@@ -54,13 +55,16 @@
   box.forEach(function (c) { c.addEventListener('change', function () { var v = box.reduce(function (n, x) { return n + (x.checked ? +x.value : 0); }, 0); $('[data-uac]').textContent = v; $('[data-hex]').textContent = '0x' + v.toString(16).toUpperCase(); }); });
 
   // ---- FILETIME ----
+  // 日時でない値の名前（filetime/main.js の lead と同じ字。tests/genre.test.mjs が比べる）
+  var LEAD = { accountExpiresNever: '無期限', pwdExpiryNever: '無期限', maxValue: '最大値', pwdLastSetZero: '次回ログオン時に変更', accountExpiresZero: '無期限', lockoutTimeZero: 'ロックアウトなし', neverRecorded: '記録なし', pwdExpiryZero: '要変更か未設定', intervalZero: 'なし（0）', zeroGeneric: '未設定（0）', maxPwdAgeNever: '無期限', minValue: '最小値', pwdLastSetMinusOne: '変更は不要' };
   var inp = $('.it-in input');
   inp.addEventListener('input', function () {
     load('filetime/calc.js').then(function () {
-      var C = window.Calc, r = C.parseSingle(inp.value.trim()), v = r.ok && r.ticks !== undefined ? r.ticks : null, set = function (k, t) { $('[data-f="' + k + '"]').textContent = t; };
-      var z = v !== null && C.formatInZone(v, 'Asia/Tokyo');
-      inp.setAttribute('aria-invalid', !z);
-      set('jst', z ? z.text.slice(0, 19) : '—'); set('utc', z ? C.formatUtc(v).slice(0, 19) : '—'); set('hex', z ? C.toHex64(v) : '—'); set('unix', z ? C.ticksToUnixSeconds(v) : '—');
+      var C = window.Calc, r = C.parseSingle(inp.value, 'auto', 'Asia/Tokyo'), set = function (k, t) { $('[data-f="' + k + '"]').textContent = t; };
+      var v = r.ticks, i = !r.ok ? null : r.source === 'filetime' ? C.interpret(r.value, r.attr) : { kind: 'datetime' }, day = i && i.kind === 'datetime', sec = function (t) { return t.split('.')[0] || '—'; };
+      inp.setAttribute('aria-invalid', !i);
+      set('jst', !i ? '—' : day ? sec(C.formatInZone(v, 'Asia/Tokyo').text) : i.kind === 'interval' ? C.formatDuration(v).replace(/^-/, '') : LEAD[i.notes[0]]);
+      set('utc', i ? sec(C.formatUtc(v)) : '—'); set('hex', i ? C.toHex64(v) : '—'); set('unix', day ? C.ticksToUnixSeconds(v) : '—');
     });
   });
 
