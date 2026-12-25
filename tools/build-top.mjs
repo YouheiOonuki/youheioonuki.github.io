@@ -232,7 +232,7 @@ export function searchRows(data, lang = 'ja') {
 }
 // list: 候補の一覧の aria-label。英文は yorozu-plans ROADMAP 続き 43 の答えの文案（関門を通したもの。Q-822）
 const TEXT = {
-  ja: { label: '道具を探す', ph: '年末調整、席替え、ふりがな…', list: '道具を探すの候補', empty: '見つかりません。', all: 'すべての道具を見る', allHref: 'all/' },
+  ja: { label: 'ツールを探す', ph: '年末調整、席替え、ふりがな…', list: 'ツールを探すの候補', empty: '見つかりません。', all: 'すべてのツールを見る', allHref: 'all/' },
   en: { label: 'Find a tool', ph: 'Tax, furigana, bingo…', list: 'Tool suggestions', empty: 'No match.', all: 'See the Japanese tool list', allHref: 'all/' },
 };
 // トップの窓（7.96 D366・K192 段 3 の 1）: 日本語のトップと道具の頁の頭（v3）だけ、問いの形（見える字は例の一行）。/all/・/for/・英語は「道具を探す」のまま

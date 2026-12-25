@@ -54,7 +54,7 @@ const isElderly = (p) => ELDERLY_PAGES.has(p) || ELDERLY_PREFIXES.some((x) => p.
 const AD_FREE_SENTENCE = 'このページは広告なし・登録なし・入力は端末の外に出ません。';
 const BODY_TEST_SENTENCE = 'これは遊びの目安で、医療の検査ではありません。気になるときは眼科・耳鼻科へ。';
 // 健診版（D196）。/otasuke/kenshin/ の結果の欄より前
-const KENSHIN_SENTENCE = 'これは健診の結果を並べて見る道具で、医療の検査ではありません。気になるときは、健診を受けた所か、かかりつけの医師へ。';
+const KENSHIN_SENTENCE = 'これは健診の結果を並べて見るツールで、医療の検査ではありません。気になるときは、健診を受けた所か、かかりつけの医師へ。';
 // 医療・効能の NG 語（REVIEW C7 R4）。対象は体を測る道具・脳トレ・回想法のページ
 const MEDICAL_NG = /診断|改善|予防|効果|治る|若返/g;
 const MEDICAL_PREFIXES = ['/tameshite/', '/otasuke/notore/', '/otasuke/kenshin/', '/quiz-hiroba/showa/', '/seido-keisan/yobosesshu/'];

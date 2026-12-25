@@ -109,7 +109,7 @@ const pane = (html, id) => { const i = html.indexOf(`<section class="gx g-${id}"
 const GENRE = [['hoshi', '星空', './hoshi/'], ['ongaku', '音楽', './ongaku/'], ['atsumari', 'イベント・幹事', './atsumari/'], ['tamesu', 'セルフチェック', './tamesu/'], ['gakko', '学校', './gakko/'], ['kazoku', '家族・介護', './kazoku/'], ['it', '情シス・PC', './it/'], ['okane', '税とお金', './seido-keisan/']];
 test('入口: h1 は 1 つで屋号の外。8 つのジャンルが、帯と同じ順・同じ行き先で並び、どれも開いた所で動かせる物と、道具へのリンクを持つ', () => {
   const html = read('index.html');
-  assert.deepEqual([...html.matchAll(/<h1>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')), ['星空から年末調整までの道具箱']);
+  assert.deepEqual([...html.matchAll(/<h1>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')), ['星空から年末調整までのツール']);
   assert.match(html, /<a class="v3-logo" href="\.\/" aria-current="page">yorozu-craft<\/a>/, '屋号は h1 の外');
   const nav = html.match(/<nav class="g-nav"[\s\S]*?<\/nav>/)[0].replaceAll('<wbr>', '');
   assert.deepEqual([...nav.matchAll(/<a class="g-([a-z]+)" href="([^"]+)"><span><b>([^<]+)/g)].map((m) => [m[1], m[3], m[2]]), GENRE);
@@ -128,7 +128,7 @@ test('入口: h1 は 1 つで屋号の外。8 つのジャンルが、帯と同�
   assert.ok(html.indexOf('class="g-all"') < html.indexOf('class="yt-dates"') && html.indexOf('class="yt-dates"') < html.indexOf('<div class="yt-first">'), '8 つの節 → 更新情報 → LINE・ホーム画面');
   assert.match(html, /<p class="yt-quick"><a href="\.\/line\/">LINE で聞く<\/a>/);
   assert.match(html, /<details class="yt-home">/);
-  assert.ok(html.includes('<a href="./all/">すべての道具</a>'), '脚から /all/ へ');
+  assert.ok(html.includes('<a href="./all/">すべてのツール</a>'), '脚から /all/ へ');
 });
 
 test('話題（税とお金の 5 つ）: 話題を持つのは税とお金の頁だけで、全部に一言が在る。決まりを外すと止まる', () => {
@@ -145,12 +145,12 @@ test('話題（税とお金の 5 つ）: 話題を持つのは税とお金の頁
   assert.throws(() => sectionsJa(noTopic), /topic が無い/);
 });
 
-test('トップの窓（D366）: 名前は問いの形、見える字は例の一行。/all/ も同じ形、/for/ は「道具を探す」のまま', () => {
+test('トップの窓（D366）: 名前は問いの形、見える字は例の一行。/all/ も同じ形、/for/ は「ツールを探す」のまま', () => {
   const top = read('index.html');
   assert.match(top, /<label for="yt-q" class="visually-hidden">ツールを検索<\/label>/);
   assert.match(top, /placeholder="今夜の星座、年末調整"/);
   assert.match(read('all/index.html'), /<label for="yt-q" class="visually-hidden">ツールを検索<\/label>/);
-  assert.match(read('for/it/index.html'), /<label for="yt-q">道具を探す<\/label>/);
+  assert.match(read('for/it/index.html'), /<label for="yt-q">ツールを探す<\/label>/);
 });
 
 test('作った欄が data と同じ（node tools/build-top.mjs 済み）', () => {
@@ -277,10 +277,10 @@ test('D849・Q-1081（v2）: title・og:title、description・og:description が
 
 test('D849・Q-1082: about の「内容」は柱を言い、入力の扱いは「入力したデータの扱い」の節の 1 か所だけが書く（著作権の節の「ブラウザ内でのみ」は無い）', () => {
   const about = read('about.html');
-  assert.match(about, /<dt>内容<\/dt>\s*<dd>税・社会保険・学校の制度の計算機と、暮らし・学校・仕事で使う道具の制作・公開。/);
+  assert.match(about, /<dt>内容<\/dt>\s*<dd>税・社会保険・学校の制度の計算機と、暮らし・学校・仕事で使うツールの制作・公開。/);
   assert.ok(!about.includes('ちょっと便利なツール'));
   assert.ok(!about.includes('ブラウザ内でのみ扱われ'));
-  assert.match(about, /<h2>入力したデータの扱い<\/h2>\s*<p>多くの道具は、入力した内容をお使いのブラウザの中だけで計算します。/);
+  assert.match(about, /<h2>入力したデータの扱い<\/h2>\s*<p>多くのツールは、入力した内容をお使いのブラウザの中だけで計算します。/);
 });
 
 test('節の頭の 1 文（D865）: lead の在る節だけ、/all/ の節の頭に 1 回。トップには出さない。別館の 2 行は、情シス・PC のトップの表の見出しと /all/', () => {

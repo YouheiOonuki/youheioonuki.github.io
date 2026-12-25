@@ -2,7 +2,7 @@
   "id": "/",
   "name": "よろずクラフト",
   "short_name": "よろず",
-  "description": "登録なし・無料の計算と道具。税・保険・学校・集まり・星空",
+  "description": "登録なし・無料の計算ツールなど。税・保険・学校・集まり・星空",
   "lang": "ja",
   "start_url": "/?from=home",
   "scope": "/",

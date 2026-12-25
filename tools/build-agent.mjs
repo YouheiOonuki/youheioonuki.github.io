@@ -340,14 +340,14 @@ export function buildLlms({ pages, urls, info }, ds, api) {
   const L = [];
   L.push('# yorozu-craft');
   L.push('');
-  L.push('> 登録なしで使える無料のブラウザの道具（制度の計算機・学校の計算・印刷物・クイズ・情シスの道具など）。運営は個人（Youhei Oonuki）。');
+  L.push('> 登録なしで使える、ブラウザの無料ツール（制度の計算機・学校の計算・印刷物・クイズ・情シス向けなど）。運営は個人（Youhei Oonuki）。');
   L.push('');
   const enTop = info[SITE + 'en/'];
   if (enTop && enTop.desc) L.push(`- English: ${enTop.desc} (${enTop.url})`);
   L.push('- 制度・税・法令の値は一次資料（e-Gov 法令検索・国税庁・厚生労働省など）の原文で確かめ、各ページと各データに出典と確認日があります。結果は目安で、個別の判断は原文と窓口で確かめてください。');
   L.push('- データ（下の「データ」）は CC0 1.0 で、ファイルの中に license・checked（確認日）・generated（生成日）・source（出典の URL）があります。認証なし・CORS は `Access-Control-Allow-Origin: *` で、ブラウザや agent から直接読めます。');
   L.push('- 引用・リンクに連絡は要りません。運営者情報: ' + SITE + 'about.html');
-  L.push('- このファイルは tools/build-agent.mjs が、道具の一覧（data/pages.json）・sitemap・データ・計算の API の定義から書き出したものです（https://github.com/YouheiOonuki/youheioonuki.github.io）。');
+  L.push('- このファイルは tools/build-agent.mjs が、ツールの一覧（data/pages.json）・sitemap・データ・計算の API の定義から書き出したものです（https://github.com/YouheiOonuki/youheioonuki.github.io）。');
   L.push('- 作成日: ' + new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) + '（サイトのビルドのたびに作り直す）');
   L.push('');
   L.push('## 計算の API と MCP');
@@ -365,7 +365,7 @@ export function buildLlms({ pages, urls, info }, ds, api) {
   const listed = new Set([...pages.pages, ...pages.en.pages].map((p) => url(p.path)));
   L.push('## 入口');
   L.push('');
-  L.push(`- [yorozu-craft トップ](${SITE}): 全部の道具の一覧`);
+  L.push(`- [yorozu-craft トップ](${SITE}): 全部のツールの一覧`);
   for (const u of urls.filter((x) => x.endsWith('/') && x !== SITE && !listed.has(x))) L.push(llmsLine(info[u].title, info[u], ''));
   L.push('');
   // 道具（日本語）: pages.json の節の順、節の中は priority の高い順（トップと同じ並び）
@@ -374,7 +374,7 @@ export function buildLlms({ pages, urls, info }, ds, api) {
     const g = guide(i.url), en = other(i, 'en');
     return llmsLine(p.title, i, `${g ? `（使い方: ${g}）` : ''}${en ? `（English: ${en}）` : ''}`);
   };
-  L.push('## 道具（日本語）');
+  L.push('## ツール（日本語）');
   const known = new Set(pages.sections.map((s) => s.id));
   const groups = [...pages.sections.map((s) => ({ name: s.name, rows: pages.pages.filter((p) => p.section === s.id) })),
     { name: 'その他', rows: pages.pages.filter((p) => !known.has(p.section)) }];
@@ -490,15 +490,15 @@ export function buildApiHtml(ds, api) {
     <div class="yt-search" role="search" data-base="/" data-lazy>
       <label for="yt-q" class="visually-hidden">何に困っていますか</label>
       <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
-      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <ul id="yt-q-list" role="listbox" aria-label="ツールの候補" hidden></ul>
       <p class="yt-status visually-hidden" aria-live="polite"></p>
-      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべてのツールを見る</a></p>
     </div>
   </header>
 
   <main class="v3-read">
       <h1>公開データの一覧</h1>
-      <p>yorozu-craft の道具が使っている値のうち、ほかの道具やプログラムでも使えるものを、ファイルのまま置いています。どれも CC0（パブリック・ドメイン提供）で、ファイルの中に出典（source）・確認日（checked）・生成日（generated）があります。登録や鍵は要らず、ブラウザやプログラムから直接読めます（<code>Access-Control-Allow-Origin: *</code>）。</p>
+      <p>yorozu-craft のツールが使っている値のうち、ほかのツールやプログラムでも使えるものを、ファイルのまま置いています。どれも CC0（パブリック・ドメイン提供）で、ファイルの中に出典（source）・確認日（checked）・生成日（generated）があります。登録や鍵は要らず、ブラウザやプログラムから直接読めます（<code>Access-Control-Allow-Origin: *</code>）。</p>
 
       <section class="card">
         <h2 id="list">ファイル</h2>
@@ -514,7 +514,7 @@ ${rows}
 
       <section class="card">
         <h2 id="calc-api">計算の API と MCP の接続</h2>
-        <p>サイトの計算機と同じ計算を、プログラムや AI の道具から呼べます。登録や鍵は要らず、入力は保存しません。結果は目安で、どの結果にも出典と確認日が付きます。</p>
+        <p>サイトの計算機と同じ計算を、プログラムや AI ツールから呼べます。登録や鍵は要らず、入力は保存しません。結果は目安で、どの結果にも出典と確認日が付きます。</p>
         <dl>
           <dt>MCP</dt>
           <dd><code>${esc(api.index.mcp)}</code> を、MCP に対応したクライアントにリモートの MCP サーバーとして足します（Streamable HTTP。POST の JSON-RPC に JSON で答え、状態は持ちません）。ツールは ${api.tools.length} 本です。</dd>
@@ -528,7 +528,7 @@ ${rows}
         <ul>
           <li>確認日は出典の原文を確かめた日、生成日はファイルの中身が変わった日です。制度の値は改正で変わるので、判断には出典の原文を確かめてください。</li>
           <li>表示の義務はありませんが、「出典: yorozu-craft（各ページの URL）」と書いてもらえると、どこで使われているかが分かって助かります。</li>
-          <li>機械で読むための一覧: <a href="./index.json">index.json</a>。道具の一覧（agent 向け）: <a href="../llms.txt">llms.txt</a>。カレンダーの登録のしかた: <a href="../calendar-help.html">カレンダーに登録する</a>。</li>
+          <li>機械で読むための一覧: <a href="./index.json">index.json</a>。ツールの一覧（agent 向け）: <a href="../llms.txt">llms.txt</a>。カレンダーの登録のしかた: <a href="../calendar-help.html">カレンダーに登録する</a>。</li>
           <li>このページと index.json は、各ファイルの中の値から機械で書き出しています（tools/build-agent.mjs）。</li>
         </ul>
       </section>

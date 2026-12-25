@@ -92,7 +92,7 @@ test('top.js は通信しないまま、打った語と件数・ぴったりか�
   assert.match(read('en/index.html'), /<script src="\.\.\/top-find\.js" defer><\/script>/);
   for (const f of ['all/index.html', 'for/it/index.html', 'for/kaigo/index.html', 'for/teachers/index.html']) assert.doesNotMatch(read(f), /top-find\.js/, f);
   assert.match(read('privacy-policy.html'), /7\.11 ツールの検索（トップの検索・LINE 版・メール）/);
-  assert.match(read('privacy-policy.html'), /道具の名前と同じ語（名前の頭が同じものを含む）のときは送りません/);
+  assert.match(read('privacy-policy.html'), /ツールの名前と同じ語（名前の頭が同じものを含む）のときは送りません/);
   assert.match(read('en/privacy-policy.html'), /When your words are a tool's name \(or the start of one\), nothing is sent/);
 });
 
@@ -146,7 +146,7 @@ test('D604・D595: privacy-policy の 7.11 は押した時に送ると書き、�
   assert.match(read('privacy-policy.html'), /3〜200 字を入れて、Enter か「探す」を押すと、その文を/);
   assert.match(read('en/privacy-policy.html'), /on the top page or at the top of a tool page and press Enter or the search button, we send that text/);
   assert.doesNotMatch(read('privacy-policy.html') + read('en/privacy-policy.html'), /入力が止まってから|stop typing/);
-  assert.match(read('privacy-policy.html'), /トップページか、道具のページの上にある検索の箱に/, '頭の探す窓は道具の頁（v3）にも在る');
+  assert.match(read('privacy-policy.html'), /トップページか、ツールのページの上にある検索の箱に/, '頭の探す窓はツールの頁（v3）にも在る');
   assert.match(read('privacy-policy.html'), /送った文と、そこから作った数値（埋め込み）は保存しません/);
   assert.doesNotMatch(read('index.html'), /入力は端末の外に出ません/);
 });
