@@ -85,3 +85,14 @@
 /infra-calc/kisuu /infra-calc/ 301
 /infra-calc/critical-path/ /infra-calc/ 301
 /infra-calc/critical-path /infra-calc/ 301
+# 使い方・ポリシーを道具ごとに置いていた頃の古い URL（yorozu-plans Q-2638）
+/gakko-keisan/guide /gakko-keisan/ 301
+/infra-calc/guide /infra-calc/ 301
+/otasuke/guide /otasuke/ 301
+/seido-keisan/guide /seido-keisan/ 301
+/tameshite/guide /tameshite/ 301
+/easy-split/privacy /privacy-policy.html 301
+/easy-split/terms /about.html 301
+/web-metronome/privacy /privacy-policy.html 301
+/web-metronome/terms /about.html 301
+/zusetsu-rfc/1191/ /zusetsu-rfc/ 301
