@@ -30,6 +30,7 @@ export const isSheet = (p) => SHEET_DIRS.some((d) => p.startsWith(d) && p !== d)
 export const isToolPage = (p) => !isSheet(p) && /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates|hoshi|ongaku|atsumari|tamesu|gakko|kazoku|it)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
 // ジャンルのトップのフォルダ（税とお金は seido-keisan の repo に在るので入れない）
 export const GENRE_DIRS = GENRES.map((g) => g[2].slice(0, -1)).filter((d) => d !== 'seido-keisan');
+const MORE = JSON.parse(readFileSync(join(ROOT, 'data/genre-more.json'), 'utf8')).rows;
 const BEGIN = '<!-- new-tools:begin -->';
 const END = '<!-- new-tools:end -->';
 
@@ -228,7 +229,9 @@ export function searchRows(data, lang = 'ja') {
   const names = new Map(data.sections.map((s) => [s.id, s.name]));
   // 別館（節の annex）は、別の host の頁なので p が https:// から始まる
   const annex = data.sections.flatMap((s) => (s.annex || []).map((x) => ({ p: x.href, t: x.name, g: s.name, n: x.note, a: x.aliases })));
-  return data.pages.map((p) => ({ p: p.path, t: p.title, ...(p.short ? { s: p.short } : {}), g: names.get(p.section), ...(p.note != null ? { n: p.note } : {}), ...(p.aliases && p.aliases.length ? { a: p.aliases } : {}) })).concat(annex);
+  // ジャンルのトップの一覧に足した別の host の行（data/genre-more.json）
+  const more = MORE.filter((x) => x.url.startsWith('https://')).map((x) => ({ p: x.url, t: x.name, g: names.get(data.sections.find((s) => s.id === x.genre || (s.id === 'oto' && x.genre === 'ongaku')).id), n: x.note, a: x.aliases }));
+  return data.pages.map((p) => ({ p: p.path, t: p.title, ...(p.short ? { s: p.short } : {}), g: names.get(p.section), ...(p.note != null ? { n: p.note } : {}), ...(p.aliases && p.aliases.length ? { a: p.aliases } : {}) })).concat(annex, more);
 }
 // list: 候補の一覧の aria-label。英文は yorozu-plans ROADMAP 続き 43 の答えの文案（関門を通したもの。Q-822）
 const TEXT = {

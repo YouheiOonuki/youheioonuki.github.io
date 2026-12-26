@@ -88,7 +88,7 @@ test('data/genre-more.json: 1 行足すとそのジャンルだけに出る。�
   assert.throws(() => moreRows('it', '../', [{ genre: 'it', url: '/nai/' }]), /pages\.json に無い/);
   for (const r of JSON.parse(read('data/genre-more.json')).rows) {
     assert.ok(GENRE_DIRS.includes(r.genre), r.genre);
-    assert.deepEqual(Object.keys(r).filter((k) => !['genre', 'url', 'name', 'note'].includes(k)), []);
+    assert.deepEqual(Object.keys(r).filter((k) => !['genre', 'url', 'name', 'note', 'aliases'].includes(k)), []);
     assert.ok(/^\/[^/].*\/$/.test(r.url) || (/^https:\/\//.test(r.url) && r.name), r.url);
     assert.ok(read(`${r.genre}/index.html`).includes(moreRows(r.genre, '../', [r])[0].a), `${r.url} が ${r.genre}/index.html に無い（node tools/top/genre.mjs）`);
   }
