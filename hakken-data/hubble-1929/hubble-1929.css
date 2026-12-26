@@ -93,6 +93,7 @@
   @media(max-width:389px){.ka{grid-template-columns:22px minmax(0,1fr) auto;column-gap:6px}.ka .hon,.sai .hon{width:22px}.jib b{font-size:36px}}
   @media(max-width:430px){.jib small{min-height:2.7em}#ne{column-gap:12px}.gen{flex:0 0 auto}}
   @media(max-width:374px){.fu{flex:0 0 100%;justify-content:start;column-gap:32px}}
+  @media(max-width:351px){#hi{order:3}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   @media(forced-colors:active){.sw input:checked,#ba input::-webkit-slider-thumb{background:Highlight}}
 }
