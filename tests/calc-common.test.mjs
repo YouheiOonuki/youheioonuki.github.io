@@ -47,7 +47,11 @@ const withoutSourceOf = (V) => { const m = { ...V.mangaku }; for (const k of ['s
 const KAITEI_ADDED = {
   items: ['2027-01-furusato', '2027-01-kyugen', '2027-01-nenkin280', '2027-01-aoiro', '2027-01-okuchoe', '2027-04-kintowari', '2027-04-menzeiten', '2027-04-shokuhin', '2029-04-shokuhin'],
   tools: ['gensen'],
-  sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw', 'taiko9', 'chiho202704', 'kokuho202704'],
+  sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw', 'taiko9', 'chiho202704', 'kokuho202704', 'mhlwSelf'],
+  // 今ある行に対象の追加を書き足した（2026-12-26、Q-2664）。題と what が移す前の字で始まることを確かめて、移す前の字に戻して比べる
+  itemBefore: {
+    '2027-01-self': { title: 'セルフメディケーション税制の延長', what: 'スイッチOTC医薬品は期限なし、それ以外の対象医薬品は2031年12月31日まで対象に（令和9年分から）', src: ['sochi2027'] },
+  },
   // 法律の成立で書き換えた出典と、施行日の決まった行へ移した案（2026-12-22、Q-2281 飲食料品の消費税1%）は、移す前の字に戻して比べる
   sourceBefore: {
     hikisage: { where: '「飲食料品に係る２年間の消費税率引下げ」／「なお、内容については、今後、法案が国会に提出され、審議を経た上で可決・成立した場合のものです。」' },
@@ -76,7 +80,11 @@ const withoutAddedKaitei = (V) => ({
   TOOLS: Object.fromEntries(Object.entries(V.TOOLS).filter(([k]) => !KAITEI_ADDED.tools.includes(k))),
   PENDING: [...KAITEI_ADDED.pendingBefore, ...V.PENDING.filter((p) => !p.draft)],   // 税制改正大綱の案（2026-12-24、Q-2599）は後から足した
   ITEMS: V.ITEMS.filter((i) => !KAITEI_ADDED.items.includes(i.id))
-    .map((i) => ({ ...i, tools: i.tools.filter((t) => !KAITEI_ADDED.tools.includes(t.key)) })),
+    .map((i) => {
+      const before = KAITEI_ADDED.itemBefore[i.id];
+      if (before) for (const k of ['title', 'what']) assert.ok(i[k].startsWith(before[k]), `${i.id} の ${k} が移す前の字で始まらない`);
+      return { ...i, ...before, tools: i.tools.filter((t) => !KAITEI_ADDED.tools.includes(t.key)) };
+    }),
 });
 
 test('同値性: 正本の出力は、移す前の元のファイルの出力と同じ（451 件。住宅ローン・年金の繰上げ繰下げ・改定カレンダー・学年・厄年）', () => {
