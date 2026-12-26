@@ -14,10 +14,22 @@ const YT = loadTop(ROOT);
 const data = loadPages(ROOT);
 const season = loadSeason(ROOT);
 
+// Q-2671: 道具の名前を知らない人が、する事の言葉で入れる
+test('検索: する事の言葉で、その道具が 3 件までに出る。ジャンルの名前では、そのジャンルの行が全部出る', () => {
+  const rows = searchRows(data, 'ja'), got = (q) => YT.search(rows, q, 8).map((r) => r.p);
+  for (const [q, p] of [['席を決める', '/sekigae/'], ['幹事 席を決める', '/sekigae/'], ['席', '/sekigae/'], ['席替え', '/sekigae/'], ['班を分ける', '/toban/group/'], ['人を分ける', '/toban/group/'], ['順番を決める', '/web-roulette/'],
+    ['くじを引く', '/web-roulette/'], ['お金を分ける', '/easy-split/'], ['日にちを決める', '/nittei-kouho/'], ['旅行の予定を作る', '/tabi-shiori/'], ['耳を調べる', '/tameshite/mimi/'], ['漢字を練習する', '/gakushu-print/'],
+    ['読み方を付ける', '/furigana/'], ['文章を比べる', '/henkan/diff/'], ['曲の速さを測る', '/web-metronome/'], ['PDF を分ける', '/henkan/pdf/'], ['月が出る時間', '/hoshizora-sanpo/tsuki/'], ['怪しいメール', '/otasuke/honmono/'],
+    ['メタル', 'https://metal.yorozu-craft.com/'], ['通信の速さを測る', 'https://sokutei.yorozu-craft.com/']]) assert.ok(got(q).slice(0, 3).includes(p), `${q} → ${got(q).join(' ')}`);
+  for (const q of ['席を決める', '幹事 席を決める']) assert.equal(got(q)[0], '/sekigae/', q);
+  for (const q of ['幹事', '学校', '介護', '星空', '情シス', '税とお金']) { const g = got(q), nai = rows.filter((r) => r.g.split(/[・（）]/).includes(q) && !g.includes(r.p)); assert.deepEqual(nai.map((r) => r.p), [], q); }
+  assert.equal(got('高い').length, 0);
+});
+
 test('検索: pages.json の全行が、題名で候補（8 件まで）に出る', () => {
   const rows = searchRows(data, 'ja');
   // 道具のページの全行と、別館（節の annex。別の host）
-  const annex = data.sections.flatMap((x) => x.annex || []).map((x) => x.href);
+  const annex = [...data.sections.flatMap((x) => x.annex || []).map((x) => x.href), ...JSON.parse(read('data/genre-more.json')).rows.map((r) => r.url).filter((u) => u.startsWith('https://'))];
   assert.deepEqual(rows.map((r) => r.p), [...data.pages.map((p) => p.path), ...annex]);
   for (const [name, href] of [['エンドボード', 'https://endboard.yorozu-craft.com/'], ['ストップボード', 'https://stopboard.yorozu-craft.com/']]) assert.equal(YT.search(rows, name, 8)[0].p, href);
   for (const p of data.pages) {

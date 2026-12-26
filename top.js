@@ -29,6 +29,8 @@
     if (m.g.indexOf(term) >= 0 || m.n.indexOf(term) >= 0) return 4;
     return null;
   }
+  // 入れた語が、行のジャンルの名前（「イベント・幹事」の全部か、・と（）で分けた 1 つ）と同じか
+  function genreHas(row, full) { var g = normed(row).g; return g === full || g.split(/[・()]/).indexOf(full) >= 0; }
   // 語（空白で区切る）がすべて当たる行を、点の小さい順（同点は一覧の順）に limit 件まで。1 件も無ければ searchPart
   function search(rows, q, limit) {
     var full = norm(q); if (!full) return [];
@@ -42,9 +44,12 @@
     });
     if (!hit.length) return searchPart(rows, q, Math.min(limit || 8, 3));
     hit.sort(function (a, b) { return a.sum - b.sum || a.i - b.i; });
+    // ジャンルの名前で入れた時は、当たった行を全部
+    if (hit.some(function (h) { return genreHas(h.row, full); })) limit = hit.length;
     return hit.slice(0, limit || 8).map(function (h) { return h.row; });
   }
   // 一覧に無い語が混ざった文（「親の医療費が高い」）: 語ごとに、どれかの行に当たるいちばん長い部分だけで探す。当たった字の多い順に 3 件まで（D365）
+  // する事の言葉（「席を決める」）は、部分に入らない漢字を 1 字ずつ、行の題名・別名・一言と比べる。1 行に 2 字以上当たるか、ほかの部分も当たった行だけに数える
   // 部分にするのは、漢字・カタカナが 2 字以上か英数字が 3 字以上のもの（「高い」「たい」だけでは探さない）。カタカナと英数字の続きは途中で切らない
   // 長い文でも打つ間に終わるように、始まりの字ごとに、一覧のどこかに在る所まで伸ばす（部分が在れば、それより短い部分も必ず在る）。PART_MAX 字より長い文は部分に分けない
   var PART_MAX = 200;
@@ -68,6 +73,12 @@
           if (v === null) return;
           if (!best[i] || term.length > best[i].len || (term.length === best[i].len && v < best[i].sum)) best[i] = { len: term.length, sum: v };
         });
+      });
+      var ones = (word.replace(new RegExp(terms.map(function (t) { return t.replace(/[^a-z0-9ぁ-んー一-龠々]/g, '.'); }).join('|') || '$^', 'g'), ' ').match(/[一-龠]/g) || [])
+        .filter(function (c, k, all) { return all.indexOf(c) === k; });
+      if (ones.length) rows.forEach(function (row, i) {
+        var m = normed(row), all = [m.t, m.s, m.n].concat(m.a).join('\n'), c = ones.filter(function (x) { return all.indexOf(x) >= 0; }).length;
+        if (c > 1 || (c && best[i])) best[i] = { len: (best[i] ? best[i].len : 0) + c, sum: best[i] ? best[i].sum : 3 };
       });
       Object.keys(best).forEach(function (i) { found[i].len += best[i].len; found[i].sum += best[i].sum; });
     });
