@@ -27,6 +27,14 @@ test('最小二乗法を出す決まり', () => { A.ok(!K.deru(S({}))); for (con
 test('URL の往復（全部入り、負の数）', () => { const s = S({ l: [2.123, -210, 3], x: new Set([0, 7, 23]), c: true, g: true, f: 2, k: 6.5 }), h = K.toHash(s); A.match(h, /^[a-z0-9-]+$/); A.deepEqual(K.fromHash('#' + h), s); });
 test('URL の往復（1 つずつ）と、初めの状態は空', () => { A.equal(K.toHash(S({})), ''); for (const o of [{ c: true }, { g: true }, { f: 1 }, { f: 2 }, { k: 10 }, { k: 1.1 }, { x: new Set([23]) }, { l: [1, 1, 0] }, { l: [1, 400, 1], g: true }]) A.deepEqual(K.fromHash(K.toHash(S(o))), S(o)); });
 test('URL の往復（3,000 通り）', () => { let n = 1; const r = () => (n = n * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 3000; i++) { const x = Math.round(r() * 2300) / 1000, y = Math.round(r() * 1660 - 420) + 0, s = S({ c: r() < .5, g: r() < .5, f: Math.floor(r() * 3), k: (10 + Math.floor(r() * 91)) / 10, x: new Set([...Array(24).keys()].filter(() => r() < .3)), l: K.yoi(x, y) ? [x, y, Math.floor(r() * 4)] : null }); A.deepEqual(K.fromHash(K.toHash(s)), s); } });
+test('傾きの欄の論文と現在の値は keisan.js の数で、出典の節の値・年と同じ', () => {
+  const h = require('fs').readFileSync(__dirname + '/../hakken-data/hubble-1929/index.html', 'utf8'), ne = h.slice(h.indexOf('<div id="ne"'), h.indexOf('<div id="ue"')), de = h.slice(h.indexOf('<h2>出典</h2>'));
+  A.deepEqual([...ne.matchAll(/<b data-n="(\w+)"><\/b>/g)].map(m => m[1]), [...Object.keys(K.RONBUN), ...Object.keys(K.GENZAI)]);
+  A.doesNotMatch(ne.replace(/<[^>]*>/g, ''), /465|513|67\.4|73\.0/);
+  A.ok(de.includes(`<dt>距離と速度、${K.RONBUN.kobetsu} と ${K.RONBUN.group}</dt>`)); A.match(de, /PNAS 15 \(1929\)/); A.match(ne, /1929 年の論文/);
+  A.ok(de.includes(`<dt>現在の値 ${K.GENZAI.cmb.toFixed(1)}</dt><dd>${K.GENZAI.cmb} ± `)); A.match(de, /Planck 2018 results/); A.match(ne, /data-n="cmb"><\/b><small>宇宙背景放射<br>2018 年/);
+  A.ok(de.includes(`<dt>現在の値 ${K.GENZAI.sn.toFixed(1)}</dt><dd>${K.GENZAI.sn} ± `)); A.match(de, /Riess ほか（2022 年）/); A.match(ne, /data-n="sn"><\/b><small>超新星<br>2022 年/);
+});
 test('壊れた URL は初めの状態か、読める分だけ', () => {
   for (const h of ['', '#', '#abc', '#h', '#h-l', '#h-l-1-2', '#h-l-1000-400', '#h-l-1000-400-4', '#h-l-0-400-0', '#h-l-100-900-0', '#h-l-9000-400-0', '#h-k-9', '#h-k-101', '#h-x-zz', '#h-x-1ffffff', '#h-l-1000-9999-0', '#h-<b>-1']) A.deepEqual(K.fromHash(h), S({}), h);
   A.deepEqual(K.fromHash('#h-k-999-c'), S({ c: true }));
