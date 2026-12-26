@@ -53,7 +53,7 @@ function ugokasu() { tgt = mokuhyo(); if (!cur || slow.matches || document.hidde
 const batu = (x, y, r) => `M${x - r} ${y - r}L${x + r} ${y + r}M${x - r} ${y + r}L${x + r} ${y - r}`;
 const pos = i => ({ x: X(K.GINGA[i].r * cur[0]), y: Y(cur[6 + i]) }), gpos = g => ({ x: X(cur[30 + 2 * g] * cur[0]), y: Y(cur[31 + 2 * g]) });
 const sen = (e, k) => at(e, { x1: X(0), y1: Y(0), x2: X(haba()), y2: Y(k * haba()) });
-// 引き終わるまで、答えの線と値は出さない
+// 引き終わるまで、図に論文・現在・最小二乗法の線は出さない
 const jib = () => !!S.l && (!hiki || !!hiki.mae), sai = () => K.deru(jib() ? S : { ...S, l: null });
 function egaku() {
   if (!F) return;
@@ -93,7 +93,7 @@ function egaku() {
 // 線の出口の札（広い画面だけ）。右へ抜ける線は枠の外、上へ抜ける線は枠の中
 function fuda() {
   let t = '';
-  if (jib() && !semai) for (const [k, s, c, hid] of [[513, '513', 'sumi', 1], [465, '465', 'sumi', 0], [70.2, '現在', 'ao', 0]]) {
+  if (jib() && !semai) for (const [k, s, c, hid] of [[K.RONBUN.group, K.RONBUN.group, 'sumi', 1], [K.RONBUN.kobetsu, K.RONBUN.kobetsu, 'sumi', 0], [(K.GENZAI.cmb + K.GENZAI.sn) / 2, '現在', 'ao', 0]]) {
     // 上へ抜ける線の札は、字の下の端の高さで線から離す。枠に入らない時は枠の外
     const m = haba(), y = Y(k * m), x1 = X(K.YMAX / k) + 9, ue = y < F.y && (hid || x1 + 32 < F.x + F.w), x = !ue ? F.x + F.w + 7 : hid ? X(iY(F.y + 30) / k) - 8 : x1;
     t += `<text class="tg${ue ? '' : ' so'}" style="fill:var(--${c})" x="${x}" y="${ue ? F.y + 24 : Math.max(F.y + 6, y + 6)}" text-anchor="${ue && hid ? 'end' : 'start'}">${s}</text>`;
@@ -104,12 +104,13 @@ function fuda() {
 const li = i => document.querySelector(`#ne [data-i=${i}]`), JO = ['補正なし', '補正あり', 'グループ平均、補正なし', 'グループ平均、補正あり'];
 function atai() {
   const l = jib(), f = sai(), s = K.saisho(S), bai = S.k > 1 ? `距離\u00a0${S.k}\u00a0倍` : '', put = (i, on, b, sm) => { const e = li(i); e.hidden = !on; if (b != null) { e.querySelector('b').textContent = b; const a = sm.filter(Boolean); e.querySelector('small').innerHTML = a.map((t, i) => `<span class="ku">${t}${i < a.length - 1 ? '、' : ''}</span>`).join(''); } };
-  put('at', l || f);
   put('jib', l, kaku(K.jibun(S)), [l && S.l[2] !== K.jotai(S) ? JO[S.l[2]] + 'で引いた線' : '', bai]); li('jib').querySelector('.na').textContent = karita ? '共有された直線' : '自分の直線';
   put('sai', f, s.n ? kaku(s.K) : '—', s.n ? [`${s.n} ${S.g ? 'グループ' : '個'}`, S.c ? '補正あり' : '補正なし', bai] : ['銀河が残っていません']);
   const chu = li('chu'); chu.hidden = !(f && s.n && S.c && S.x.size); chu.textContent = `補正の量は ${S.g ? '9 グループ' : '24 個'}で計算`;
-  put('ron', l); put('gen', l);
+  // 論文と現在の値はいつも出す。線の見本は、図に線が在る時だけ
+  for (const e of document.querySelectorAll('#ne .ron .hon')) e.toggleAttribute('hidden', !l);
 }
+{ const n = { ...K.RONBUN, ...K.GENZAI }; for (const e of document.querySelectorAll('#ne [data-n]')) e.textContent = kaku(n[e.dataset.n]); }
 // ---- 反映
 function hyoji() {
   $('c').checked = S.c; $('g0').checked = !S.g; $('g1').checked = S.g; $('k').value = Math.round(S.k * 10); $('ko').textContent = S.k + ' 倍'; $('k').setAttribute('aria-valuetext', S.k + ' 倍');
