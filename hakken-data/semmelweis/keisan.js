@@ -16,9 +16,10 @@ const maru = v => Math.round(v * 100) / 100, hiku = (a, b) => maru(maru(a) - mar
 const nenbetsu = k => { const [a, z] = KIKAN[k], s = [0, 0, 0, 0]; for (const r of NEN) if (r[0] >= a && r[0] <= z) for (let i = 0; i < 4; i++) s[i] += r[i + 1]; const p = 100 * s[1] / s[0], q = 100 * s[3] / s[2]; return { b1: s[0], d1: s[1], b2: s[2], d2: s[3], p, q, hi: p / q, sa: hiku(p, q) }; };
 // 区切り c は「この月から後」。0 は区切りなし。欠けた月には置かない
 const awase = (c, muki = 1) => { c = Math.max(0, Math.min(N - 1, Math.round(c))); return c === KAKE ? c + (muki < 0 ? -1 : 1) : c; };
-const HAJIME = () => ({ v: 'm', c: 0, w: 'a', k: 1 });
+// 開いた時の区切りは 1847 年 6 月。手洗いは 5 月半ばからなので、5 月は前と後が混ざる。本の表も 5 月まで（13 ページ）と 6 月から（56 ページ）で分かれる
+const HAJIME = () => ({ v: 'm', c: 77, w: 'a', k: 1 });
 const ym = c => c ? `${nen(c)}${String(tsuki(c)).padStart(2, '0')}` : '0';
-const toHash = S => { const h = `h-${S.v}-${ym(S.c)}-${S.w}-${S.k}`; return h === 'h-m-0-a-1' ? '' : h; };
+const kaku = S => `h-${S.v}-${ym(S.c)}-${S.w}-${S.k}`, toHash = S => { const h = kaku(S); return h === kaku(HAJIME()) ? '' : h; };
 const fromHash = h => { const m = /^#?h-([my])-(0|18\d{4})-([acr])-([0-4])$/.exec(h || ''); if (!m) return HAJIME(); let c = 0; if (m[2] !== '0') { const y = +m[2].slice(0, 4), t = +m[2].slice(4); c = (y - 1841) * 12 + t - 1; if (t < 1 || t > 12 || c < 1 || c >= N || c === KAKE) return HAJIME(); } return { v: m[1], c, w: m[3], k: +m[4] }; };
 return { TSUKI, NEN, N, KAKE, KIKAN, nen, tsuki, wa, kugiru, zen, maru, nenbetsu, awase, HAJIME, ym, toHash, fromHash };
 })();
