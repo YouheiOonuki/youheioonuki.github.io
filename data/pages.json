@@ -11,7 +11,7 @@
     {"path": "/infra-calc/ipv6/", "date": "2026-11-22", "title": "IPv6 アドレスの省略と展開、IPv4 からの変換", "section": "it", "priority": 3, "aliases": ["IPv6", "IPv4 射影", "NAT64", "6to4", "リンクローカルアドレス"], "name": "IPv6 の省略・展開"},
     {"path": "/infra-calc/", "date": "2026-11-22", "title": "インフラの計算機", "section": "it", "priority": 3, "aliases": ["ネットワーク", "Windows", "AD"]},
     {"path": "/seido-keisan/kyuyo-gensen/", "date": "2026-12-27", "title": "2027年1月からの給与の所得税", "section": "okane", "topic": "nenmatsu", "priority": 7, "aliases": ["源泉徴収税額表", "月額表", "給与明細", "扶養親族等の数"], "chip": "1月からの所得税", "name": "2027年1月からの給与の所得税", "note": "12月までと1月からの額"},
-    {"path": "/seido-keisan/gensen/", "date": "2026-11-03", "title": "源泉徴収票の見方と手取り（令和8年分）", "section": "okane", "topic": "nenmatsu", "priority": 7, "aliases": ["源泉徴収票", "年収", "手取り", "ふるさと納税 上限"], "chip": "源泉徴収票", "name": "源泉徴収票の見方", "note": "年収・手取り・所得税"},
+    {"path": "/seido-keisan/gensen/", "date": "2026-11-03", "title": "源泉徴収票の見方と手取り（令和8年分）", "section": "okane", "topic": "nenmatsu", "priority": 7, "aliases": ["源泉徴収票", "年収", "手取り", "ふるさと納税 上限"], "chip": "源泉徴収票", "name": "源泉徴収票の見方", "note": "手取りとふるさと納税の上限"},
     {"path": "/seido-keisan/shobyo/", "date": "2026-11-03", "title": "傷病手当金の計算", "section": "okane", "topic": "kyufu", "priority": 7, "aliases": ["病気で休職", "けがで休む", "協会けんぽ"], "chip": "傷病手当金", "name": "傷病手当金", "note": "1日あたりと支給額"},
     {"path": "/easy-split/quick/", "date": "2026-10-11", "title": "割り勘（スマホ版）", "section": "atsumari", "priority": 8, "aliases": ["割り勘 スマホ", "1人いくら"], "name": "割り勘（スマホ版）", "note": "合計と人数だけで 1 人いくら"},
     {"path": "/line/", "date": "2026-10-09", "title": "LINE で計算する", "section": "site", "priority": 3, "aliases": ["LINE", "ライン", "LINEで計算"], "name": "LINE で計算", "note": "送ると計算して返信"},
