@@ -46,7 +46,7 @@ const withoutSourceOf = (V) => { const m = { ...V.mangaku }; for (const k of ['s
 // 足すたびにここへ書き、where は移す前の文で始まることを確かめてから移す前の文に戻す（2026-11-12、Q-196 ふるさと納税の上限）
 const KAITEI_ADDED = {
   items: ['2027-01-furusato', '2027-01-kyugen', '2027-01-nenkin280', '2027-01-aoiro', '2027-01-okuchoe', '2027-04-kintowari', '2027-04-menzeiten', '2027-04-shokuhin', '2029-04-shokuhin'],
-  tools: ['gensen'],
+  tools: ['gensen', 'kyuyoGensen'],
   sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw', 'taiko9', 'chiho202704', 'kokuho202704', 'mhlwSelf'],
   // 今ある行に対象の追加を書き足した（2026-12-26、Q-2664）。題と what が移す前の字で始まることを確かめて、移す前の字に戻して比べる
   itemBefore: {
