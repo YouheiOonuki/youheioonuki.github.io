@@ -596,7 +596,7 @@
    {
     "url": "/bingo/",
     "title": "大人数ビンゴ抽選",
-    "note": "大画面とカード印刷"
+    "note": "カードはスマホか印刷"
    },
    {
     "url": "/gakushu-print/angou/",
@@ -1077,7 +1077,7 @@
    {
     "url": "/bingo/",
     "title": "大人数ビンゴ抽選",
-    "note": "大画面とカード印刷"
+    "note": "カードはスマホか印刷"
    }
   ],
   "/web-metronome/": [
