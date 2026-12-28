@@ -52,6 +52,17 @@ const KAITEI_ADDED = {
   itemBefore: {
     '2027-01-self': { title: 'セルフメディケーション税制の延長', what: 'スイッチOTC医薬品は期限なし、それ以外の対象医薬品は2031年12月31日まで対象に（令和9年分から）', src: ['sochi2027'] },
   },
+  // 道具の後ろの括弧を、その道具が今どの年の分・どの額で計算するかの字に替えた（2026-12-29、Q-2696・D2322）。字は値ではないので、移す前の字に戻して比べる
+  noteBefore: {
+    '2027-01-bouei': { nenmatsu: '令和9年分を足すときに確かめる', iryohi: '令和9年分を足すときに確かめる' },
+    '2027-01-hitorioya': { nenmatsu: '令和9年分を足すときに入れる（令和8年分は35万円）' },
+    '2027-01-self': { iryohi: '令和9年分を足すときに入れる' },
+    '2027-09-jogen68': { dattai: '今の等級表は2027年8月の最終月まで。この日から新しい表を入れる', ikukyu: '社会保険料の免除額の目安の上限（今は65万円）を直す' },
+    '2028-01-kiso': { nenmatsu: '令和10年分を足すときに入れる' },
+    '2028-01-hitorioya': { juminzei: '令和10年度分を足すときに入れる' },
+    '2028-09-jogen71': { dattai: '等級表を入れ替える', ikukyu: '免除額の目安の上限を直す' },
+    '2029-09-jogen75': { dattai: '等級表を入れ替える', ikukyu: '免除額の目安の上限を直す' },
+  },
   // 法律の成立で書き換えた出典と、施行日の決まった行へ移した案（2026-12-22、Q-2281 飲食料品の消費税1%）は、移す前の字に戻して比べる
   sourceBefore: {
     hikisage: { where: '「飲食料品に係る２年間の消費税率引下げ」／「なお、内容については、今後、法案が国会に提出され、審議を経た上で可決・成立した場合のものです。」' },
@@ -83,7 +94,9 @@ const withoutAddedKaitei = (V) => ({
     .map((i) => {
       const before = KAITEI_ADDED.itemBefore[i.id];
       if (before) for (const k of ['title', 'what']) assert.ok(i[k].startsWith(before[k]), `${i.id} の ${k} が移す前の字で始まらない`);
-      return { ...i, ...before, tools: i.tools.filter((t) => !KAITEI_ADDED.tools.includes(t.key)) };
+      const note = KAITEI_ADDED.noteBefore[i.id] || {};
+      for (const k of Object.keys(note)) assert.ok(i.tools.some((t) => t.key === k), `${i.id} に道具 ${k} が無い`);
+      return { ...i, ...before, tools: i.tools.filter((t) => !KAITEI_ADDED.tools.includes(t.key)).map((t) => (note[t.key] ? { ...t, note: note[t.key] } : t)) };
     }),
 });
 
