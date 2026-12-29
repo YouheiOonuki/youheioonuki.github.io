@@ -1,6 +1,6 @@
 // 道具のページの「関連するツール」（yorozu-plans ROADMAP 7.96・7.98 D365・D368）を、組み上がった配信フォルダの各ページに差し込む。
 // 中身は data/near.json（yorozu-ai scripts/near-tools.mjs が困りごと検索の索引から作る。手で直さない）。0 個のページには欄を出さない。
-// 置き場は「この道具について」の直前（無ければ </main> の直前）。押した数は near.js が near_click で数える（文は送らない）。
+// 置き場は「この道具について」の直前。無ければ、余白の枠の中の末尾（.v3-end の直前、.v3-table は枠を閉じる </div> の直前）、その枠も無いページは </main> の直前。押した数は near.js が near_click で数える（文は送らない）。
 // 下へ送れない全画面のページ（<body> に data-fullscreen。そのページが名乗る）の画面には入れない（yorozu-plans QUEUE Q-564）。使い方には入れる。
 // 同じ 3 つを、その道具の使い方（同じフォルダの guide.html と guide-*.html の全部）にも本文の末尾（</main> の直前、フッターの前）に差し込む（ROADMAP 7.170 D460・D897）。
 // near.json の行が 0 個の道具（near.json にキーの無い道具も同じ）だけ、pages.json の同じ節・同じ言語の道具から 2 つまでを出す。同じ repo の道具が在れば同じ repo だけから（D897・D905）。
@@ -26,19 +26,25 @@ export function nearBlock(items, lang = 'ja') {
 
 // 欄の見た目。<style> は <section> の中に置けない（HTML の妥当性、Q-088）ので、injectNear が <head> の終わりに入れる
 export const NEAR_STYLE = '<style data-near-style>.yz-near{margin:var(--sp-6,1.5rem) 0}.yz-near h2{font-size:var(--fs-m,1rem);margin:0 0 var(--sp-1,.25rem)}.yz-near ul{list-style:none;margin:0;padding:0}' +
-  '.yz-near li{border-top:1px solid var(--border,#ccc)}.yz-near a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}' +
-  '.yz-near span{display:block;margin:-6px 0 6px;font-size:var(--fs-s,.875rem);color:var(--muted,#555)}</style>';
+  '.yz-near li{border-top:1px solid var(--border,color-mix(in srgb,currentColor 25%,transparent))}.yz-near a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}' +
+  '.yz-near span{display:block;margin:-6px 0 6px;font-size:var(--fs-s,.875rem);color:var(--muted,color-mix(in srgb,currentColor 75%,transparent))}' +
+  // 色を決めていないページ（ピアノ・ドラムなど）では、ブラウザーの青でなく本文の色
+  ':where(.yz-near a){color:inherit}' +
+  // <main> の直下に入るページ（枠を持たないトップなど）の左右の余白
+  'main:is(.v3-top,.v3-tool,.v3-make,.v3-table)>.yz-near{padding-inline:var(--gut,1rem)}</style>';
 
-const SCREEN_ANCHORS = ['<!-- about-tool:', '<details class="about-tool', '</main>'];
+// .v3-table は .v3-end を持たず、<main> の最後の子の <div> が余白の枠なので、その </div> の直前
+const TABLE_END = /<\/div>\s*<\/main>/;
+const SCREEN_ANCHORS = ['<!-- about-tool:', '<details class="about-tool', '<div class="v3-end">', (html) => /<main\b[^>]*\bclass="v3-table"/.test(html) ? html.search(TABLE_END) : -1, '</main>'];
 export const GUIDE_ANCHORS = ['</main>'];
 
-/** ページの HTML に欄を差し込む（見た目の <style> は </head> の直前）。既にあれば・置き場（</head> と anchors のどれか）が無ければそのまま。anchors は置き場の候補（前から順に） */
+/** ページの HTML に欄を差し込む（見た目の <style> は </head> の直前）。既にあれば・置き場（</head> と anchors のどれか）が無ければそのまま。anchors は置き場の候補（前から順に。字か、位置を返す関数） */
 export function injectNear(html, items, lang = 'ja', anchors = SCREEN_ANCHORS) {
   const block = nearBlock(items, lang);
   const head = html.indexOf('</head>');
   if (!block || head < 0 || html.includes(MARK)) return html;
   for (const a of anchors) {
-    const i = html.indexOf(a);
+    const i = typeof a === 'function' ? a(html) : html.indexOf(a);
     if (i >= head) return html.slice(0, head) + NEAR_STYLE + '\n' + html.slice(head, i) + block + '\n' + html.slice(i);
   }
   return html;

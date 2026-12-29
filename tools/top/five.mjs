@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { SIBLINGS } from './live.mjs';
+import { stopShown } from './board.mjs';
 
 const req = createRequire(join(SIBLINGS, 'x.js'));
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -18,6 +19,7 @@ export function it({ shell, link, board, jstNow, moreRows }) {
   const on = 66050, pick = [2, 32, 512, 65536, 262144, 524288, 1048576, 4194304];
   const flag = (v) => { const f = U.find((x) => x[0] === v); return `<li><label><input type="checkbox" value="${v}"${on & v ? ' checked' : ''}><span>${esc(f[1])}</span><b>${v}</b></label></li>`; };
   const today = jstNow().slice(0, 10), left = (d) => Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
+  const now = jstNow(), shown = new Set(stopShown(board.stop, now));
   const v6 = '2001:0db8:0000:0000:0000:0000:0000:0001', wide = 'ＡＢＣ－１２３';
   const rows = [
     ['/pac-tester/', 'https://www.example.com/', 'PROXY proxy.example.net:8080'], ['/ADSearch/', 'Get-ADComputer pc001', 'pc001$（RSAT なし）'],
@@ -33,7 +35,7 @@ export function it({ shell, link, board, jstNow, moreRows }) {
       <section aria-labelledby="i-end"><h2 id="i-end"><a href="https://endboard.yorozu-craft.com/">エンドボード</a><small>サポート終了日</small></h2>
         <table>${board.end.filter((x) => x.end >= today).map((x) => `<tr data-end="${x.end}T24:00"><th scope="row">${esc(x.name)}<td>${x.end}<td class="it-left" data-left="${x.end}">あと ${left(x.end).toLocaleString('ja-JP')} 日`).join('')}</table></section>
       <section aria-labelledby="i-stop"><h2 id="i-stop"><a href="https://stopboard.yorozu-craft.com/">ストップボード</a><small>メンテナンス予定</small></h2>
-        <table>${board.stop.filter((x) => x.end > jstNow()).map((x) => `<tr data-end="${x.end}"><th scope="row">${esc(x.name)}<td>${x.start.replace('T', ' ').slice(5)} 〜 ${x.end.replace('T', ' ').slice(x.start.slice(0, 10) === x.end.slice(0, 10) ? 11 : 5)}<td${x.kind === '一部制限' ? ' class="is-part"' : ''}>${x.kind}`).join('')}</table></section>
+        <table class="it-stop">${board.stop.filter((x) => x.end > now).map((x) => `<tr data-end="${x.end}"${shown.has(x) ? '' : ' hidden'}><th scope="row">${esc(x.name)}<td>${x.start.replace('T', ' ').slice(5)} 〜 ${x.end.replace('T', ' ').slice(x.start.slice(0, 10) === x.end.slice(0, 10) ? 11 : 5)}<td${x.kind === '一部制限' ? ' class="is-part"' : ''}>${x.kind}`).join('')}</table></section>
     </div>
     <div class="it-two">
       <section class="it-uac" aria-labelledby="i-uac"><h2 id="i-uac">${link(b, '/infra-calc/ad-flags/')}</h2>

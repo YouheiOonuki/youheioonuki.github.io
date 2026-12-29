@@ -71,5 +71,8 @@
   // ---- 日付の行: 過ぎた行を消し、残りの日数を今日から数える ----
   var now = new Date(Date.now() + 9 * 3600e3).toISOString();
   all('[data-end]').forEach(function (tr) { if (tr.dataset.end <= now) tr.remove(); });
+  // 予定は、名前ごとに次の 1 つを 8 行まで（tools/top/board.mjs の stopShown と同じ）
+  var names = {}, n = 0;
+  all('.it-stop tr').forEach(function (tr) { var k = tr.cells[0].textContent; tr.hidden = n >= 8 || !!names[k]; if (!tr.hidden) { names[k] = true; n++; } });
   all('[data-left]').forEach(function (td) { var n = Math.round((Date.parse(td.dataset.left) - Date.parse(now.slice(0, 10))) / 864e5); td.textContent = 'あと ' + n.toLocaleString('ja-JP') + ' 日'; });
 })();
