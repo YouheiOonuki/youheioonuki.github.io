@@ -289,7 +289,7 @@ export function buildOpenApi({ index, tools, maxBody }) {
       summary: 'MCP（Streamable HTTP。JSON-RPC 2.0 を POST で送り、JSON で答える。状態を持たない）',
       description: 'MCP に対応したクライアントに、リモートの MCP サーバーとしてこの URL を足す。ツール ' + toolNames.length + ' 本: ' + toolNames.join(', ') + '。GET（SSE）は無く 405。',
       'x-mcp-tools': toolNames,
-      requestBody: { required: true, content: jsonContent({ oneOf: [ref('JsonRpcRequest'), { type: 'array', items: ref('JsonRpcRequest') }] }) },
+      requestBody: { required: true, content: jsonContent({ oneOf: [ref('JsonRpcRequest'), { type: 'array', maxItems: 20, items: ref('JsonRpcRequest') }] }) },
       responses: {
         200: { description: 'JSON-RPC の答え / JSON-RPC response', content: jsonContent({ type: ['object', 'array'] }) },
         202: { description: '通知（id なし）だけのとき、本文なし / Notifications only' },
