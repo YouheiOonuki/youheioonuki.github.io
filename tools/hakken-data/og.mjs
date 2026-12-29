@@ -1,5 +1,5 @@
 // 発見の元データの OG 画像（1200×630 の JPEG）を、今の画面の図から撮る。図を変えたら撮り直す
-//   node tools/hakken-data/og.mjs <playwright の在るフォルダ> [http://localhost:8932]
+//   node tools/hakken-data/og.mjs <playwright の在るフォルダ> [http://localhost:8932] [撮る枚の名前。省くと全部]
 // 先に repo の根を静的サーバーで開いておく。題は h1、図は #zu（一覧は 6 枚の図）をそのまま使う。
 // チャレンジャーは、損傷 0 件の回も入れた 23 回の図を撮る（1 枚の絵では切り替えられないので）
 import { createRequire } from 'node:module';
@@ -10,7 +10,7 @@ const MOTO = process.argv[3] || 'http://localhost:8932';
 const saki = new URL('../../hakken-data/og/', import.meta.url);
 mkdirSync(saki, { recursive: true });
 const b = await chromium.launch();
-for (const n of ['ichiran', 'semmelweis', 'snow-cholera', 'nightingale', 'nisshoku-1919', 'hubble-1929', 'challenger']) {
+for (const n of ['ichiran', 'semmelweis', 'snow-cholera', 'nightingale', 'nisshoku-1919', 'hubble-1929', 'challenger', 'galton-1886'].filter((n) => !process.argv[4] || n === process.argv[4])) {
   const c = await b.newContext({ viewport: { width: n === 'ichiran' ? 390 : 1280, height: 800 }, colorScheme: 'light', reducedMotion: 'reduce', deviceScaleFactor: 2 });
   await c.route((u) => u.hostname !== new URL(MOTO).hostname, (r) => r.abort());
   const p = await c.newPage();
