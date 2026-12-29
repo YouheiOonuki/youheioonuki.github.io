@@ -10,14 +10,14 @@ const MOTO = process.argv[3] || 'http://localhost:8932';
 const saki = new URL('../../hakken-data/og/', import.meta.url);
 mkdirSync(saki, { recursive: true });
 const b = await chromium.launch();
-for (const n of ['ichiran', 'semmelweis', 'snow-cholera', 'nightingale', 'nisshoku-1919', 'hubble-1929', 'challenger', 'darwin-1876', 'michelson-1879', 'galton-1886'].filter((n) => !process.argv[4] || n === process.argv[4])) {
+for (const n of ['ichiran', 'semmelweis', 'snow-cholera', 'nightingale', 'nisshoku-1919', 'hubble-1929', 'challenger', 'darwin-1876', 'michelson-1879', 'galton-1886', 'keeling-1958'].filter((n) => !process.argv[4] || n === process.argv[4])) {
   const c = await b.newContext({ viewport: { width: n === 'ichiran' ? 390 : 1280, height: 800 }, colorScheme: 'light', reducedMotion: 'reduce', deviceScaleFactor: 2 });
   await c.route((u) => u.hostname !== new URL(MOTO).hostname, (r) => r.abort());
   const p = await c.newPage();
   await p.goto(`${MOTO}/hakken-data/${n === 'ichiran' ? '' : n + '/'}${{ challenger: '#h-a-f-x', 'darwin-1876': '#d-k' }[n] ?? ''}`);
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(300);
-  const dai = await p.locator('h1').evaluate((h) => h.textContent.trim().replace(/\s*（/, '\n（').replace('ファーの図', 'ファーの図\n').replace(/ 年）/, '\u00a0年）').replace('O リング', 'O\u00a0リング').replace('トウモロコシ 15 組', '\nトウモロコシ\n15\u00a0組'));
+  const dai = await p.locator('h1').evaluate((h) => h.textContent.trim().replace(/\s*（/, '\n（').replace('ファーの図', 'ファーの図\n').replace(/ 年(〜?）)/, '\u00a0年$1').replace('O リング', 'O\u00a0リング').replace('トウモロコシ 15 組', '\nトウモロコシ\n15\u00a0組'));
   const e = [];
   for (const s of n === 'ichiran' ? await p.locator('article').evaluateAll((a) => a.map((x) => `#${x.id} .zu`)) : ['#zu']) {
     const q = await p.locator(s).boundingBox(), migi = n === 'hubble-1929' ? await p.locator('h1').evaluate((h) => h.getBoundingClientRect().left - 1) : q.x + q.width;

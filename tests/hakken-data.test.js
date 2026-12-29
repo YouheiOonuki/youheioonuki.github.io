@@ -2,8 +2,8 @@
 const { test } = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const ne = path.join(__dirname, '..'), R = (f) => fs.readFileSync(path.join(ne, f), 'utf8');
 const tsv = (f) => R('tools/hakken-data/' + f).split(/\r?\n/).filter((l) => l && !l.startsWith('#')).slice(1).map((l) => l.split('\t'));
-const KO = ['semmelweis', 'snow-cholera', 'nightingale', 'darwin-1876', 'michelson-1879', 'galton-1886', 'nisshoku-1919', 'hubble-1929', 'challenger'];
-const D = new Function(R('hakken-data/data.js') + '\n;return { TSUKI, HEI, GIN, KAN, SUI, UCHI, HIKARI, SHIN, TOU };')();
+const KO = ['semmelweis', 'snow-cholera', 'nightingale', 'darwin-1876', 'michelson-1879', 'galton-1886', 'nisshoku-1919', 'hubble-1929', 'keeling-1958', 'challenger'];
+const D = new Function(R('hakken-data/data.js') + '\n;return { TSUKI, HEI, GIN, KAN, SUI, UCHI, HIKARI, SHIN, TOU, TAN };')();
 const MAI = [['', 'hakken-data/index.html', 'ichiran'], ...KO.map((n) => [n + '/', `hakken-data/${n}/index.html`, n])];
 
 test('一覧の図の数が、写した表と同じ', () => {
@@ -15,6 +15,7 @@ test('一覧の図の数が、写した表と同じ', () => {
   assert.deepEqual(D.HIKARI, tsv('michelson-1879.tsv').map((r) => +r[12]));
   assert.deepEqual(D.SHIN, tsv('galton.tsv').filter((r) => /^(Above|Below|[\d.]+)$/.test(r[0])).reverse().map((r) => r.slice(1, 15).map(Number)));
   assert.deepEqual(D.TOU, tsv('darwin-zea.tsv').map((r) => [+r[1], +r[2]]));
+  assert.deepEqual(D.TAN, R('tools/hakken-data/keeling-mlo-2026-12-07.csv').split(/\r?\n/).filter((l) => /^(19|20)\d\d,/.test(l)).map((l) => +l.split(',')[8]).filter((v) => v > 0));
   assert.deepEqual(D.SUI.map((r) => r[2]), [1263, 98, 1422]);
   assert.deepEqual(D.KAN.map((r) => r[2]), [1.98, 1.61, 0.93]);
 });
@@ -33,7 +34,7 @@ for (const [u, f, og] of MAI) test(`/hakken-data/${u}: 頭の決まり`, () => {
   if (u) { assert.match(h, /used\.js/); assert.match(R(path.dirname(f) + '/gamen.js'), /yzUsed\?\.\(\)/); }
 });
 
-test('一覧に全部の枚が年の順に並び、題の枚数が合う', () => { const h = R('hakken-data/index.html'); assert.deepEqual([...h.matchAll(/<article id="([^"]+)">/g)].map((r) => r[1]), KO); assert.match(h, new RegExp(`<title>[^<]*の表 ${KO.length} つ`)); const NEN = R('hakken-data/ichiran.js').match(/const NEN = \{(.*)\}/)[1]; assert.deepEqual([...NEN.matchAll(/'([^']+)':/g)].map((r) => r[1]), KO); });
+test('一覧に全部の枚が年の順に並び、題の枚数が合う', () => { const h = R('hakken-data/index.html'); assert.deepEqual([...h.matchAll(/<article id="([^"]+)">/g)].map((r) => r[1]), KO); assert.match(h, new RegExp(`<title>[^<]*の表 ${KO.length} 件`)); const NEN = R('hakken-data/ichiran.js').match(/const NEN = \{(.*)\}/)[1]; assert.deepEqual([...NEN.matchAll(/'([^']+)':/g)].map((r) => r[1]), KO); });
 test('一覧から 1 枚ずつへのリンクがある', () => { const h = R('hakken-data/index.html') + R('hakken-data/ichiran.js'); for (const n of KO) assert.match(h, new RegExp(`href="(\\./)?${n}/"`), n); });
 test('「ほかの表」は、自分を除く全部の枚を年の順に載せる', () => { for (const n of KO) assert.deepEqual([...R(`hakken-data/${n}/index.html`).match(/<ul class="hoka">[\s\S]*?<\/ul>/)[0].matchAll(/href="\.\.\/([^/]+)\/"/g)].map((r) => r[1]), KO.filter((k) => k !== n), n); });
 test('1 枚ずつと一覧は検索に載せる', () => { for (const [, f] of MAI) assert.match(R(f), /<meta name="robots" content="index, follow">/, f); });

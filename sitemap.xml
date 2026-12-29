@@ -116,6 +116,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://yorozu-craft.com/hakken-data/keeling-1958/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://yorozu-craft.com/hakken-data/challenger/</loc>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
