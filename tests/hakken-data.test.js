@@ -1,9 +1,9 @@
-// 発見の元データ（/hakken-data/）の一覧の数と、9 枚の頭・登録。1 枚ずつの計算は tests/hakken-*.test.js
+// 発見の元データ（/hakken-data/）の一覧の数と、1 枚ずつの頭・登録。1 枚ずつの計算は tests/hakken-*.test.js
 const { test } = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const ne = path.join(__dirname, '..'), R = (f) => fs.readFileSync(path.join(ne, f), 'utf8');
 const tsv = (f) => R('tools/hakken-data/' + f).split(/\r?\n/).filter((l) => l && !l.startsWith('#')).slice(1).map((l) => l.split('\t'));
-const KO = ['semmelweis', 'snow-cholera', 'nightingale', 'michelson-1879', 'galton-1886', 'nisshoku-1919', 'hubble-1929', 'challenger'];
-const D = new Function(R('hakken-data/data.js') + '\n;return { TSUKI, HEI, GIN, KAN, SUI, UCHI, HIKARI, SHIN };')();
+const KO = ['semmelweis', 'snow-cholera', 'nightingale', 'darwin-1876', 'michelson-1879', 'galton-1886', 'nisshoku-1919', 'hubble-1929', 'challenger'];
+const D = new Function(R('hakken-data/data.js') + '\n;return { TSUKI, HEI, GIN, KAN, SUI, UCHI, HIKARI, SHIN, TOU };')();
 const MAI = [['', 'hakken-data/index.html', 'ichiran'], ...KO.map((n) => [n + '/', `hakken-data/${n}/index.html`, n])];
 
 test('一覧の図の数が、写した表と同じ', () => {
@@ -14,6 +14,7 @@ test('一覧の図の数が、写した表と同じ', () => {
   assert.deepEqual(D.UCHI, tsv('challenger.tsv').filter((r) => r[9] === '1').map((r) => [+r[2], +r[3]]));
   assert.deepEqual(D.HIKARI, tsv('michelson-1879.tsv').map((r) => +r[12]));
   assert.deepEqual(D.SHIN, tsv('galton.tsv').filter((r) => /^(Above|Below|[\d.]+)$/.test(r[0])).reverse().map((r) => r.slice(1, 15).map(Number)));
+  assert.deepEqual(D.TOU, tsv('darwin-zea.tsv').map((r) => [+r[1], +r[2]]));
   assert.deepEqual(D.SUI.map((r) => r[2]), [1263, 98, 1422]);
   assert.deepEqual(D.KAN.map((r) => r[2]), [1.98, 1.61, 0.93]);
 });
@@ -32,7 +33,8 @@ for (const [u, f, og] of MAI) test(`/hakken-data/${u}: 頭の決まり`, () => {
   if (u) { assert.match(h, /used\.js/); assert.match(R(path.dirname(f) + '/gamen.js'), /yzUsed\?\.\(\)/); }
 });
 
-test('一覧から 8 枚へのリンクがある', () => { const h = R('hakken-data/index.html') + R('hakken-data/ichiran.js'); for (const n of KO) assert.match(h, new RegExp(`href="(\\./)?${n}/"`), n); });
-test('「ほかの表」は、自分を除く 7 枚を年の順に載せる', () => { for (const n of KO) assert.deepEqual([...R(`hakken-data/${n}/index.html`).match(/<ul class="hoka">[\s\S]*?<\/ul>/)[0].matchAll(/href="\.\.\/([^/]+)\/"/g)].map((r) => r[1]), KO.filter((k) => k !== n), n); });
-test('8 枚と一覧は検索に載せる', () => { for (const [, f] of MAI) assert.match(R(f), /<meta name="robots" content="index, follow">/, f); });
+test('一覧に全部の枚が年の順に並び、題の枚数が合う', () => { const h = R('hakken-data/index.html'); assert.deepEqual([...h.matchAll(/<article id="([^"]+)">/g)].map((r) => r[1]), KO); assert.match(h, new RegExp(`<title>[^<]*の表 ${KO.length} つ`)); const NEN = R('hakken-data/ichiran.js').match(/const NEN = \{(.*)\}/)[1]; assert.deepEqual([...NEN.matchAll(/'([^']+)':/g)].map((r) => r[1]), KO); });
+test('一覧から 1 枚ずつへのリンクがある', () => { const h = R('hakken-data/index.html') + R('hakken-data/ichiran.js'); for (const n of KO) assert.match(h, new RegExp(`href="(\\./)?${n}/"`), n); });
+test('「ほかの表」は、自分を除く全部の枚を年の順に載せる', () => { for (const n of KO) assert.deepEqual([...R(`hakken-data/${n}/index.html`).match(/<ul class="hoka">[\s\S]*?<\/ul>/)[0].matchAll(/href="\.\.\/([^/]+)\/"/g)].map((r) => r[1]), KO.filter((k) => k !== n), n); });
+test('1 枚ずつと一覧は検索に載せる', () => { for (const [, f] of MAI) assert.match(R(f), /<meta name="robots" content="index, follow">/, f); });
 test('STS-9 の打ち上げ日は NASA の公式のページの値', () => { const h = R('hakken-data/challenger/index.html'); assert.match(h, /href="https:\/\/www\.nasa\.gov\/mission\/sts-9\/"/); assert.match(h, /打ち上げは 1983 年 11 月 28 日/); });
