@@ -167,17 +167,19 @@ export async function readApiDir(dir) {
   const src = readFileSync(app, 'utf8');
   const maxBody = Number((src.match(/const MAX_BODY = (\d+);/) || [])[1]);
   if (!maxBody) throw new Error(app + ' に MAX_BODY が無い（本文の上限を書けない）');
+  const maxBatch = Number((src.match(/const MAX_BATCH = (\d+);/) || [])[1]);
+  if (!maxBatch) throw new Error(app + ' に MAX_BATCH が無い（MCP の一括の上限を書けない）');
   const routes = [...src.matchAll(/path === '(\/[^']*)'/g)].map((m) => m[1]);
   const { handler } = await import(pathToFileURL(app).href);
   const call = (req) => handler.fetch(req);
-  return { ...(await readApi(call)), maxBody, routes, call };
+  return { ...(await readApi(call)), maxBody, maxBatch, routes, call };
 }
 // テストの写し（tests/fixtures/agent-api.json）: 定義と、答えの欄の名前（meta・/v1/now）。
 // index.lib（計算の写し元の repo と commit）は持たない: yorozu-api の vendor/SOURCES.json の二重記入で、このリポジトリはどこにも使わない。
 // 持っていると、yorozu-api が計算を写し直すだけ（確認日の日付だけでも）で root の main のテストが落ちた（Q-291。11-16・11-17 の 2 回）
-export function fixtureOf({ index, tools, maxBody, routes }, meta, now) {
+export function fixtureOf({ index, tools, maxBody, maxBatch, routes }, meta, now) {
   const { lib, ...rest } = index;
-  return { index: rest, tools, maxBody, routes, metaKeys: Object.keys(meta).sort(), nowKeys: Object.keys(now).sort() };
+  return { index: rest, tools, maxBody, maxBatch, routes, metaKeys: Object.keys(meta).sort(), nowKeys: Object.keys(now).sort() };
 }
 export async function apiFixture(dir) {
   const api = await readApiDir(dir);
@@ -227,7 +229,7 @@ export function bodySchema(params, required = []) {
 const ref = (name) => ({ $ref: '#/components/schemas/' + name });
 const jsonContent = (schema) => ({ 'application/json': { schema } });
 
-export function buildOpenApi({ index, tools, maxBody }) {
+export function buildOpenApi({ index, tools, maxBody, maxBatch }) {
   const MAX_BODY = maxBody;
   const base = API;
   const toolNames = tools.map((t) => t.name);
@@ -289,7 +291,7 @@ export function buildOpenApi({ index, tools, maxBody }) {
       summary: 'MCP（Streamable HTTP。JSON-RPC 2.0 を POST で送り、JSON で答える。状態を持たない）',
       description: 'MCP に対応したクライアントに、リモートの MCP サーバーとしてこの URL を足す。ツール ' + toolNames.length + ' 本: ' + toolNames.join(', ') + '。GET（SSE）は無く 405。',
       'x-mcp-tools': toolNames,
-      requestBody: { required: true, content: jsonContent({ oneOf: [ref('JsonRpcRequest'), { type: 'array', items: ref('JsonRpcRequest') }] }) },
+      requestBody: { required: true, content: jsonContent({ oneOf: [ref('JsonRpcRequest'), { type: 'array', maxItems: maxBatch, items: ref('JsonRpcRequest') }] }) },
       responses: {
         200: { description: 'JSON-RPC の答え / JSON-RPC response', content: jsonContent({ type: ['object', 'array'] }) },
         202: { description: '通知（id なし）だけのとき、本文なし / Notifications only' },
