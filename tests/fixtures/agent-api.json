@@ -2312,6 +2312,7 @@
     }
   ],
   "maxBody": 65536,
+  "maxBatch": 20,
   "routes": [
     "/mcp",
     "/",

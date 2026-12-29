@@ -12,7 +12,7 @@ import { API, SITE, EXTRA_TOOLS, FIXTURE, DATASETS, buildOpenApi, bodySchema, bu
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fx = JSON.parse(readFileSync(FIXTURE, 'utf8'));
-const api = { index: fx.index, tools: fx.tools, maxBody: fx.maxBody };
+const api = { index: fx.index, tools: fx.tools, maxBody: fx.maxBody, maxBatch: fx.maxBatch };
 const doc = buildOpenApi(api);
 const extras = (c) => (c.extra || []).map((u) => u.slice(API.length));
 
@@ -80,6 +80,8 @@ test('POST の本文の上限は app.mjs の MAX_BODY（写しの maxBody）か�
   assert.match(doc.paths['/v1/wareki'].post.responses[413].description, new RegExp(fx.maxBody / 1024 + ' KB'));
   assert.ok(!doc.paths['/v1/wareki'].get.responses[413], 'GET に 413 は無い');
   assert.ok(buildApiHtml([], api).includes(`${fx.maxBody / 1024} KB まで`));
+  assert.ok(fx.maxBatch > 0);
+  assert.ok(JSON.stringify(doc.paths['/mcp'].post.requestBody).includes(`"maxItems":${fx.maxBatch}`));
 });
 
 test('POST の本文の形は入れ子（kogaku の rows.0.cost → rows: [{ cost }]）', () => {
@@ -171,7 +173,7 @@ test('/api/: 色は明暗とも共通の皮（legal.css）に任せ、ページ�
 
 test('写しは計算の写し元の commit（index.lib）を持たない。yorozu-api が写し直すだけでは写しは変わらない（Q-291）', () => {
   assert.ok(!('lib' in fx.index), '写しに index.lib がある。`--write-fixture` で書き直す');
-  const base = { index: { ...fx.index, lib: { gengo: { repo: 'r', commit: 'aaa' } } }, tools: fx.tools, maxBody: fx.maxBody, routes: fx.routes };
+  const base = { index: { ...fx.index, lib: { gengo: { repo: 'r', commit: 'aaa' } } }, tools: fx.tools, maxBody: fx.maxBody, maxBatch: fx.maxBatch, routes: fx.routes };
   const moved = { ...base, index: { ...base.index, lib: { gengo: { repo: 'r', commit: 'bbb' } } } };
   const meta = Object.fromEntries(fx.metaKeys.map((k) => [k, 1]));
   const now = Object.fromEntries(fx.nowKeys.map((k) => [k, 1]));
