@@ -37,13 +37,13 @@ const sen = (d, h) => { const g = kumi(d, h), w = g.map(o => o.n), X = g.map(o =
 const gyaku = d => d === 'o' ? 'k' : 'o';
 const katamuki = (d, h, z) => sen(d, h).b * (z ? TOKEI[d].s / TOKEI[gyaku(d)].s : 1);
 const z = (d, v) => (v - TOKEI[d].m) / TOKEI[d].s;
-// d 向き、z 標準偏差をそろえる、h 階級の幅、p 選んだ組（出る組の中の番号。x は選ばない）
-const HAJIME = () => ({ d: 'o', z: 0, h: 1, p: -1 });
+// d 向き、z 標準偏差をそろえる、h 階級の幅、p 選んだ組（出る組の中の番号）。はじめは両親 71.5 インチの組
+const HAJIME = () => ({ d: 'o', z: 0, h: 1, p: 7 });
 const erabu = S => kumi(S.d, S.h).filter(g => g.deru);
-const toHash = S => { const s = `g-${S.d}-${S.z}-${S.h}-${S.p < 0 ? 'x' : S.p + 1}`; return s === 'g-o-0-1-x' ? '' : s; };
-const fromHash = s => { const m = /^#?g-([ok])-([01])-([123])-(x|[1-9]\d?)$/.exec(s || ''); if (!m) return HAJIME(); const S = { d: m[1], z: +m[2], h: +m[3], p: m[4] === 'x' ? -1 : m[4] - 1 }; return S.p < erabu(S).length ? S : { ...S, p: -1 }; };
+const toHash = S => { const s = `g-${S.d}-${S.z}-${S.h}-${S.p + 1}`; return s === 'g-o-0-1-8' ? '' : s; };
+const fromHash = s => { const m = /^#?g-([ok])-([01])-([123])-([1-9]\d?)$/.exec(s || ''); if (!m) return HAJIME(); const S = { d: m[1], z: +m[2], h: +m[3], p: m[4] - 1 }; return S.p < erabu(S).length ? S : HAJIME(); };
 // 向きか幅を替えた時、選んだ組に身長がいちばん近い組へ移る
-const utsusu = (S, T) => { if (S.p < 0) return -1; const v = erabu(S)[S.p].x, g = erabu(T); return g.reduce((k, o, i) => Math.abs(o.x - v) < Math.abs(g[k].x - v) - 1e-9 ? i : k, 0); };
+const utsusu = (S, T) => { const v = erabu(S)[S.p].x, g = erabu(T); return g.reduce((k, o, i) => Math.abs(o.x - v) < Math.abs(g[k].x - v) - 1e-9 ? i : k, 0); };
 return { HYO, OYA, KO, CM, TOKEI, muki, kumi, sen, katamuki, z, heikin, hensa, erabu, gyaku, utsusu, HAJIME, toHash, fromHash };
 })();
 if (typeof module !== 'undefined') module.exports = Keisan;

@@ -16,7 +16,7 @@ const waku = () => { const na = W < 600; return { na, x0: na ? 46 : 60, x1: W - 
 function kaku(u, z, a, T) {
   const { na, x0, x1, y0, y1 } = waku(), w = x1 - x0, h = y0 - y1, X = p => x0 + p * w, Y = p => y0 - p * h, L = (c, ax, ay, bx, by) => `<line class="${c}" x1="${f1(X(ax))}" y1="${f1(Y(ay))}" x2="${f1(X(bx))}" y2="${f1(Y(by))}"/>`;
   const maze = (d, v) => wariai(d, v, 0) * (1 - z) + wariai(d, v, 1) * z, r48 = Math.min(w, h) / HABA / 2 * .47, RR = n => Math.max(1.3, r48 * Math.sqrt(n / 48));
-  const g = K.kumi(T.d, T.h), de = g.filter(o => o.deru), t = K.gyaku(T.d), e = T.p < 0 ? null : de[T.p], l = K.sen(T.d, T.h);
+  const g = K.kumi(T.d, T.h), de = g.filter(o => o.deru), t = K.gyaku(T.d), e = de[T.p], l = K.sen(T.d, T.h);
   // 目盛り
   let s = '';
   const me = z < .5 ? [160, 170, 180, 190].map(v => [wariai('o', v / K.CM, 0), v]) : [-3, -2, -1, 0, 1, 2, 3].map(v => [(v + ZH) / ZH / 2, v ? fugo(v, 0) : '平均']), usu = z > 0 && z < 1 ? ` opacity="${Math.abs(z - .5) * 2}"` : '';
@@ -24,12 +24,12 @@ function kaku(u, z, a, T) {
   $('shita').innerHTML = s + `<path class="jk" fill="none" d="M${x0} ${y1}V${y0}H${x1}"/>`;
   // 階級の区切りと、選んだ組の帯
   const op = a < 1 ? ` opacity="${a.toFixed(2)}"` : '';
-  $('ob').innerHTML = `<g${op}>` + (e ? `<rect class="ob" x="${f1(X(maze(T.d, e.a)))}" width="${f1(X(maze(T.d, e.b)) - X(maze(T.d, e.a)))}" y="${y1}" height="${h}"/>` : '') + g.slice(1).map(o => { const p = maze(T.d, o.a); return L('ks', p, 0, p, 1); }).join('') + '</g>';
+  $('ob').innerHTML = `<g${op}>` + `<rect class="ob" x="${f1(X(maze(T.d, e.a)))}" width="${f1(X(maze(T.d, e.b)) - X(maze(T.d, e.a)))}" y="${y1}" height="${h}"/>` + g.slice(1).map(o => { const p = maze(T.d, o.a); return L('ks', p, 0, p, 1); }).join('') + '</g>';
   // 縦の軸の人の平均
   const mt = maze(t, K.TOKEI[t].m);
   $('hy').innerHTML = `<g${op}>${L('hk2', 0, mt, 1, mt)}<text x="${x1 - 2}" y="${f1(Y(mt) + 19)}" text-anchor="end">${z > .5 ? '' : na ? '平均' : `平均 ${cm(K.TOKEI[t].m)} cm`}</text></g>`;
   // 人数の丸。u が 0→1 の間、点線を軸に板のように裏返る
-  for (const o of MARU) { const p = maze('o', K.OYA[o.i]), q = maze('k', K.KO[o.j]), x = p + (q - p) * u, y = q + (p - q) * u; o.e.setAttribute('cx', f1(X(x))); o.e.setAttribute('cy', f1(Y(y))); o.e.setAttribute('r', RR(o.n).toFixed(2)); o.e.setAttribute('class', e && a > .5 && e.ix.includes(T.d === 'o' ? o.i : o.j) ? 'ma er' : 'ma'); }
+  for (const o of MARU) { const p = maze('o', K.OYA[o.i]), q = maze('k', K.KO[o.j]), x = p + (q - p) * u, y = q + (p - q) * u; o.e.setAttribute('cx', f1(X(x))); o.e.setAttribute('cy', f1(Y(y))); o.e.setAttribute('r', RR(o.n).toFixed(2)); o.e.setAttribute('class', a > .5 && e.ix.includes(T.d === 'o' ? o.i : o.j) ? 'ma er' : 'ma'); }
   // 点線（同じ身長）、回帰直線、組の中央値
   const A = maze(T.d, g[0].x), B = maze(T.d, g.at(-1).x), se = v => maze(t, l.my + l.b * (v - l.mx)), hi = (p, q) => p + a * (q - p), ya = hi(A, se(g[0].x)), yb = hi(B, se(g.at(-1).x)), ko = (A * (yb - B) - B * (ya - A)) / ((yb - B) - (ya - A));   // ko は、点線と交わる所
   let k = a > .02 ? `<path class="ku2" d="M${f1(X(A))} ${f1(Y(A))}L${f1(X(ko))} ${f1(Y(ko))}L${f1(X(A))} ${f1(Y(ya))}ZM${f1(X(B))} ${f1(Y(B))}L${f1(X(ko))} ${f1(Y(ko))}L${f1(X(B))} ${f1(Y(yb))}Z"/>` : '';
@@ -72,11 +72,11 @@ function hyoji(mae) {
   $('do').checked = d === 'o'; $('dk').checked = d === 'k'; $('sd').checked = !!z; for (const n of [1, 2, 3]) $('h' + n).checked = h === n;
   for (const m of 'ok') { o('v' + m, K.katamuki(m, h, z).toFixed(z ? 2 : 3)); $('g' + m).className = m === d ? 'im' : ''; } o('wo', z ? '—' : '2/3'); o('wk', z ? '—' : '1/3');
   o('yn', z ? `${MI[d]}が 1 標準偏差高い組は、\n${MI[t]}が平均 ${b.toFixed(2)} 標準偏差高い` : `${MI[d]}が 10 cm 高い組は、\n${MI[t]}が平均 ${(b * 10).toFixed(1)} cm 高い`);
-  $('kn').className = e ? 'su' : 'su an'; const inch = v => `${cm(v)} cm（${f1(v)} インチ）`;
-  o('kn', e ? `${MI[d]} ${cm(e.x)} cm の組` : '図の列を押すと組の値が出ます'); $('mo').disabled = S.p === 0; $('tg').disabled = S.p === g.length - 1;
+  const inch = v => `${cm(v)} cm（${f1(v)} インチ）`;
+  $('mo').disabled = S.p === 0; $('tg').disabled = S.p === g.length - 1;
   o('k1', NA[d]); o('k2', `${MI[t]}の中央値`); o('k3', `${MI[d]}との差`);
-  const s = e && (z ? [K.z(d, e.x), K.z(t, e.med)].map(v => +v.toFixed(2)) : [+cm(e.x), +cm(e.med)]);
-  o('r1', e ? z ? `平均 ${fugo(s[0], 2)} 標準偏差` : inch(e.x) : '—'); o('r2', e ? z ? `平均 ${fugo(s[1], 2)} 標準偏差` : inch(e.med) : '—'); o('r3', e ? z ? `${fugo(s[1] - s[0], 2)} 標準偏差` : `${fugo(s[1] - s[0], 1)} cm` : '—'); $('r3').className = e ? '' : 'an'; o('r4', e ? `${e.n} 人` : '—');
+  const s = z ? [K.z(d, e.x), K.z(t, e.med)].map(v => +v.toFixed(2)) : [+cm(e.x), +cm(e.med)];
+  o('r1', z ? `平均 ${fugo(s[0], 2)} 標準偏差` : inch(e.x)); o('r2', z ? `平均 ${fugo(s[1], 2)} 標準偏差` : inch(e.med)); o('r3', z ? `${fugo(s[1] - s[0], 2)} 標準偏差` : `${fugo(s[1] - s[0], 1)} cm`); o('r4', `${e.n} 人`);
   svg.setAttribute('aria-label', `横の軸が${yoko(d)}、縦の軸が${tate(d)}の散布図。928 人。直線の傾き ${b.toFixed(z ? 2 : 3)}。組の中央値は、` + g.map(o => z ? `${yoko(d)} ${fugo(K.z(d, o.x), 2)} で ${fugo(K.z(t, o.med), 2)}` : `${yoko(d)} ${cm(o.x)} cm で ${cm(o.med)} cm`).join('、'));
   egaku(mae);
 }
@@ -85,15 +85,15 @@ const yomu = t => { $('yo').textContent = t; };
 function kimeru(o) {
   const mae = S; S = { ...S, ...o }; if (!('p' in o) && (S.d !== mae.d || S.h !== mae.h)) S.p = K.utsusu(mae, S); const h = K.toHash(S);
   if (h !== location.hash.replace(/^#/, '')) { $('li').hidden = true; try { history.pushState(null, '', h ? '#' + h : location.pathname + location.search); } catch { location.hash = h; } }
-  hyoji(ima); yomu('p' in o && S.p >= 0 ? ['kn', 'k2', 'r2', 'k3', 'r3', 'r4'].map(i => $(i).textContent).join('、') : `傾き ${$('v' + S.d).textContent}。${$('yn').textContent}`);
+  hyoji(ima); yomu('p' in o ? ['k1', 'r1', 'k2', 'r2', 'k3', 'r3', 'r4'].map(i => $(i).textContent).join('、') : `傾き ${$('v' + S.d).textContent}。${$('yn').textContent}`);
   window.yzUsed?.();
 }
 const modosu = () => { $('li').hidden = true; S = K.fromHash(location.hash); hyoji(ima); };
 addEventListener('popstate', modosu); addEventListener('hashchange', () => { if (location.hash.replace(/^#/, '') !== K.toHash(S)) modosu(); });
 $('do').onchange = () => kimeru({ d: 'o' }); $('dk').onchange = () => kimeru({ d: 'k' }); $('sd').onchange = () => kimeru({ z: +$('sd').checked }); for (const n of [1, 2, 3]) $('h' + n).onchange = () => kimeru({ h: n });
-const okuru = n => { const m = K.erabu(S).length; kimeru({ p: S.p < 0 ? (n > 0 ? 0 : m - 1) : Math.max(0, Math.min(m - 1, S.p + n)) }); };
+const okuru = n => { const m = K.erabu(S).length; kimeru({ p: Math.max(0, Math.min(m - 1, S.p + n)) }); };
 $('mo').onclick = () => okuru(-1); $('tg').onclick = () => okuru(1);
-svg.onclick = e => { const { x0, x1 } = waku(), q = (e.clientX - svg.getBoundingClientRect().left - x0) / (x1 - x0), p = K.erabu(S).findIndex(g => q >= wariai(S.d, g.a, S.z) && q < wariai(S.d, g.b, S.z)); kimeru({ p: p === S.p ? -1 : p }); };
+svg.onclick = e => { const { x0, x1 } = waku(), q = (e.clientX - svg.getBoundingClientRect().left - x0) / (x1 - x0), p = K.erabu(S).findIndex(g => q >= wariai(S.d, g.a, S.z) && q < wariai(S.d, g.b, S.z)); if (p >= 0) kimeru({ p }); };
 $('re').onclick = () => kimeru(K.HAJIME());
 $('co').onclick = async () => {
   const h = K.toHash(S), u = KOUKAI_URL + (h ? '#' + h : ''), b = $('co');
