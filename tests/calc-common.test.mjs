@@ -45,9 +45,11 @@ const withoutSourceOf = (V) => { const m = { ...V.mangaku }; for (const k of ['s
 // 改定カレンダーに移した後で足したもの（行・ツール・出典の where の書き足し）は外して比べる。今ある行の値は 1 つも変えていない。
 // 足すたびにここへ書き、where は移す前の文で始まることを確かめてから移す前の文に戻す（2026-11-12、Q-196 ふるさと納税の上限）
 const KAITEI_ADDED = {
-  items: ['2027-01-furusato', '2027-01-kyugen', '2027-01-nenkin280', '2027-01-aoiro', '2027-01-okuchoe', '2027-04-kintowari', '2027-04-menzeiten', '2027-04-shokuhin', '2029-04-shokuhin'],
-  tools: ['gensen', 'kyuyoGensen'],
-  sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw', 'taiko9', 'chiho202704', 'kokuho202704', 'mhlwSelf'],
+  items: ['2027-01-furusato', '2027-01-kyugen', '2027-01-nenkin280', '2027-01-aoiro', '2027-01-okuchoe', '2027-04-kintowari', '2027-04-menzeiten', '2027-04-kokunen', '2027-04-shokuhin', '2029-04-shokuhin'],
+  tools: ['gensen', 'kyuyoGensen', 'shobyo'],
+  sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw', 'taiko9', 'chiho202704', 'kokuho202704', 'mhlwSelf', 'kokunenHokenryo9', 'kokunenZenno', 'kyokaiNinkei9', 'kenpo202704'],
+  // 毎年の行: 令和9年度の額（2026-12-30、Q-2736）を書き足した国民年金保険料の行は移す前の字に戻し、協会けんぽの上限と平均額の 2 行は外して比べる
+  yearlyBefore: { title: '国民年金保険料の額（令和8年度は月17,920円）と、国民年金の脱退一時金の額の表', src: ['kokunenHokenryo'] },
   // 今ある行に対象の追加を書き足した（2026-12-26、Q-2664）。題と what が移す前の字で始まることを確かめて、移す前の字に戻して比べる
   itemBefore: {
     '2027-01-self': { title: 'セルフメディケーション税制の延長', what: 'スイッチOTC医薬品は期限なし、それ以外の対象医薬品は2031年12月31日まで対象に（令和9年分から）', src: ['sochi2027'] },
@@ -89,6 +91,8 @@ const withoutAddedKaitei = (V) => ({
     return { ...rest, where: w };
   }),
   TOOLS: Object.fromEntries(Object.entries(V.TOOLS).filter(([k]) => !KAITEI_ADDED.tools.includes(k))),
+  YEARLY: V.YEARLY.filter((y) => !y.src.includes('kyokaiNinkei9'))
+    .map((y) => (y.src.includes('kokunenHokenryo9') ? { ...y, ...KAITEI_ADDED.yearlyBefore } : y)),
   PENDING: [...KAITEI_ADDED.pendingBefore, ...V.PENDING.filter((p) => !p.draft)],   // 税制改正大綱の案（2026-12-24、Q-2599）は後から足した
   ITEMS: V.ITEMS.filter((i) => !KAITEI_ADDED.items.includes(i.id))
     .map((i) => {
