@@ -139,7 +139,7 @@ function hyoHtml(dir) {
         <p class="hy-cap"><span>令和8年分</span> <span>給与所得の源泉徴収票</span><em>見本</em></p>
         <div class="hy-g">
           <div class="hy-c c-shu"><b>種別</b><span class="hy-v">給料</span></div>${cell('c-shi', '支払金額', 'gross')}${cell('c-kyu', '給与所得控除後の金額', 'kyuyo')}${cell('c-kojo', '所得控除の額の合計額', 'kojo')}${cell('c-zei', '源泉徴収税額', 'nenzei', './nenmatsu/')}
-          ${cell('c-sha', '社会保険料等の金額', 'si')}${cell('c-sei', '生命保険料の控除額', '', './nenmatsu/hoken/')}${cell('c-jis', '地震保険料の控除額', '', './nenmatsu/jishin/')}${cell('c-kis', '基礎控除の額', 'kiso')}
+          ${cell('c-sha', '社会保険料等の金額', 'si')}${cell('c-sei', '生命保険料の控除額', '', './nenmatsu/#opt-hoken')}${cell('c-jis', '地震保険料の控除額', '', './nenmatsu/#j-jishin')}${cell('c-kis', '基礎控除の額', 'kiso')}
           <p class="hy-c c-teki"><b>摘要</b>東京、40歳未満、扶養なし、賞与なし</p>
         </div>
       </div>
