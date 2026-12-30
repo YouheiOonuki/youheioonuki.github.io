@@ -2,8 +2,8 @@
 const { test } = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const ne = path.join(__dirname, '..'), R = (f) => fs.readFileSync(path.join(ne, f), 'utf8');
 const tsv = (f) => R('tools/hakken-data/' + f).split(/\r?\n/).filter((l) => l && !l.startsWith('#')).slice(1).map((l) => l.split('\t'));
-const KO = ['semmelweis', 'snow-cholera', 'nightingale', 'darwin-1876', 'michelson-1879', 'galton-1886', 'nisshoku-1919', 'hubble-1929', 'keeling-1958', 'challenger'];
-const D = new Function(R('hakken-data/data.js') + '\n;return { TSUKI, HEI, GIN, KAN, SUI, UCHI, HIKARI, SHIN, TOU, TAN };')();
+const KO = ['semmelweis', 'snow-cholera', 'nightingale', 'darwin-1876', 'michelson-1879', 'galton-1886', 'michelson-morley-1887', 'leavitt-1912', 'nisshoku-1919', 'hubble-1929', 'keeling-1958', 'challenger'];
+const D = new Function(R('hakken-data/data.js') + '\n;return { TSUKI, HEI, GIN, KAN, SUI, UCHI, HIKARI, SHIN, TOU, TAN, MORLEY, HENKO };')();
 const MAI = [['', 'hakken-data/index.html', 'ichiran'], ...KO.map((n) => [n + '/', `hakken-data/${n}/index.html`, n])];
 
 test('一覧の図の数が、写した表と同じ', () => {
@@ -15,6 +15,8 @@ test('一覧の図の数が、写した表と同じ', () => {
   assert.deepEqual(D.HIKARI, tsv('michelson-1879.tsv').map((r) => +r[12]));
   assert.deepEqual(D.SHIN, tsv('galton.tsv').filter((r) => /^(Above|Below|[\d.]+)$/.test(r[0])).reverse().map((r) => r.slice(1, 15).map(Number)));
   assert.deepEqual(D.TOU, tsv('darwin-zea.tsv').map((r) => [+r[1], +r[2]]));
+  assert.deepEqual(D.MORLEY, tsv('michelson-morley-1887.tsv').filter((r) => r[0] === 'noon').map((r) => r.slice(2).map(Number)));
+  assert.deepEqual(D.HENKO, tsv('leavitt-1912.tsv').map((r) => [+r[2], +r[3], +r[5]]));
   assert.deepEqual(D.TAN, R('tools/hakken-data/keeling-mlo-2026-12-07.csv').split(/\r?\n/).filter((l) => /^(19|20)\d\d,/.test(l)).map((l) => +l.split(',')[8]).filter((v) => v > 0));
   assert.deepEqual(D.SUI.map((r) => r[2]), [1263, 98, 1422]);
   assert.deepEqual(D.KAN.map((r) => r[2]), [1.98, 1.61, 0.93]);
