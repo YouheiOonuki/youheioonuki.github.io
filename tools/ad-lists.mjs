@@ -22,8 +22,7 @@ const NO_AD_SCREENS = [
   '/quiz-hiroba/hayaoshi/', // 早押しボタン（D157: 広告は使い方ページだけ）
   '/quiz-hiroba/showa/',   // 昭和クイズ・回想法カード（高齢者向け D118・D155: 使い方ページも広告なし）
   '/quiz-hiroba/showa/guide.html',
-  '/tameshite/mimi/',       // ためして: 測る画面（D158: 広告は使い方ページと一覧だけ）
-  '/tameshite/hansha/',
+  '/tameshite/hansha/',     // ためして: 測る画面（D158: 広告は使い方ページと一覧だけ）
   '/tameshite/roogan/',     // 老眼チェック（高齢者向け D118・D159: 使い方ページも広告なし）
   '/tameshite/roogan/guide.html',
   '/unplugged/try.html',    // 子どもがロボットを動かす画面（D164）
@@ -74,7 +73,7 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/fitbit-export/', '/fitbit-export/en/',
   '/tameshite/',
   '/unplugged/', '/unplugged/en/',
-  '/henkan/', '/henkan/diff/', '/henkan/json/', '/henkan/csv/', '/henkan/zenkaku/', '/henkan/pdf/',
+  '/henkan/', '/henkan/diff/', '/henkan/json/', '/henkan/zenkaku/',
   '/ai-log/', '/ai-log/en/',
   // AdSense の審査員の目でページごとに判定し、広告を外した 15 枚（yorozu-plans ROADMAP 7.269・D863・Q-1093）。子どもの画面ではない（D882）。
   // 約束（META_ONLY）の側に置いていたが、D863 は「承認の後に戻すかは、その時に決める」なので待ちの側（D898・Q-1137。どのページも「広告なし」と名乗っていない）。道具の画面 9 枚

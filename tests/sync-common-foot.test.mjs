@@ -139,7 +139,7 @@ test('道 → ジャンル: pages.json の「このサイト」以外の全ペ�
   const pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url), 'utf8')).pages, urls = GENRES.map((g) => `https://yorozu-craft.com/${g[2]}`);
   for (const p of pages.filter((x) => x.section !== 'site')) assert.ok(urls.includes(genreOf(p.path, pages).url), p.path);
   assert.deepEqual(genreOf('/web-metronome/drum/', pages), { url: 'https://yorozu-craft.com/ongaku/', name: '音楽' });
-  assert.deepEqual(genreOf('/tameshite/mimi/', pages), { url: 'https://yorozu-craft.com/tamesu/', name: 'セルフチェック' });
+  assert.deepEqual(genreOf('/tameshite/hansha/', pages), { url: 'https://yorozu-craft.com/tamesu/', name: 'セルフチェック' });
   assert.throws(() => genreOf('/nai/', pages), /pages\.json に無い/);
   assert.throws(() => genreOf('/post/', pages), /ジャンルでない/);
 });

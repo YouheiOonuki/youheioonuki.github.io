@@ -80,6 +80,17 @@
 /tameshite/doutai/guide /tameshite/ 301
 /tameshite/doutai/ /tameshite/ 301
 /tameshite/doutai /tameshite/ 301
+# 原点の問い直しで畳んだ 3 本（yorozu-plans GENTEN・Q-2783）。モスキート音テストはためしてへ、CSV 整形・変換と PDF 結合・分割・回転はテキスト変換へ
+/tameshite/mimi/guide /tameshite/ 301
+/tameshite/mimi/ /tameshite/ 301
+/tameshite/mimi /tameshite/ 301
+/tameshite/mimi/s/* /tameshite/ 301
+/henkan/csv/guide /henkan/ 301
+/henkan/csv/ /henkan/ 301
+/henkan/csv /henkan/ 301
+/henkan/pdf/guide /henkan/ 301
+/henkan/pdf/ /henkan/ 301
+/henkan/pdf /henkan/ 301
 # 原点の問い直しで畳んだ 2 本（yorozu-plans GENTEN・Q-2249）。2進・10進・16進の変換とクリティカルパスの計算はインフラの計算機へ
 /infra-calc/kisuu/ /infra-calc/ 301
 /infra-calc/kisuu /infra-calc/ 301

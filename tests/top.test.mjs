@@ -18,8 +18,8 @@ const season = loadSeason(ROOT);
 test('検索: する事の言葉で、その道具が 3 件までに出る。ジャンルの名前では、そのジャンルの行が全部出る', () => {
   const rows = searchRows(data, 'ja'), got = (q) => YT.search(rows, q, 8).map((r) => r.p);
   for (const [q, p] of [['席を決める', '/sekigae/'], ['幹事 席を決める', '/sekigae/'], ['席', '/sekigae/'], ['席替え', '/sekigae/'], ['班を分ける', '/toban/group/'], ['人を分ける', '/toban/group/'], ['順番を決める', '/web-roulette/'],
-    ['くじを引く', '/web-roulette/'], ['お金を分ける', '/easy-split/'], ['日にちを決める', '/nittei-kouho/'], ['旅行の予定を作る', '/tabi-shiori/'], ['耳を調べる', '/tameshite/mimi/'], ['漢字を練習する', '/gakushu-print/'],
-    ['読み方を付ける', '/furigana/'], ['文章を比べる', '/henkan/diff/'], ['曲の速さを測る', '/web-metronome/'], ['PDF を分ける', '/henkan/pdf/'], ['月が出る時間', '/hoshizora-sanpo/tsuki/'], ['怪しいメール', '/otasuke/honmono/'],
+    ['くじを引く', '/web-roulette/'], ['お金を分ける', '/easy-split/'], ['日にちを決める', '/nittei-kouho/'], ['旅行の予定を作る', '/tabi-shiori/'], ['漢字を練習する', '/gakushu-print/'],
+    ['読み方を付ける', '/furigana/'], ['文章を比べる', '/henkan/diff/'], ['曲の速さを測る', '/web-metronome/'], ['CSV を整える', '/henkan/'], ['月が出る時間', '/hoshizora-sanpo/tsuki/'], ['怪しいメール', '/otasuke/honmono/'],
     ['メタル', 'https://metal.yorozu-craft.com/'], ['通信の速さを測る', 'https://sokutei.yorozu-craft.com/']]) assert.ok(got(q).slice(0, 3).includes(p), `${q} → ${got(q).join(' ')}`);
   for (const q of ['席を決める', '幹事 席を決める']) assert.equal(got(q)[0], '/sekigae/', q);
   for (const q of ['幹事', '学校', '介護', '星空', '情シス', '税とお金']) { const g = got(q), nai = rows.filter((r) => r.g.split(/[・（）]/).includes(q) && !g.includes(r.p)); assert.deepEqual(nai.map((r) => r.p), [], q); }
@@ -179,7 +179,7 @@ test('節の目次は /all/ だけで、並びはジャンルの帯と同じ。�
   assert.deepEqual([...toc.matchAll(/href="#([a-z]+)"/g)].map((m) => m[1]), SEC);
   assert.deepEqual([...all.matchAll(/<section class="yt-sec g-[a-z]+" id="([a-z]+)"/g)].map((m) => m[1]), [...SEC, 'site']);
   const names = new Map(data.sections.map((x) => [x.id, x.name]));
-  assert.deepEqual(SEC.map((x) => names.get(x)), ['星空', '音楽', 'イベント・幹事', 'セルフチェック（耳・目・反射）', '学校', '家族・介護', '情シス・PC', '税とお金']);
+  assert.deepEqual(SEC.map((x) => names.get(x)), ['星空', '音楽', 'イベント・幹事', 'セルフチェック（目・反射）', '学校', '家族・介護', '情シス・PC', '税とお金']);
   const it = all.slice(all.indexOf('id="it" '), all.indexOf('id="okane" '));
   assert.deepEqual([...it.matchAll(/<a class="yt-name[^"]*" href="([^"]+)">/g)].slice(0, 2).map((m) => m[1]), data.sections.find((x) => x.id === 'it').annex.map((x) => x.href));
   for (const p of data.pages) if (p.note != null) assert.ok([...p.note].length <= 15, p.note);

@@ -250,18 +250,6 @@
     "note": "回想法のカード"
    }
   ],
-  "/henkan/pdf/": [
-   {
-    "url": "/henkan/",
-    "title": "テキスト変換",
-    "note": "差分・JSON・CSV"
-   },
-   {
-    "url": "/henkan/csv/",
-    "title": "CSV 整形・変換",
-    "note": ""
-   }
-  ],
   "/web-roulette/odai/": [],
   "/web-roulette/amida/": [
    {
@@ -340,7 +328,6 @@
     "note": ""
    }
   ],
-  "/tameshite/mimi/": [],
   "/tameshite/hansha/": [],
   "/tameshite/": [
    {
@@ -616,38 +603,15 @@
     "note": ""
    }
   ],
-  "/henkan/json/": [
-   {
-    "url": "/henkan/csv/",
-    "title": "CSV 整形・変換",
-    "note": ""
-   }
-  ],
+  "/henkan/json/": [],
   "/henkan/diff/": [
    {
     "url": "/henkan/",
     "title": "テキスト変換",
-    "note": "差分・JSON・CSV"
-   }
-  ],
-  "/henkan/csv/": [
-   {
-    "url": "/henkan/json/",
-    "title": "JSON 整形・検証",
-    "note": ""
-   },
-   {
-    "url": "/henkan/",
-    "title": "テキスト変換",
-    "note": "差分・JSON・CSV"
+    "note": "差分・JSON・全角半角"
    }
   ],
   "/henkan/": [
-   {
-    "url": "/henkan/pdf/",
-    "title": "PDF 結合・分割・回転",
-    "note": "送らずに PDF を編集"
-   },
    {
     "url": "/henkan/diff/",
     "title": "テキスト差分（比較）",
@@ -756,14 +720,9 @@
   ],
   "/fitbit-export/": [
    {
-    "url": "/henkan/csv/",
-    "title": "CSV 整形・変換",
-    "note": ""
-   },
-   {
     "url": "/henkan/",
     "title": "テキスト変換",
-    "note": "差分・JSON・CSV"
+    "note": "差分・JSON・全角半角"
    }
   ],
   "/ai-log/": [

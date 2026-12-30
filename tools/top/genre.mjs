@@ -22,10 +22,10 @@ export const DESC = {
   hoshi: '東京の今夜の星空を、18時から翌朝まで動かして見られます。月と惑星の出入り、15日分の月の形、次の満月や流星群までの日数、12の星座も。',
   ongaku: '画面の鍵盤を弾くと五線に音符が出ます。ドラムマシン、メトロノーム、ギターのカポ・移調の計算も、同じページで音を出して使えます。',
   atsumari: 'ビンゴの抽選、ルーレット、あみだくじ、割り勘をその場で使えます。早押しボタン、席替え、当番表、日程調整、旅のしおりも。',
-  tamesu: '信号が緑になったら押す反射神経テスト、8,000〜20,000Hzのモスキート音テスト、小さい字の老眼チェックを、1つのページで続けて試せます。',
+  tamesu: '信号が緑になったら押す反射神経テストと、小さい字の老眼チェックを、1つのページで続けて試せます。',
   gakko: '九九12問の答え合わせ、都道府県の地図クイズ、国旗クイズ、出席日数の計算。学習プリント、ふりがな、暗記カード、席替えも。',
   kazoku: '季語つきの日めくりカレンダー、大人向けの間違い探し、血圧などの健診グラフ。詐欺メールの確認、スマホの手順カード、家族の年表も。',
-  it: 'サブネット計算、userAccountControl、FILETIMEの変換をその場で。Windowsなどのサポート終了日、e-Taxなどのメンテナンス予定、JSON・CSV・PDFのツールも。',
+  it: 'サブネット計算、userAccountControl、FILETIMEの変換をその場で。Windowsなどのサポート終了日、e-Taxなどのメンテナンス予定、JSONや全角・半角のツールも。',
 };
 /** sitemap.xml の、ジャンルの 7 枚の区間を PUBLISHED に合わせる */
 export function sitemapWith(xml, on = PUBLISHED) {
@@ -50,7 +50,7 @@ export const moreList = (id, base, rows = MORE) => { const li = moreLi(id, base,
     <ul class="g-more">${li}</ul>`; };
 
 // 名前に添える小さい字（何を試すか）
-const SUB = { tamesu: '耳・目・反射' };
+const SUB = { tamesu: '目・反射' };
 /** 星座 1 つの形（北が上、東が左）。sky-stars.json の値から */
 export function figure(id, size = 100, pad = 10) {
   const c = stars.cons.find((x) => x[4] === id), D = Math.PI / 180, pt = [];
@@ -97,12 +97,11 @@ const dated = (kind, url, n) => {
   return `<tr data-dated="${esc(JSON.stringify(list))}"><th scope="row"><a href="${url}">${n}</a><td>${hit ? esc(hit[1]) : ''}${hit ? `<td${kind === 'end' ? ' class="is-end"' : ''}>${esc(hit[2])}` : ''}`;
 };
 const ioHtml = (b) => `<table class="g-io"><tbody>${dated('end', 'https://endboard.yorozu-craft.com/', 'エンドボード')}${dated('stop', 'https://stopboard.yorozu-craft.com/', 'ストップボード')}<tr><th scope="row">${link(b, '/filetime/')}<td data-ft>&nbsp;<td data-now>&nbsp;</tbody></table>`;
-// 「セルフチェック」の面の下: 聴力（低い音から高い音への波）と老眼（だんだん小さくなる字）の、その物の絵。押すとその道具
+// 「セルフチェック」の面の下: 老眼（だんだん小さくなる字）の、その物の絵。押すとその道具
 const SMALL = [6, 4.6, 3.6, 2.8, 2.1];   // 字の高さ（mm）
 const objHtml = (b) => {
-  const wave = [...Array(721)].map((_, i) => { const x = i / 720; return `${(x * 200).toFixed(1)} ${(46 - 36 * Math.sin(2 * Math.PI * (2.5 * x + 9 * x * x))).toFixed(1)}`; }).join('L');
   let y = 0; const rows = SMALL.map((mm) => { const k = mm * 96 / 25.4 / 40; y += 40 * k + 4.5; return `<text transform="translate(100 ${(y - 5 * k).toFixed(1)}) scale(${k.toFixed(3)})" font-size="40" text-anchor="middle" fill="currentColor">あさひ 3869</text>`; }).join('');
-  return `<div class="g-obj"><a href="${b}tameshite/mimi/"><svg viewBox="0 0 200 92" preserveAspectRatio="none" aria-hidden="true"><path d="M${wave}"/></svg><span>${esc(name('/tameshite/mimi/'))}</span></a><a href="${b}tameshite/roogan/"><svg viewBox="0 0 200 92" aria-hidden="true">${rows}</svg><span>${esc(name('/tameshite/roogan/'))}</span></a></div>`;
+  return `<div class="g-obj"><a href="${b}tameshite/roogan/"><svg viewBox="0 0 200 92" aria-hidden="true">${rows}</svg><span>${esc(name('/tameshite/roogan/'))}</span></a></div>`;
 };
 /** 総合のトップの 8 つの面。now は例の面 3 つの HTML */
 export function topHtml(now) {
@@ -123,7 +122,7 @@ ${g('okane', now, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-k
 }
 
 // ジャンルのトップの終わりに置く、場面が続く隣（2 つまで）。[ジャンル, 道具]
-const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/mimi/']], atsumari: [['tamesu', '/tameshite/hansha/']], gakko: [['kazoku', '/otasuke/notore/']], okane: [['kazoku', '/otasuke/yasashii/']] };
+const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/hansha/']], atsumari: [['tamesu', '/tameshite/hansha/']], gakko: [['kazoku', '/otasuke/notore/']], okane: [['kazoku', '/otasuke/yasashii/']] };
 export const nextHtml = (id, base) => `<nav class="g-next" aria-label="隣のジャンル">${NEXT[id].map(([g, p]) => { const [, n, href] = GENRES.find((x) => x[0] === g); return `<div class="g-${g}"><a class="g-to" href="${base}${href}"><i aria-hidden="true">${BIT[g]}</i>${n}${SUB[g] ? `<small>${SUB[g]}</small>` : ''}</a>${link(base, p)}</div>`; }).join('')}</nav>`;
 
 // ---- 頁の型（頭・帯・脚は同じ） ----
