@@ -457,7 +457,7 @@
         "params": {
           "total": "1 年の授業の回数（または日数）",
           "ratio": "必要な出席の割合: 2/3・3/4・4/5 のどれか。custom を選ぶと percent を使う",
-          "percent": "ratio=custom のときの出席の割合（%。0 より大きく 100 より小さい）",
+          "percent": "ratio=custom のときの出席の割合（%。0 より大きく 100 より小さい。小数第2位まで）",
           "absent": "休んだ回数（任意）",
           "excused": "欠席に数えない回数（出席停止・忌引など。任意）"
         },
@@ -523,8 +523,8 @@
         "mcp_tool": "calc_appliance_electricity_cost",
         "title": "家電の電気代（1 か月・1 年の電力量と金額）",
         "description": {
-          "ja": "家電ごとの消費電力と使う時間（または年間消費電力量）と電気料金の単価から、1 か月・1 年の電力量と電気代を計算し、金額の多い順に並べます。単価の既定は出典の目安単価です。",
-          "en": "Electricity cost of home appliances: the monthly and yearly energy use and cost from each appliance's power and hours of use (or annual consumption) and the unit price, ranked by cost. The default unit price is the guide price in the source."
+          "ja": "家電ごとの消費電力と使う時間（または年間消費電力量）と電気料金の単価から、1 か月・1 年の電力量と電気代を計算し、金額の多い順に並べます。1 年は 1 か月の 12 倍です（使用日数が 30 日なら 360 日ぶん）。単価の既定は出典の目安単価です。",
+          "en": "Electricity cost of home appliances: the monthly and yearly energy use and cost from each appliance's power and hours of use (or annual consumption) and the unit price, ranked by cost. The yearly cost is 12 times the monthly cost (so 360 days of use if you enter 30 days a month). The default unit price is the guide price in the source."
         },
         "params": {
           "unitPrice": "電気料金の単価（円/kWh。既定は出典の目安単価）",
@@ -532,8 +532,8 @@
           "items.0.method": "計算の元: wh（消費電力 W × 時間）・annual（年間消費電力量）。省略すると wh / basis of the calculation: wh (power in W times hours), annual (annual consumption). wh if omitted",
           "items.0.name": "名前",
           "items.0.watt": "消費電力（W）",
-          "items.0.hours": "1 日の使用時間（時間。24 まで）",
-          "items.0.days": "1 か月の使用日数（31 まで）",
+          "items.0.hours": "1 日の使用時間（時間。wh のときは要る。24 まで）",
+          "items.0.days": "1 か月の使用日数（wh のときは要る。31 まで）",
           "items.0.standbyW": "待機電力（W。wh のときだけ）",
           "items.0.annualKwh": "年間消費電力量（kWh。annual のとき）",
           "items.0.qty": "台数（既定 1）"
@@ -549,8 +549,8 @@
         "mcp_tool": "calc_appliance_replacement_saving",
         "title": "家電の買い替え（年間の電気代の差と、元が取れる年数）",
         "description": {
-          "ja": "今の家電と買い替え先の消費電力と使う時間（method=wh）、または年間消費電力量（method=annual）のどちらかと、電気料金の単価から、年間の電力量と電気代の差を計算します。購入価格を入れると、元が取れるまでの年数も返します（差が無いか増えるときは null）。単価の既定は出典の目安単価です。",
-          "en": "Replacing a home appliance: the yearly difference in energy use and electricity cost between the current and the new appliance, from either their power and hours of use (method=wh) or their annual consumption (method=annual), and the unit price. With the purchase price it also returns the years to pay it back (null when there is no saving or the cost goes up). The default unit price is the guide price in the source."
+          "ja": "今の家電と買い替え先の消費電力と使う時間（method=wh）、または年間消費電力量（method=annual）のどちらかと、電気料金の単価から、年間の電力量と電気代の差を計算します。購入価格を入れると、元が取れるまでの年数も返します（差が無いか増えるときは null。購入価格を入れないときは返しません）。単価の既定は出典の目安単価です。",
+          "en": "Replacing a home appliance: the yearly difference in energy use and electricity cost between the current and the new appliance, from either their power and hours of use (method=wh) or their annual consumption (method=annual), and the unit price. With the purchase price it also returns the years to pay it back (null when there is no saving or the cost goes up; left out when no price is given). The default unit price is the guide price in the source."
         },
         "params": {
           "method": "計算の元: wh（消費電力 W × 時間）・annual（年間消費電力量）。省略すると wh / basis of the calculation: wh (power in W times hours), annual (annual consumption). wh if omitted",
@@ -1989,7 +1989,7 @@
             "description": "必要な出席の割合: 2/3・3/4・4/5 のどれか。custom を選ぶと percent を使う"
           },
           "percent": {
-            "description": "ratio=custom のときの出席の割合（%。0 より大きく 100 より小さい）"
+            "description": "ratio=custom のときの出席の割合（%。0 より大きく 100 より小さい。小数第2位まで）"
           },
           "absent": {
             "description": "休んだ回数（任意）"
@@ -2114,7 +2114,7 @@
     {
       "name": "calc_appliance_electricity_cost",
       "title": "家電の電気代（1 か月・1 年の電力量と金額）",
-      "description": "家電ごとの消費電力と使う時間（または年間消費電力量）と電気料金の単価から、1 か月・1 年の電力量と電気代を計算し、金額の多い順に並べます。単価の既定は出典の目安単価です。\nElectricity cost of home appliances: the monthly and yearly energy use and cost from each appliance's power and hours of use (or annual consumption) and the unit price, ranked by cost. The default unit price is the guide price in the source.",
+      "description": "家電ごとの消費電力と使う時間（または年間消費電力量）と電気料金の単価から、1 か月・1 年の電力量と電気代を計算し、金額の多い順に並べます。1 年は 1 か月の 12 倍です（使用日数が 30 日なら 360 日ぶん）。単価の既定は出典の目安単価です。\nElectricity cost of home appliances: the monthly and yearly energy use and cost from each appliance's power and hours of use (or annual consumption) and the unit price, ranked by cost. The yearly cost is 12 times the monthly cost (so 360 days of use if you enter 30 days a month). The default unit price is the guide price in the source.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2139,10 +2139,10 @@
             "description": "消費電力（W）"
           },
           "items.0.hours": {
-            "description": "1 日の使用時間（時間。24 まで）"
+            "description": "1 日の使用時間（時間。wh のときは要る。24 まで）"
           },
           "items.0.days": {
-            "description": "1 か月の使用日数（31 まで）"
+            "description": "1 か月の使用日数（wh のときは要る。31 まで）"
           },
           "items.0.standbyW": {
             "description": "待機電力（W。wh のときだけ）"
@@ -2168,7 +2168,7 @@
     {
       "name": "calc_appliance_replacement_saving",
       "title": "家電の買い替え（年間の電気代の差と、元が取れる年数）",
-      "description": "今の家電と買い替え先の消費電力と使う時間（method=wh）、または年間消費電力量（method=annual）のどちらかと、電気料金の単価から、年間の電力量と電気代の差を計算します。購入価格を入れると、元が取れるまでの年数も返します（差が無いか増えるときは null）。単価の既定は出典の目安単価です。\nReplacing a home appliance: the yearly difference in energy use and electricity cost between the current and the new appliance, from either their power and hours of use (method=wh) or their annual consumption (method=annual), and the unit price. With the purchase price it also returns the years to pay it back (null when there is no saving or the cost goes up). The default unit price is the guide price in the source.",
+      "description": "今の家電と買い替え先の消費電力と使う時間（method=wh）、または年間消費電力量（method=annual）のどちらかと、電気料金の単価から、年間の電力量と電気代の差を計算します。購入価格を入れると、元が取れるまでの年数も返します（差が無いか増えるときは null。購入価格を入れないときは返しません）。単価の既定は出典の目安単価です。\nReplacing a home appliance: the yearly difference in energy use and electricity cost between the current and the new appliance, from either their power and hours of use (method=wh) or their annual consumption (method=annual), and the unit price. With the purchase price it also returns the years to pay it back (null when there is no saving or the cost goes up; left out when no price is given). The default unit price is the guide price in the source.",
       "inputSchema": {
         "type": "object",
         "properties": {
