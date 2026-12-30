@@ -51,11 +51,12 @@ test('音楽: 部品を読む間に続けて押しても、時計は 1 本で、
     window.clearInterval = (i) => { window.ticking.delete(i); clear(i); };
   });
   const n = () => p.evaluate(() => window.ticking.size);
+  const begin = async () => { await p.waitForFunction(() => window.ticking.size > 0, null, { timeout: 15000 }); await p.waitForTimeout(500); };   // 鳴り始めてから、2 本目が来ないかを見る
   for (const id of ['#drum', '#metro']) {
-    await p.goto(`${base}/ongaku/`); await p.click(id); await p.click(id); await p.waitForTimeout(900);
+    await p.goto(`${base}/ongaku/`); await p.click(id); await p.click(id); await begin();
     assert.equal(await n(), 1, `${id} 再生`); await p.click(id); assert.equal(await n(), 0, `${id} 停止`);
   }
-  await p.goto(`${base}/ongaku/`); await p.click('#drum'); await p.click('#metro'); await p.waitForTimeout(900);
+  await p.goto(`${base}/ongaku/`); await p.click('#drum'); await p.click('#metro'); await begin();
   assert.equal(await n(), 1, '鳴り続ける物は 1 つだけ');
 }, 200));
 
