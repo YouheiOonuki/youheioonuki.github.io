@@ -47,7 +47,7 @@ const withoutSourceOf = (V) => { const m = { ...V.mangaku }; for (const k of ['s
 const KAITEI_ADDED = {
   items: ['2027-01-furusato', '2027-01-kyugen', '2027-01-nenkin280', '2027-01-aoiro', '2027-01-okuchoe', '2027-03-otc', '2027-04-kintowari', '2027-04-menzeiten', '2027-04-kokunen', '2027-04-shokuhin', '2027-04-shugyosha', '2029-04-shokuhin'],
   tools: ['gensen', 'kyuyoGensen', 'shobyo'],
-  sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw', 'taiko9', 'chiho202704', 'kokuho202704', 'mhlwSelf', 'kokunenHokenryo9', 'kokunenZenno', 'kyokaiNinkei9', 'kenpo202704', 'mhlwOtc', 'mhlwOtcChirashi', 'otcKogaku', 'otcZei'],
+  sources: ['mhlwKyugen', 'hikisageQa', 'hikisageLaw', 'taiko9', 'chiho202704', 'kokuho202704', 'mhlwSelf', 'kokunenHokenryo9', 'kokunenZenno', 'kokunenZennoHyo', 'kyokaiNinkei9', 'kenpo202704', 'mhlwOtc', 'mhlwOtcChirashi', 'otcKogaku', 'otcZei'],
   // 毎年の行: 令和9年度の額（2026-12-30、Q-2736）を書き足した国民年金保険料の行は移す前の字に戻し、協会けんぽの上限と平均額の 2 行は外して比べる
   yearlyBefore: { title: '国民年金保険料の額（令和8年度は月17,920円）と、国民年金の脱退一時金の額の表', src: ['kokunenHokenryo'] },
   // 今ある行に対象の追加を書き足した（2026-12-26、Q-2664）。題と what が移す前の字で始まることを確かめて、移す前の字に戻して比べる
