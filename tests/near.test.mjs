@@ -29,6 +29,18 @@ test('置き場は「この道具について」の直前、無ければ </main>
   assert.equal(injectNear('<div>main が無い</div>', items), '<div>main が無い</div>');
 });
 
+test('「この道具について」の無い v3 のページは、余白の枠の中に入れる（.v3-end の直前、.v3-table は枠の </div> の直前）', () => {
+  const end = injectNear('<head></head><main class="v3-make"><div class="v3-rest"><p>x</p><div class="v3-end"><p>g</p></div></div>\n\n  </main>', items);
+  assert.match(end, /<\/script>\n<div class="v3-end"><p>g<\/p><\/div><\/div>\s*<\/main>/);
+  const table = injectNear('<head></head><main class="v3-table"><div class="v3-rest"><p>x</p>\n    </div>\n  </main>', items);
+  assert.match(table, /<p>x<\/p>\n    <section class="yz-near[\s\S]*<\/script>\n<\/div>\s*<\/main>/);
+  // 「この道具について」が在れば、今までどおりその直前
+  const about = injectNear('<head></head><main class="v3-make"><div class="v3-end"></div><!-- about-tool: x --></main>', items);
+  assert.ok(about.indexOf('class="v3-end"') < about.indexOf('data-near-block'));
+  // 枠を持たないページは </main> の直前
+  assert.match(injectNear('<head></head><main class="x"><div><p>x</p></div></main>', items), /<\/div><section class="yz-near[\s\S]*<\/script>\n<\/main>/);
+});
+
 test('使い方（guide.html）には本文の末尾（</main> の直前、フッターの前）に同じ欄を入れる。about-tool の印があっても置き場は </main>', () => {
   const guide = '<head></head><main><h2>使い方</h2><h3 id="changelog">更新履歴</h3></main><footer>f</footer>';
   const out = injectNear(guide, items, 'ja', GUIDE_ANCHORS);
