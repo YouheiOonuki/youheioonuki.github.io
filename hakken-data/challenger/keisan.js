@@ -31,10 +31,21 @@ const kazu = j => { const w = f => { const a = KAI.filter(f); return [a.filter(d
 const jun = x => x.map(v => x.filter(u => u < v).length + (x.filter(u => u === v).length + 1) / 2);
 const soukan = (a, b) => { const p = jun(a), q = jun(b), m = (a.length + 1) / 2; let s = 0, u = 0, v = 0; p.forEach((x, i) => { s += (x - m) * (q[i] - m); u += (x - m) ** 2; v += (q[i] - m) ** 2; }); return u && v ? s / Math.sqrt(u * v) : NaN; };
 const r = S => { const ix = mieru(S); return soukan(ix.map(i => KAI[i].t), ix.map(i => atai(KAI[i], S.j))); };
+// 損傷の有無のロジスティック回帰（ニュートン法の最尤推定）。p = 1 ÷ (1 + e^−(a + b × 温度))。幅は推定値 ± 1.96 標準誤差（ワルド法）
+const kaiki = (t, y) => {
+  let a = 0, b = 0, V;
+  for (let k = 0; k < 40; k++) {
+    let g = 0, h = 0, p = 0, q = 0, s = 0; t.forEach((x, i) => { const u = 1 / (1 + Math.exp(-a - b * x)), w = u * (1 - u); g += y[i] - u; h += (y[i] - u) * x; p += w; q += w * x; s += w * x * x; });
+    const d = p * s - q * q; V = [s / d, -q / d, p / d]; a += V[0] * g + V[1] * h; b += V[1] * g + V[2] * h;
+  }
+  return { a, b, V };
+};
+const mikomi = ({ a, b, V }, x) => { const e = a + b * x, s = 1.96 * Math.sqrt(V[0] + 2 * x * V[1] + x * x * V[2]); return [e, e - s, e + s].map(v => 1 / (1 + Math.exp(-v))); };
+const field = () => kaiki(KAI.map(d => d.t), KAI.map(d => d.n ? 1 : 0));
 const cel = f => (f - 32) / 1.8;
 const HAJIME = () => ({ v: 's', j: 'f', p: -1 });
 const toHash = S => { const h = `h-${S.v}-${S.j}-${S.p < 0 ? 'x' : S.p + 1}`; return h === 'h-s-f-x' ? '' : h; };
 const fromHash = h => { const m = /^#?h-([sa])-([fz])-(x|[1-9]\d?)$/.exec(h || ''); if (!m) return HAJIME(); const S = { v: m[1], j: m[2], p: m[3] === 'x' ? -1 : m[3] - 1 }; return S.p < 0 || mieru(S).includes(S.p) ? S : { ...S, p: -1 }; };
-return { KAI, JIKO, SAKAI, atai, mieru, kazu, soukan, r, cel, HAJIME, toHash, fromHash };
+return { KAI, JIKO, SAKAI, atai, mieru, kazu, soukan, r, kaiki, mikomi, field, cel, HAJIME, toHash, fromHash };
 })();
 if (typeof module !== 'undefined') module.exports = Keisan;

@@ -24,3 +24,9 @@ for k,y in defs.items():
     print('  65 度以下 %d/%d、66 度以上 %d/%d、フィッシャーの正確確率 p=%.4f'%(a,a+b,e,e+f,fisher(a,b,e,f)))
     m=np.median(T);print('  中央値 %.0f 度で分ける: 低い側（未満） %d/%d、以上 %d/%d'%(m,(h&(T<m)).sum(),(T<m).sum(),(h&(T>=m)).sum(),(T>=m).sum()))
     print('  温度の平均: 在った %.1f 無かった %.1f'%(T[h].mean(),T[~h].mean()))
+# 31 度での見込み: フィールド継ぎ目の損傷の有無のロジスティック回帰。幅は推定値 ± 1.96 標準誤差（ワルド法）
+y=(g('field_incidents')>0)*1.;X=np.c_[np.ones(len(T)),T];b=np.zeros(2)
+for _ in range(40):
+    p=1/(1+np.exp(-X@b));V=np.linalg.inv(X.T@(X*(p*(1-p))[:,None]));b=b+V@(X.T@(y-p))
+v=np.array([1,31.]);e=v@b;s=1.96*(v@V@v)**.5;q=lambda x:1/(1+np.exp(-x))
+print('\nロジスティック回帰 切片 %.4f 傾き %.5f 31 度で %.5f（%.5f〜%.5f）'%(*b,q(e),q(e-s),q(e+s)))

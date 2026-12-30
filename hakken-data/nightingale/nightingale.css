@@ -49,7 +49,7 @@
   h2{font-size:22px;line-height:1.4;margin:0 0 14px}
   #de dl{margin:0 0 44px;display:grid;grid-template-columns:12em minmax(0,1fr);gap:12px 24px}
   #de dd{margin:0;max-width:44em;color:var(--usu);overflow-wrap:anywhere}dd a{color:var(--sumi)}
-  #hb{overflow-x:auto}#hb table{font-size:15px;max-width:860px}
+  #hb{overflow-x:auto;margin:0 0 40px}#hb table{font-size:15px;max-width:860px}
   #hb th{border-bottom:1.5px solid var(--sumi);padding:6px 10px}#hb td{padding:4px 10px;border-bottom:1px solid color-mix(in srgb,var(--sen) 60%,transparent);white-space:nowrap}#hb :is(th,td):first-child{text-align:left;padding-left:0}#hb .g{border-bottom:0;text-align:center}
   @media(min-width:961px) and (max-height:892px){#ne{margin-top:12px}#hi{padding-bottom:10px}#hi>#se{margin-top:6px}#mt{margin-bottom:4px}#tu{margin-top:8px}#tu th,#tu td{padding:2px 4px}}
   @media(max-width:960px){

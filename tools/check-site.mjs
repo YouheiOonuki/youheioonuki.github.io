@@ -39,6 +39,7 @@ import { hrefs, toolsOnTopOf, attr, RESET_TAG, resetListCheck } from './reset-li
 // 日本語版の無い英語だけのページ（hreflang は en と x-default の自己参照だけ。D248）
 const EN_ONLY_PAGES = new Set([
   '/seido-keisan/en/moving-checklist/', '/seido-keisan/en/moving-checklist/guide.html',
+  '/seido-keisan/en/take-home-pay/', '/seido-keisan/en/take-home-pay/guide.html',
 ]);
 // 高齢者向け（D118）の広告なしページ。META_ONLY に入っている事を見る（下の R12 の突き合わせ。定型文は要るとしない。Q-1235・D1012）
 const ELDERLY_PAGES = new Set([

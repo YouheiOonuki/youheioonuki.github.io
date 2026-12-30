@@ -35,6 +35,7 @@ function hyoji() {
   egaku();
 }
 const ichi = K.r; [['q1', 's', 'f'], ['q2', 'a', 'f'], ['q3', 'a', 'z']].forEach(([i, v, j]) => { $(i).textContent = ichi({ v, j }).toFixed(2).replace('-', '−'); });
+{ const [p, lo, hi] = K.mikomi(K.field(), K.JIKO).map(v => v * 100); $('mk').textContent = f1(p); $('mh').textContent = `${lo.toFixed(0)}〜${hi.toFixed(0)}`; }
 const yomu = t => { $('yo').textContent = t; };
 function kimeru(o) {
   S = { ...S, ...o }; if (S.p >= 0 && !K.mieru(S).includes(S.p)) S.p = -1; const h = K.toHash(S);
