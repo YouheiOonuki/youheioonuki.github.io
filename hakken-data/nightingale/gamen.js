@@ -114,6 +114,11 @@ $('co').onclick = async () => {
   catch { const i = $('li'); i.hidden = false; i.value = u; i.focus(); i.select(); }
 };
 $('hy').innerHTML = K.HYO.map(d => `<tr><td>${d.y} 年 ${d.m} 月</td><td>${sei(d.hei)}</td>${K.IN.map(s => `<td>${sei(d[s])}</td>`).join('')}${K.IN.map(s => `<td>${sho(K.ritsu(d, s))}</td>`).join('')}</tr>`).join('');
+$('hc').onclick = async () => {
+  const b = $('hc'); b.textContent = '表をコピー'; $('yo').textContent = '';
+  try { await navigator.clipboard.writeText(K.hyoTsv()); b.textContent = $('yo').textContent = 'コピーしました'; setTimeout(() => { b.textContent = '表をコピー'; $('yo').textContent = ''; }, 2000); }
+  catch { getSelection().selectAllChildren($('hb')); }   // 写せない端末では、表を選んだ状態にする
+};
 new ResizeObserver(() => { const b = $('zu').getBoundingClientRect(); W = b.width; H = b.height; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); egaku(); }).observe($('zu'));
 { const b = $('zu').getBoundingClientRect(); W = b.width; H = b.height; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); } hyoji(false);
 }

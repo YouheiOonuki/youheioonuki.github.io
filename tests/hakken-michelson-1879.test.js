@@ -13,3 +13,4 @@ test('何回目まででも、どのまとめ方でも、平均は現在の値�
 test('100 回の時、標準誤差の幅が現在の値にかかるのは 6 月 12 日（3 回）だけ', () => { A.deepEqual([...'htz'].flatMap(m => K.kumi(m, 100)).filter(q => q.m - q.se <= K.IMA).map(q => q.na), ['6-12']); });
 test('点の横の場所は重ならず、0〜1 に入る', () => { for (const m of 'ahtzo') { const { x, w } = K.narabi(m), s = [...x].sort((a, b) => a - b); A.equal(s.length, 100); A.ok(s[0] > 0 && s[99] < 1); s.forEach((v, i) => A.ok(!i || v - s[i - 1] > .99 / w)); } });
 test('URL の行き来と、壊れた URL', () => { for (const m of 'ahtzo') for (let n = 1; n <= 100; n++) A.deepEqual(K.fromHash('#' + K.toHash({ m, n })), { m, n }); for (const h of ['', '#x', '#m-a-0', '#m-a-101', '#m-b-10', '#m-a-010']) A.deepEqual(K.fromHash(h), K.HAJIME()); });
+test('HistData の 299,734.5 は、真空の 299,792.5 から 58 を引いた値', () => { A.equal(299792.5 - 299734.5, 58); A.match(fs.readFileSync(ne + 'hakken-data/michelson-1879/index.html', 'utf8'), /299,734\.5 は、58 を引いた値/); });

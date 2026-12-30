@@ -21,9 +21,11 @@ const hiData = r => goukei('z', r) / goukei('w', r);
 const hiMen = (r, p) => goukei('z', r, 2 * p) / goukei('w', r, 2 * p);
 const P = { b: .5, m: .5, h: 1 };                              // 棒の面積は値に比例するので、比は面積の扇と同じ
 const hankei = (v, r, p) => v <= 0 ? 0 : (v / MAX[r]) ** p;    // 最大の扇を 1 とする
+// 24 か月の表を、表計算に貼れるタブ区切りにする。数に桁区切りを付けない
+const hyoTsv = () => [['月', '兵力', ...['死者数', '率'].flatMap(k => IN.map(s => `${NA[s]}（${k}）`))], ...HYO.map(d => [`${d.y}-${String(d.m).padStart(2, '0')}`, d.hei, ...IN.map(s => d[s]), ...IN.map(s => ritsu(d, s).toFixed(1))])].map(r => r.join('\t')).join('\n');
 const HAJIME = () => ({ z: 'b', r: 'r', t: 9, s: 'z' });
 const toHash = S => { const h = `h-${S.z}-${S.r}-${S.t}-${S.s}`; return h === 'h-b-r-9-z' ? '' : h; };
 const fromHash = h => { const m = /^#?h-([bmh])-([rn])-(\d{1,2})-([zwo])$/.exec(h || ''); return m && +m[3] < 24 ? { z: m[1], r: m[2], t: +m[3], s: m[4] } : HAJIME(); };
-return { HYO, IN, NA, ritsu, atai, MAX, goukei, hiData, hiMen, P, hankei, HAJIME, toHash, fromHash };
+return { HYO, IN, NA, ritsu, atai, MAX, goukei, hiData, hiMen, P, hankei, hyoTsv, HAJIME, toHash, fromHash };
 })();
 if (typeof module !== 'undefined') module.exports = Keisan;
