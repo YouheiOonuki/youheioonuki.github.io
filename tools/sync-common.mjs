@@ -62,6 +62,8 @@ export const CALC = [
   { master: 'kaitei-data.js', repo: 'seido-keisan', to: 'lib/kaitei-values.js' },
   { master: 'gakunen.js', repo: 'gengo', to: 'gakunen-calc.js' },
   { master: 'yakudoshi.js', repo: 'gengo', to: 'yakudoshi-calc.js' },
+  { master: 'meibo.js', repo: 'sekigae', to: 'meibo-calc.js' },
+  { master: 'meibo.js', repo: 'toban', to: 'meibo-calc.js' },
   // インフラダッシュボード（本館の外の repo。yorozu-plans Q-799）: infra-board.js は require('./teishi.js') なので同じフォルダに置く。
   // 置き場は site/calc/ の 1 か所で、画面（calc/）も Worker（../site/calc/）も同じ 1 本を読む（yorozu-plans D661・Q-842）
   { master: 'teishi.js', repo: 'infra-dashboard', to: 'site/calc/teishi.js' },
