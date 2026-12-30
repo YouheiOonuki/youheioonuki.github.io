@@ -19,7 +19,7 @@ const link = (base, path, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="
 
 // 検索と共有に出す 1 文: そのジャンルのページで、開いた時に動いている物（企画書 136 の 5 章）
 export const DESC = {
-  hoshi: '東京の今夜の星空を、18時から翌朝まで動かして見られます。月と惑星の出入り、15日分の月の形、次の満月や流星群までの日数、12の星座も。',
+  hoshi: '東京の今夜の星空を、夕方から翌朝まで動かして見られます。札幌や那覇にも替えられます。月と惑星が見える時刻と方角、15日分の月の形、次の満月や流星群までの日数、12の星座も。',
   ongaku: '画面の鍵盤を弾くと五線に音符が出ます。ドラムマシン、メトロノーム、ギターのカポ・移調の計算も、同じページで音を出して使えます。',
   atsumari: 'ビンゴの抽選、ルーレット、あみだくじ、割り勘をその場で使えます。早押しボタン、席替え、当番表、日程調整、旅のしおりも。',
   tamesu: '信号が緑になったら押す反射神経テストと、小さい字がどこまで読めるかの老眼チェックを、1つのページで続けて試せます。',
@@ -179,12 +179,15 @@ ${js.map((c) => `  <script src="${base}${c}" defer></script>`).join('\n')}
 }
 
 // ---- 星空 ----
+// 場所はほしぞらさんぽの data.js の LOCS（日本の 7 か所）と同じ値（tests/genre-use.test.mjs が突き合わせる）
+const PLACES = [['札幌', 43.062, 141.354], ['仙台', 38.27, 140.87], ['東京', 35.681, 139.767], ['大阪', 34.694, 135.502], ['福岡', 33.59, 130.402], ['那覇', 26.212, 127.679], ['石垣島', 24.34, 124.156]].map(([name, lat, lon]) => ({ name, lat, lon }));
 function hoshi() {
   const b = '../', L = loadLive();
   const sky = parts.sky(L, b).replace('data-live="sky"', 'data-live="sky" data-from="16"')
     .replace('<canvas', '<h1 data-shun>星空</h1>\n          <canvas')
-    .replace(/<div class="lv-bar">[\s\S]*<\/label><\/div>/, `<div class="hs-bar"><span class="lv-when">東京の今夜</span>${link(b, '/hoshizora-sanpo/')}${link(b, '/hoshizora-night/')}</div>
-          <div class="hs-chart"><svg aria-hidden="true"></svg><label><span class="visually-hidden">時刻</span><input type="range" min="0" max="900" step="5" value="240"></label></div>`);
+    .replace(/<div class="lv-bar">[\s\S]*<\/label><\/div>/, `<div class="hs-bar"><label class="hs-place"><span class="visually-hidden">場所</span><select>${PLACES.map((p) => `<option value="${p.lat},${p.lon}"${p.name === '東京' ? ' selected' : ''}>${p.name}</option>`).join('')}</select></label><span class="lv-when">今夜</span>${link(b, '/hoshizora-sanpo/')}${link(b, '/hoshizora-night/')}</div>
+          <div class="hs-chart"><svg aria-hidden="true"></svg><label><span class="visually-hidden">時刻</span><input type="range" min="0" max="900" step="5" value="240"></label></div>
+          <dl class="hs-tonight" aria-live="polite"></dl>`);
   const li = (p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`;
   return shell({ id: 'hoshi', dir: 'hoshi', title: '星空', css: ['hoshi/hoshi.css'], js: ['hoshi/hoshi.js'], main: `    ${sky}
     <section class="hs-sec" aria-labelledby="h-zukan"><h2 id="h-zukan">${link(b, '/hoshizora-sanpo/zukan/')}</h2><ul class="hs-figs"></ul></section>

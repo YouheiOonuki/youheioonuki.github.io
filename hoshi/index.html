@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>星空のツール｜yorozu-craft</title>
-  <meta name="description" content="東京の今夜の星空を、18時から翌朝まで動かして見られます。月と惑星の出入り、15日分の月の形、次の満月や流星群までの日数、12の星座も。">
+  <meta name="description" content="東京の今夜の星空を、夕方から翌朝まで動かして見られます。札幌や那覇にも替えられます。月と惑星が見える時刻と方角、15日分の月の形、次の満月や流星群までの日数、12の星座も。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/hoshi/">
   <meta property="og:title" content="星空のツール｜yorozu-craft">
-  <meta property="og:description" content="東京の今夜の星空を、18時から翌朝まで動かして見られます。月と惑星の出入り、15日分の月の形、次の満月や流星群までの日数、12の星座も。">
+  <meta property="og:description" content="東京の今夜の星空を、夕方から翌朝まで動かして見られます。札幌や那覇にも替えられます。月と惑星が見える時刻と方角、15日分の月の形、次の満月や流星群までの日数、12の星座も。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/hoshi/">
   <meta property="og:site_name" content="yorozu-craft">
@@ -120,8 +120,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div class="lv-sky" data-live="sky" data-from="16" data-base="../">
           <h1 data-shun>星空</h1>
           <canvas tabindex="0" role="slider" aria-label="空の向き" aria-valuemin="0" aria-valuemax="359" aria-valuenow="180" aria-valuetext="南"></canvas>
-          <div class="hs-bar"><span class="lv-when">東京の今夜</span><a href="../hoshizora-sanpo/">ほしぞらさんぽ</a><a href="../hoshizora-night/">プラネタリウム（大画面）</a></div>
+          <div class="hs-bar"><label class="hs-place"><span class="visually-hidden">場所</span><select><option value="43.062,141.354">札幌</option><option value="38.27,140.87">仙台</option><option value="35.681,139.767" selected>東京</option><option value="34.694,135.502">大阪</option><option value="33.59,130.402">福岡</option><option value="26.212,127.679">那覇</option><option value="24.34,124.156">石垣島</option></select></label><span class="lv-when">今夜</span><a href="../hoshizora-sanpo/">ほしぞらさんぽ</a><a href="../hoshizora-night/">プラネタリウム（大画面）</a></div>
           <div class="hs-chart"><svg aria-hidden="true"></svg><label><span class="visually-hidden">時刻</span><input type="range" min="0" max="900" step="5" value="240"></label></div>
+          <dl class="hs-tonight" aria-live="polite"></dl>
         </div>
     <section class="hs-sec" aria-labelledby="h-zukan"><h2 id="h-zukan"><a href="../hoshizora-sanpo/zukan/">星座図鑑</a></h2><ul class="hs-figs"></ul></section>
     <section class="hs-sec" aria-labelledby="h-tsuki"><h2 id="h-tsuki"><a href="../hoshizora-sanpo/tsuki/">月の出入り</a></h2><p class="hs-rise"></p><ol class="hs-moons"></ol></section>

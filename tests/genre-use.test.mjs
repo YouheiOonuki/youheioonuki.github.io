@@ -131,6 +131,27 @@ test('星空: 月の出・南中・月の入りの字は、月の出入りのツ
   }
 }));
 
+test('星空: 今夜の行は、見える時刻と方角を場所ごとに出し、国立天文台の表と 5 分以内。場所はほしぞらさんぽと同じ', { skip }, () => site(async (open, base) => {
+  const p = await open(); await p.clock.setFixedTime(new Date('2027-01-04T17:00:00+09:00')); await p.goto(`${base}/hoshi/`); await p.waitForSelector('.hs-tonight div');
+  const LOCS = [...vm.runInNewContext(`${readFileSync(join(SIB, 'hoshizora-sanpo', 'data.js'), 'utf8')};LOCS`, {}).filter((l) => l.tz === 'Asia/Tokyo').map((l) => `${l.name} ${l.lat},${l.lon}`)];
+  assert.deepEqual(await p.locator('.hs-place option').evaluateAll((l) => l.map((o) => `${o.textContent} ${o.value}`)), LOCS);
+  const min = (s) => { const [h, m] = s.match(/\d+:\d\d/)[0].split(':'); return (+h < 12 ? +h + 24 : +h) * 60 + +m; };
+  // 国立天文台「今日のほしぞら」「こよみの計算」（2027-01-04）: 土星の入り・木星の出・火星の出・金星の出・月の出。null は表に出の時刻が無い
+  const NAO = { 東京: ['23:26', '19:58', '21:03', '3:13', '4:48'], 札幌: ['23:21', null, '20:47', '3:21', '5:11'], 那覇: ['0:13', null, '22:01', '3:46', '5:10'] };
+  for (const [town, want] of Object.entries(NAO)) {
+    await p.selectOption('.hs-place select', { label: town });
+    const rows = await p.locator('.hs-tonight div').evaluateAll((l) => l.map((e) => [...e.children].map((c) => c.textContent)));
+    assert.deepEqual(rows.map((r) => r[0]), ['土星', '木星', '火星', '金星', '月'], town);
+    want.forEach((w, i) => { if (w) assert.ok(Math.abs(min(rows[i][1]) - min(w)) <= 5, `${town} ${rows[i].join(' ')} / ${w}`); });
+    assert.match(rows[0].join(' '), /^土星 日が暮れてから \d+:\d\d まで (南|南東)→西$/);
+    assert.match(rows[1].join(' '), /^木星 \d+:\d\d から明け方まで 東→西$/);
+    assert.match(rows[4].join(' '), /^月 明け方の [45]:\d\d まで出ません 南東$/);
+    assert.match(await p.textContent('.lv-when'), /^1月4日 /);
+  }
+  await p.clock.setFixedTime(new Date('2027-01-22T17:00:00+09:00')); await p.goto(`${base}/hoshi/`); await p.waitForSelector('.hs-tonight div');
+  assert.match(await p.locator('.hs-tonight div').last().innerText(), /月\s+(一晩中|\d+:\d\d から明け方まで)\s+東→西/);   // 満月の夜
+}));
+
 test('星空: 天文カレンダーの流星群は、極大の時刻でなく日本で見る夜を出し、見ごろが過ぎたら消える', { skip }, () => site(async (open, base) => {
   const rows = async (at) => {
     const p = await open(); await p.clock.setFixedTime(new Date(`${at}+09:00`)); await p.goto(`${base}/hoshi/`); await p.waitForSelector('.hs-days li');
