@@ -91,6 +91,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://yorozu-craft.com/hakken-data/darwin-1876/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://yorozu-craft.com/hakken-data/michelson-1879/</loc>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
@@ -107,6 +112,11 @@
   </url>
   <url>
     <loc>https://yorozu-craft.com/hakken-data/hubble-1929/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://yorozu-craft.com/hakken-data/keeling-1958/</loc>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
