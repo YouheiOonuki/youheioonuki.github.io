@@ -5,8 +5,8 @@ const wa = a => a.reduce((s, v) => s + v, 0), heikin = a => wa(a) / a.length;
 const chuo = a => { const b = [...a].sort((p, q) => p - q), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
 // 最小二乗の直線 y = a + b x と、縦のずれの二乗平均の平方根
 const sen = (x, y) => { const mx = heikin(x), my = heikin(y), b = wa(x.map((v, i) => (v - mx) * (y[i] - my))) / wa(x.map(v => (v - mx) ** 2)), a = my - b * mx; return { a, b, s: Math.sqrt(heikin(x.map((v, i) => (y[i] - a - b * v) ** 2))) }; };
-// 目で引く直線の例。x の小さい側と大きい側の半分ずつに分け、それぞれの平均の点を通す（最小二乗法を使わない。表の左と右の列に当たる）
-const han = (x, y) => { const n = Math.ceil(x.length / 2), p = i => [heikin(i ? x.slice(n) : x.slice(0, n)), heikin(i ? y.slice(n) : y.slice(0, n))], [u, v] = [p(0), p(1)], b = (v[1] - u[1]) / (v[0] - u[0]), a = u[1] - b * u[0]; return { a, b, hazure: Math.max(...x.map((q, i) => Math.abs(y[i] - a - b * q))) }; };
+// 目で引く直線の例。x の小さい側の n 個と残りに分け、それぞれの平均の点を通す（最小二乗法を使わない）。n が無ければ半分（表の左の列）
+const han = (x, y, n = Math.ceil(x.length / 2)) => { const p = i => [heikin(i ? x.slice(n) : x.slice(0, n)), heikin(i ? y.slice(n) : y.slice(0, n))], [u, v] = [p(0), p(1)], b = (v[1] - u[1]) / (v[0] - u[0]), a = u[1] - b * u[0]; return { a, b, hazure: Math.max(...x.map((q, i) => Math.abs(y[i] - a - b * q))) }; };
 const soukan = (x, y) => { const mx = heikin(x), my = heikin(y), s = (p, q) => wa(p.map((_, i) => (p[i] - (p === x ? mx : my)) * (q[i] - (q === x ? mx : my)))); return s(x, y) / Math.sqrt(s(x, x) * s(y, y)); };
 const hyo = t => `<table${t.c ? ` class="${t.c}"` : ''}>${t.na ? `<caption>${t.na}</caption>` : ''}<thead>${t.ue || ''}<tr>${t.th.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t.tr.map(r => `<tr>${r.map(d => `<td>${mi(d)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 // 同じ形の表を 2 つに割って横に並べる

@@ -49,10 +49,10 @@ const futatsu = (x, y, n) => { const p = [av(x.slice(0, n)), av(y.slice(0, n))],
 const saisho = (x, y) => { const X = av(x), Y = av(y), b = wa(x.map((v, i) => (v - X) * (y[i] - Y))) / wa(x.map(v => (v - X) ** 2)); return x => Y + b * (x - X); };
 const zure = (f, x, y) => x.map((v, i) => Math.abs(y[i] - f(v))), soukan = (x, y) => { const X = av(x), Y = av(y); return wa(x.map((v, i) => (v - X) * (y[i] - Y))) / Math.sqrt(wa(x.map(v => (v - X) ** 2)) * wa(y.map(v => (v - Y) ** 2))); };
 const KEISAN = {
-  'hubble-1929': t => { const r = t.flat(), x = r.map(a => su(a[1])), y = r.map(a => su(a[2])), f = futatsu(x, y, 12), g = av(y) / av(x), h = y.filter((_, i) => x[i] === 2); assert.ok(x.every((v, i) => y[i] >= 0 || v <= .9));
-    return [[y.filter(v => v < 0).length], [I(f(1) - f(0)), I(g)], [I(f(1.5)), I(1.5 * g), h.length, I(Math.min(...h)), I(Math.max(...h)), I(Math.max(...zure(f, x, y)))]]; },
-  'leavitt-1912': t => { const r = t.flat(), p = r.map(a => +a[1]), l = p.map(Math.log10), y = r.map(a => +a[2]), f = futatsu(l, y, 13), g = futatsu(p, y, 13), n = p.map((v, i) => i).filter(i => p[i] < 30); assert.equal(n.length, 22); assert.ok(soukan(l, y) < 0 && soukan(n.map(i => l[i]), n.map(i => y[i])) < 0); assert.deepEqual([...p].sort((a, b) => a - b), p);
-    return [[], [t[0].length, t[1].length, F(f(1) - f(0))], [F(f(Math.log10(50))), F(Math.max(...zure(f, l, y))), F(g(50))]]; },
+  'hubble-1929': t => { const r = t.flat(), x = r.map(a => su(a[1])), y = r.map(a => su(a[2])), c = x.filter(v => v < .9).length, f = futatsu(x, y, c), g = av(y) / av(x), h = y.filter((_, i) => x[i] === 2); assert.ok(x.every((v, i) => y[i] >= 0 || v <= .9));
+    return [[y.filter(v => v < 0).length], [c, x.length - c, I(f(1) - f(0)), I(g)], [I(f(1.5)), I(1.5 * g), h.length, I(Math.min(...h)), I(Math.max(...h)), I(Math.max(...zure(f, x, y)))]]; },
+  'leavitt-1912': t => { const r = t.flat(), p = r.map(a => +a[1]), l = p.map(Math.log10), y = r.map(a => +a[2]), f = futatsu(l, y, 13), n = p.map((v, i) => i).filter(i => p[i] < 30); assert.equal(n.length, 22); assert.ok(soukan(l, y) < 0 && soukan(n.map(i => l[i]), n.map(i => y[i])) < 0); assert.deepEqual([...p].sort((a, b) => a - b), p);
+    return [[], [t[0].length, t[1].length, F(f(1) - f(0))], [F(f(Math.log10(50))), F(Math.max(...zure(f, l, y)))]]; },
   challenger: t => { const r = t.flat().map(a => [+a[1], +a[2]]), a = r.filter(v => v[1]), s = r.filter(v => v[0] <= 65), k = r.filter(v => v[0] > 65), c = v => F(soukan(v.map(q => q[0]), v.map(q => q[1])), 2), m = Math.min(...r.map(v => v[0]));
     return [[r.length, r.length - a.length, a.length], [s.length, s.filter(v => v[1]).length, k.length, k.filter(v => v[1]).length, c(r), c(a)], [s.length, m, m - 31]]; },
   'galton-1886': t => { const KO = Array.from({ length: 14 }, (_, i) => 61.2 + i), g = Object.fromEntries(t[0].map(r => [r[0], r.slice(1, 15).map(Number)])), X = ['64.5', '66.5', '68.5', '70.5', '72.5'], me = X.map(x => naka(g[x].flatMap((n, i) => Array(n).fill(KO[i])))), f = futatsu([64.5, 66.5, 70.5, 72.5], [me[0], me[1], me[3], me[4]], 2), s = g['71.5'], lo = KO[s.findIndex(Boolean)];
@@ -75,7 +75,7 @@ const KEISAN = {
 test('先生用の答えの数が、生徒用の紙の値だけから出る', () => {
   const suji = s => String(s).replaceAll('−', '-').match(/(?<![\w.])-?\d[\d,]*(?:\.\d+)?/g)?.map(v => v.replace(/,$/, '')) ?? [];
   // 計算の結果でも紙の値でもない数。1 万軒・1,000 人あたり、600 以上…の区切り、答えの目安
-  const HOKA = { 'snow-cholera': ['1'], nightingale: ['1,000', '1'], 'michelson-1879': ['800', '900', '1'], challenger: ['65', '66'], 'nisshoku-1919': ['0.3'], 'galton-1886': ['1', '2'], 'hubble-1929': ['0', '12'], 'leavitt-1912': ['1'], 'michelson-morley-1887': ['1', '2', '6', '7', '8', '9'], 'darwin-1876': ['2', '1'], semmelweis: ['2'] };
+  const HOKA = { 'snow-cholera': ['1'], nightingale: ['1,000', '1'], 'michelson-1879': ['800', '900', '1'], challenger: ['65', '66'], 'nisshoku-1919': ['0.3'], 'galton-1886': ['1', '2'], 'hubble-1929': ['0'], 'leavitt-1912': ['1'], 'michelson-morley-1887': ['1', '2', '6', '7', '8', '9'], 'darwin-1876': ['2', '1'], semmelweis: ['2'] };
   assert.deepEqual(Object.keys(KEISAN).sort(), [...NA].sort()); let n = 0;
   for (const na of NA) {
     const m = M(na), kami = new Set(suji(Kami.seito(m).replace(/<svg.*?<\/svg>/gs, ' ').replace(/<[^>]+>/g, ' ')));
