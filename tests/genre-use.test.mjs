@@ -10,6 +10,7 @@ import { join, dirname, extname } from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { projectsOf } from '../tools/sync-common.mjs';
+import { stopShown } from '../tools/top/board.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SIB = process.env.SIBLINGS_DIR || projectsOf(ROOT);
@@ -127,4 +128,25 @@ test('星空: 月の出・南中・月の入りの字は、月の出入りのツ
     const r = R.moonDay(2026, 12, d, ...pos), want = [['月の出', r.rise], ['南中', r.transit], ['月の入り', r.set]].filter((x) => x[1]).sort((x, y) => x[1].ms - y[1].ms).map((x) => `${x[0]} ${R.hm(x[1].ms)}`);
     assert.deepEqual(await p.locator('.hs-rise span').allTextContents(), want, `12/${d}`);
   }
+}));
+
+test('情シス・PC: 開いた時に、過ぎた予定は消え、同じ名前は次の 1 つだけが始まりの順に 8 行まで並ぶ', { skip }, () => site(async (open, base) => {
+  const stops = JSON.parse(readFileSync(join(ROOT, 'data', 'top-board.json'), 'utf8')).stop, last = stops.map((x) => x.end).sort().at(-1);
+  const burnt = new Set([...readFileSync(join(ROOT, 'it', 'index.html'), 'utf8').matchAll(/<tr data-end="([^"]+)"(?: hidden)?><th scope="row">([^<]+)<td>\d\d-\d\d /g)].map((m) => m[2] + m[1]));
+  const left = stops.filter((x) => burnt.has(x.name + x.end));
+  for (const now of [left[0].start, left[Math.floor(left.length / 2)].end, last]) {
+    const p = await open(); await p.clock.setFixedTime(new Date(`${now}:00+09:00`)); await p.goto(`${base}/it/`);
+    assert.deepEqual(await p.locator('.it-stop tr:not([hidden]) th').allTextContents(), stopShown(left, now).map((x) => x.name), now);
+    await p.close();
+  }
+}));
+
+test('総合の星空: 狭い画面でも、星座の名前は題の字に重ならない', { skip }, () => site(async (open, base) => {
+  const p = await open(); await p.setViewportSize({ width: 375, height: 812 });
+  await p.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.names = []; CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { if (/座$/.test(t)) { const w = this.measureText(t).width; window.names.push([t, x - (this.textAlign === 'center' ? w / 2 : 0), w, y]); } return f.apply(this, arguments); }; });
+  await p.clock.setFixedTime(new Date('2026-12-30T12:00:00+09:00')); await p.goto(base + '/');
+  await p.locator('.gx.g-hoshi').scrollIntoViewIfNeeded(); await p.waitForFunction(() => window.names.length > 3);
+  await p.evaluate(() => { window.names = []; const r = document.querySelector('.g-hoshi input'); r.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForFunction(() => window.names.length > 3); await p.waitForTimeout(500);   // 描き直した後も
+  const hit = await p.evaluate(() => { const h = document.querySelector('.gx.g-hoshi h2'), l = h.offsetLeft, r = l + h.offsetWidth, b = h.offsetTop + h.offsetHeight; return window.names.filter(([, x, w, y]) => x < r && x + w > l && y - 15 < b); });
+  assert.deepEqual(hit, []); await p.close();
 }));

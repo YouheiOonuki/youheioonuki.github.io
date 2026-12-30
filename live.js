@@ -196,7 +196,7 @@
         g.fillStyle = '#ffe2a8'; g.beginPath(); g.arc(p[0], p[1], Math.max(2.4, 4.2 - q.mag * 0.6) * big, 0, TAU); g.fill();
         name(PNAME[id], 16, '#ffe9bf', round(p, 6, PNAME[id], 16), 99);
       });
-      g.font = '700 15px ' + font;
+      g.font = '700 15px ' + font; g.textAlign = 'left';
       conNames(data.cons, S, own, { w: W, h: H - foot, quick: quick }, used, function (t) { return g.measureText(t).width; }, kept).forEach(function (o) {
         used.push(o.r); g.fillStyle = 'rgba(255,255,255,' + (0.55 + 0.4 * bright) + ')'; g.fillText(o.t, o.r[0], o.r[1] + 15);
       });

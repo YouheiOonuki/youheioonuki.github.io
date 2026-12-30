@@ -51,10 +51,10 @@
   h2{font-size:22px;line-height:1.4;margin:0 0 14px}
   dl{margin:0 0 44px;display:grid;grid-template-columns:12em minmax(0,1fr);gap:12px 24px}
   dt{font-weight:400}dd{margin:0;max-width:44em;color:var(--usu);overflow-wrap:anywhere}dd a{color:var(--sumi)}
-  table{border-collapse:collapse;font-size:15px;width:100%;max-width:760px}
+  table{border-collapse:collapse;font-size:15px;width:100%;max-width:760px;margin:0 0 40px}
   th{font-weight:400;text-align:right;border-bottom:1.5px solid var(--sumi);padding:6px 10px;line-height:1.35;white-space:nowrap}
   td{text-align:right;padding:4px 10px;border-bottom:1px solid color-mix(in srgb,var(--sen) 60%,transparent);font-variant-numeric:tabular-nums}
-  th:first-child,td:first-child{text-align:left;padding-left:0}tr.x td{color:var(--usu);text-decoration:line-through}
+  th:first-child,td:first-child{text-align:left;padding-left:0}td:not(:first-child){white-space:nowrap}tr.x td{color:var(--usu);text-decoration:line-through}
   /* 図。墨 = 論文、赤 = 自分、緑の一点鎖線 = 最小二乗法、青 = 現在 */
   .tn{fill:var(--sumi)}.waku{fill:var(--zu);stroke:none}.fr{fill:none;stroke:var(--sumi);stroke-width:1.5}
   .jl{stroke:var(--aka);stroke-width:4.5;stroke-linecap:round}.je{stroke:var(--aka);stroke-width:1.5}
@@ -88,7 +88,7 @@
    #ne{display:flex;flex-wrap:wrap;column-gap:18px}#ne>.hd1,#ne>.ka,#ne>.chu{flex:0 0 100%}.sai{border-bottom:1px solid var(--sen)}
    .fu div{display:grid;grid-template-columns:auto auto;column-gap:5px;align-items:center;justify-content:start}.fu small{white-space:nowrap}.fu .hon{grid-column:1;width:20px;margin:0}.fu b{grid-column:2}.fu small,.gen b,.hon[hidden]+b{grid-column:1/3}.ron p .ku+.ku{display:block;margin-left:0}
    #de{padding:28px var(--gut) 60px}dl{display:block}dd{margin:0 0 16px}
-   th,td{padding:4px 4px}
+   th,td{padding:4px 3px}table{font-size:14px}
   }
   @media(max-width:389px){.ka{grid-template-columns:22px minmax(0,1fr) auto;column-gap:6px}.ka .hon,.sai .hon{width:22px}.jib b{font-size:36px}}
   @media(max-width:430px){.jib small{min-height:2.7em}#ne{column-gap:12px}.gen{flex:0 0 auto}}

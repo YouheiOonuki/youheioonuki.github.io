@@ -200,6 +200,7 @@ $('co').onclick = async () => {
 function hakaru() {
   const r = $('zu').getBoundingClientRect(); W = r.width; H = r.height; semai = matchMedia('(max-width:960px)').matches; if (!W || !H) return;
   F = semai ? { x: 60, y: 32, w: W - 72, h: H - 32 - 26 } : { x: 64, y: 32, w: W - 64 - 300, h: H - 32 - 30 };
+  if (F.w <= 0 || F.h <= 0) return;   // 幅が決まる前
   at(svg, { viewBox: `0 0 ${W} ${H}` }); const q = { x: F.x, y: F.y, width: F.w, height: F.h }; for (const e of [cr, waku, fr, hit]) at(e, q); hyoji();
 }
 const ro = new ResizeObserver(hakaru); ro.observe($('zu')); hakaru();

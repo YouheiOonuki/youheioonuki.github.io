@@ -36,6 +36,7 @@ function bouE(x0, y0, w, h, r, max, sel, su) {
 const fuda = (x, y, t, on, i, na) => `<g class="ts${on ? ' on' : ''}" data-m="${i}">${on ? `<rect x="${f1(x - (na ? 11 + 5 * t.length : 19))}" y="${f1(y - 11)}" width="${na ? 22 + 10 * t.length : 38}" height="22" rx="2"/>` : ''}<text x="${f1(x)}" y="${f1(y + 5.5)}" text-anchor="middle">${t}</text></g>`;
 
 function egaku() {
+  if (W < 100 || H < 100) return;   // 幅が決まる前
   const A = kari || S, na = semai(); let h = '';
   if (S.z === 'b') {
     const x0 = na ? 62 : 66, y1 = 12, y0 = H - (na ? 50 : 56), w = W - x0 - (na ? 8 : 16), max = S.r === 'r' ? 1050 : 2850, m = w / 24;
