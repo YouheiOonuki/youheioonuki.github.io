@@ -24,6 +24,7 @@ const KAI = [["STS-1", "1981-04-12", 66, 0, 0, 0, 0],
   ["STS 61-A", "1985-10-30", 75, 2, 1, 1, 0],
   ["STS 61-B", "1985-11-26", 76, 0, 1, 1, 0],
   ["STS 61-C", "1986-01-12", 58, 1, 1, 1, 0]].map(([na, hi, t, n, e, b, h]) => ({ na, hi, t, n, e, b, h, z: e || b ? 1 : 0 }));
+const NA = 'STS-3';                                       // 図 2 の損傷の欄が「-」と「NA」の回。損傷なしに数えている
 const JIKO = 31, SAKAI = 65;                              // 事故の日の温度。65 以下と 66 以上に分ける
 const atai = (d, j) => j === 'f' ? d.n : d.z;             // j: f フィールド継ぎ目の件数、z 全部の継ぎ目の浸食・吹き抜けの有無
 const mieru = S => KAI.map((_, i) => i).filter(i => S.v === 'a' || atai(KAI[i], S.j) > 0);
@@ -46,6 +47,6 @@ const cel = f => (f - 32) / 1.8;
 const HAJIME = () => ({ v: 's', j: 'f', p: -1 });
 const toHash = S => { const h = `h-${S.v}-${S.j}-${S.p < 0 ? 'x' : S.p + 1}`; return h === 'h-s-f-x' ? '' : h; };
 const fromHash = h => { const m = /^#?h-([sa])-([fz])-(x|[1-9]\d?)$/.exec(h || ''); if (!m) return HAJIME(); const S = { v: m[1], j: m[2], p: m[3] === 'x' ? -1 : m[3] - 1 }; return S.p < 0 || mieru(S).includes(S.p) ? S : { ...S, p: -1 }; };
-return { KAI, JIKO, SAKAI, atai, mieru, kazu, soukan, r, kaiki, mikomi, field, cel, HAJIME, toHash, fromHash };
+return { KAI, NA, JIKO, SAKAI, atai, mieru, kazu, soukan, r, kaiki, mikomi, field, cel, HAJIME, toHash, fromHash };
 })();
 if (typeof module !== 'undefined') module.exports = Keisan;

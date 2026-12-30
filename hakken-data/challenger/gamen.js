@@ -28,10 +28,11 @@ function egaku() {
 function hyoji() {
   const o = (i, s) => { $(i).textContent = s; }, a = S.v === 'a', k = K.kazu(S.j), t = ([n, m]) => a ? `${m} 回中 ${n} 回` : `${n} 回`, m = K.mieru(S), d = K.KAI[S.p];
   $('vs').checked = !a; $('va').checked = a; $('jf').checked = S.j === 'f'; $('jz').checked = S.j === 'z';
+  o('hs', S.j === 'f' ? 'フィールド継ぎ目に損傷があった回数' : 'どこかの継ぎ目に損傷があった回数');
   o('ha', a ? 'すべての回（23 回）' : `損傷があった回のみ（${m.length} 回）`); o('p1', t(k.hiku)); o('p2', t(k.taka));
   o('kn', d ? d.na : '点を押すと記録が出ます'); $('kn').className = d ? 'su' : 'su an'; const at = m.indexOf(S.p); $('mo').disabled = at <= 0; $('tg').disabled = at === m.length - 1;
-  o('r1', d ? hizuke(d.hi) : '—'); o('r2', d ? `${d.t} °F（${K.cel(d.t).toFixed(1)} °C）` : '—'); o('r3', d ? (d.n ? `損傷 ${d.n} 件` : '損傷なし') : '—');
-  o('r4', d ? ([d.e && '浸食', d.b && 'ガスの吹き抜け', d.h && (d.e || d.b ? '熱の跡' : '熱の跡だけ')].filter(Boolean).join('、') || '損傷なし') : '—');
+  o('r1', d ? hizuke(d.hi) : '—'); o('r2', d ? `${d.t} °F（${K.cel(d.t).toFixed(1)} °C）` : '—'); o('r3', d ? (d.na === K.NA ? '記録なし' : d.n ? `損傷 ${d.n} 件` : '損傷なし') : '—');
+  o('r4', d ? ([d.e && '浸食', d.b && 'ガスの吹き抜け', d.h && (d.e || d.b ? '熱の跡' : '熱の跡だけ')].filter(Boolean).join('、') || (d.na === K.NA ? '記録なし' : '損傷なし')) : '—');
   egaku();
 }
 const ichi = K.r; [['q1', 's', 'f'], ['q2', 'a', 'f'], ['q3', 'a', 'z']].forEach(([i, v, j]) => { $(i).textContent = ichi({ v, j }).toFixed(2).replace('-', '−'); });
