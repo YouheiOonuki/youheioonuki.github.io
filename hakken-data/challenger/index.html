@@ -74,7 +74,7 @@
 <div id="zu"><svg id="s" role="img"></svg></div>
 <div id="si"><fieldset aria-label="打ち上げ"><label><input type="radio" name="v" id="vs">損傷があった回のみ</label><label><input type="radio" name="v" id="va">すべての回</label></fieldset><fieldset aria-label="対象の継ぎ目"><label><input type="radio" name="j" id="jf">フィールド継ぎ目</label><label><input type="radio" name="j" id="jz">すべての継ぎ目</label></fieldset></div>
 <div id="ne">
- <div id="hi"><p id="ha"></p><p id="hs">損傷があった打ち上げの回数</p><dl id="ka"><dt>65 °F 以下</dt><dd class="su" id="p1"></dd><dt>66 °F 以上</dt><dd class="su" id="p2"></dd></dl><dl id="on"><dt>23 回の継ぎ目の温度</dt><dd>53〜81 °F</dd><dt>1986 年 1 月 28 日の継ぎ目の温度</dt><dd>31 °F</dd></dl></div>
+ <div id="hi"><p id="ha"></p><p id="hs">フィールド継ぎ目に損傷があった回数</p><dl id="ka"><dt>65 °F 以下</dt><dd class="su" id="p1"></dd><dt>66 °F 以上</dt><dd class="su" id="p2"></dd></dl><dl id="on"><dt>23 回の継ぎ目の温度</dt><dd>53〜81 °F</dd><dt>1986 年 1 月 28 日の継ぎ目の温度</dt><dd>31 °F</dd></dl></div>
  <div id="ki"><div id="kh"><p class="su" id="kn"></p><div><button class="li" id="mo">前の回</button><button class="li" id="tg">次の回</button></div></div><dl id="kr"><dt>日付（報告の印字）</dt><dd id="r1"></dd><dt>継ぎ目の温度</dt><dd id="r2"></dd><dt>フィールド継ぎ目</dt><dd id="r3"></dd><dt>すべての継ぎ目</dt><dd id="r4"></dd></dl></div>
  <dl id="wa"><dt>O リング</dt><dd>固体ロケットの継ぎ目をふさぐ、ゴムの輪。</dd><dt>フィールド継ぎ目</dt><dd>ロケットの筒を、発射場でつなぐ所。</dd><dt>すべての継ぎ目</dt><dd>図 2 に載るフィールド、ノズル、点火器の継ぎ目。</dd></dl>
  <p class="v" id="yo" aria-live="polite"></p>
@@ -93,7 +93,7 @@
 <dt>フィールド継ぎ目の件数</dt><dd>熱の跡だけの物も 1 件に数える。報告の図 6（146 ページ）と同じ数え方。STS 41-C の 1 件と、STS 51-C の 3 件のうち 1 件は、熱の跡だけ。</dd>
 <dt>すべての継ぎ目の有無</dt><dd>フィールド継ぎ目、ノズル、点火器のどこかに、浸食かガスの吹き抜けがあった回を「あり」とした。熱の跡だけの STS-6 と STS 51-F は「なし」。この 2 回も「あり」に数えると、66 °F 以上は 19 回中 10 回、順位相関係数は −0.11。</dd>
 <dt>入れていない打ち上げ</dt><dd>STS-4（80 °F）は、機体を海で失い、損傷を調べられていない。事故の前の打ち上げは、この回を入れて 24 回。</dd>
-<dt>STS-3 の記録</dt><dd>図 2 の損傷の欄は「NA」か「-」。損傷なしに数えた。</dd>
+<dt>STS-3 の記録</dt><dd>図 2 の損傷の欄は「NA」か「-」。回数と図では、損傷なしに数えた。</dd>
 <dt>日付</dt><dd>報告に印字された日付。STS-3 の 1981 年 3 月 22 日は、STS-2 の後に並ぶので、1982 年の誤植と見える。STS-9 の印字は 1983 年 12 月 28 日。NASA の<a href="https://www.nasa.gov/mission/sts-9/" target="_blank" rel="noopener noreferrer">STS-9 のページ</a>では、打ち上げは 1983 年 11 月 28 日。</dd>
 <dt>事故の日の温度</dt><dd>31 °F は図 2 の値。同じ報告の 70 ページは、右側のロケットの後部の継ぎ目で最も冷えた所を 28±5 °F と見積もる。</dd>
 <dt>31 °F での損傷の見込み</dt><dd>フィールド継ぎ目に 1 件以上の損傷が出る確率は <span id="mk"></span> %（95 % 信頼区間は <span id="mh"></span>&nbsp;%）。23 回の温度と損傷の有無のロジスティック回帰で、<span class="ku">1 ÷ (1 + e<sup>x</sup>)、</span><span class="ku">x = 0.2238 × 温度（°F） − 14.450。</span>53 °F より低い記録は無く、外挿した値。<a href="https://byuistats.github.io/Statistics-Notebook/Analyses/Logistic%20Regression/Examples/challengerLogisticReg.html" target="_blank" rel="noopener noreferrer">BYU-Idaho の統計の教材</a>は、2 回分の温度が違う資料に同じ計算をして 99.96 %。</dd>
