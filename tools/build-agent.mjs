@@ -183,7 +183,7 @@ export function fixtureOf({ index, tools, maxBody, maxBatch, routes }, meta, now
 }
 export async function apiFixture(dir) {
   const api = await readApiDir(dir);
-  const meta = (await (await api.call(new Request(API + '/v1/wareki?date=2019-04-30'))).json()).meta;
+  const meta = (await (await api.call(new Request(API + '/v1/kogaku?period=r8&cat=u&rows.0.cost=1000000&rows.0.age=u70&rows.0.place=in&rows.0.rate=0.3'))).json()).meta;
   const now = await (await api.call(new Request(API + '/v1/now?date=2026-01-01'))).json();
   return fixtureOf(api, meta, now);
 }
@@ -255,7 +255,7 @@ export function buildOpenApi({ index, tools, maxBody, maxBatch }) {
     const p = '/v1/' + c.name;
     const description = [c.description?.ja, c.description?.en].filter(Boolean).join('\n');
     const required = c.required || [];
-    const common = { summary: c.title, description, externalDocs: { url: c.page }, 'x-mcp-tool': c.mcp_tool };
+    const common = { summary: c.title, description, ...(c.page && { externalDocs: { url: c.page } }), 'x-mcp-tool': c.mcp_tool };
     paths[p] = {
       get: {
         operationId: c.mcp_tool, ...common,
@@ -278,7 +278,7 @@ export function buildOpenApi({ index, tools, maxBody, maxBatch }) {
           operationId: tool ? tool.name : c.mcp_tool + '_' + key.split('/')[1],
           summary: tool ? tool.title : c.title + ' / ' + key.split('/')[1],
           ...(tool ? { description: tool.description, 'x-mcp-tool': tool.name } : {}),
-          externalDocs: { url: c.page },
+          ...(c.page && { externalDocs: { url: c.page } }),
           parameters: Object.entries(props).map(([k, v]) => ({ name: k, in: 'query', required: (tool.inputSchema.required || []).includes(k), description: v.description, schema: { type: 'string' } })),
           responses: { 200: { description: '結果と meta / Result with meta', content: jsonContent(ref('CalcResponse')) }, 400: { description: '計算できなかった / calculation failed', content: jsonContent(ref('Error')) } },
         },

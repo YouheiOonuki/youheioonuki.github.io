@@ -187,8 +187,7 @@
         },
         "required": [
           "date"
-        ],
-        "page": "https://yorozu-craft.com/gengo/"
+        ]
       },
       {
         "name": "gakunen",

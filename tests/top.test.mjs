@@ -227,6 +227,15 @@ test('英語トップ: 同じ骨組み（検索・いまの時期・誰向け 3�
   for (const p of data.en.pages) assert.ok(h.includes(`href="..${p.path}"`), p.path);
 });
 
+test('英語トップ: 日本に住む人の道具（en.head）が、いまの時期より上に、書いた順で出る（Q-2850）', () => {
+  const h = read('en/index.html'), head = data.en.head;
+  assert.deepEqual(head.slice(0, 2), ['/seido-keisan/en/take-home-pay/', '/seido-keisan/en/pension-refund/']);
+  assert.ok(head.length <= 3);
+  const top = h.slice(h.indexOf('<!-- top:head:begin -->'), h.indexOf('<!-- top:head:end -->'));
+  assert.deepEqual([...top.matchAll(/<a href="\.\.(\/[^"]+)"/g)].map((m) => m[1]), head);
+  assert.ok(h.indexOf('id="head-h"') < h.indexOf('id="season-h"'));
+});
+
 test('英語トップ: 候補の一覧の aria-label は英文（「の候補」を混ぜない。Q-822）', () => {
   const h = read('en/index.html');
   assert.ok(!h.includes('の候補'));
