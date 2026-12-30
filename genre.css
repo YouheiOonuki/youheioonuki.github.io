@@ -60,7 +60,7 @@ html .g-nav a[aria-current] span b { text-decoration: underline; text-decoration
 .gx.g-tamesu .lv-react { flex: 1; height: auto; min-height: 330px; padding: 84px 0 10px; background: none; color: #ffffff; }
 .gx.g-tamesu:has([data-st="go"]) { background: #1f7a3a; }
 html .g-obj a { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 10px var(--pad) 6px; font-size: 17px; line-height: 1.3; background: #ffffff; color: #14181b; }
-.g-obj svg { display: block; width: 100%; height: 92px; }
+.g-obj svg { display: block; width: 100%; height: 96px; }
 .g-obj span { padding: 8px 0; white-space: nowrap; }
 .gx.g-tamesu .lv-names { margin: 0; padding: 0 var(--pad) 6px; justify-content: center; }
 .gx.g-gakko { padding-right: var(--gut); --text: var(--t); --muted: #4d565d; --border: #cfd5da; --bg-2: #f1f3f5; --ok: var(--maru); }

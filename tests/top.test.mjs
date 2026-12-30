@@ -131,8 +131,8 @@ test('入口: h1 は 1 つで屋号の外。8 つのジャンルが、帯と同�
   for (const [id] of GENRE) {
     const p = pane(html, id);
     if (LIVE[id]) assert.ok(p.includes(`data-live="${LIVE[id]}"`), id);
-    const links = [...p.slice(p.indexOf('<ul class="lv-names">')).matchAll(/<a href="\.([^"]+)">([\s\S]*?)<\/a>/g)].map((m) => [m[0], m[1], m[2].replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '')]);   // 「セルフチェック」は、下の 2 つの絵もリンク
-    assert.ok(links.length >= 3, id);
+    const links = [...p.slice(p.indexOf('<ul class="lv-names">')).matchAll(/<a href="\.([^"]+)">([\s\S]*?)<\/a>/g)].map((m) => [m[0], m[1], m[2].replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '')]);   // 「セルフチェック」は、下の絵もリンク
+    assert.ok(links.length >= (id === 'tamesu' ? 2 : 3), id);   // セルフチェックの道具は 2 つ
     for (const [, path, name] of links) { const r = byPath.get(path); assert.ok(r, path); assert.equal(name, r.name || r.short || r.title.replace(/（[^）]*）/g, '').trim(), path); }
     assert.equal(new Set(links.map((m) => m[1])).size, links.length, id + ' に同じ頁が 2 回');
   }

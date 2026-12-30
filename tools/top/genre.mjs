@@ -22,7 +22,7 @@ export const DESC = {
   hoshi: '東京の今夜の星空を、18時から翌朝まで動かして見られます。月と惑星の出入り、15日分の月の形、次の満月や流星群までの日数、12の星座も。',
   ongaku: '画面の鍵盤を弾くと五線に音符が出ます。ドラムマシン、メトロノーム、ギターのカポ・移調の計算も、同じページで音を出して使えます。',
   atsumari: 'ビンゴの抽選、ルーレット、あみだくじ、割り勘をその場で使えます。早押しボタン、席替え、当番表、日程調整、旅のしおりも。',
-  tamesu: '信号が緑になったら押す反射神経テストと、小さい字の老眼チェックを、1つのページで続けて試せます。',
+  tamesu: '信号が緑になったら押す反射神経テストと、小さい字がどこまで読めるかの老眼チェックを、1つのページで続けて試せます。',
   gakko: '九九12問の答え合わせ、都道府県の地図クイズ、国旗クイズ、出席日数の計算。学習プリント、ふりがな、暗記カード、席替えも。',
   kazoku: '季語つきの日めくりカレンダー、大人向けの間違い探し、血圧などの健診グラフ。詐欺メールの確認、スマホの手順カード、家族の年表も。',
   it: 'サブネット計算、userAccountControl、FILETIMEの変換をその場で。Windowsなどのサポート終了日、e-Taxなどのメンテナンス予定、JSONや全角・半角のツールも。',
@@ -101,7 +101,7 @@ const ioHtml = (b) => `<table class="g-io"><tbody>${dated('end', 'https://endboa
 const SMALL = [6, 4.6, 3.6, 2.8, 2.1];   // 字の高さ（mm）
 const objHtml = (b) => {
   let y = 0; const rows = SMALL.map((mm) => { const k = mm * 96 / 25.4 / 40; y += 40 * k + 4.5; return `<text transform="translate(100 ${(y - 5 * k).toFixed(1)}) scale(${k.toFixed(3)})" font-size="40" text-anchor="middle" fill="currentColor">あさひ 3869</text>`; }).join('');
-  return `<div class="g-obj"><a href="${b}tameshite/roogan/"><svg viewBox="0 0 200 92" aria-hidden="true">${rows}</svg><span>${esc(name('/tameshite/roogan/'))}</span></a></div>`;
+  return `<div class="g-obj"><a href="${b}tameshite/roogan/"><svg viewBox="0 0 200 96" aria-hidden="true">${rows}</svg><span>${esc(name('/tameshite/roogan/'))}</span></a></div>`;
 };
 /** 総合のトップの 8 つの面。now は例の面 3 つの HTML */
 export function topHtml(now) {
