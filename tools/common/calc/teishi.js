@@ -24,8 +24,9 @@
 //            配る側（infra-board.js）が、行き先が page の区間のリンクの字を「公式ページ」のままにする
 //   臨時の区間は、任意の欄 limited（true は「止まる」でなく「一部が使えない」。D631）を持てる。出す区間まで運ぶ
 //   決まった休止の規則（欄 rules。利用時間）は台帳に書かない（D757）。欄が在れば検査が誤りにする
-// 同じ相手・同じ止まる物の区間が重なるか接する時は 1 つにまとめる（kind は 'extra'。limited は、まとめた全部が limited の時だけ true。
-//   行き先は、まとめた全部が同じ url の時だけその url で、ほかは page）。
+// 同じ相手・同じ止まる物の区間が重なるか接する時は 1 つにまとめる（kind は 'extra'。行き先は、まとめた全部が同じ url の時だけその url で、ほかは page）。
+//   まとめるのは limited どうし・limited でない物どうしだけ。長い一部制限の中に短い全停止が在れば 2 行で出し、どちらの長さも延ばさない。
+//   まるごと全停止の中に入る一部制限は出さない。全停止と同じ時刻に始まる一部制限は、全停止の終わりから出す（止まる物と始まりの組を 1 つに保つ。予定の ICS の鍵）。
 // 区間は始まりを含み、終わりを含まない（終わりちょうどは止まっていない側）。
 // ===========================
 (function (root) {
@@ -128,15 +129,21 @@
     });
     var out = [];
     stopsOf(row).forEach(function (svc, si) {
-      var list = raw.filter(function (a) { return a.service === svc; }).sort(function (a, b) { return a.s - b.s || a.e - b.e; });
-      var cur = null;
-      list.forEach(function (a) {
-        if (cur && a.s <= cur.e) {   // 重なるか接する → 1 つに
-          if (a.e > cur.e) cur.e = a.e;
-          cur.limited = cur.limited && a.limited;
-          if (a.url !== cur.url) cur.url = null;
-        } else { cur = { service: svc, si: si, s: a.s, e: a.e, kind: a.kind, limited: a.limited, url: a.url }; out.push(cur); }
-      });
+      var merge = function (limited) {
+        var list = raw.filter(function (a) { return a.service === svc && a.limited === limited; }).sort(function (a, b) { return a.s - b.s || a.e - b.e; });
+        var got = [], cur = null;
+        list.forEach(function (a) {
+          if (cur && a.s <= cur.e) {   // 重なるか接する → 1 つに
+            if (a.e > cur.e) cur.e = a.e;
+            if (a.url !== cur.url) cur.url = null;
+          } else { cur = { service: svc, si: si, s: a.s, e: a.e, kind: a.kind, limited: limited, url: a.url }; got.push(cur); }
+        });
+        return got;
+      };
+      var full = merge(false);
+      var part = merge(true).filter(function (p) { return !full.some(function (f) { return f.s <= p.s && p.e <= f.e; }); });
+      part.forEach(function (p) { full.forEach(function (f) { if (f.s === p.s) p.s = f.e; }); });
+      out = out.concat(full, part);
     });
     return out.filter(function (a) { return a.e > from && a.s < until; });
   }

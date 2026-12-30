@@ -176,7 +176,7 @@ test('台帳が空: どの関数も空を返す（並び・{ targets }・無し�
   assert.throws(() => T.upcoming(LEDGER, '2026/11/23'), /日時が読めない/);
 });
 
-test('台帳の名前（D630）: region null・stops 空は検査を通る。limited は区間まで運び、まとめた全部が limited の時だけ true。auto は「予定なし」に数えない', () => {
+test('台帳の名前（D630）: region null・stops 空は検査を通る。limited は区間まで運び、limited の区間と limited でない区間は接しても別の行。auto は「予定なし」に数えない', () => {
   const G = { ...row({ id: 'g', name: '架空の機械で読む', mode: 'auto', checked: null, stops: [] }), region: null };
   const E = { ...row({ id: 'e', name: '架空の止まる物なし', stops: [] }), region: null };
   const H = row({ id: 'h', name: '架空の一部制限', stops: ['ネットバンキング', 'ATM'],
@@ -188,10 +188,30 @@ test('台帳の名前（D630）: region null・stops 空は検査を通る。lim
   const s = T.upcoming([H], NOW, { days: 7 }).map(q => [q.service, q.start, q.end, q.kind, q.limited]);
   assert.deepEqual(s, [
     ['ネットバンキング', '2026-11-29T21:00+09:00', '2026-11-29T23:00+09:00', 'extra', true],
-    ['ATM', '2026-11-29T21:00+09:00', '2026-11-29T23:00+09:00', 'extra', false],   // limited の区間と limited でない区間が接する → 止まる側
+    ['ATM', '2026-11-29T21:00+09:00', '2026-11-29T22:00+09:00', 'extra', true],
+    ['ATM', '2026-11-29T22:00+09:00', '2026-11-29T23:00+09:00', 'extra', false],
   ]);
   assert.deepEqual(T.summary([G, E], NOW), { stale: { count: 0, names: [] }, none: { count: 1, names: ['架空の止まる物なし'] } });
   assert.deepEqual(T.nextStops([G, E, H], NOW).map(q => q.id), ['h']);   // 臨時の区間の無い相手は「次に止まる」を並べない
+});
+
+test('長い一部制限の中に短い全停止が在っても、一部制限のまま。全停止は自分の長さの行で出る。全停止にまるごと入る一部制限は出さない', () => {
+  const lim = { limited: true };
+  const Y = row({ id: 'y', name: '架空の年末年始', stops: ['ダイレクト', 'ATM'], extra: [
+    x('ダイレクト', '2026-12-01T23:55', '2026-12-05T06:30', lim), x('ダイレクト', '2026-12-02T03:15', '2026-12-02T03:25'),
+    x('ダイレクト', '2026-12-02T08:00', '2026-12-05T00:05', lim), x('ダイレクト', '2026-12-04T04:15', '2026-12-04T04:25'),
+    x('ATM', '2026-12-02T00:00', '2026-12-02T08:00'), x('ATM', '2026-12-02T01:00', '2026-12-02T08:00', lim)] });
+  assert.deepEqual(T.upcoming([Y], NOW).map(q => [q.service, q.start.slice(5, 16), q.end.slice(5, 16), q.limited]), [
+    ['ダイレクト', '12-01T23:55', '12-05T06:30', true],
+    ['ATM', '12-02T00:00', '12-02T08:00', false],
+    ['ダイレクト', '12-02T03:15', '12-02T03:25', false],
+    ['ダイレクト', '12-04T04:15', '12-04T04:25', false],
+  ]);
+  // 同じ時刻に始まる: 一部制限は全停止の終わりから
+  const Z = row({ id: 'z', name: '架空の同じ始まり', stops: ['ATM'], extra: [x('ATM', '2026-12-02T00:00', '2026-12-02T08:00', lim), x('ATM', '2026-12-02T00:00', '2026-12-02T01:00')] });
+  assert.deepEqual(T.upcoming([Z], NOW).map(q => [q.start.slice(11, 16), q.end.slice(11, 16), q.limited]), [['00:00', '01:00', false], ['01:00', '08:00', true]]);
+  assert.deepEqual(T.stoppedAt([Y], '2026-12-02T12:00', { now: NOW }).map(q => q.limited), [true]);
+  assert.deepEqual(T.stoppedAt([Y], '2026-12-02T03:20', { now: NOW }).map(q => [q.service, q.limited]), [['ダイレクト', true], ['ATM', false], ['ダイレクト', false]]);
 });
 
 test('「次に止まる」の並べ方（D642）: 臨時の区間を持つ相手は stops が 0 でも並べ、区間の無い相手は止まる物があっても並べない', () => {
