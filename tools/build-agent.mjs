@@ -36,6 +36,7 @@ export const DATASETS = [
   { path: 'gakko-keisan/data/naishin.json', name: '都道府県別の内申点の計算式', what: '公立高校入試の調査書点の式と値、計算例' },
   { path: 'hoshizora-sanpo/data/tenmon.json', name: '天文カレンダー', what: '新月・上弦・満月・下弦、流星群の極大、日食・月食（国立天文台の発表）' },
   { path: 'hoshizora-sanpo/data/tenmon.ics', name: '天文カレンダー（iCalendar）', what: '同じ予定の購読用カレンダー' },
+  { path: 'hoshizora-sanpo/data/nisshoku.json', name: '六国史の日食の記事', what: '628〜887 年の記事 172 件の日付と、都での見え方（食分・時刻）' },
   { path: 'quiz-hiroba/data/genso.json', name: '元素のまめちしき', what: '118 元素の名前の由来・発見・周期表の位置（1 文ずつ出典つき）' },
   { path: 'quiz-hiroba/data/shuto.json', name: '世界の首都のまめちしき', what: '首都の名前の由来・創設の年・そばの水域（Wikidata から）' },
   { path: 'gengo/data/gengo.json', name: '元号表', what: '明治〜令和の始まりと終わりの日と出典' },
