@@ -41,3 +41,17 @@ test('一覧から 1 枚ずつへのリンクがある', () => { const h = R('ha
 test('「ほかの表」は、自分を除く全部の枚を年の順に載せる', () => { for (const n of KO) assert.deepEqual([...R(`hakken-data/${n}/index.html`).match(/<ul class="hoka">[\s\S]*?<\/ul>/)[0].matchAll(/href="\.\.\/([^/]+)\/"/g)].map((r) => r[1]), KO.filter((k) => k !== n), n); });
 test('1 枚ずつと一覧は検索に載せる', () => { for (const [, f] of MAI) assert.match(R(f), /<meta name="robots" content="index, follow">/, f); });
 test('STS-9 の打ち上げ日は NASA の公式のページの値', () => { const h = R('hakken-data/challenger/index.html'); assert.match(h, /href="https:\/\/www\.nasa\.gov\/mission\/sts-9\/"/); assert.match(h, /打ち上げは 1983 年 11 月 28 日/); });
+
+// 構造化データの name は h1 の文に揃える（<br> と、間の空いた区切りは空き 1 つ。本番の check-site.mjs と同じ決まり）
+test('発見の元データ: JSON-LD の name が h1 と同じ', () => {
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../hakken-data');
+  const yomu = (s) => s.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  let n = 0;
+  for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, d.name, 'index.html');
+    if (!d.isDirectory() || !fs.existsSync(f)) continue;
+    const html = fs.readFileSync(f, 'utf8'), names = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => { const j = JSON.parse(m[1]); return j['@graph'] || [j]; }).filter((x) => x['@type'] === 'WebApplication').map((x) => x.name);
+    for (const name of names) { n++; require('assert').strictEqual(name, yomu(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]), d.name); }
+  }
+  require('assert').ok(n >= 10, `見た数 ${n}`);
+});
