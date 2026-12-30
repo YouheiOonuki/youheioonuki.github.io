@@ -37,12 +37,12 @@ const pick = (list, id, service) => list.filter(s => s.id === id && (!service ||
 
 test('合成の台帳は検査を通る。読めない区間は検査が名指しし、ほかの関数は飛ばす', () => {
   assert.deepEqual(T.validate(LEDGER), []);
-  const bad = row({ id: 'x', name: '架空の誤り', stops: ['ATM', '窓口', '電話'], checked: '11/19',
+  const bad = row({ id: 'x', name: '架空の誤り', stops: ['ATM', '窓口', '電話', '郵送'], checked: '11/19',
     extra: [x('ATM', '2027-02-29T00:00', '2027-03-01T00:00'), x('ATM', '2026-11-24T05:00', '2026-11-24T05:00'),
             x('無い物', '2026-11-24T01:00', '2026-11-24T02:00'), x('ATM', '2026-11-24T01:00', '2026-11-24T02:00', { limited: 'yes' })] });
   const p = T.validate([bad, A, { ...A }, row({ id: 'y', name: '', mode: 'link', stops: ['ATM'], extra: [x('ATM', '2026-11-24T01:00', '2026-11-24T02:00')] })]);
   const of = (id) => p.filter(q => q.id === id).map(q => q.problem);
-  assert.deepEqual(of('x'), ['stops は 0〜2 つ', 'checked が YYYY-MM-DD でない', '臨時の区間の日時が読めない',   // 2027 年 2 月 29 日は無い
+  assert.deepEqual(of('x'), ['stops は 0〜3 つ', 'checked が YYYY-MM-DD でない', '臨時の区間の日時が読めない',   // 2027 年 2 月 29 日は無い
     '臨時の区間の終わりが始まり以前', '臨時の区間の止まる物が stops に無い: 無い物', 'limited が true・false でない']);
   assert.deepEqual(of('a'), ['id が重なる']);
   assert.deepEqual(of('y'), ['name が無い', 'mode が auto・ledger でない']);   // リンクだけの型は無くした（Q-1256）

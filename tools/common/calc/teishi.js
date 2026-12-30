@@ -13,7 +13,7 @@
 //   country 国: 'global' | 国の 2 文字（'JP'）
 //   region  地域（scope が 'regional' の時だけ。ほかは null か欄なし）
 //   mode    載せ方: 'auto'（機械で読む）| 'ledger'（台帳で予定を出す）。リンクだけの 'link' は 2026-11-23 に無くした（yorozu-plans Q-1256・条件 112）
-//   stops   止まる物の名前（1 相手 2 つまで。臨時の区間の無い相手は空でよい）
+//   stops   止まる物の名前（1 相手 3 つまで。同じ時刻に始まる区間は、この並びの順に出る。臨時の区間の無い相手は空でよい）
 //   page    公式のページ（https）
 //   source  読み方 { method, urls, every? }（ここでは見ない。every の線は配る側〈infra-board.js〉）
 //   checked 確認: 'ledger' は最後に確かめた日 'YYYY-MM-DD'。'auto' は最後に読めた時刻（ここでは見ない）
@@ -109,7 +109,7 @@
       if (typeof row.country !== 'string' || !/^(global|[A-Z]{2})$/.test(row.country)) add('country が global か国の 2 文字でない');
       if (row.scope === 'regional' ? !row.region : (row.region !== undefined && row.region !== null)) add('region は scope が regional の時だけ');
       if (MODES.indexOf(row.mode) < 0) add('mode が auto・ledger でない');
-      if (!Array.isArray(row.stops) || row.stops.length > 2) add('stops は 0〜2 つ');
+      if (!Array.isArray(row.stops) || row.stops.length > 3) add('stops は 0〜3 つ');
       if (typeof row.page !== 'string' || !/^https:\/\//.test(row.page)) add('page が https でない');
       if (row.mode === 'ledger' && dateMs(row.checked) === null) add('checked が YYYY-MM-DD でない');
       if (row.rules !== undefined) add('rules は持たない（決まった休止の規則は台帳に書かない。D757）');
