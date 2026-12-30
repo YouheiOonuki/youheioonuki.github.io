@@ -96,3 +96,13 @@
 /web-metronome/privacy /privacy-policy.html 301
 /web-metronome/terms /about.html 301
 /zusetsu-rfc/1191/ /zusetsu-rfc/ 301
+# 保険料控除・地震保険料控除・個人年金保険料控除の計算を、年末調整の計算の頁にまとめた（yorozu-plans GENTEN 第 54 回・Q-2784）。保険料の欄を開いて出す
+/seido-keisan/nenmatsu/hoken/guide /seido-keisan/nenmatsu/guide.html#hoken 301
+/seido-keisan/nenmatsu/hoken/ /seido-keisan/nenmatsu/#opt-hoken 301
+/seido-keisan/nenmatsu/hoken /seido-keisan/nenmatsu/#opt-hoken 301
+/seido-keisan/nenmatsu/jishin/guide /seido-keisan/nenmatsu/guide.html#hoken 301
+/seido-keisan/nenmatsu/jishin/ /seido-keisan/nenmatsu/#j-jishin 301
+/seido-keisan/nenmatsu/jishin /seido-keisan/nenmatsu/#j-jishin 301
+/seido-keisan/nenmatsu/kojin-nenkin/guide /seido-keisan/nenmatsu/guide.html#hoken 301
+/seido-keisan/nenmatsu/kojin-nenkin/ /seido-keisan/nenmatsu/#s-newNenkin 301
+/seido-keisan/nenmatsu/kojin-nenkin /seido-keisan/nenmatsu/#s-newNenkin 301

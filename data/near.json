@@ -380,11 +380,6 @@
     "note": "いくら戻るかの目安"
    },
    {
-    "url": "/seido-keisan/nenmatsu/hoken/",
-    "title": "保険料控除の計算（令和8年分）",
-    "note": "生命保険・地震保険の控除"
-   },
-   {
     "url": "/gakko-keisan/naishin/",
     "title": "内申点の計算（都立の換算内申・神奈川・埼玉・千葉・大阪・兵庫）",
     "note": "都立の換算内申など"
@@ -810,31 +805,9 @@
   ],
   "/seido-keisan/nenmatsu/": [
    {
-    "url": "/seido-keisan/nenmatsu/hoken/",
-    "title": "保険料控除の計算（令和8年分）",
-    "note": "生命保険・地震保険の控除"
-   },
-   {
     "url": "/seido-keisan/iryohi/",
     "title": "医療費控除の計算（令和8年分）",
     "note": "いくら戻るかの目安"
-   },
-   {
-    "url": "/seido-keisan/nenkin-kuriage/",
-    "title": "年金の繰上げ・繰下げの計算",
-    "note": "受け取る年齢で比べる"
-   }
-  ],
-  "/seido-keisan/nenmatsu/hoken/": [
-   {
-    "url": "/seido-keisan/iryohi/",
-    "title": "医療費控除の計算（令和8年分）",
-    "note": "いくら戻るかの目安"
-   },
-   {
-    "url": "/seido-keisan/nenmatsu/",
-    "title": "年末調整の計算（令和8年分）",
-    "note": "還付か追徴かの目安"
    },
    {
     "url": "/seido-keisan/nenkin-kuriage/",
@@ -849,11 +822,6 @@
     "note": "還付か追徴かの目安"
    },
    {
-    "url": "/seido-keisan/nenmatsu/hoken/",
-    "title": "保険料控除の計算（令和8年分）",
-    "note": "生命保険・地震保険の控除"
-   },
-   {
     "url": "/seido-keisan/kogaku-ryoyohi/",
     "title": "高額療養費の計算",
     "note": "医療費の月の上限"
@@ -866,11 +834,6 @@
     "note": "領収書を明細書の形に"
    },
    {
-    "url": "/seido-keisan/nenmatsu/hoken/",
-    "title": "保険料控除の計算（令和8年分）",
-    "note": "生命保険・地震保険の控除"
-   },
-   {
     "url": "/seido-keisan/kogaku-ryoyohi/",
     "title": "高額療養費の計算",
     "note": "医療費の月の上限"
@@ -881,11 +844,6 @@
     "url": "/seido-keisan/iryohi/",
     "title": "医療費控除の計算（令和8年分）",
     "note": "いくら戻るかの目安"
-   },
-   {
-    "url": "/seido-keisan/nenmatsu/hoken/",
-    "title": "保険料控除の計算（令和8年分）",
-    "note": "生命保険・地震保険の控除"
    },
    {
     "url": "/seido-keisan/kogaku-ryoyohi/",
