@@ -279,6 +279,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | `kaitei-data.js` | 制度の改定カレンダーのデータ | seido-keisan の `lib/kaitei-values.js` |
 | `gakunen.js` | 学年（4 月 2 日の区切り）・学年早見表・履歴書の学歴と、その法令の値 | gengo の `calc.js`・`constants.js` |
 | `yakudoshi.js` | 厄年・年祝いと、その年齢の例 | gengo の `calc.js`・`constants.js` |
+| `meibo.js` | 名簿の貼り付け（番号・よみ・性別の列と見出しの行を見分けて名前を取り出す）。席替えと当番表・グループ分けの名簿の欄 | 新規（2026-12-30） |
 
 - 正本を直したら: `node tools/sync-common.mjs --calc <配り先のリポジトリのフォルダ ...>` で写しを置き換え、その repo のテストを走らせてから両方を上げる。`--check <リポジトリ>` は写しも比べる。本番の写しは `check-site.mjs` が比べる（配り先を上げるまで落ちる）
 - 写しは 1 字も変えないので、正本の中の `require('./…')` と `window` の名は配り先の名のまま（`pension.js` は `./kuriage-values.js` を読む）
