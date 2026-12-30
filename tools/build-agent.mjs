@@ -126,6 +126,7 @@ function alternate(html, lang) {
   }
   return null;
 }
+const isNoindex = (html) => (html.match(/<meta\b[^>]*>/gi) || []).some((t) => /\bname=["']?(?:robots|googlebot)\b/i.test(t) && /\bnoindex\b/i.test(t));
 export function pageInfo(u, html) {
   return {
     url: u,
@@ -133,6 +134,7 @@ export function pageInfo(u, html) {
     desc: decode((html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || ''),
     ja: alternate(html, 'ja'),
     en: alternate(html, 'en'),
+    noindex: isNoindex(html),
   };
 }
 async function readSite(own = {}) {
@@ -335,10 +337,13 @@ export function buildOpenApi({ index, tools, maxBody, maxBatch }) {
 function llmsLine(name, info, extra) {
   return `- [${md(name)}](${info.url})${info.desc ? ': ' + info.desc : ''}${extra}`;
 }
-export function buildLlms({ pages, urls, info }, ds, api) {
+// 検索に載せないページ（noindex）は、どの節にも、ほかの行の対（English・Japanese）にも出さない
+export function buildLlms({ pages: every, urls, info }, ds, api) {
+  const shown = (u) => !info[u]?.noindex;
+  const pages = { ...every, pages: every.pages.filter((p) => shown(url(p.path))), en: { ...every.en, pages: every.en.pages.filter((p) => shown(url(p.path))) } };
   const all = new Set(urls);
   const guide = (u) => (all.has(u + 'guide.html') ? u + 'guide.html' : null);
-  const other = (i, lang) => (i[lang] && i[lang] !== i.url ? i[lang] : null);
+  const other = (i, lang) => (i[lang] && i[lang] !== i.url && shown(i[lang]) ? i[lang] : null);
   const L = [];
   L.push('# yorozu-craft');
   L.push('');
@@ -364,11 +369,11 @@ export function buildLlms({ pages, urls, info }, ds, api) {
   for (const d of ds) L.push(`- [${md(d.name)}](${d.url}): ${d.what}。${d.format}、${d.license}、確認日 ${d.checked}、生成日 ${d.generated}`);
   L.push('');
   // 入口: sitemap にあって pages.json に無い「/ で終わるページ」（トップ・英語のトップ・一覧・更新情報など）
-  const listed = new Set([...pages.pages, ...pages.en.pages].map((p) => url(p.path)));
+  const listed = new Set([...every.pages, ...every.en.pages].map((p) => url(p.path)));
   L.push('## 入口');
   L.push('');
   L.push(`- [yorozu-craft トップ](${SITE}): 全部のツールの一覧`);
-  for (const u of urls.filter((x) => x.endsWith('/') && x !== SITE && !listed.has(x))) L.push(llmsLine(info[u].title, info[u], ''));
+  for (const u of urls.filter((x) => x.endsWith('/') && x !== SITE && !listed.has(x) && shown(x))) L.push(llmsLine(info[u].title, info[u], ''));
   L.push('');
   // 道具（日本語）: pages.json の節の順、節の中は priority の高い順（トップと同じ並び）
   const jaLine = (p) => {

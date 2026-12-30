@@ -152,6 +152,24 @@ test('llms.txt: 道具の行に使い方と英語の対、英語の行に日本�
   assert.ok(!entry.includes(`(${SITE}t/a/)`), 'pages.json の道具は入口に出さない');
 });
 
+test('llms.txt: noindex のページは、ツール・English・入口のどの節にも、ほかの行の対にも出さない（Q-2852）', () => {
+  const robots = '<meta name="robots" content="noindex, follow">';
+  const add = {
+    [SITE + 'u/quick/']: page('Quick', 'スマホ版', robots),
+    [SITE + 't/en/b/']: page('B en', 'About B', robots + hl('ja', SITE + 't/b/')),
+    [SITE + 'naibu/']: page('内部', 'x', '<meta content="noindex" name="robots">'),
+    [SITE + 't/b/']: page('B｜y', 'B の説明', hl('en', SITE + 't/en/b/')),
+  };
+  const s = {
+    pages: { ...site.pages, pages: [...site.pages.pages, { path: '/u/quick/', title: 'Quick', section: 'it', priority: 5 }], en: { pages: [...site.pages.en.pages, { path: '/t/en/b/', title: 'Calc B' }] } },
+    urls: [...site.urls, SITE + 'naibu/'],
+    info: { ...site.info, ...Object.fromEntries(Object.entries(add).map(([u, h]) => [u, pageInfo(u, h)])) },
+  };
+  const t = buildLlms(s, ds, api);
+  for (const u of ['u/quick/', 't/en/b/', 'naibu/']) assert.ok(!t.includes(SITE + u), u + ' が載っている');
+  assert.equal(t, buildLlms(site, ds, api), 'ほかの行は変わらない');
+});
+
 test('/api/: index.json に OpenAPI と MCP の URL、index.html に MCP の接続の節（URL・ツールの本数・openapi.json）', () => {
   const j = JSON.parse(buildApiJson(ds, api));
   assert.deepEqual(j.api, { openapi: SITE + 'api/openapi.json', calcs: API + '/v1', mcp: API + '/mcp', mcp_tools: fx.tools.length });
