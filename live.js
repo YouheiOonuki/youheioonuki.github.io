@@ -83,18 +83,19 @@
   }
   // geo:end
 
-  // ---- 今夜の空。東京の、今夜 18 時〜翌 5 時。横へ引くと向き、つまみで時刻 ----
+  // ---- 今夜の空。今夜 18 時〜翌 5 時。横へ引くと向き、つまみで時刻。場所は東京で、頁の側から place で替えられる（星空の頁） ----
   setup.sky = function (box) {
     near(box, function () {
       var base = box.dataset.base;
       Promise.all([load(base + 'hoshizora-sanpo/astro.js'), fetch(base + 'sky-stars.json').then(function (r) { return r.json(); })]).then(function (r) { sky(box, r[1]); }).catch(function () { /* 読めなければ、名前とリンクだけが残る */ });
     });
   };
-  var LAT = 35.681, LON = 139.767;
   function sky(box, data) {
     /* global DEG, TAU, altAz, lstRad, precessor, sun, moon, planet, PLANET_IDS */
     var cv = box.querySelector('canvas'), g = cv.getContext('2d'), range = box.querySelector('input'), when = box.querySelector('.lv-when');
-    var sinLat = Math.sin(LAT * DEG), cosLat = Math.cos(LAT * DEG);
+    var LAT, LON, sinLat, cosLat, town;
+    function place(p) { town = p.name; LAT = p.lat; LON = p.lon; sinLat = Math.sin(LAT * DEG); cosLat = Math.cos(LAT * DEG); }
+    place({ name: '東京 ', lat: 35.681, lon: 139.767 });
     var HOUR = 3600000, jst = new Date(Date.now() + 9 * HOUR), h = jst.getUTCHours();
     var day0 = Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), jst.getUTCDate()) - 9 * HOUR - (h < 5 ? 24 * HOUR : 0);
     var H0 = +(box.dataset.from || 18), from = day0 + H0 * HOUR, now = Date.now();
@@ -208,7 +209,7 @@
       g.font = '700 16px ' + font; g.fillStyle = '#ffffff'; g.textAlign = 'center';
       for (i = 0; i < 8; i++) { var q2 = put(0, i * 45 * DEG); if (q2 && q2[0] > 20 && q2[0] < W - 20) g.fillText(DIR[i], q2[0], Math.min(H - 8, q2[1] + 24)); }
       var t = new Date(ms + 9 * HOUR), hm = t.getUTCHours() + ':' + two(t.getUTCMinutes());
-      when.textContent = '東京 ' + (t.getUTCMonth() + 1) + '月' + t.getUTCDate() + '日 ' + hm;
+      when.textContent = town + (t.getUTCMonth() + 1) + '月' + t.getUTCDate() + '日 ' + hm;
       range.setAttribute('aria-valuetext', hm);
       var deg = Math.round(((az0 / DEG) % 360 + 360) % 360);
       cv.setAttribute('aria-valuenow', deg); cv.setAttribute('aria-valuetext', DIR[Math.round(deg / 45) % 8]);
@@ -219,6 +220,7 @@
       var q = v.map(function (x, k) { return x + 0.02 * w[k]; }), l = Math.hypot(q[0], q[1], q[2]), dec = Math.asin(q[2] / l), z = altAz(Math.sin(dec), Math.cos(dec), Math.atan2(q[1], q[0]), lst, sinLat, cosLat), p = put(z[0], z[1]);
       return p ? Math.atan2(p[1] - mp[1], p[0] - mp[0]) : 0;
     }
+    box.addEventListener('place', function (e) { place(e.detail); draw(); });
     var raf = 0;
     function ask() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(true); }); clearTimeout(rest); rest = setTimeout(draw, 180); }
     new ResizeObserver(function () { W = cv.clientWidth; H = cv.clientHeight; ask(); }).observe(cv);

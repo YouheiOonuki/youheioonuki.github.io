@@ -1,4 +1,4 @@
-/* 星空の頁: 高度の図（引くと上の空が動く）・今見える星座の形・月の満ち欠け・これからの天文現象。
+/* 星空の頁: 高度の図（引くと上の空が動く）・今夜見える月と惑星の時刻と方角・今見える星座の形・月の満ち欠け・これからの天文現象。
    計算はほしぞらさんぽの astro.js と tsuki/moonrise.js、日時は data/tenmon.json（どれも同じサイト） */
 (function () {
   'use strict';
@@ -53,7 +53,8 @@
 
   // ---- 今見える星座（高さ 12 度より上を、明るい順に） ----
   function figures() {
-    var ul = document.querySelector('.hs-figs'), lst = lstRad(D.ms, D.lon), s = D.data.s;
+    var ul = document.querySelector('.hs-figs'); ul.textContent = '';
+    var lst = lstRad(D.ms, D.lon), s = D.data.s;
     D.data.cons.map(function (c) {
       var pt = [], v = [0, 0, 0], w = 0;
       for (var k = c[1]; k < c[1] + c[2]; k++) { var r = s[k * 4] / 1000 * 15 * DEG, d = s[k * 4 + 1] / 100 * DEG, m = s[k * 4 + 2] / 100; pt.push([r, d, m]); v[0] += Math.cos(d) * Math.cos(r); v[1] += Math.cos(d) * Math.sin(r); v[2] += Math.sin(d); w += Math.pow(10, -0.4 * m); }
@@ -82,13 +83,47 @@
       el('path', { fill: '#f7f3e2', d: 'M50 4A' + R + ' ' + R + ' 0 0 ' + s + ' 50 96A' + ex + ' ' + R + ' 0 0 ' + (k > 0.5 ? s : 1 - s) + ' 50 4Z' }, g);
       li.append(g, (i === 0 || q.getUTCDate() === 1 ? q.getUTCMonth() + 1 + '/' : '') + q.getUTCDate()); ol.append(li);
     }
-    var j = new Date(D.from + 9 * HOUR), s1 = document.createElement('script');
+    var s1 = document.createElement('script');
     s1.src = '../hoshizora-sanpo/tsuki/moonrise.js';
-    s1.onload = function () {
-      var M = window.MoonRise, r = M.moonDay(j.getUTCFullYear(), j.getUTCMonth() + 1, j.getUTCDate(), D.lat, D.lon), p = document.querySelector('.hs-rise');
-      [['月の出', r.rise], ['南中', r.transit], ['月の入り', r.set]].filter(function (x) { return x[1]; }).sort(function (a, b) { return a[1].ms - b[1].ms; }).forEach(function (x) { var e = document.createElement('span'); e.textContent = x[0] + ' ' + M.hm(x[1].ms); p.append(e); });
-    };
+    s1.onload = function () { rise(); tonight(); };
     document.head.append(s1);
+  }
+  function rise() {
+    var M = window.MoonRise; if (!M) return;
+    var j = new Date(D.from + 9 * HOUR), r = M.moonDay(j.getUTCFullYear(), j.getUTCMonth() + 1, j.getUTCDate(), D.lat, D.lon), p = document.querySelector('.hs-rise');
+    p.textContent = '';
+    [['月の出', r.rise], ['南中', r.transit], ['月の入り', r.set]].filter(function (x) { return x[1]; }).sort(function (a, b) { return a[1].ms - b[1].ms; }).forEach(function (x) { var e = document.createElement('span'); e.textContent = x[0] + ' ' + M.hm(x[1].ms); p.append(e); });
+  }
+
+  // ---- 今夜、いつ・どちらの空に見えるか。太陽が地平線の下 6 度より低い間に、地平線の上に在る時間（出入りは大気で浮き上がる 35′8″ を足す） ----
+  var DIR = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'], LIFT = 0.5856;
+  function tonight() {
+    var M = window.MoonRise, dl = document.querySelector('.hs-tonight'); if (!M) return;
+    function at(o, t) { return altAz(Math.sin(o.dec), Math.cos(o.dec), o.ra, lstRad(t, D.lon), Math.sin(D.lat * DEG), Math.cos(D.lat * DEG)); }
+    function cut(f, a, b) { var up = f(a) > 0; while (b - a > 5000) { var m = (a + b) / 2; if (f(m) > 0 === up) a = m; else b = m; } return (a + b) / 2; }
+    var sunk = function (t) { return -6 - at(sun(t), t)[0] / DEG; }, noon = D.from - (D.h0 - 12) * HOUR, dusk = cut(sunk, noon, noon + 12 * HOUR), dawn = cut(sunk, noon + 12 * HOUR, noon + 24 * HOUR);
+    function spans(pos) {
+      var f = function (t) { return pos(t)[0] / DEG + LIFT; }, out = [], s = f(dusk) > 0 ? dusk : 0, top = -9, STEP = 600000;
+      for (var t = dusk; t < dawn; t += STEP) {
+        var n = Math.min(dawn, t + STEP), a = f(t) > 0, b = f(n) > 0; top = Math.max(top, f(t), f(n));
+        if (a !== b) { var x = cut(f, t, n); if (b) s = x; else { out.push([s, x]); s = 0; } }
+      }
+      if (s) out.push([s, dawn]);
+      return { list: out, top: top };
+    }
+    function dir(p) { return DIR[Math.round(((p[1] / DEG % 360) + 360) % 360 / 45) % 8]; }
+    function when(q) { return q[0] === dusk ? q[1] === dawn ? '一晩中' : '日が暮れてから ' + M.hm(q[1]) + ' まで' : M.hm(q[0]) + (q[1] === dawn ? ' から明け方まで' : ' から ' + M.hm(q[1]) + ' まで'); }
+    function row(n, pos, list) {
+      return { n: n, t: list.map(when).join('と'), d: list.map(function (q) { var a = dir(pos(q[0] + 60000)), b = dir(pos(q[1] - 60000)); return a === b ? a : a + '→' + b; }).join('、'), s: list[0][0] };
+    }
+    var rows = PLANET_IDS.map(function (id) {
+      var pos = function (t) { return at(planet(id, t, D.prec), t); }, v = spans(pos);
+      return v.list.length && v.top >= 5 ? row(PN[id], pos, v.list) : null;   // いちばん高い時でも 5 度に届かない物は、見えないので出さない
+    }).filter(Boolean).sort(function (a, b) { return a.s - b.s; });
+    var mp = function (t) { var m = M.moonTopo(t, D.lat, D.lon); return [m.alt, m.az]; }, mv = spans(mp).list, late = mv.length && mv[0][0] > noon + 15 * HOUR;
+    rows.push(!mv.length ? { n: '月', t: '今夜は出ません', d: '' } : late ? { n: '月', t: '明け方の ' + M.hm(mv[0][0]) + ' まで出ません', d: dir(mp(mv[0][0])) } : row('月', mp, mv));
+    dl.textContent = '';
+    rows.forEach(function (r) { var g = document.createElement('div'); [['dt', r.n], ['dd', r.t], ['dd', r.d]].forEach(function (c) { var e = document.createElement(c[0]); e.textContent = c[1]; g.append(e); }); dl.append(g); });
   }
 
   // ---- これからの天文現象（近い順に 4 つ）。流星群は極大の時刻でなく、日本で見る夜（tenmon.json の watch）を出し、見ごろが過ぎたら次へ ----
@@ -104,8 +139,15 @@
       });
   }).catch(function () {});
 
+  // ---- 場所 ----
+  var town = document.querySelector('.hs-place select'), moved = true;
+  town.addEventListener('change', send);
+  function send() { var p = town.value.split(','); moved = true; box.dispatchEvent(new CustomEvent('place', { detail: { name: '', lat: +p[0], lon: +p[1] } })); }
+
   box.addEventListener('sky', function (e) {
     var first = !D; D = e.detail;
+    if (first) send();   // 場所の名前は選ぶ所に在るので、時刻の前には出さない。ブラウザが前の選択を戻した時もここで合う
+    if (!first && moved) { moved = false; build(); draw(); figures(); rise(); tonight(); return; }
     if (first) { build(); draw(); figures(); moons(); new ResizeObserver(draw).observe(svg); } else redraw();
   });
 })();
