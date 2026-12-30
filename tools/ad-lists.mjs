@@ -82,10 +82,10 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/seido-keisan/en/childcare-leave/', '/seido-keisan/en/moving-checklist/', '/seido-keisan/en/pension-refund/', '/seido-keisan/en/residence-tax/', '/seido-keisan/en/take-home-pay/',
   // 同じく読み物と使い方 6 枚
   '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/keizu.html', '/hoshizora-sanpo/shinwa/hyoki.html',
-  '/hoshizora-sanpo/anohi/', '/hoshizora-sanpo/anohi/araumi/', '/hoshizora-sanpo/anohi/honnoji/', '/hoshizora-sanpo/anohi/meigetsuki/', '/hoshizora-sanpo/anohi/mochizuki/', '/hoshizora-sanpo/anohi/nanohana/', '/hoshizora-sanpo/anohi/nihonshoki/', '/hoshizora-sanpo/anohi/saigyo/', '/hoshizora-sanpo/anohi/sekiheki/', '/hoshizora-sanpo/anohi/tosa/',   // 古典に書かれた空の再現（一覧と 8 枚）
+  '/hoshizora-sanpo/anohi/', '/hoshizora-sanpo/anohi/araumi/', '/hoshizora-sanpo/anohi/honnoji/', '/hoshizora-sanpo/anohi/meigetsuki/', '/hoshizora-sanpo/anohi/mizushima/', '/hoshizora-sanpo/anohi/mochizuki/', '/hoshizora-sanpo/anohi/nanohana/', '/hoshizora-sanpo/anohi/nihonshoki/', '/hoshizora-sanpo/anohi/saigyo/', '/hoshizora-sanpo/anohi/sekiheki/', '/hoshizora-sanpo/anohi/shokunihongi/', '/hoshizora-sanpo/anohi/tosa/',   // 古典に書かれた空の再現（一覧と 11 枚）
   '/hoshizora-sanpo/calendar/new-moon.html', '/hoshizora-sanpo/en/calendar/new-moon.html',
   '/web-roulette/odai/',
-  '/hakken-data/', '/hakken-data/semmelweis/', '/hakken-data/snow-cholera/', '/hakken-data/nightingale/', '/hakken-data/michelson-1879/', '/hakken-data/galton-1886/', '/hakken-data/nisshoku-1919/', '/hakken-data/hubble-1929/', '/hakken-data/challenger/', // 発見の元データ。画面いっぱいの図を動かすページで、人が亡くなった記録も扱う
+  '/hakken-data/', '/hakken-data/semmelweis/', '/hakken-data/snow-cholera/', '/hakken-data/nightingale/', '/hakken-data/darwin-1876/', '/hakken-data/michelson-1879/', '/hakken-data/galton-1886/', '/hakken-data/michelson-morley-1887/', '/hakken-data/leavitt-1912/', '/hakken-data/nisshoku-1919/', '/hakken-data/hubble-1929/', '/hakken-data/keeling-1958/', '/hakken-data/challenger/', // 発見の元データ。画面いっぱいの図を動かすページで、人が亡くなった記録も扱う
   '/print/',               // 無料の印刷物のセット（K173）。介護施設に配る案内のページで、広告を置かない
   // ナビゲーション・運営情報の画面（Google のポリシー「ナビゲーション・アラート目的の画面には広告を置かない」に合わせる。2026-10-04）
   '/hoshi/', '/ongaku/', '/atsumari/', '/tamesu/', '/gakko/', '/kazoku/', '/it/',   // ジャンルのトップ

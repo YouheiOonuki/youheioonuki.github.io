@@ -1,0 +1,57 @@
+.hk {
+  --sen:light-dark(#c3cbcf,#46535a);--aka:light-dark(#c8261a,#ff8a78);--ao:light-dark(#0b57b0,#86baff);
+  h1,h2,.su{font-family:var(--font-ui);font-weight:700}
+  h1{margin:0;font-size:25px;line-height:1.35}#dn{font-size:19px}header{grid-area:t}header p{color:var(--usu);font-size:15px;line-height:1.5;margin-top:2px}
+  main{display:grid;grid-template:"z t" auto "z n" minmax(0,1fr) "s b" auto/minmax(0,1fr) 340px;column-gap:32px;height:max(656px,100svh - var(--atama));max-height:900px;padding:20px var(--gut) 14px}
+  #zu{grid-area:z;position:relative;background:var(--zu)}
+  #s{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .ku{display:inline-block}
+  svg text{fill:var(--sumi);font:16px var(--font-ui)}svg .u{fill:var(--usu)}svg .oj{fill:var(--ao);font-weight:700}svg .tj{font-weight:700}svg :is(.oj,.tj){stroke:var(--zu);stroke-width:5;paint-order:stroke;stroke-linejoin:round}
+  /* 図。墨 = 論文の表の測定（直線を差し引いた後は、うすい墨が元の測定）、赤 = 自分で傾ける直線、青 = 予想 */
+  svg path{fill:none;stroke-linejoin:round}
+  .jk{stroke:var(--sumi);stroke-width:1.25}.ks{stroke:color-mix(in srgb,var(--sen) 70%,var(--zu));stroke-width:1}
+  .t{fill:var(--sumi)}.ts{stroke:var(--sumi);stroke-width:2.25}.g{fill:color-mix(in srgb,var(--sumi) 42%,var(--zu))}.gs{stroke:color-mix(in srgb,var(--sumi) 30%,var(--zu));stroke-width:1.25}
+  .ch{stroke:var(--aka);stroke-width:3}.yo2{stroke:var(--ao);stroke-width:2.5;stroke-dasharray:8 5}
+  .b{stroke-width:2.5}.yb{stroke:var(--ao)}.tb{stroke:var(--sumi)}
+  #te{cursor:ns-resize;touch-action:none}svg .tm{fill:var(--zu);stroke:var(--aka);stroke-width:3.5}svg .ya{fill:var(--aka)}#te:is(:hover,.on) .tm{fill:var(--aka)}
+  /* 操作 */
+  #si{grid-area:s;padding-top:10px}
+  #ba{display:flex;align-items:center;gap:0 14px;min-height:44px;white-space:nowrap}#ba label{font-size:18px;font-weight:700;line-height:44px}
+  #ba input{flex:1;appearance:none;height:44px;margin:0;background:none;cursor:pointer}
+  #ba input::-webkit-slider-runnable-track{height:2px;background:var(--sumi)}#ba input::-moz-range-track{height:2px;background:var(--sumi)}
+  #ba input::-webkit-slider-thumb{appearance:none;width:14px;height:28px;margin-top:-13px;background:var(--sumi);border:0;border-radius:2px}#ba input::-moz-range-thumb{width:14px;height:28px;background:var(--sumi);border:0;border-radius:2px}
+  #ba output{width:7.4em;text-align:right;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+  fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 20px}
+  fieldset label{min-height:44px;min-width:44px;display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap}
+  fieldset input{appearance:none;flex:none;width:18px;height:18px;margin:0;border:2px solid var(--sumi);border-radius:50%;background:var(--zu);cursor:pointer}fieldset input:checked{border-width:6px}
+  .gy{display:flex;flex-wrap:wrap;gap:0 44px}
+  .ck{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;white-space:nowrap}
+  input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;margin:0;border:2px solid var(--sumi);background:var(--zu);cursor:pointer}input[type=checkbox]:checked{background:linear-gradient(var(--sumi),var(--sumi)) center/10px 10px no-repeat var(--zu)}
+  /* 値 */
+  #ne{grid-area:n;margin-top:14px;line-height:1.45}
+  #hi{padding-bottom:8px;border-bottom:1.5px solid var(--sumi)}#ha{font-size:16px}#he{font-size:19px;line-height:1.25}#he b{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}#hn{font-size:16px}
+  #ka{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px;margin-top:4px}#ka dd{font-size:31px;line-height:1.25;text-align:right;white-space:nowrap}#ka dd{color:var(--ao)}
+  #ky{width:100%;border-collapse:collapse;margin-top:8px;border-bottom:1px solid var(--sen)}#ky :is(th,td){font-size:15px;line-height:25px;padding:0 0 0 7px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#ky :is(th,td):first-child{text-align:left;padding-left:0}#ky thead th{color:var(--usu)}#ky .im>*{font-weight:700}#ky tr:last-child>*{padding-bottom:6px}#ky thead tr>*{padding-bottom:0}
+  #wa{margin-top:10px;font-size:15px}#wa dt:not(:first-child){margin-top:6px}#wa dd{color:var(--usu);line-height:1.5}
+  #bt{grid-area:b;align-self:end;display:flex;flex-wrap:wrap;gap:0 22px}
+  .li{min-height:44px;min-width:44px;text-decoration:underline 1.5px;text-underline-offset:5px;white-space:nowrap}.li:hover:enabled{text-decoration-thickness:3px}
+  #li{width:100%;height:44px;border:2px solid var(--sumi);background:var(--zu);padding:0 8px}
+  #de{padding:40px 28px 60px 48px}#de>*{max-width:1180px}
+  h2{font-size:22px;line-height:1.4;margin:0 0 14px}
+  #de dl{margin:0 0 44px;display:grid;grid-template-columns:12em minmax(0,1fr);gap:12px 24px}
+  #de dd{max-width:44em;color:var(--usu);overflow-wrap:anywhere}dd a{color:var(--sumi)}
+  .hy{border-collapse:collapse;margin:0 0 44px}.hy :is(th,td){font-weight:400;text-align:right;padding:7px 0 7px 32px;border-bottom:1px solid var(--sen);white-space:nowrap;font-variant-numeric:tabular-nums}.hy :is(th,td):first-child{text-align:left;padding-left:0}.hy thead th{color:var(--usu)}
+  @media(max-width:960px){
+   main{display:flex;flex-direction:column;height:auto;max-height:none;padding:10px 0 0}
+   header{order:0;padding:0 var(--gut) 8px}h1{font-size:19px}#dn{font-size:16px}header p{line-height:1.4;margin:0}
+   #zu{order:2;height:clamp(362px,50svh,600px)}svg text{font-size:15px}
+   #si{order:3;padding:4px var(--gut) 0}#ba{flex-wrap:wrap;gap:0 12px}#ba label,#ba output{font-size:16px}#ba input{order:3;flex:1 0 100%}#ba output{text-align:left}#ry{margin-left:auto}
+   #ne{order:4;margin:4px var(--gut) 0;border-top:1px solid var(--sen);padding-top:8px}
+   #bt{order:5;padding:4px var(--gut)}
+   #de{padding:28px var(--gut) 60px}#de dl{display:block}#de dd{margin:0 0 16px}
+   .hy :is(th,td){padding-left:12px;font-size:15px}
+  }
+  @media(max-width:600px){.hy thead th{white-space:normal;vertical-align:bottom}.hy :is(th,td){padding-left:6px}.hy tbody th{white-space:normal}}
+  @media(max-width:374px){h1{font-size:17px}#dn{font-size:15px}fieldset{gap:0 14px}#he b{font-size:36px}.hy :is(th,td){padding-left:6px}.hy tbody th{white-space:normal}#ky :is(th,td){letter-spacing:-.05em;padding-left:3px}}
+  @media(forced-colors:active){svg :is(path,line,circle){forced-color-adjust:none}}
+}
