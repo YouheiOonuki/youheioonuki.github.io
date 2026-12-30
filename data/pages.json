@@ -126,6 +126,7 @@
       {"path": "/seido-keisan/en/childcare-leave/", "date": "2026-10-03", "title": "Japan Childcare Leave Benefit Calculator", "note": "Pay on maternity and childcare leave", "aliases": ["parental leave", "maternity"]},
       {"path": "/seido-keisan/en/high-cost-medical/", "date": "2026-10-03", "title": "Japan High-Cost Medical Expense Benefit Calculator", "note": "Monthly limit on medical costs", "aliases": ["medical bills", "hospital"]},
       {"path": "/seido-keisan/en/moving-checklist/", "date": "2026-10-03", "title": "Japan Moving Checklist for Foreign Residents", "note": "What to do when you move", "aliases": ["moving", "address change"]},
+      {"path": "/seido-keisan/en/child-vaccinations/", "date": "2026-12-30", "title": "Japan Child Vaccination Schedule by Date of Birth", "note": "What comes next and until when it is free", "aliases": ["vaccine", "vaccination", "immunization", "yobosesshu", "yoshinhyo"]},
       {"path": "/gengo/en/school-grades/", "date": "2026-10-01", "title": "Japan School Grades by Age", "note": "Grade from birth date", "aliases": ["school year", "April 2 cutoff", "gakunen"]},
       {"path": "/seido-keisan/en/", "date": "2026-10-03", "title": "Japan Tax and Benefit Calculators", "note": "All calculators in English", "aliases": ["Japan tax", "social insurance", "benefits"]},
       {"path": "/hoshizora-sanpo/en/", "date": "2026-09-24", "title": "Web Planetarium", "note": "Tonight’s sky for your city", "aliases": ["stars", "constellations", "night sky"]},
@@ -144,7 +145,7 @@
       {"path": "/ai-log/en/", "date": "2026-10-01", "title": "AI Chat Log to Markdown", "note": "Chat exports to Markdown", "aliases": ["ChatGPT", "Claude", "Obsidian"]}
     ],
     "sections": [
-      {"id": "life", "name": "Living in Japan", "rows": ["/seido-keisan/en/", "/seido-keisan/en/take-home-pay/", "/seido-keisan/en/residence-tax/", "/seido-keisan/en/pension-refund/", "/seido-keisan/en/childcare-leave/", "/seido-keisan/en/high-cost-medical/", "/seido-keisan/en/moving-checklist/", "/gengo/en/school-grades/", "/hoshizora-night/en/", "/hoshizora-sanpo/en/", "/hoshizora-sanpo/en/planisphere/", "/hoshizora-sanpo/en/calendar/"]},
+      {"id": "life", "name": "Living in Japan", "rows": ["/seido-keisan/en/", "/seido-keisan/en/take-home-pay/", "/seido-keisan/en/residence-tax/", "/seido-keisan/en/pension-refund/", "/seido-keisan/en/childcare-leave/", "/seido-keisan/en/child-vaccinations/", "/seido-keisan/en/high-cost-medical/", "/seido-keisan/en/moving-checklist/", "/gengo/en/school-grades/", "/hoshizora-night/en/", "/hoshizora-sanpo/en/", "/hoshizora-sanpo/en/planisphere/", "/hoshizora-sanpo/en/calendar/"]},
       {"id": "learn", "name": "Learning Japanese", "rows": ["/gakushu-print/en/", "/furigana/en/", "/bingo/en/", "/toban/en/", "/unplugged/en/"]},
       {"id": "it", "name": "Sysadmin tools", "rows": ["/pac-tester/en/", "/ADSearch/en/", "/filetime/en/", "/fitbit-export/en/", "/ai-log/en/"]}
     ]
