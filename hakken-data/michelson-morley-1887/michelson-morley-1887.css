@@ -51,7 +51,7 @@
    #de{padding:28px var(--gut) 60px}#de dl{display:block}#de dd{margin:0 0 16px}
    .hy :is(th,td){padding-left:12px;font-size:15px}
   }
-  @media(max-width:600px){.hy thead th{white-space:normal;vertical-align:bottom}.hy :is(th,td){padding-left:10px}}
+  @media(max-width:600px){.hy thead th{white-space:normal;vertical-align:bottom}.hy :is(th,td){padding-left:6px}.hy tbody th{white-space:normal}}
   @media(max-width:374px){h1{font-size:17px}#dn{font-size:15px}fieldset{gap:0 14px}#he b{font-size:36px}.hy :is(th,td){padding-left:6px}.hy tbody th{white-space:normal}#ky :is(th,td){letter-spacing:-.05em;padding-left:3px}}
   @media(forced-colors:active){svg :is(path,line,circle){forced-color-adjust:none}}
 }
