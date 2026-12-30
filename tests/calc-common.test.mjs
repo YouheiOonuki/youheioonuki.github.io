@@ -130,7 +130,7 @@ test('同値性: 正本の出力は、移す前の元のファイルの出力と
 });
 
 test('CALC の表: 正本はどれも表に行があり、表の正本はどれもある。配り先は repo の中で重ならない', () => {
-  const masters = ['loan.js', 'pension.js', 'pension-values.js', 'kaitei-data.js', 'gakunen.js', 'yakudoshi.js', 'teishi.js', 'infra-board.js', 'infra-koyomi.js'];
+  const masters = ['loan.js', 'pension.js', 'pension-values.js', 'kaitei-data.js', 'gakunen.js', 'yakudoshi.js', 'teishi.js', 'infra-board.js', 'infra-koyomi.js', 'meibo.js'];
   for (const m of masters) {
     assert.ok(existsSync(join(CALC_DIR, m)), m);
     assert.ok(CALC.some(c => c.master === m), m);
