@@ -131,6 +131,19 @@ test('星空: 月の出・南中・月の入りの字は、月の出入りのツ
   }
 }));
 
+test('星空: 天文カレンダーの流星群は、極大の時刻でなく日本で見る夜を出し、見ごろが過ぎたら消える', { skip }, () => site(async (open, base) => {
+  const rows = async (at) => {
+    const p = await open(); await p.clock.setFixedTime(new Date(`${at}+09:00`)); await p.goto(`${base}/hoshi/`); await p.waitForSelector('.hs-days li');
+    return (await p.locator('.hs-days li').evaluateAll((l) => l.map((e) => [...e.children].map((c) => c.textContent).join('|'))));
+  };
+  const q = '|しぶんぎ座流星群|1月3日の夜〜4日の明け方';
+  assert.ok((await rows('2026-12-30T12:00:00')).includes(`あと4日${q}`));
+  assert.equal((await rows('2027-01-03T18:00:00'))[0], `今日${q}`);
+  assert.equal((await rows('2027-01-04T03:00:00'))[0], `今日${q}`);
+  assert.ok(!(await rows('2027-01-04T06:30:00')).join().includes('しぶんぎ座'));
+  assert.ok((await rows('2029-12-20T12:00:00')).some((x) => x.includes('皆既月食（日本では欠けたまま沈む）|12月21日')));
+}));
+
 test('情シス・PC: 開いた時に、過ぎた予定は消え、同じ名前は次の 1 つだけが始まりの順に 8 行まで並ぶ', { skip }, () => site(async (open, base) => {
   const stops = JSON.parse(readFileSync(join(ROOT, 'data', 'top-board.json'), 'utf8')).stop, last = stops.map((x) => x.end).sort().at(-1);
   const burnt = new Set([...readFileSync(join(ROOT, 'it', 'index.html'), 'utf8').matchAll(/<tr data-end="([^"]+)"(?: hidden)?><th scope="row">([^<]+)<td>\d\d-\d\d /g)].map((m) => m[2] + m[1]));
