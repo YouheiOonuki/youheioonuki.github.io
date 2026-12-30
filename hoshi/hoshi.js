@@ -91,15 +91,15 @@
     document.head.append(s1);
   }
 
-  // ---- これからの天文現象（近い順に 4 つ） ----
+  // ---- これからの天文現象（近い順に 4 つ）。流星群は極大の時刻でなく、日本で見る夜（tenmon.json の watch）を出し、見ごろが過ぎたら次へ ----
   fetch('../hoshizora-sanpo/data/tenmon.json').then(function (r) { return r.json(); }).then(function (j) {
-    var ymd = function (t) { return new Date(t + 9 * HOUR).toISOString().slice(0, 10); }, today = ymd(Date.now()), ol = document.querySelector('.hs-days');
-    j.events.map(function (e) { return { d: e.date || ymd(Date.parse(e.start)), t: e.start ? hm(Date.parse(e.start)) : '', s: e.summary.replace(/（.*$/, ''), u: e.url, no: /日本では見られない/.test(e.summary) }; })
-      .filter(function (e) { return e.d >= today && !e.no; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }).slice(0, 4).forEach(function (e) {
+    var ymd = function (t) { return new Date(t + 9 * HOUR).toISOString().slice(0, 10); }, md = function (d) { return +d.slice(5, 7) + '月' + +d.slice(8) + '日'; }, today = ymd(Date.now()), ol = document.querySelector('.hs-days');
+    j.events.map(function (e) { var w = e.watch; return w ? { d: w.from, end: Date.parse(w.end), when: w.label || md(w.from) + 'ごろ', s: e.summary.replace(/が極大$/, ''), u: e.url } : { d: e.date || ymd(Date.parse(e.start)), t: e.start ? hm(Date.parse(e.start)) : '', s: e.summary.replace(/（(?!日本では欠けた).*$/, ''), u: e.url, no: /日本では見られない/.test(e.summary) }; })
+      .filter(function (e) { return (e.end ? e.end > Date.now() : e.d >= today) && !e.no; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }).slice(0, 4).forEach(function (e) {
         var n = Math.round((Date.parse(e.d) - Date.parse(today)) / 86400000), li = document.createElement('li'), b = document.createElement('b'), a = document.createElement('a'), t = document.createElement('time');
-        b.innerHTML = n ? '<small>あと</small>' + n + '<small>日</small>' : '今日';
+        b.innerHTML = n > 0 ? '<small>あと</small>' + n + '<small>日</small>' : '今日';
         a.href = e.u.replace('https://yorozu-craft.com/', '../'); a.textContent = e.s;
-        t.dateTime = e.d; t.textContent = +e.d.slice(5, 7) + '月' + +e.d.slice(8) + '日' + (e.t ? ' ' + e.t : '');
+        t.dateTime = e.d; t.textContent = e.when || md(e.d) + (e.t ? ' ' + e.t : '');
         li.append(b, a, t); ol.append(li);
       });
   }).catch(function () {});
