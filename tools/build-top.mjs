@@ -182,6 +182,15 @@ function sectionsEn(data) {
     return { path, name: p.title, note: p.note, chips: [] };
   }) }));
 }
+// 英語トップの頭: 日本に住む人の道具（data/pages.json の en.head。3 つまで。公開した頁だけ）。形は「This month」と同じ
+function headEnHtml(data, base = '../') {
+  if (data.en.head.length > 3) throw new Error('en.head が 3 件より多い');
+  return `<ul class="yt-head-en">${data.en.head.map((path) => {
+    const p = data.en.pages.find((x) => x.path === path);
+    if (!p) throw new Error(`en.head の ${path} が en.pages に無い（公開前のページは入れない）`);
+    return `<li><a href="${base}${path.slice(1)}"><strong>${esc(p.title)}</strong><span>${esc(p.note)}</span></a></li>`;
+  }).join('')}</ul>`;
+}
 function sectionsEnHtml(data, base = '../') {
   return sectionsEn(data).map((s) => sectionBlockEn(s, base)).join('\n');
 }
@@ -335,6 +344,7 @@ export function buildAll(data, season, date = new Date()) {
     'search-index.json': () => json({ rows: searchRows(data, 'ja') }) + '\n',
     'en/index.html': (h) => {
       h = replaceRegion(h, 'search', searchHtml('en', '../', 'yt-q', true), 'en/index.html');
+      h = replaceRegion(h, 'head', headEnHtml(data, '../'), 'en/index.html');
       h = replaceRegion(h, 'season', seasonHtml(data, season, 'en', '../', date), 'en/index.html');
       h = replaceRegion(h, 'sections', '\n' + sectionsEnHtml(data, '../') + '\n    ', 'en/index.html');
       h = replaceRegion(h, 'data', dataHtml(data, season, 'en'), 'en/index.html');

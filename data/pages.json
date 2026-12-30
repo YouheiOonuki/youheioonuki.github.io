@@ -143,6 +143,7 @@
       {"path": "/fitbit-export/en/", "date": "2026-09-25", "title": "Fitbit Data to CSV Converter", "note": "Takeout zip to daily CSV", "aliases": ["csv"]},
       {"path": "/ai-log/en/", "date": "2026-10-01", "title": "AI Chat Log to Markdown", "note": "Chat exports to Markdown", "aliases": ["ChatGPT", "Claude", "Obsidian"]}
     ],
+    "head": ["/seido-keisan/en/take-home-pay/", "/seido-keisan/en/pension-refund/"],
     "sections": [
       {"id": "life", "name": "Living in Japan", "rows": ["/seido-keisan/en/", "/seido-keisan/en/take-home-pay/", "/seido-keisan/en/residence-tax/", "/seido-keisan/en/pension-refund/", "/seido-keisan/en/childcare-leave/", "/seido-keisan/en/high-cost-medical/", "/seido-keisan/en/moving-checklist/", "/gengo/en/school-grades/", "/hoshizora-night/en/", "/hoshizora-sanpo/en/", "/hoshizora-sanpo/en/planisphere/", "/hoshizora-sanpo/en/calendar/"]},
       {"id": "learn", "name": "Learning Japanese", "rows": ["/gakushu-print/en/", "/furigana/en/", "/bingo/en/", "/toban/en/", "/unplugged/en/"]},

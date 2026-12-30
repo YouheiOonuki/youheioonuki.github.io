@@ -132,6 +132,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     .yt-first h2 { margin: var(--sp-2) 0 var(--sp-1); }
     .yt-sec { margin-top: var(--sp-2); }
     .yt-sec .yt-head h2, .yt-sec > h2 { margin: var(--sp-2) 0 0; }
+    .yt-head-en { list-style: none; display: grid; gap: 0; }
+    .yt-head-en li + li { border-top: 1px solid var(--border); }
+    .yt-head-en a { display: block; min-height: var(--tap); padding: var(--sp-1) 0; color: var(--text); text-decoration: none; line-height: 1.4; }
+    .yt-head-en strong { color: var(--accent); font-size: 1.125rem; font-weight: 800; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    @media (hover: hover) { .yt-head-en a:hover strong { text-decoration-thickness: 3px; } }
+    .yt-head-en span { display: block; font-size: var(--fs-s); }
     .yt-for { list-style: none; display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
     .yt-for a { display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--input-border); border-radius: var(--radius); color: var(--text); font-weight: 700; text-decoration: none; line-height: 1.3; }
     @media (hover: hover) { .yt-for a:hover { text-decoration: underline; } }
@@ -141,6 +147,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     footer small { font-size: var(--fs-s); }
     @media (min-width: 720px) {
       .yt-season { grid-template-columns: repeat(3, 1fr); }
+      .yt-head-en { grid-template-columns: repeat(3, 1fr); gap: 0 var(--sp-6); }
+      .yt-head-en li + li { border-top: 0; }
       .yt-for { grid-template-columns: repeat(3, 1fr); }
       .yt-secs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 var(--sp-6); }
     }
@@ -168,6 +176,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <p class="yt-status visually-hidden" aria-live="polite"></p>
         <p class="yt-empty" hidden>No match.<a href="../all/">See the Japanese tool list</a></p>
       </div><!-- top:search:end -->
+
+      <section aria-labelledby="head-h">
+        <h2 id="head-h">If you live in Japan</h2>
+        <!-- top:head:begin --><ul class="yt-head-en"><li><a href="../seido-keisan/en/take-home-pay/"><strong>Japan Take-Home Pay Calculator</strong><span>Salary after tax and insurance</span></a></li><li><a href="../seido-keisan/en/pension-refund/"><strong>Japan Pension Refund Calculator</strong><span>Refund after leaving Japan</span></a></li></ul><!-- top:head:end -->
+      </section>
 
       <section aria-labelledby="season-h">
         <h2 id="season-h">This month</h2>
