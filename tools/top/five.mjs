@@ -24,7 +24,7 @@ export function it({ shell, link, board, jstNow, moreRows }) {
   const rows = [
     ['/pac-tester/', 'https://www.example.com/', 'PROXY proxy.example.net:8080'], ['/ADSearch/', 'Get-ADComputer pc001', 'pc001$（RSAT なし）'],
     ['/infra-calc/ipv6/', v6, V6.calc(v6).rows.find((x) => x.head === '省略した形').value], ['/henkan/zenkaku/', wide, K.convert(wide, { alnum: 'half', symbol: 'half' }).text],
-    ['/henkan/', 'テキスト', '差分・整形・全角半角'], ['/henkan/json/', '{"id":1,"ok":true}', '整形、エラーの行番号'], ['/henkan/csv/', 'Shift_JIS の .csv', 'UTF-8 の .csv'], ['/henkan/diff/', '2 つのテキスト', '違う行と文字に色'], ['/henkan/pdf/', '.pdf', '結合・分割・回転'],
+    ['/henkan/', 'テキスト', '差分・整形・全角半角'], ['/henkan/json/', '{"id":1,"ok":true}', '整形、エラーの行番号'], ['/henkan/diff/', '2 つのテキスト', '違う行と文字に色'],
     ['/md-viewer/', '.md', 'プレビュー（Mermaid の図つき）'], ['/ai-log/', 'conversations.json', '会話ごとの .md'], ['/fitbit-export/', '書き出しの .zip', '日ごとの .csv'],
   ];
   const at = 134424444000000000n, jst = C.formatInZone(at, 'Asia/Tokyo').text.slice(0, 19), utc = C.formatUtc(at).slice(0, 19);
@@ -141,20 +141,13 @@ export function kazoku({ shell, link, page, jstNow, moreLi }) {
     <ul class="kz-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}${moreLi('kazoku', b)}</ul>` });
 }
 
-/** セルフチェック: 合図の灯。頁の頭が全部 1 つのボタンで、赤茶から緑に変わる。下は、押している間だけ鳴る波の帯と、字の表 */
+/** セルフチェック: 合図の灯。頁の頭が全部 1 つのボタンで、赤茶から緑に変わる。隣は、字の表 */
 export function tamesu({ shell, link, page, moreList }) {
-  const T = req('./tameshite/calc.js'), X = 100, Y = 240;
-  // 波の数は、音の高さ（8,000〜20,000 Hz）にそのまま比例する
-  const strip = (f) => { const n = f / 1000, d = []; for (let i = 0; i <= n * 12; i++) d.push(`${(X / 2 + 34 * Math.sin(i / 6 * Math.PI)).toFixed(1)} ${(i / (n * 12) * Y).toFixed(1)}`); return `<svg viewBox="0 0 ${X} ${Y}" preserveAspectRatio="none" aria-hidden="true"><path d="M${d.join('L')}"/></svg>`; };
-  const hz = (f) => f.toLocaleString('ja-JP');
-  return shell({ id: 'tamesu', dir: 'tamesu', title: 'セルフチェック（耳・目・反射）', css: ['tamesu/tamesu.css'], js: ['tamesu/tamesu.js'], main: `    <section class="tm-go" aria-labelledby="k-go">
+  const T = req('./tameshite/calc.js');
+  return shell({ id: 'tamesu', dir: 'tamesu', title: 'セルフチェック（目・反射）', css: ['tamesu/tamesu.css'], js: ['tamesu/tamesu.js'], main: `    <section class="tm-go" aria-labelledby="k-go">
       <button type="button" class="tm-hit" aria-describedby="tm-sub"><span class="lv-sig" aria-hidden="true"><i></i><i></i></span><span class="tm-big">スタート</span><span class="tm-sub" id="tm-sub">緑になったら押す</span></button>
-      <div class="tm-head"><h1>セルフチェック<small>耳・目・反射</small></h1><h2 id="k-go">${link(b, '/tameshite/hansha/')}</h2></div>
+      <div class="tm-head"><h1>セルフチェック<small>目・反射</small></h1><h2 id="k-go">${link(b, '/tameshite/hansha/')}</h2></div>
       <div class="tm-scale"><div class="tm-line">${[100, 200, 300, 400, 500].map((m) => `<i style="left:${(m - 100) / 4}%">${m}</i>`).join('')}</div><p class="tm-best" aria-live="polite">ミリ秒</p></div></section>
-    <section class="tm-ear" aria-labelledby="k-ear"><div class="tm-row"><h2 id="k-ear">${link(b, '/tameshite/mimi/')}</h2><p>音量は小さめに</p></div>
-      <p class="tm-hz"><b>${hz(T.TEST_FREQS[0])}</b> Hz<button type="button" class="tm-yes" disabled>聞こえた</button></p>
-      <div class="tm-waves">${T.TEST_FREQS.map((f) => `<button type="button" data-f="${f}" aria-label="${hz(f)} Hz を鳴らす">${strip(f)}<span>${f / 1000}k</span></button>`).join('')}</div>
-      <p class="tm-top" aria-live="polite">押している間だけ鳴る</p></section>
     <section class="tm-eye" aria-labelledby="k-eye"><div class="tm-row"><h2 id="k-eye">${link(b, '/tameshite/roogan/')}</h2><p class="tm-read" aria-live="polite">読める一番小さい行は？</p></div>
       <div class="tm-chart">${T.ROOGAN_SIZES.map((mm) => `<button type="button" data-mm="${mm}" aria-label="${mm} mm の行"><span style="--k:${(mm * T.CSS_PX_PER_MM / 40).toFixed(4)}">あさひ 3869</span><small>${mm} mm</small></button>`).join('')}</div>
       <p class="tm-hub"><a href="${b}tameshite/">${esc(page('/tameshite/').name)}</a></p></section>${moreList('tamesu', b)}` });

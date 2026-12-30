@@ -1,4 +1,4 @@
-/* セルフチェックの頁: 反射・高い音・小さい字。判定と音量の上限は、道具の部品（tameshite/calc.js）を押された時に読んで使う */
+/* セルフチェックの頁: 反射・小さい字。判定は、道具の部品（tameshite/calc.js）を押された時に読んで使う */
 (function () {
   'use strict';
   var $ = function (s, p) { return (p || document).querySelector(s); }, all = function (s, p) { return Array.prototype.slice.call((p || document).querySelectorAll(s)); }, lib = null;
@@ -26,36 +26,6 @@
   }
   hit.addEventListener('pointerdown', function (e) { if (!e.button) press(e); });
   hit.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(e); } });
-
-  // ---- 高い音。押している間だけ鳴る。音量は道具と同じ上限で、出だしと消え際をなだらかにする ----
-  var ctx = null, osc = null, gain = null, held = null, cur = 0, top = 0, yes = $('.tm-yes'), say = $('.tm-top'), strips = all('.tm-waves button');
-  function off() {
-    if (held) held.classList.remove('is-on'); held = null;
-    if (!osc) return; var t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setTargetAtTime(0, t, 0.015); osc.stop(t + 0.12); osc = null;
-  }
-  function on(b) {
-    off(); held = b; b.classList.add('is-on'); cur = +b.dataset.f; $('.tm-hz b').textContent = cur.toLocaleString('ja-JP'); yes.disabled = false;
-    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { say.textContent = 'このブラウザでは音を鳴らせません'; return; }
-    ctx = ctx || new AC(); if (ctx.state === 'suspended') ctx.resume();
-    calc().then(function (c) {
-      if (held !== b) return;
-      if (c.playableFreqs(ctx.sampleRate).indexOf(cur) < 0) { say.textContent = 'この端末では、この高さの音を出せません'; yes.disabled = true; return; }
-      var t = ctx.currentTime + 0.02; osc = ctx.createOscillator(); gain = ctx.createGain(); osc.frequency.value = cur;
-      gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(c.TONE_GAIN, t + c.TONE_RAMP); osc.connect(gain).connect(ctx.destination); osc.start(t);
-    });
-  }
-  strips.forEach(function (b) {
-    b.addEventListener('pointerdown', function (e) { if (e.button) return; if (b.setPointerCapture) b.setPointerCapture(e.pointerId); on(b); });
-    ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(function (n) { b.addEventListener(n, function () { if (held === b) off(); }); });
-    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    b.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) on(b); } });
-    b.addEventListener('keyup', function () { if (held === b) off(); });
-  });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) off(); });
-  yes.addEventListener('click', function () {
-    top = Math.max(top, cur); strips.forEach(function (b) { b.classList.toggle('is-heard', +b.dataset.f <= top); });
-    say.textContent = top.toLocaleString('ja-JP') + ' Hz まで聞こえた'; yes.disabled = true;
-  });
 
   // ---- 小さい字 ----
   all('.tm-chart button').forEach(function (b, i, list) {

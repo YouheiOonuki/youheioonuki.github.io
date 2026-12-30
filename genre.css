@@ -59,12 +59,8 @@ html .g-nav a[aria-current] span b { text-decoration: underline; text-decoration
 .gx.g-tamesu h2 { position: absolute; left: var(--pad); top: 12px; margin: 0; }
 .gx.g-tamesu .lv-react { flex: 1; height: auto; min-height: 330px; padding: 84px 0 10px; background: none; color: #ffffff; }
 .gx.g-tamesu:has([data-st="go"]) { background: #1f7a3a; }
-.g-obj { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-html .g-obj a { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 10px 14px 6px; font-size: 17px; line-height: 1.3; border-top: 2px solid #ffffff; }
-html .g-obj a:first-child { padding-left: var(--pad); }
-.g-obj a + a { background: #ffffff; color: #14181b; }
-.g-obj svg { display: block; width: 100%; height: 92px; }
-.g-obj path { fill: none; stroke: #ffe9d6; stroke-width: 2; vector-effect: non-scaling-stroke; }
+html .g-obj a { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 10px var(--pad) 6px; font-size: 17px; line-height: 1.3; background: #ffffff; color: #14181b; }
+.g-obj svg { display: block; width: 100%; height: 96px; }
 .g-obj span { padding: 8px 0; white-space: nowrap; }
 .gx.g-tamesu .lv-names { margin: 0; padding: 0 var(--pad) 6px; justify-content: center; }
 .gx.g-gakko { padding-right: var(--gut); --text: var(--t); --muted: #4d565d; --border: #cfd5da; --bg-2: #f1f3f5; --ok: var(--maru); }
@@ -131,7 +127,7 @@ html .g-next small { font-size: 17px; font-weight: 400; }
   .gx.g-atsumari .lv-disc { width: 200px; }
   .gx.g-atsumari .lv-res { font-size: 38px; }
   .gx.g-tamesu .lv-react { min-height: 200px; padding: 48px 0 0; }
-  .g-obj svg { height: 62px; } html .g-obj a { font-size: 16px; padding: 8px 12px 2px; }
+  .g-obj svg { height: 62px; } html .g-obj a { font-size: 16px; padding: 8px var(--pad) 2px; }
   .gx.g-gakko { padding: 6px var(--gut) 8px; }
   .gx.g-gakko .lv-flag { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
   .gx.g-gakko .lv-ans { display: block; min-height: 184px; }
