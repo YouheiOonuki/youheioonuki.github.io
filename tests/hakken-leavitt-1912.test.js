@@ -1,0 +1,15 @@
+// 発見の元データ（/hakken-data/leavitt-1912/）の計算と字。写した表（tools/hakken-data/leavitt-1912.tsv）と、check-leavitt.py の出力（kekka-leavitt.txt）に照らす
+const { test } = require('node:test'), A = require('node:assert/strict'), K = require('../hakken-data/leavitt-1912/keisan.js'), fs = require('fs');
+const R = (f) => fs.readFileSync(__dirname + '/../' + f, 'utf8'), T = R('tools/hakken-data/leavitt-1912.tsv').trim().split(/\r?\n/).slice(1).map((l) => l.split('\t').map(Number)), P = R('tools/hakken-data/kekka-leavitt.txt'), HTML = R('hakken-data/leavitt-1912/index.html');
+const NAME = { a: '明', k: '暗', h: '平均' }, nozoku = (f) => new Set(K.HYO.filter((o) => !f(o)).map((o) => o.hv)), NAGAI = new Set(K.NAGAI);
+test('25 個の番号・等級・周期が、写した表と全部同じ', () => A.deepEqual(K.HYO.map((o) => [o.hv, o.a, o.k, o.p]), T.map((r) => [r[0], r[2], r[3], r[5]])));
+test('直線の傾き・切片・ずれが、2 つの横軸と 3 つの等級で出力と同じ', () => { for (const q of 'akh') for (const [j, n] of [['p', '周期'], ['l', '対数']]) { const m = P.match(new RegExp(`^${NAME[q]} ${n} (\\S+) (\\S+) (\\S+)`, 'm')), l = K.ate(new Set(), j, q); A.deepEqual([l.b.toFixed(4), l.a.toFixed(3), l.s.toFixed(3)], m.slice(1), q + j); } });
+test('平均: ずれ 0.51 → 0.22、傾き −2.03。長い 3 個を除くと −1.73、ずれは 0.22 と 0.20', () => {
+  const z = new Set(), f = (x, j) => K.ate(x, j).s.toFixed(2); A.deepEqual([f(z, 'p'), f(z, 'l'), K.ate(z, 'l').b.toFixed(2)], ['0.51', '0.22', '-2.03']); A.deepEqual([f(NAGAI, 'p'), f(NAGAI, 'l'), K.ate(NAGAI, 'l').b.toFixed(2)], ['0.22', '0.20', '-1.73']);
+  A.deepEqual([K.ate(NAGAI, 'p', 'a').s.toFixed(2), K.ate(NAGAI, 'l', 'a').s.toFixed(2)], ['0.16', '0.20']); A.ok(HTML.includes('ずれは 0.22 になり、対数の 0.20'));
+});
+test('除外の表の 4 行が、出力と同じ', () => { const g = P.split('\n平均 全部')[1]; for (const [n, f] of [['長い 3 個を外す', (o) => o.p < 20], ['短い 4 個を外す', (o) => o.p > 2], ['10 日未満', (o) => o.p < 10], ['10 日以上', (o) => o.p >= 10]]) { const m = g.match(new RegExp(`${n} (\\d+) (\\S+) rms (\\S+)`)), l = K.ate(nozoku(f), 'l'); A.deepEqual([String(l.n), l.b.toFixed(3), l.s.toFixed(3)], m.slice(1), n); } });
+test('横の位置: 両端で周期と対数に比例し、どの途中でも順が替わらない', () => { for (const e of [0, .3, .7, 1]) { const x = K.HYO.map((o) => K.yoko(o.p, e)); A.ok(x.every((v, i) => v > 0 && v < 1 && (!i || v > x[i - 1]))); } for (const [e, j] of [[0, 'p'], [1, 'l']]) { const r = K.HYO, l = K.sen(r.map((o) => K.yoko(o.p, e)), r.map((o) => o.h)); A.ok(Math.abs(l.s - K.ate(new Set(), j).s) < 1e-12); } });
+test('URL の行き来と、壊れた URL', () => { for (const m of 'pl') for (const x of [[], K.NAGAI, [1505, 842]]) A.deepEqual(K.fromHash('#' + K.toHash({ m, x: new Set(x) })), { m, x: new Set(x) }); for (const h of ['', '#x', '#l-', '#l-a', '#l-l-999', '#l-p-82', '#l-l-' + K.HYO.slice(0, 23).map((o) => o.hv).join('-')]) A.deepEqual(K.fromHash(h), K.HAJIME(), h); });
+test('論文の傾き: 1 等級ごとに対数 0.48 は、約 −2.1', () => { A.equal((-1 / .48).toFixed(1), '-2.1'); A.ok(HTML.includes('約 −2.1</td>')); });
+test('出典と食い違いが在り、書かない事が無い', () => { for (const s of ['Circular 173', 'リービット', 'ピッカリング', 'circularvolumes00obsegoog', '2502.17438', '1507.03185', 'HV 1374', 'HV 1436', '表に無い星が 1 個']) A.ok(HTML.includes(s), s); A.doesNotMatch(HTML, /銀河の距離を測|思いつ|ひらめ/); });
