@@ -1,0 +1,7 @@
+# pre-push-gate.ps1 の既知の良性ヒット。1行 `path:パターン名`。
+#
+# ストップボードの公開データに出る銀行の名前の一部が、登録した語（configured-literal）と同じ並びになるだけ。
+# 個人の情報ではない（2027-01-01 に 3 件とも確かめた）
+data/top-board.json:configured-literal
+index.html:configured-literal
+it/index.html:configured-literal
