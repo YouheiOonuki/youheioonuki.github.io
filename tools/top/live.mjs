@@ -3,6 +3,7 @@
 //   sky-stars.json … 星（ほしぞらさんぽの星座の星と、カタログの 4.7 等まで）と星座の線・名前。J2000 のまま（歳差は画面で掛ける）
 //   data/top-live.json … ルーレットの候補（お題）・国旗の 30 か国（小学生の段）・鍵盤の音名
 // tests/live.test.mjs が、隣の repo が在る時に作り直して同じ物になるかを確かめる
+import { projectsOf } from '../sync-common.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const SIBLINGS = process.env.SIBLINGS_DIR || join(ROOT, '..');
+export const SIBLINGS = process.env.SIBLINGS_DIR || projectsOf(ROOT);   // 隣の repo。worktree から走らせても作業コピーの隣
 const MAG = 4.7;        // ここまでの明るさの星を描く
 const SOUTH = -58;      // 東京の地平線より上に出ない星は入れない
 const DEG = Math.PI / 180;
