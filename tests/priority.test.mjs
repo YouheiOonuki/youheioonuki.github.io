@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTop, loadPages, loadSeason, sectionsJa, topicRows, GENRE_DIRS } from '../tools/build-top.mjs';
+import { loadTop, loadPages, sectionsJa, topicRows, GENRE_DIRS } from '../tools/build-top.mjs';
 import { terms, computeAll, ranksOf, ranksFrom, aggregate, demandPoints, rankPoints, rewrite, MIN_IMPRESSIONS, MIN_PV, WEEKS, OUTAGES, overlapsOutage } from '../tools/top/priority.mjs';
 import { parseLedger } from '../tools/top/ledger.mjs';
 
@@ -13,7 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 const YT = loadTop(ROOT);
 const data = loadPages(ROOT);
-const season = loadSeason(ROOT);
+const season = JSON.parse(readFileSync(join(ROOT, 'data', 'season.json'), 'utf8'));
 const input = JSON.parse(read('data/priority-input.json'));
 const weekly = JSON.parse(read('data/weekly-tools.json'));
 const entry = (p) => (/^\/[^/]+\/$/.test(p.path) ? 1 : 0);

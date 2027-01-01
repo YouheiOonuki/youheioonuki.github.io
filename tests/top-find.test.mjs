@@ -132,13 +132,12 @@ test('D604: トップとすべての道具の箱は「探す」のボタンを�
   assert.doesNotMatch(read('for/teachers/index.html'), /yt-go|yt-send/);
 });
 
-test('D625: 英語のトップの箱も Search のボタンと送ることの 1 行を持ち、押した時だけ送る（lead は今のまま）', () => {
+test('D625: 英語のトップの箱も Search のボタンと送ることの 1 行を持ち、押した時だけ送る', () => {
   const en = read('en/index.html');
-  assert.match(en, /<label for="yt-q">Find a tool<\/label>/);
+  assert.match(en, /<label for="yt-q" class="visually-hidden">Find a tool<\/label>/);
   assert.match(en, /<div class="yt-row"><input id="yt-q"[^>]*aria-describedby="yt-q-send"[^>]*><button type="button" class="yt-go">Search<\/button><\/div>/);
   assert.match(en, /<p class="yt-send" id="yt-q-send">The text you enter is sent to a server to find tools\. It is not stored\.<\/p>/);
   assert.match(en, /<script src="\.\.\/top-find\.js" defer><\/script>/);
-  assert.match(en, /<p class="lead">Small, free tools\. The browser tools keep what you enter in your browser\.<\/p>/);
   assert.match(en, /<link rel="stylesheet" href="\.\.\/top\.css">/);
 });
 

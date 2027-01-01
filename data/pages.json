@@ -117,10 +117,11 @@
       {"path": "/toban/en/", "date": "2026-09-25", "title": "Random Group Generator", "note": "Split a class into groups", "aliases": ["team generator", "groups"]},
       {"path": "/unplugged/en/", "date": "2026-10-02", "title": "Unplugged Coding Printables", "note": "Screen-free coding lessons", "aliases": ["coding", "robot"]}
     ],
-    "head": ["/seido-keisan/en/take-home-pay/", "/seido-keisan/en/pension-refund/", "/seido-keisan/en/child-vaccinations/"],
     "sections": [
-      {"id": "life", "name": "Living in Japan", "rows": ["/seido-keisan/en/", "/seido-keisan/en/take-home-pay/", "/seido-keisan/en/withholding-slip/", "/seido-keisan/en/residence-tax/", "/seido-keisan/en/pension-refund/", "/seido-keisan/en/childcare-leave/", "/seido-keisan/en/child-vaccinations/", "/seido-keisan/en/high-cost-medical/", "/seido-keisan/en/moving-checklist/", "/gengo/en/school-grades/", "/hoshizora-night/en/", "/hoshizora-sanpo/en/", "/hoshizora-sanpo/en/planisphere/", "/hoshizora-sanpo/en/calendar/"]},
-      {"id": "learn", "name": "Learning Japanese", "rows": ["/gakushu-print/en/", "/furigana/en/", "/bingo/en/", "/toban/en/", "/unplugged/en/"]}
+      {"id": "learn", "name": "Learning Japanese", "rows": ["/gakushu-print/en/", "/furigana/en/"]},
+      {"id": "events", "name": "Class and Events", "rows": ["/bingo/en/", "/toban/en/", "/unplugged/en/"]},
+      {"id": "sky", "name": "Night Sky", "rows": ["/hoshizora-night/en/", "/hoshizora-sanpo/en/", "/hoshizora-sanpo/en/planisphere/", "/hoshizora-sanpo/en/calendar/"]},
+      {"id": "life", "name": "Living in Japan", "rows": ["/seido-keisan/en/", "/seido-keisan/en/take-home-pay/", "/seido-keisan/en/withholding-slip/", "/seido-keisan/en/residence-tax/", "/seido-keisan/en/pension-refund/", "/seido-keisan/en/childcare-leave/", "/seido-keisan/en/child-vaccinations/", "/seido-keisan/en/high-cost-medical/", "/seido-keisan/en/moving-checklist/", "/gengo/en/school-grades/"]}
     ]
   }
 }

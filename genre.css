@@ -43,8 +43,6 @@ html .g-nav a[aria-current] span b { text-decoration: underline; text-decoration
 .g-nav, .gp-sec { font-family: "Noto Sans JP Top", var(--font-ui); }
 .gp-head .t3-in { min-height: 0; padding-top: 40px; padding-bottom: 44px; }
 html .gp-head h1 { font-size: clamp(40px, 12.5vw, 96px); line-height: 1.15; font-weight: 900; letter-spacing: 0; margin: 0 0 0 -.04em; padding: 0; font-feature-settings: "palt"; max-width: 62%; }
-.t3-band.t3-hoshi { background: var(--t3-yoru); color: #fff; }
-.t3-band.t3-hoshi .t3-pic { width: 70vw; right: -30vw; top: -16vw; bottom: auto; }
 .gp-head { overflow: hidden; }
 @media (max-width: 619px) {
   .gp-head.t3-tamesu .t3-pic { top: -14px; bottom: -14px; right: -5vw; }
@@ -69,10 +67,8 @@ html .gp-list a { display: inline-block; padding: 10px 0 7px; min-width: 44px; c
 .gp-sec.gp-hoshi span { color: #d5d6ea; }
 .gp-sec.gp-hoshi :focus-visible { outline-color: #fff; }
 @media (min-width: 620px) {
-  .t3-band.t3-hoshi .t3-pic { width: 46vw; right: -6vw; top: 50%; transform: translateY(-42%); }
 }
 @media (min-width: 1000px) {
   .gp-head .t3-in { min-height: 300px; padding-top: 64px; padding-bottom: 56px; display: flex; flex-direction: column; justify-content: center; }
   .gp-in { padding-top: 40px; }
-  .t3-band.t3-hoshi .t3-pic { width: 620px; right: auto; left: calc(50% + 120px); }
 }
