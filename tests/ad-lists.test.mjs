@@ -7,7 +7,7 @@ import { META_ONLY_PAGES, CHILD_SCREEN_PAGES, REVIEW_HOLD_PAGES, isMetaOnly, has
 const REVIEW_16 = [
   '/sekigae/', '/shaho-check/', '/gakushu-print/', '/toban/en/',
   '/seido-keisan/en/childcare-leave/', '/seido-keisan/en/moving-checklist/', '/seido-keisan/en/pension-refund/', '/seido-keisan/en/residence-tax/', '/seido-keisan/en/take-home-pay/',
-  '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/keizu.html', '/hoshizora-sanpo/shinwa/hyoki.html',
+  '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/keizu.html',
   '/hoshizora-sanpo/calendar/new-moon.html', '/hoshizora-sanpo/en/calendar/new-moon.html',
   '/web-roulette/odai/',
 ];
