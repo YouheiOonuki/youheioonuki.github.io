@@ -100,7 +100,7 @@ html .t3-zei a { display: inline-flex; align-items: center; min-height: var(--ta
   .t3-band.t3-koyomi .t3-pic { width: 22vw; right: 8vw; transform: translateY(-50%) rotate(5deg); }
 }
 @media (min-width: 1000px) {
-  .t3-end { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  .t3-end { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; padding-bottom: 56px; }
   .t3-side { margin-top: 56px; }
   .t3-side .t3-zei { margin-top: 0; }
   .v3-top.t3 .yt-first { display: block; margin-top: 12px; }
