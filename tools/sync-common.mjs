@@ -21,7 +21,7 @@
 // v1 から v2 に替えたとき、v1 の見た目（和紙の色・body・リンク）は各ファイルの end の直後に /* yorozu-v1-carry … */〜/* yorozu-v1-carry:end */ で持ち込んだ。
 // 段 3 の 2〜4 で各ページを v2 のトークンに載せ替えるときに消す。--status が残りの数を出す
 // ファイルまるごとが正本の写し（WHOLE の表: used.js〈道具が使われた回数。yorozu-plans D468〉・share-card.js〈結果カード。K124・Q-464〉・reset-storage.js〈保存したデータをすべて削除。K123・Q-506〉・
-// share-stub.mjs と make-share-og.mjs〈共有される結果の着地ページと OG 画像。各 repo の tools/ に置く。K124・D667・Q-867〉・zip.js〈zip の読み書き。ai-log・fitbit-export。D685・Q-887〉・
+// share-stub.mjs と make-share-og.mjs〈共有される結果の着地ページと OG 画像。各 repo の tools/ に置く。K124・D667・Q-867〉・
 // reset-storage.test.js〈reset-storage.js のテストの本体。各 repo の tests/ に置き、repo の値は同じフォルダの reset-storage.values.json だけが持つ。D683・D706・Q-918〉・
 // screen.js〈上端の固定バーと折りたたみの状態。D667・D682〉・
 // guide-date.test.js〈最終確認日と元の値の突き合わせのテストの本体。各 repo の tests/ に置き、repo の値は同じフォルダの guide-date.values.json だけが持つ。D668・7.271〉・
@@ -45,7 +45,7 @@ const BEGIN = '/* yorozu-common:begin';
 const END = '/* yorozu-common:end */';
 const CARRY = '/* yorozu-v1-carry';
 // ファイルまるごとが正本の写し: 配り先のファイル名（正本は tools/common/<名>）。写しは印の行を持たない
-export const WHOLE = ['used.js', 'share-card.js', 'reset-storage.js', 'share-stub.mjs', 'make-share-og.mjs', 'zip.js', 'reset-storage.test.js', 'screen.js', 'guide-date.test.js', 'backup.test.js', 'answer-first.js', 'skin-override.test.js', 'guide-sources.test.js', 'no-net.mjs', 'guide-source-date.test.js', 'skin-v3.css', 'screen-v3.js'];
+export const WHOLE = ['used.js', 'share-card.js', 'reset-storage.js', 'share-stub.mjs', 'make-share-og.mjs', 'reset-storage.test.js', 'screen.js', 'guide-date.test.js', 'backup.test.js', 'answer-first.js', 'skin-override.test.js', 'guide-sources.test.js', 'no-net.mjs', 'guide-source-date.test.js', 'skin-v3.css', 'screen-v3.js'];
 // v3 の皮（yorozu-plans DESIGN 1 章・4.2）の正本は tools/common/v3/ に在る。写しを <link>・<script> で読む頁だけが v3 になる
 const V3_FILES = ['skin-v3.css', 'screen-v3.js'];
 // 印のある枠を持たない repo（Worker の repo）にも配る写し。印のあるファイルが無い repo の最上位では、WHOLE のうちこれだけを見る

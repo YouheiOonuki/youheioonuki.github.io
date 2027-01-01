@@ -6,7 +6,7 @@
 // --month は塗り絵カレンダーの始まりの月・季語の季節・載せる行事の語・冷蔵庫の予定表の日付（month.mjs）・PDF の題（既定 2026-11）。--out の既定は print/noutore-reku-<月>.pdf。
 //
 // Playwright はこのリポジトリの依存に入れていない（公開物に入らない道具）。NODE_PATH が在ればそこから、無ければ %USERPROFILE%\.yorozu\pw\node_modules から読む（yorozu-plans D1182）。
-// 隣に otasuke・bingo・henkan・nittei-kouho（祝日の表）の作業用クローンが要る（Claude\Projects の並び）。別の作業コピーから動かすときは PROJECTS にその場所を渡す。
+// 隣に otasuke・bingo・nittei-kouho（祝日の表）の作業用クローンが要る（Claude\Projects の並び）。別の作業コピーから動かすときは PROJECTS にその場所を渡す。
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import http from 'node:http';
@@ -21,7 +21,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const PROJECTS = process.env.PROJECTS || path.resolve(ROOT, '..');
 const { chromium } = (process.env.NODE_PATH ? require : createRequire(path.join(homedir(), '.yorozu', 'pw', 'node_modules', 'x.js')))('playwright');
-const { PDFDocument } = require(path.join(PROJECTS, 'henkan/vendor/pdf-lib/pdf-lib.min.js'));
+const { PDFDocument } = require('./vendor/pdf-lib/pdf-lib.min.js');
 
 const arg = (name, dflt) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : dflt);
 const MONTH = arg('--month', '2026-11');
@@ -31,7 +31,7 @@ const PORT = 8790;
 const words = Object.fromEntries(WORD_TABLES.map(({ file, name, filter }) => [`/otasuke/${file}`, `window.${name} = ${JSON.stringify(filter(require(path.join(PROJECTS, 'otasuke', file)), MONTH))};`]));
 const marks = holidayMarks(MONTH, require(path.join(PROJECTS, 'nittei-kouho/constants.js')));
 
-// /<リポジトリ>/… を Claude\Projects\<リポジトリ>\… に。配るのは使う 3 つのリポジトリの中だけで、待つのは 127.0.0.1 だけ
+// /<リポジトリ>/… を Claude\Projects\<リポジトリ>\… に。配るのは使う 2 つのリポジトリの中だけで、待つのは 127.0.0.1 だけ
 // （K191 段 2: 全部の口で待ち、Projects の全体と ../ の先まで配っていたので、組み立ての間は LAN から鍵や私的な repo が読めた）
 const HOSTS = [`127.0.0.1:${PORT}`, `localhost:${PORT}`];
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };

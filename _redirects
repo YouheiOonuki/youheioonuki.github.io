@@ -10,6 +10,10 @@
 /pac-tester/pac-tester-en https://ops-signals.com/pac-tester/pac-tester-en.html 301
 /filetime/guide https://ops-signals.com/filetime/guide.html 301
 /filetime/en/guide https://ops-signals.com/filetime/en/guide.html 301
+# 前に開いた端末に残る Service Worker を消す。転送（301）では入れ替わらないので、中身を 200 で返す。/henkan/* より前に置く
+/henkan/sw.js /sw-off.js 200
+/ai-log/sw.js /sw-off.js 200
+/fitbit-export/sw.js /sw-off.js 200
 /henkan/guide https://ops-signals.com/henkan/guide.html 301
 /henkan/henkan https://ops-signals.com/henkan/henkan.html 301
 /henkan/diff/guide https://ops-signals.com/henkan/diff/guide.html 301
@@ -149,7 +153,7 @@
 /seido-keisan/nenmatsu/kojin-nenkin/guide /seido-keisan/nenmatsu/guide.html#hoken 301
 /seido-keisan/nenmatsu/kojin-nenkin/ /seido-keisan/nenmatsu/#s-newNenkin 301
 /seido-keisan/nenmatsu/kojin-nenkin /seido-keisan/nenmatsu/#s-newNenkin 301
-# 畳んだ 5 本（yorozu-plans 企画書 164 の 3.9）。/otasuke/kenshin/ は 2027-03-31 まで、保存した値の書き出しだけの頁が残るので、使い方の頁だけを送る。/ai-log/ と /fitbit-export/ は sw.js を送らない様に、頁を 1 行ずつ書く
+# 畳んだ 5 本（yorozu-plans 企画書 164 の 3.9）。/otasuke/kenshin/ は 2027-03-31 まで、保存した値の書き出しだけの頁が残るので、使い方の頁だけを送る
 /otasuke/kenshin/guide /otasuke/kenshin/ 301
 /otasuke/honmono/guide /otasuke/ 301
 /otasuke/honmono/ /otasuke/ 301
@@ -158,9 +162,9 @@
 /otasuke/yasashii/ /otasuke/ 301
 /otasuke/yasashii /otasuke/ 301
 /ai-log/guide / 301
-/ai-log/en/guide / 301
-/ai-log/en/ / 301
-/ai-log/en / 301
+/ai-log/en/guide /en/ 301
+/ai-log/en/ /en/ 301
+/ai-log/en /en/ 301
 /ai-log/ / 301
 /ai-log / 301
 /fitbit-export/guide https://lab.yorozu-craft.com/fitbit-atlas/ 301

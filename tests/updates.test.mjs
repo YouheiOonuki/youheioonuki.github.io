@@ -46,6 +46,13 @@ test('updateRows: 組み立ての日（JST）から 30 日以内の行は 12 行
   assert.equal(updateRows(many, none, new Date('2026-12-22T23:30:00+09:00')).length, 21);
 });
 
+test('終わったツールの行: 日付の順に混ざり、リンクなしで /updates/ にだけ出る', () => {
+  const rows = updateRows([{ path: '/a/', date: '2026-10-01', name: 'A' }], () => null, new Date('2026-10-10T12:00:00+09:00'), [{ date: '2026-10-05', what: 'B の表示を終了' }]);
+  assert.deepEqual(rows.map((r) => r.date), ['2026-10-05', '2026-10-01']);
+  assert.deepEqual(rows.map(forTop), [false, true]);
+  assert.match(fill('<!-- updates:begin --><!-- updates:end -->', rows), /<li><time datetime="2026-10-05">2026-10-05<\/time> B の表示を終了<\/li>/);
+});
+
 test('fill: 印の間だけを書き換える。ひな形に印がある', () => {
   const tpl = readFileSync(new URL('../updates/index.html', import.meta.url), 'utf8');
   const out = fill(tpl, [{ date: '2026-10-23', url: '/x/', name: '<X>', what: '公開' }]);

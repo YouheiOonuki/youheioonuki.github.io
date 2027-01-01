@@ -1,4 +1,4 @@
-// 印刷物のセットの手元の配り口（tools/print-set）。配るのは 3 つのリポジトリの中だけ、../ で外へ出ない、127.0.0.1 だけで待つ（K191 段 2）
+// 印刷物のセットの手元の配り口（tools/print-set）。配るのは 2 つのリポジトリの中だけ、../ で外へ出ない、127.0.0.1 だけで待つ（K191 段 2）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -7,17 +7,17 @@ import { servePath, SERVE } from '../tools/print-set/serve-path.mjs';
 
 const P = path.resolve('/projects');
 
-test('使う 3 つのリポジトリの中は配る（/ で終われば index.html）', () => {
-  assert.deepEqual(SERVE, ['otasuke', 'bingo', 'henkan']);
+test('使う 2 つのリポジトリの中は配る（/ で終われば index.html）', () => {
+  assert.deepEqual(SERVE, ['otasuke', 'bingo']);
   assert.equal(servePath(P, '/otasuke/notore/'), path.join(P, 'otasuke', 'notore', 'index.html'));
   assert.equal(servePath(P, '/bingo/cards.html?x=1'), path.join(P, 'bingo', 'cards.html'));
-  assert.equal(servePath(P, '/henkan/vendor/pdf-lib/pdf-lib.min.js'), path.join(P, 'henkan', 'vendor', 'pdf-lib', 'pdf-lib.min.js'));
 });
 
 test('ほかのリポジトリ・../ で外へ・壊れた % は配らない', () => {
   for (const u of [
     '/fitbit-obsidian/state/fitbit_token.json',
     '/ad-patch-healthcheck/README.md',
+    '/henkan/index.html',
     '/',
     '/..%2f..%2fUsers/x/.ssh/id_ed25519',
     '/otasuke/../fitbit-obsidian/state/x.json',
