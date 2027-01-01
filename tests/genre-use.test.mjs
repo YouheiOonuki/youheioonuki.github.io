@@ -59,8 +59,8 @@ test('音楽: 部品を読む間に続けて押しても、時計は 1 本で、
   assert.equal(await n(), 1, '鳴り続ける物は 1 つだけ');
 }, 200));
 
-test('反射: 部品を読む間に押し直しても、待つ時計は 1 本（セルフチェックと総合）', { skip }, () => site(async (open, base) => {
-  for (const [url, sel] of [['/tamesu/', '.tm-hit'], ['/', '[data-live="react"]']]) {
+test('反射: 部品を読む間に押し直しても、待つ時計は 1 本', { skip }, () => site(async (open, base) => {
+  for (const [url, sel] of [['/tamesu/', '.tm-hit']]) {
     const p = await open();
     await p.addInitScript(() => { const set = window.setTimeout; window.long = 0; window.setTimeout = (f, ms, ...a) => { if (ms >= 1000 && ms < 10000) window.long++; return set(f, ms, ...a); }; });
     await p.goto(base + url); const b = p.locator(sel); await b.scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
@@ -84,7 +84,7 @@ test('ルーレット: 回っている間に書き換えた候補が次から当
   await names.fill(''); await p.waitForTimeout(100); await spin.dispatchEvent('click'); await p.waitForTimeout(200); assert.equal((await res.textContent()).trim(), '');
 }));
 
-test('PC の道具: 差分・全角半角・JSON の結果は、henkan の部品の値と同じ。総合の変換も同じ', { skip }, () => site(async (open, base) => {
+test('PC の道具: 差分・全角半角・JSON の結果は、henkan の部品の値と同じ', { skip }, () => site(async (open, base) => {
   const D = need(join(SIB, 'henkan', 'lib', 'diff.js')), K = need(join(SIB, 'henkan', 'lib', 'kana.js')), J = need(join(SIB, 'henkan', 'lib', 'json.js')), V = need(join(ROOT, 'it', 'diff-view.js'));
   const p = await open(); await p.goto(`${base}/it/`);
   const html = (sel) => p.locator(sel).evaluate((e) => e.innerHTML), same = (h) => p.evaluate((x) => { const e = document.createElement('div'); e.innerHTML = x; return e.innerHTML; }, h);
@@ -102,7 +102,6 @@ test('PC の道具: 差分・全角半角・JSON の結果は、henkan の部品
   assert.equal(await p.textContent('.pc-json'), J.format(J.parse('[1,{"a":null}]').value, { indent: 2 }));
   await p.fill('#t-j', '{"a":1,}'); assert.match(await p.textContent('.pc-json'), /^1 行 \d+ 列: /); assert.equal(await p.getAttribute('#t-j', 'aria-invalid'), 'true');
   await p.fill('#t-j', ''); assert.equal(await p.textContent('.pc-json'), '');
-  await p.goto(base + '/'); await p.fill('.g-kana input', 'ＡＢｱ'); await p.waitForFunction(() => document.querySelector('.g-kana p').textContent === 'ABア');
 }));
 
 test('星空: 月の出・南中・月の入りの字は、月の出入りのツールと同じ', { skip }, () => site(async (open, base) => {
@@ -154,7 +153,7 @@ test('総合の星空: 狭い画面でも、星座の名前は題の字に重な
   await p.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.names = []; CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { if (/座$/.test(t)) { const w = this.measureText(t).width; window.names.push([t, x - (this.textAlign === 'center' ? w / 2 : 0), w, y]); } return f.apply(this, arguments); }; });
   await p.clock.setFixedTime(new Date('2026-12-30T12:00:00+09:00')); await p.goto(base + '/');
   await p.locator('.gx.g-hoshi').scrollIntoViewIfNeeded(); await p.waitForFunction(() => window.names.length > 3);
-  await p.evaluate(() => { window.names = []; const r = document.querySelector('.g-hoshi input'); r.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForFunction(() => window.names.length > 3); await p.waitForTimeout(500);   // 描き直した後も
+  await p.evaluate(() => { window.names = []; }); await p.setViewportSize({ width: 360, height: 812 }); await p.waitForFunction(() => window.names.length > 3); await p.waitForTimeout(500);   // 描き直した後も
   const hit = await p.evaluate(() => { const h = document.querySelector('.gx.g-hoshi h2'), l = h.offsetLeft, r = l + h.offsetWidth, b = h.offsetTop + h.offsetHeight; return window.names.filter(([, x, w, y]) => x < r && x + w > l && y - 15 < b); });
   assert.deepEqual(hit, []); await p.close();
 }));

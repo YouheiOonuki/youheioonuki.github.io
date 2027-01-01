@@ -118,21 +118,19 @@ test('更新情報: 「新しいツール」の見出しは無く、/updates/ �
 // 1 つの section（id の頭で名指し）の中身
 const pane = (html, id) => { const i = html.indexOf(`<section class="gx g-${id}"`); assert.ok(i >= 0, id); return html.slice(i, html.indexOf('</section>', i)); };
 const GENRE = [['hoshi', '星空', './hoshi/'], ['ongaku', '音楽', './ongaku/'], ['atsumari', 'イベント・幹事', './atsumari/'], ['tamesu', 'セルフチェック', './tamesu/'], ['gakko', '学校', './gakko/'], ['kazoku', '家族・介護', './kazoku/'], ['it', 'PC の道具', './it/'], ['okane', '税とお金', './seido-keisan/']];
-test('入口: h1 は 1 つで屋号の外。8 つのジャンルが、帯と同じ順・同じ行き先で並び、どれも開いた所で動かせる物と、道具へのリンクを持つ', () => {
+test('入口: h1 は 1 つで屋号の外。8 つのジャンルが、帯と同じ順・同じ行き先で並び、どれも絵と道具へのリンクを持つ', () => {
   const html = read('index.html');
   assert.deepEqual([...html.matchAll(/<h1>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')), ['星空から年末調整までの道具箱']);
   assert.match(html, /<a class="v3-logo" href="\.\/" aria-current="page">yorozu-craft<\/a>/, '屋号は h1 の外');
   const nav = html.match(/<nav class="g-nav"[\s\S]*?<\/nav>/)[0].replaceAll('<wbr>', '');
   assert.deepEqual([...nav.matchAll(/<a class="g-([a-z]+)" href="([^"]+)"><span><b>([^<]+)/g)].map((m) => [m[1], m[3], m[2]]), GENRE);
   assert.deepEqual([...html.matchAll(/<section class="gx g-([a-z]+)"[^>]*><h2[^>]*><a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[3], m[2]]), GENRE);
-  const LIVE = { hoshi: 'sky', ongaku: 'piano', atsumari: 'wheel', tamesu: 'react', gakko: 'flag', kazoku: 'clock' };
   const byPath = new Map(data.pages.map((p) => [p.path, p]));
   for (const [id] of GENRE) {
     const p = pane(html, id);
-    if (LIVE[id]) assert.ok(p.includes(`data-live="${LIVE[id]}"`), id);
-    const links = [...p.slice(p.indexOf('<ul class="lv-names">')).matchAll(/<a href="\.([^"]+)">([\s\S]*?)<\/a>/g)].map((m) => [m[0], m[1], m[2].replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '')]);   // 「セルフチェック」は、下の絵もリンク
+    const links = [...p.slice(p.indexOf('</h2>')).matchAll(/<a (?:class="g-in[^"]*" )?href="\.([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[0], m[1], m[2].replace(/^[\s\S]*<span class="g-name">/, '').replace(/<[^>]+>/g, '')]);
     assert.ok(links.length >= (id === 'tamesu' ? 2 : 3), id);   // セルフチェックの道具は 2 つ
-    for (const [, path, name] of links) { const r = byPath.get(path); assert.ok(r, path); assert.equal(name, r.name || r.short || r.title.replace(/（[^）]*）/g, '').trim(), path); }
+    for (const [, path, name] of links) { const r = byPath.get(path); assert.ok(r, path); assert.equal(name, path === '/seido-keisan/juminzei/' ? '住民税' : r.name || r.short || r.title.replace(/（[^）]*）/g, '').trim(), path); }
     assert.equal(new Set(links.map((m) => m[1])).size, links.length, id + ' に同じ頁が 2 回');
   }
   assert.ok(html.indexOf('role="search"') < html.indexOf('</header>'), '検索の箱は頭');
@@ -140,6 +138,22 @@ test('入口: h1 は 1 つで屋号の外。8 つのジャンルが、帯と同�
   assert.match(html, /<p class="yt-quick"><a href="\.\/line\/">LINE で聞く<\/a>/);
   assert.match(html, /<details class="yt-home">/);
   assert.ok(html.includes('<a href="./all/">すべてのツール</a>'), '脚から /all/ へ');
+});
+
+test('総合のトップは入口だけ: 検索の欄の外に、入れる所・押して動かす所が無い。絵の面はどれも 1 つのリンクで、行き先はその絵の道具。リンクの入れ子は無い', () => {
+  const html = read('index.html'), main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  assert.ok(html.indexOf('class="yt-search"') < html.indexOf('<main'), '検索の欄は main の外');
+  assert.doesNotMatch(main, /<(?:input|button|select|textarea|audio|video)\b|type="range"|contenteditable|tabindex|role="(?:button|slider|radio|group)"|draggable/);
+  assert.doesNotMatch(main, /回す|スタート|緑になったら|次の問題/);
+  const PIC = { hoshi: ['/hoshizora-sanpo/'], ongaku: ['/web-metronome/piano/'], atsumari: ['/web-roulette/'], tamesu: ['/tameshite/hansha/', '/tameshite/roogan/'], gakko: ['/quiz-hiroba/kokki/'], kazoku: ['/otasuke/tokei/'], it: ['/henkan/zenkaku/'], okane: ['/seido-keisan/juminzei/'] };
+  const paths = new Set(data.pages.map((p) => p.path));
+  for (const [id] of GENRE) {
+    const pics = [...pane(html, id).matchAll(/<a class="g-in[^"]*" href="\.([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.deepEqual(pics.map((m) => m[1]), PIC[id], id);
+    for (const m of pics) { assert.ok(paths.has(m[1]), m[1]); assert.match(m[2], /<span class="g-name"><b>[^<]+<\/b><\/span>$/, `${m[1]}: 絵の中に道具の名`); }
+  }
+  let deep = 0; const body = html.slice(html.indexOf('<body'), html.indexOf('<!-- top:data:begin -->'));
+  for (const m of body.matchAll(/<(\/?)a\b/g)) { deep += m[1] ? -1 : 1; assert.ok(deep === 0 || deep === 1, `リンクの入れ子 ${body.slice(m.index, m.index + 80)}`); }
 });
 
 test('話題（税とお金の 5 つ）: 話題を持つのは税とお金の頁だけで、全部に一言が在る。決まりを外すと止まる', () => {

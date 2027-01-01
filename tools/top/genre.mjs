@@ -81,34 +81,53 @@ const BIT = {
 const BREAK = { atsumari: 'イベント・<wbr>幹事', tamesu: 'セルフ<wbr>チェック' };   // 帯の幅が足りない時に折る所
 export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span><b>${BREAK[id] || n}</b>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
 
-// 結果が出た後に目立つ、次の道具（旗の後）
-const THEN = ['/todofuken-quiz/'];
-const names = (base, list) => `<ul class="lv-names">${list.map((p) => `<li${THEN.includes(p) ? ' class="lv-then"' : ''}>${link(base, p)}</li>`).join('')}</ul>`;
+const names = (base, list) => `<ul class="lv-names">${list.map((p) => `<li>${link(base, p)}</li>`).join('')}</ul>`;
 const jstNow = () => new Date(Date.now() + 9 * 3600e3).toISOString();
-// PC の道具の面: 全角・半角の変換。書き換えると live.js が henkan の部品で変換し直す
-const KANA_IN = 'ﾃﾞｰﾀ　ＡＢＣ－１２３', KANA_SET = { alnum: 'half', symbol: 'half', space: 'half', kana: 'full', hira: 'none' };
-const kanaHtml = (b) => `<div class="g-kana" data-live="kana" data-base="${b}" data-set="${esc(JSON.stringify(KANA_SET))}"><h3>${link(b, '/henkan/zenkaku/')}</h3><input type="text" aria-label="変換するテキスト" value="${KANA_IN}" autocomplete="off" spellcheck="false"><p aria-live="polite">${esc(createRequire(join(SIBLINGS, 'x.js'))('./henkan/lib/kana.js').convert(KANA_IN, KANA_SET).text)}</p></div>`;
-// 「セルフチェック」の面の下: 老眼（だんだん小さくなる字）の、その物の絵。押すとその道具
-const SMALL = [6, 4.6, 3.6, 2.8, 2.1];   // 字の高さ（mm）
-const objHtml = (b) => {
-  let y = 0; const rows = SMALL.map((mm) => { const k = mm * 96 / 25.4 / 40; y += 40 * k + 4.5; return `<text transform="translate(100 ${(y - 5 * k).toFixed(1)}) scale(${k.toFixed(3)})" font-size="40" text-anchor="middle" fill="currentColor">あさひ 3869</text>`; }).join('');
-  return `<div class="g-obj"><a href="${b}tameshite/roogan/"><svg viewBox="0 0 200 96" aria-hidden="true">${rows}</svg><span>${esc(name('/tameshite/roogan/'))}</span></a></div>`;
+// ---- 総合のトップの絵。どれも動かない見本で、絵と道具の名の全体が、その道具への 1 つのリンク（動かせる物は、道具とジャンルの頁に置く） ----
+const sib = () => createRequire(join(SIBLINGS, 'x.js'));
+/** 絵の面。pic は絵、label は絵の中に出す道具の名 */
+export const entry = (b, path, pic, { cls = '', attr = '', label = name(path) } = {}) => `<a class="g-in${cls && ' ' + cls}" href="${b}${path.slice(1)}"${attr}>${pic}<span class="g-name"><b>${esc(label)}</b></span></a>`;
+// 鍵盤: ドからドまで。和音ドミソの鍵に色と音名
+const CHORD = [60, 64, 67];
+const pianoPic = (L) => {
+  const keys = L.keys.filter((k) => k.m <= 72), on = (k) => (CHORD.includes(k.m) ? ' is-down' : '');
+  return `<span class="lv-piano" aria-hidden="true">${keys.filter((k) => !k.b).map((k) => `<span class="lv-k"><span class="lv-w${on(k)}">${on(k) && `<span>${k.n}</span>`}</span>${keys.some((x) => x.b && x.m === k.m + 1) ? '<span class="lv-b"></span>' : ''}</span>`).join('')}</span>`;
 };
-/** 総合のトップの 8 つの面。now は例の面 3 つの HTML */
-export function topHtml(now) {
+// 輪: 扇形・名前の置き方は、ルーレット・くじ引きの web-roulette/wheel.js の計算
+const wheelPic = (L) => {
+  const W = sib()('./web-roulette/wheel.js'), list = L.wheel.items, sec = W.sectors(list, false), start = -sec[0].to * 180;
+  const part = sec.map((s, i) => {
+    const deg = (s.from + s.to) * 180 - 90, left = Math.cos((deg + start) * Math.PI / 180) < -0.01, l = W.label(list[i], s.to - s.from);
+    return `<g class="wheel-sector"><path d="${W.sectorPath(s, 100)}" fill="var(--wheel-${W.colorOf(i, list.length)})" stroke-width="1.2"/><text transform="rotate(${(left ? deg + 180 : deg).toFixed(1)})" x="${left ? -86 : 86}" dy=".36em" text-anchor="${left ? 'start' : 'end'}" font-size="${l.size.toFixed(1)}">${esc(l.text)}</text></g>`;
+  }).join('');
+  const peg = sec.map((s) => { const a = (s.from - 0.25) * Math.PI * 2; return `<circle cx="${(103 * Math.cos(a)).toFixed(1)}" cy="${(103 * Math.sin(a)).toFixed(1)}" r="1.8" class="wheel-peg"/>`; }).join('');
+  return `<svg class="lv-wheel" viewBox="-110 -116 220 226" aria-hidden="true"><g transform="rotate(${start})">${part}<circle r="103" class="wheel-rim"/>${peg}</g><circle r="12" class="wheel-hub"/><path d="M0 -89L-8 -106A8.5 8.5 0 1 1 8 -106Z" class="wheel-needle"/></svg>`;
+};
+// 老眼: だんだん小さくなる字
+const SMALL = [6, 4.6, 3.6, 2.8, 2.1];   // 字の高さ（mm）
+const eyePic = () => {
+  let y = 0; const rows = SMALL.map((mm) => { const k = mm * 96 / 25.4 / 40; y += 40 * k + 4.5; return `<text transform="translate(100 ${(y - 5 * k).toFixed(1)}) scale(${k.toFixed(3)})" font-size="40" text-anchor="middle" fill="currentColor">あさひ 3869</text>`; }).join('');
+  return `<svg viewBox="0 0 200 96" aria-hidden="true">${rows}</svg>`;
+};
+// 全角・半角・かな変換: 元の字と、変換した字
+const KANA_IN = 'ﾃﾞｰﾀ　ＡＢＣ－１２３', KANA_SET = { alnum: 'half', symbol: 'half', space: 'half', kana: 'full', hira: 'none' };
+const kanaPic = () => `<span class="g-kana" aria-hidden="true"><span>${KANA_IN}</span><i>↓</i><b>${esc(sib()('./henkan/lib/kana.js').convert(KANA_IN, KANA_SET).text)}</b></span>`;
+const FLAG = 'za';
+/** 総合のトップの 8 つの面。tax は「税とお金」の例（build-top.mjs が data/top-examples.json から作る） */
+export function topHtml(tax) {
   const L = loadLive(), b = './';
-  const g = (id, live, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</h2>
-        ${live}
-        ${list ? names(b, list) : objHtml(b)}</section>`; };
+  const g = (id, pic, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</h2>
+        ${pic}${list ? `
+        ${names(b, list)}` : ''}</section>`; };
   return `<div class="g-all">
-${g('hoshi', parts.sky(L, b), ['/hoshizora-sanpo/', '/hoshizora-sanpo/zukan/', '/hoshizora-sanpo/calendar/'])}
-${g('ongaku', parts.piano(L, b), ['/web-metronome/', '/web-metronome/piano/', '/web-metronome/drum/', '/web-metronome/capo/'])}
-${g('atsumari', parts.wheel(L, b), ['/web-roulette/', '/bingo/', '/easy-split/'])}
-${g('tamesu', parts.react(L, b) + `<ul class="lv-names"><li>${link(b, '/tameshite/hansha/')}</li></ul>`, null)}
-${g('gakko', parts.flag(L, b), ['/quiz-hiroba/kokki/', '/todofuken-quiz/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
-${g('kazoku', parts.clock(), ['/otasuke/tokei/', '/otasuke/notore/', '/otasuke/kenshin/'])}
-${g('it', kanaHtml(b), ['/henkan/diff/', '/henkan/json/', '/md-viewer/', '/ai-log/'])}
-${g('okane', now, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-keisan/ikukyu/'])}
+${g('hoshi', entry(b, '/hoshizora-sanpo/', '<canvas aria-hidden="true"></canvas><span class="lv-when">東京の今夜</span>', { cls: 'lv-sky', attr: ` data-live="sky" data-base="${b}"` }), ['/hoshizora-sanpo/zukan/', '/hoshizora-sanpo/calendar/'])}
+${g('ongaku', entry(b, '/web-metronome/piano/', pianoPic(L)), ['/web-metronome/', '/web-metronome/drum/', '/web-metronome/capo/'])}
+${g('atsumari', entry(b, '/web-roulette/', wheelPic(L)), ['/bingo/', '/easy-split/'])}
+${g('tamesu', entry(b, '/tameshite/hansha/', '<span class="lv-sig" aria-hidden="true"><i></i><i></i></span>') + entry(b, '/tameshite/roogan/', eyePic(), { cls: 'g-eye' }), null)}
+${g('gakko', entry(b, '/quiz-hiroba/kokki/', `<img src="${b}quiz-hiroba/flags/4x3/${FLAG}.svg" alt="" width="640" height="480" loading="lazy">`), ['/todofuken-quiz/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
+${g('kazoku', entry(b, '/otasuke/tokei/', '<span class="lv-ymd">&nbsp;</span> <span class="lv-hm">&nbsp;</span>', { cls: 'lv-clock', attr: ' data-live="clock"' }), ['/otasuke/notore/', '/otasuke/kenshin/'])}
+${g('it', entry(b, '/henkan/zenkaku/', kanaPic()), ['/henkan/diff/', '/henkan/json/', '/md-viewer/', '/ai-log/'])}
+${g('okane', tax, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-keisan/ikukyu/'])}
     </div>`;
 }
 
@@ -177,7 +196,8 @@ function hoshi() {
   const b = '../', L = loadLive();
   const sky = parts.sky(L, b).replace('data-live="sky"', 'data-live="sky" data-from="16"')
     .replace('<canvas', '<h1 data-shun>星空</h1>\n          <canvas')
-    .replace(/<div class="lv-bar">[\s\S]*<\/label><\/div>/, `<div class="hs-bar"><label class="hs-place"><span class="visually-hidden">場所</span><select>${PLACES.map((p) => `<option value="${p.lat},${p.lon}"${p.name === '東京' ? ' selected' : ''}>${p.name}</option>`).join('')}</select></label><span class="lv-when">今夜</span>${link(b, '/hoshizora-sanpo/')}${link(b, '/hoshizora-night/')}</div>
+    .replace('</canvas>', `</canvas>
+          <div class="hs-bar"><label class="hs-place"><span class="visually-hidden">場所</span><select>${PLACES.map((p) => `<option value="${p.lat},${p.lon}"${p.name === '東京' ? ' selected' : ''}>${p.name}</option>`).join('')}</select></label><span class="lv-when">今夜</span>${link(b, '/hoshizora-sanpo/')}${link(b, '/hoshizora-night/')}</div>
           <div class="hs-chart"><svg aria-hidden="true"></svg><label><span class="visually-hidden">時刻</span><input type="range" min="0" max="900" step="5" value="240"></label></div>
           <dl class="hs-tonight" aria-live="polite"></dl>`);
   const li = (p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`;

@@ -13,7 +13,7 @@ import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { topHtml, navHtml, nextHtml, GENRES } from './top/genre.mjs';
+import { topHtml, entry, navHtml, nextHtml, GENRES } from './top/genre.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // トップに載せないツール（sitemap には載る）。今は 0。足すときは理由をここに書く
@@ -268,13 +268,12 @@ function searchHtml(lang = 'ja', base = './', id = 'yt-q', top = false) {
         <p class="yt-empty" hidden>${t.empty}<a href="${base}${t.allHref}">${t.all}</a></p>
       </div>`;
 }
-// トップの「税とお金」の例（DESIGN 4.2）。値は手で書かない（data/top-examples.json）
-function nowHtml(data, base = './') {
-  const li = loadExamples().map((x) => {
+// トップの「税とお金」の絵: 例の額（DESIGN 4.2）。値は手で書かない（data/top-examples.json）
+function taxHtml(data, base = './') {
+  return loadExamples().map((x) => {
     if (!data.pages.some((p) => p.path === x.href)) throw new Error(`例の面の href ${x.href} が pages に無い`);
-    return `      <a href="${esc(base + x.href.slice(1))}" data-field="${esc(x.field)}"><b>${esc(x.name)}</b> <span class="v3-if">${esc(x.if).replace('%で', '%&#8288;で')}</span> <span class="v3-n">${esc(x.value)}<small>円</small></span> <span class="v3-go">${esc(x.go)}</span></a>`;
-  });
-  return `<div class="v3-now">\n${li.join('\n')}\n    </div>`;
+    return entry(base, x.href, `<span class="g-if">${esc(x.if).replace('%で', '%&#8288;で')}</span> <span class="g-sum">${esc(x.value)}<small>円</small></span> `, { label: x.name });
+  }).join('');
 }
 // 季節表（名前を足したもの）。path は pages にあるものだけ
 export function seasonData(data, season, lang = 'ja') {
@@ -334,7 +333,7 @@ export function buildAll(data, season, date = new Date()) {
     'index.html': (h) => {
       h = replaceRegion(h, 'search', searchHtml('ja', './', 'yt-q', true), 'index.html');
       h = replaceRegion(h, 'nav', navHtml('', './'), 'index.html');
-      h = replaceRegion(h, 'live', topHtml(nowHtml(data, './')), 'index.html');
+      h = replaceRegion(h, 'live', topHtml(taxHtml(data, './')), 'index.html');
       h = replaceRegion(h, 'updates', '', 'index.html');   // 中身は配信で build-updates.mjs が入れる
       return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), 'index.html');
     },

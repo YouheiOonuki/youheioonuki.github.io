@@ -1,9 +1,7 @@
 [
   {
     "href": "/seido-keisan/juminzei/",
-    "field": "jumin",
     "name": "住民税",
-    "go": "自分の数字で計算する",
     "if": "年収300万円なら、年",
     "value": "116,500"
   }

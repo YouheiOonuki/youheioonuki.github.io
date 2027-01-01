@@ -39,7 +39,7 @@ test('トップの「税とお金」の例は、data/top-examples.json の字の
   const html = read('index.html'), list = loadExamples();
   assert.equal(list.length, 1);
   const i = html.indexOf('<section class="gx g-okane"'), at = html.slice(i, html.indexOf('</section>', i));
-  assert.deepEqual([...at.matchAll(/<a href="\.([^"]+)" data-field="([a-z]+)">[\s\S]*?<span class="v3-n">([\d,]+)<small>円<\/small><\/span>/g)].map((m) => [m[1], m[2], m[3]]), list.map((x) => [x.href, x.field, x.value]));
+  assert.deepEqual([...at.matchAll(/<a class="g-in" href="\.([^"]+)">[\s\S]*?<span class="g-sum">([\d,]+)<small>円<\/small><\/span>/g)].map((m) => [m[1], m[2]]), list.map((x) => [x.href, x.value]));
   for (const x of list) assert.ok(at.includes(x.if), x.if);
 });
 

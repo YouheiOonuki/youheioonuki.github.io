@@ -1,9 +1,8 @@
-/* トップの「その場で動く道具」（HTML は tools/top/live.mjs、見た目は live.css）。data-live の在る物だけ動かす。
-   計算と音は、それぞれの道具のファイル（同じサイト）をそのまま読む: 星 hoshizora-sanpo/astro.js・鍵盤 web-metronome/piano/・輪 web-roulette/wheel.js・反応 tameshite/calc.js・旗 quiz-hiroba/flags/・全角半角 henkan/lib/kana.js
-   画面に近づくまで星と輪と旗は読まない。音と反応は押すまで読まない。入力・結果は保存も送信もしない */
+/* ジャンルのトップの「その場で動く道具」と、総合のトップの今の空・今の時計（HTML は tools/top/live.mjs と genre.mjs、見た目は live.css）。data-live の在る物だけ動かす。
+   計算と音は、それぞれの道具のファイル（同じサイト）をそのまま読む: 星 hoshizora-sanpo/astro.js・鍵盤 web-metronome/piano/・旗 quiz-hiroba/flags/
+   画面に近づくまで星と旗は読まない。音は押すまで読まない。入力・結果は保存も送信もしない */
 (function () {
   'use strict';
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var loaded = {};
   function load(src) {
     return loaded[src] || (loaded[src] = new Promise(function (ok, ng) {
@@ -83,7 +82,7 @@
   }
   // geo:end
 
-  // ---- 今夜の空。今夜 18 時〜翌 5 時。横へ引くと向き、つまみで時刻。場所は東京で、頁の側から place で替えられる（星空の頁） ----
+  // ---- 今夜の空。今夜 18 時〜翌 5 時。つまみ（input）が在れば、横へ引くと向き、つまみで時刻。無ければ、開いた時の空を描くだけ（総合のトップ）。場所は東京で、頁の側から place で替えられる（星空の頁） ----
   setup.sky = function (box) {
     near(box, function () {
       var base = box.dataset.base;
@@ -210,9 +209,11 @@
       for (i = 0; i < 8; i++) { var q2 = put(0, i * 45 * DEG); if (q2 && q2[0] > 20 && q2[0] < W - 20) g.fillText(DIR[i], q2[0], Math.min(H - 8, q2[1] + 24)); }
       var t = new Date(ms + 9 * HOUR), hm = t.getUTCHours() + ':' + two(t.getUTCMinutes());
       when.textContent = town + (t.getUTCMonth() + 1) + '月' + t.getUTCDate() + '日 ' + hm;
-      range.setAttribute('aria-valuetext', hm);
-      var deg = Math.round(((az0 / DEG) % 360 + 360) % 360);
-      cv.setAttribute('aria-valuenow', deg); cv.setAttribute('aria-valuetext', DIR[Math.round(deg / 45) % 8]);
+      if (range) {
+        range.setAttribute('aria-valuetext', hm);
+        var deg = Math.round(((az0 / DEG) % 360 + 360) % 360);
+        cv.setAttribute('aria-valuenow', deg); cv.setAttribute('aria-valuetext', DIR[Math.round(deg / 45) % 8]);
+      }
       box.dispatchEvent(new CustomEvent('sky', { detail: { ms: ms, from: from, h0: H0, prec: prec, data: data, stars: S, lat: LAT, lon: LON } }));
     }
     function moonTilt(M, su, lst, put, mp) {   // 光る側 = 月から太陽への向き
@@ -224,6 +225,7 @@
     var raf = 0;
     function ask() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(true); }); clearTimeout(rest); rest = setTimeout(draw, 180); }
     new ResizeObserver(function () { W = cv.clientWidth; H = cv.clientHeight; ask(); }).observe(cv);
+    if (!range) return;
     range.value = Math.round((ms - from) / 60000);
     range.addEventListener('input', function () { ms = from + range.value * 60000; ask(); });
     var x0 = null;
@@ -231,7 +233,6 @@
     cv.addEventListener('pointermove', function (e) { if (x0 === null) return; az0 -= (e.clientX - x0) / ((H - 34) / 1.06); x0 = e.clientX; ask(); });
     ['pointerup', 'pointercancel'].forEach(function (t) { cv.addEventListener(t, function () { x0 = null; }); });
     cv.addEventListener('keydown', function (e) { var d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); az0 += d * 10 * DEG; ask(); } });
-    box.classList.add('is-on');
   }
 
   // ---- 鍵盤。音はブラウザピアノの音源 ----
@@ -273,57 +274,9 @@
     box.addEventListener('focusout', function () { off('key'); });
   };
 
-  // ---- ルーレット。輪はルーレット・くじ引きの物 ----
-  setup.wheel = function (box) {
-    var items = box.dataset.items.split('|'), btn = box.querySelector('button'), res = box.querySelector('.lv-res'), disc = box.querySelector('.lv-disc');
-    var want = false, spin = null, asked = false;
-    function press() { if (spin) spin(); else { want = true; btn.setAttribute('aria-disabled', 'true'); get(); } }   // 部品が届く前に押したら、届いてから回す
-    btn.addEventListener('click', press); disc.addEventListener('click', press);
-    near(box, get);
-    function get() {
-      if (asked) return; asked = true;
-      load(box.dataset.base + 'web-roulette/wheel.js').then(function () {
-        var w = window.RouletteWheel.create(disc), busy = false;
-        w.draw(items.map(function (n) { return { name: n, weight: 1 }; }), false);
-        spin = function () {
-          if (busy) return;
-          var hit = Math.floor(Math.random() * items.length);
-          var end = function () { busy = false; btn.setAttribute('aria-disabled', 'false'); res.textContent = items[hit]; res.classList.add('is-hit'); w.mark([], hit); };
-          w.mark([], -1); res.classList.remove('is-hit');
-          if (calm) { w.turnTo(hit); end(); return; }
-          busy = true; btn.setAttribute('aria-disabled', 'true');
-          w.spin(hit, 3200, 5, function () {}, end);
-        };
-        if (want) spin();
-      }).catch(function () { asked = false; want = false; btn.setAttribute('aria-disabled', 'false'); });
-    }
-  };
-
-  // ---- 反射神経テスト（1 回だけ測る） ----
-  setup.react = function (b) {
-    var big = b.querySelector('.lv-big'), sub = b.querySelector('.lv-sub'), st = '', t0 = 0, timer = 0, turn = 0, C = null;
-    function set(s, x, y) { st = s; b.dataset.st = s; big.textContent = x; sub.textContent = y; }
-    function press(e) {
-      var t = e.timeStamp > 0 && e.timeStamp <= performance.now() + 1 ? e.timeStamp : performance.now();
-      if (st === 'wait') { clearTimeout(timer); set('', 'フライング', 'もう一度'); return; }
-      if (st === 'go') {
-        var j = C.hanshaJudge(t0, t);
-        if (j.kind === 'ok') { set('done', Math.round(j.ms), 'もう一度'); big.insertAdjacentHTML('beforeend', '<small>ミリ秒</small>'); } else set('', 'フライング', 'もう一度');
-        return;
-      }
-      set('wait', '待って', '緑になったら押す'); var mine = ++turn;   // 部品が届く前に押し直した時は、最後の 1 回だけを測る
-      load(b.dataset.base + 'tameshite/calc.js').then(function () {
-        C = window.Calc; if (st !== 'wait' || mine !== turn) return;
-        timer = setTimeout(function () { requestAnimationFrame(function (ts) { if (st === 'wait') { set('go', '押す', '\u00a0'); t0 = ts; } }); }, C.hanshaWait(Math.random()));
-      }, function () { location.href = b.dataset.base + 'tameshite/hansha/'; });
-    }
-    b.addEventListener('pointerdown', function (e) { if (!e.button) press(e); });
-    b.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(e); } });
-  };
-
   // ---- 国旗クイズ。最初の 1 問は日付で決まる ----
   setup.flag = function (box) {
-    var all = box.dataset.flags.split('|').map(function (x) { return x.split(':'); }), img = box.querySelector('img'), ans = box.querySelector('.lv-ans'), after = box.parentNode.querySelector('.lv-then');
+    var all = box.dataset.flags.split('|').map(function (x) { return x.split(':'); }), img = box.querySelector('img'), ans = box.querySelector('.lv-ans');
     var d = new Date(), seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
     function rnd() { seed = (seed * 16807 + 11) % 2147483647; return seed / 2147483647; }
     function ask() {
@@ -337,7 +290,7 @@
         var b = document.createElement('button'); b.type = 'button'; b.textContent = c[1];
         b.addEventListener('click', function () {
           if (done) return; done = true;
-          img.alt = hit[1] + 'の国旗'; ans.classList.add('is-done'); if (after) after.classList.add('is-on');
+          img.alt = hit[1] + 'の国旗'; ans.classList.add('is-done');
           Array.prototype.forEach.call(ans.querySelectorAll('button:not(.lv-next)'), function (x) {
             x.setAttribute('aria-disabled', 'true');
             if (x.textContent === hit[1]) { x.className = 'is-ok'; x.insertAdjacentHTML('beforeend', '<i><span class="visually-hidden">正解</span></i>'); }
@@ -354,7 +307,7 @@
     near(box, ask);
   };
 
-  // ---- 時計と、全角・半角の変換 ----
+  // ---- 今の日付と時刻 ----
   var ticks = [];
   setup.clock = function (box) {
     var a = box.querySelector('.lv-ymd'), b = box.querySelector('.lv-hm');
@@ -363,10 +316,6 @@
       if (a.textContent !== x) a.textContent = x;
       if (b.textContent !== y) b.textContent = y;
     });
-  };
-  setup.kana = function (box) {
-    var inp = box.querySelector('input'), out = box.querySelector('p'), set = JSON.parse(box.dataset.set);
-    inp.addEventListener('input', function () { load(box.dataset.base + 'henkan/lib/kana.js').then(function () { out.textContent = window.HenkanKana.convert(inp.value, set).text; }, function () { /* 読めなければ、開いた時の結果のまま */ }); });
   };
   Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), function (el) { if (setup[el.dataset.live]) setup[el.dataset.live](el); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-day]'), function (e) { e.textContent = new Date().getDate(); });
