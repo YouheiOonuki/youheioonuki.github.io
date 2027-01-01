@@ -5,7 +5,7 @@
 .g-tamesu { --g: #7a2e22; --t: #ffffff; }
 .g-gakko { --g: #ffffff; --t: #14181b; --maru: #d7281f; --rule: #cfd5da; }
 .g-kazoku { --g: #ffffff; --t: #0b6b3a; --rule: #cfd5da; }
-.g-it { --g: #dfe5e1; --t: #14181b; --line: #7d8a83; --stop: #b3261e; }
+.g-it { --g: #dfe5e1; --t: #14181b; --line: #7d8a83; }
 .g-okane { --g: #1f3f8f; --t: #ffffff; }
 @media (prefers-color-scheme: dark) {   /* 白い 2 つは、暗い時は黒板と夜の置き時計。情シスは暗い端末 */
   .g-gakko { --g: #1d3a2f; --t: #ffffff; --maru: #ffb3a8; --rule: #1d3a2f; }
@@ -76,8 +76,7 @@ html .g-obj a { display: flex; flex-direction: column; justify-content: space-be
 .g-io :is(th, td) { text-align: left; font-size: 16px; font-weight: 400; line-height: 1.4; }
 .g-io th a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .g-io td { text-align: right; letter-spacing: -0.02em; }
-.g-io td:last-child { grid-column: 1 / -1; text-align: left; font-size: 19px; font-weight: 700; word-break: keep-all; }
-.g-io .is-end { justify-self: start; padding: 2px 8px; margin-left: -8px; background: var(--stop); color: #ffffff; }
+.g-io td:last-child { grid-column: 1 / -1; text-align: left; font-size: clamp(30px, 2.75vw, 44px); line-height: 1.3; font-weight: 700; word-break: keep-all; }
 .gx.g-okane { padding: 12px 0 10px; }
 .gx.g-okane :is(h2, .lv-names) { padding-left: var(--pad); padding-right: var(--gut); }
 .gx .v3-now { flex: 1; grid-template-columns: 1fr; }
@@ -136,7 +135,7 @@ html .g-next small { font-size: 17px; font-weight: 400; }
   .gx.g-it, .gx.g-okane { padding-top: 6px; }
   .gx .v3-now .v3-n { font-size: 17vw; }
   html .gx .v3-now a, html .gx .v3-now a:first-child { padding: 6px var(--gut) 10px; }
-  .g-io td:last-child { font-size: 17px; }
+  .g-io td:last-child { font-size: 8.4vw; }
   .g-next { display: block; }
   .g-next > div { padding: 12px var(--gut); }
   .g-next a { font-size: 17px; }

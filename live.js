@@ -370,11 +370,6 @@
     nowEl.textContent = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), function (el) { if (setup[el.dataset.live]) setup[el.dataset.live](el); });
-  // 日付つきの行: 過ぎていない最初の 1 件を出す。全部過ぎたら、日付の無い行（リンクだけ）になる
-  Array.prototype.forEach.call(document.querySelectorAll('[data-dated]'), function (tr) {
-    var now = new Date(Date.now() + 9 * 3600e3).toISOString(), hit = JSON.parse(tr.dataset.dated).filter(function (x) { return x[0] > now; })[0], td = tr.querySelectorAll('td');
-    if (hit) { td[0].textContent = hit[1]; td[1].textContent = hit[2]; } else { td[0].textContent = ''; td[1].remove(); }
-  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-day]'), function (e) { e.textContent = new Date().getDate(); });
   if (ticks.length) (function tick() { var d = new Date(); ticks.forEach(function (f) { f(d); }); setTimeout(tick, 1000 - d.getMilliseconds() + 5); })();
 })();

@@ -1,4 +1,4 @@
-// Q-1219: 受け皿（/for/teachers/・/for/it/・/for/kaigo/・/en/）の字。別館の 2 行は pages.json の annex と合い、先生の「授業」から星座早見盤と天文カレンダーに届く。
+// Q-1219: 受け皿（/for/teachers/・/for/it/・/for/kaigo/・/en/）の字。先生の「授業」から星座早見盤と天文カレンダーに届く。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,22 +6,6 @@ import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const data = JSON.parse(read('data/pages.json'));
 const row = (path) => data.pages.find((x) => x.path === path);
-
-test('Q-1219: /for/it/ の「期限と停止」の別館 2 行は pages.json の annex の名前と一言（句点つき）で、h2「ツール」の上にある。頭の文に「入力は送信しません」は無い', () => {
-  const html = read('for/it/index.html');
-  const annex = data.sections.find((s) => s.id === 'it').annex;
-  assert.equal(annex.length, 2);
-  const h = html.indexOf('<h2 id="kigen">期限と停止</h2>');
-  assert.ok(h > 0 && h < html.indexOf('<h2 id="tools">ツール</h2>'));
-  let at = h;
-  for (const a of annex) {
-    const li = `<li><a class="go" href="${a.href}"><strong>${a.name}</strong><span>${a.note}。</span></a></li>`;
-    const i = html.indexOf(li);
-    assert.ok(i > at, `${a.name} の行が順に在る`);
-    at = i;
-  }
-  assert.ok(!html.includes('入力は送信しません'));
-});
 
 test('Q-1219: /for/teachers/ の「授業」の末尾に星座早見盤と天文カレンダー。リンク先が在り、名前と一言は pages.json の字', () => {
   const html = read('for/teachers/index.html');

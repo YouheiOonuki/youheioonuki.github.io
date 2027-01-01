@@ -32,9 +32,6 @@ main h2 small { margin-left: 16px; font-size: 16px; font-weight: 400; color: var
 html[data-genre="it"] main table { width: 100%; border-collapse: collapse; }
 main table :is(th, td) { padding: 11px 12px 11px 0; border-top: 1px solid var(--border); text-align: left; font-size: 17px; font-weight: 400; line-height: 1.4; vertical-align: top; }
 main table td:last-child { padding-right: 0; }
-.it-two table td { white-space: nowrap; }
-.it-left { text-align: right; }
-.it-two tr:first-child .it-left, .it-two .is-soon { color: var(--cut); font-weight: 700; }
 .it-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; margin: 4px 0 14px; min-height: 60px; }
 .it-num b { font-size: clamp(34px, 4vw, 52px); line-height: 1.2; letter-spacing: -0.04em; }
 .it-num span { font-size: 20px; }
@@ -74,9 +71,6 @@ main table td:last-child { padding-right: 0; }
   .it-two { grid-template-columns: minmax(0, 1fr); }
   .it-two > section, .it-two > section:first-child { padding: 10px var(--gut) 22px; }
   .it-two > section + section { padding-left: var(--gut); border-left: 0; border-top: 2px solid var(--ink); }
-  .it-two tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--border); padding: 8px 0; }
-  .it-two table :is(th, td) { border: 0; padding: 1px 0; }
-  .it-two table th { grid-column: 1 / -1; }
   .it-num b { font-size: 32px; }
   .it-in input { font-size: 19px; }
   .it-list thead { display: none; }

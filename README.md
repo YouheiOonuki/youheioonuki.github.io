@@ -186,10 +186,6 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 2. `node tools/sync-common.mjs --foot <道具のリポジトリのフォルダ ...>` で、道具のページの印の間を埋め、各リポジトリのテストを通す
 3. このリポジトリと道具のリポジトリを、同じ 1 回の配信で公開する（道だけが先に出ると、noindex のページへ送る）
 
-### 情シス・PC の終了日とメンテナンス予定
-
-`data/top-board.json` から出る。エンドボードとストップボードの公開データから作り直す時は `node tools/top/board.mjs && node tools/top/genre.mjs && node tools/build-top.mjs`（配信の前に実行する。予定は 60 日先まで。過ぎた予定は、開いた時に消える）。
-
 ### ジャンルの一覧に、公開したページを 1 行足す
 
 `data/genre-more.json` の `rows` に 1 行足して、`node tools/top/genre.mjs` を実行する。公開前の物は書かない（書いた行はそのまま出る）。

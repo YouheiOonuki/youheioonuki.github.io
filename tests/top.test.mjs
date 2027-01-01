@@ -28,10 +28,9 @@ test('検索: する事の言葉で、その道具が 3 件までに出る。ジ
 
 test('検索: pages.json の全行が、題名で候補（8 件まで）に出る', () => {
   const rows = searchRows(data, 'ja');
-  // 道具のページの全行と、別館（節の annex。別の host）
-  const annex = [...data.sections.flatMap((x) => x.annex || []).map((x) => x.href), ...JSON.parse(read('data/genre-more.json')).rows.map((r) => r.url).filter((u) => u.startsWith('https://'))];
-  assert.deepEqual(rows.map((r) => r.p), [...data.pages.map((p) => p.path), ...annex]);
-  for (const [name, href] of [['エンドボード', 'https://endboard.yorozu-craft.com/'], ['ストップボード', 'https://stopboard.yorozu-craft.com/']]) assert.equal(YT.search(rows, name, 8)[0].p, href);
+  // 道具のページの全行と、別の host の行（data/genre-more.json）
+  const more = JSON.parse(read('data/genre-more.json')).rows.map((r) => r.url).filter((u) => u.startsWith('https://'));
+  assert.deepEqual(rows.map((r) => r.p), [...data.pages.map((p) => p.path), ...more]);
   for (const p of data.pages) {
     const got = YT.search(rows, p.title, 8).map((r) => r.p);
     assert.ok(got.includes(p.path), `${p.title} → ${p.path} が候補に無い: ${got.join(' ')}`);
@@ -172,7 +171,7 @@ test('作った欄が data と同じ（node tools/build-top.mjs 済み）', () =
   }
 });
 
-test('節の目次は /all/ だけで、並びはジャンルの帯と同じ。各節の行の頭に別館', () => {
+test('節の目次は /all/ だけで、並びはジャンルの帯と同じ', () => {
   assert.ok(!read('index.html').includes('class="yt-toc"'));
   const all = read('all/index.html'), toc = all.match(/<nav class="yt-toc"[\s\S]*?<\/nav>/)[0];
   const SEC = ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'it', 'okane'];
@@ -180,8 +179,6 @@ test('節の目次は /all/ だけで、並びはジャンルの帯と同じ。�
   assert.deepEqual([...all.matchAll(/<section class="yt-sec g-[a-z]+" id="([a-z]+)"/g)].map((m) => m[1]), [...SEC, 'site']);
   const names = new Map(data.sections.map((x) => [x.id, x.name]));
   assert.deepEqual(SEC.map((x) => names.get(x)), ['星空', '音楽', 'イベント・幹事', 'セルフチェック（目・反射）', '学校', '家族・介護', '情シス・PC', '税とお金']);
-  const it = all.slice(all.indexOf('id="it" '), all.indexOf('id="okane" '));
-  assert.deepEqual([...it.matchAll(/<a class="yt-name[^"]*" href="([^"]+)">/g)].slice(0, 2).map((m) => m[1]), data.sections.find((x) => x.id === 'it').annex.map((x) => x.href));
   for (const p of data.pages) if (p.note != null) assert.ok([...p.note].length <= 15, p.note);
 });
 
@@ -290,7 +287,7 @@ test('D849・Q-1081（v2）: title・og:title、description・og:description が
   assert.doesNotMatch(top.slice(top.indexOf('<header'), top.indexOf('<!-- top:search:begin -->')), /class="(?:trust|lead)|。/);
   assert.doesNotMatch(top, /その制度、あなたの場合はいくら|いつ上げるか。誰の障害か|法令と国税庁・厚生労働省などの資料どおりに|ちょっと計算したい|入れた文は、探すためにサーバーへ送ります|（広告なし）|確かめ方|年末調整で、いくら戻るか|保険料控除は、いくら効くか|住民税は、来年いくらか/);
   assert.ok(top.includes('<a href="./about.html#kakunin">計算の根拠</a>') && top.includes('<a href="./api/">公開データ</a>'), '脚に 計算の根拠・公開データ');
-  for (const href of ['./about.html', './privacy-policy.html', './post/', 'https://stopboard.yorozu-craft.com/', 'https://endboard.yorozu-craft.com/']) assert.ok(top.includes('<a href="' + href + '">'), href);
+  for (const href of ['./about.html', './privacy-policy.html', './post/']) assert.ok(top.includes('<a href="' + href + '">'), href);
   const about = read('about.html');
   assert.match(about, /<h2 id="kakunin">計算の根拠<\/h2>/, 'Q-1219: 見出しは 計算の根拠（id は kakunin のまま）');
   assert.ok(!about.includes('確かめ方'), 'Q-1219: about に「確かめ方」は無い');
@@ -304,7 +301,7 @@ test('D849・Q-1082: about の「内容」は柱を言い、入力の扱いは�
   assert.match(about, /<h2>入力したデータの扱い<\/h2>\s*<p>多くのツールは、入力した内容をお使いのブラウザの中だけで計算します。/);
 });
 
-test('節の頭の 1 文（D865）: lead の在る節だけ、/all/ の節の頭に 1 回。トップには出さない。別館の 2 行は、情シス・PC のトップの表の見出しと /all/', () => {
+test('節の頭の 1 文（D865）: lead の在る節だけ、/all/ の節の頭に 1 回。トップには出さない', () => {
   const html = read('index.html'), all = read('all/index.html');
   const leads = data.sections.filter((s) => s.lead).map((s) => s.id);
   assert.deepEqual(leads, ['okane', 'gakko', 'it', 'hoshi']);
@@ -312,9 +309,6 @@ test('節の頭の 1 文（D865）: lead の在る節だけ、/all/ の節の頭
     assert.equal(html.split(s.lead).length - 1, 0, s.id + ': トップには出さない');
     assert.equal(all.split(`<p class="yt-lead">${s.lead}</p>`).length - 1, 1, s.id + ': /all/ に 1 回');
   }
-  const it = read('it/index.html');
-  assert.ok(it.includes('<a href="https://stopboard.yorozu-craft.com/">ストップボード</a>') && it.includes('<a href="https://endboard.yorozu-craft.com/">エンドボード</a><small>サポート終了日</small>'));
-  for (const n of ['ストップボード（サービスの障害と休止の予定）', 'エンドボード（サポート終了日）']) assert.ok(all.includes(n), n);
   assert.match(updatesSection([]), /<h2 id="new-h">更新情報<\/h2><a href="\.\/updates\/">すべて見る<\/a>/);
 });
 

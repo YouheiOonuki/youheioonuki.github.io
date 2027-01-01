@@ -25,7 +25,7 @@ export const DESC = {
   tamesu: '信号が緑になったら押す反射神経テストと、小さい字がどこまで読めるかの老眼チェックを、1つのページで続けて試せます。',
   gakko: '九九12問の答え合わせ、都道府県の地図クイズ、国旗クイズ、出席日数の計算。学習プリント、ふりがな、暗記カード、席替えも。',
   kazoku: '季語つきの日めくりカレンダー、大人向けの間違い探し、血圧などの健診グラフ。詐欺メールの確認、スマホの手順カード、家族の年表も。',
-  it: 'サブネット計算、userAccountControl、FILETIMEの変換をその場で。Windowsなどのサポート終了日、e-Taxなどのメンテナンス予定、JSONや全角・半角のツールも。',
+  it: 'サブネット計算、userAccountControl、FILETIMEの変換をその場で。PACファイルのテスト、IPv6の省略と展開、JSONの整形、全角・半角の変換も。',
 };
 /** sitemap.xml の、ジャンルの 7 枚の区間を PUBLISHED に合わせる */
 export function sitemapWith(xml, on = PUBLISHED) {
@@ -84,19 +84,8 @@ export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャン�
 // 結果が出た後に目立つ、次の道具（旗の後）
 const THEN = ['/todofuken-quiz/'];
 const names = (base, list) => `<ul class="lv-names">${list.map((p) => `<li${THEN.includes(p) ? ' class="lv-then"' : ''}>${link(base, p)}</li>`).join('')}</ul>`;
-// 情シスの面の、日付つきの 2 行（data/top-board.json）。別館は別の host なので、この頁からは読まない。組んだ時点の次の 1 件を焼き、開いた時に live.js が選び直す
-const BOARD = JSON.parse(readFileSync(join(ROOT, 'data/top-board.json'), 'utf8'));
 const jstNow = () => new Date(Date.now() + 9 * 3600e3).toISOString();
-const span = (s, e) => `${s.slice(0, 10)} ${s.slice(11).replace(/^0/, '')} 〜 ${s.slice(0, 10) === e.slice(0, 10) ? '' : (s.slice(0, 4) === e.slice(0, 4) ? e.slice(5, 10) : e.slice(0, 10)) + ' '}${e.slice(11).replace(/^0/, '')}`;
-export const boardRows = {
-  end: BOARD.end.map((x) => [x.end + 'T24:00', x.name, `${x.end} サポート終了`]),
-  stop: BOARD.stop.map((x) => [x.end, x.name, `${span(x.start, x.end)} ${x.kind}`]),
-};
-const dated = (kind, url, n) => {
-  const list = boardRows[kind], hit = list.find((x) => x[0] > jstNow());
-  return `<tr data-dated="${esc(JSON.stringify(list))}"><th scope="row"><a href="${url}">${n}</a><td>${hit ? esc(hit[1]) : ''}${hit ? `<td${kind === 'end' ? ' class="is-end"' : ''}>${esc(hit[2])}` : ''}`;
-};
-const ioHtml = (b) => `<table class="g-io"><tbody>${dated('end', 'https://endboard.yorozu-craft.com/', 'エンドボード')}${dated('stop', 'https://stopboard.yorozu-craft.com/', 'ストップボード')}<tr><th scope="row">${link(b, '/filetime/')}<td data-ft>&nbsp;<td data-now>&nbsp;</tbody></table>`;
+const ioHtml = (b) => `<table class="g-io"><tbody><tr><th scope="row">${link(b, '/filetime/')}<td data-ft>&nbsp;<td data-now>&nbsp;</tbody></table>`;
 // 「セルフチェック」の面の下: 老眼（だんだん小さくなる字）の、その物の絵。押すとその道具
 const SMALL = [6, 4.6, 3.6, 2.8, 2.1];   // 字の高さ（mm）
 const objHtml = (b) => {
@@ -228,7 +217,7 @@ function ongaku() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(ROOT, 'hoshi/index.html'), hoshi());
   writeFileSync(join(ROOT, 'ongaku/index.html'), ongaku());
-  const L = loadLive(), kit = { shell, link, name, page, parts, L, wedge, ring, board: BOARD, jstNow, moreRows, moreLi, moreList };
+  const L = loadLive(), kit = { shell, link, name, page, parts, L, wedge, ring, jstNow, moreRows, moreLi, moreList };
   for (const d of Object.keys(five)) { mkdirSync(join(ROOT, d), { recursive: true }); writeFileSync(join(ROOT, d, 'index.html'), five[d](kit)); }
   writeFileSync(join(ROOT, 'sitemap.xml'), sitemapWith(readFileSync(join(ROOT, 'sitemap.xml'), 'utf8')));
   console.log(`書いた: ${['hoshi', 'ongaku', ...Object.keys(five)].join('/ ')}/`);

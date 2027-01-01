@@ -12,8 +12,8 @@ const data = JSON.parse(read('data/pages.json'));
 // ジャンルのトップの、字のリンク（href → 名前）
 const links = (f) => new Map([...read(f).matchAll(/<a[^>]* href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]));
 
-test('Q-1228: 情シス・PC のトップに、ストップボード・エンドボード・ADSearch が名前で在る', () => {
-  for (const [href, name] of [['https://stopboard.yorozu-craft.com/', 'ストップボード'], ['https://endboard.yorozu-craft.com/', 'エンドボード'], ['../ADSearch/', 'ADSearch']]) assert.ok(read('it/index.html').includes(`<a href="${href}">${name}</a>`), name);
+test('Q-1228: 情シス・PC のトップに、ADSearch が名前で在る', () => {
+  assert.ok(read('it/index.html').includes('<a href="../ADSearch/">ADSearch</a>'));
 });
 
 // Q-1239: 学校は出席日数（答えの箱が指す先）を頭に。pin は学校でこの 1 件だけ。内申点は priority のまま
