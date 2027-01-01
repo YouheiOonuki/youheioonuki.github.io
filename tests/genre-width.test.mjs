@@ -50,9 +50,11 @@ test('総合のトップ: 絵は字のリンクを隠さない（どのリンク
       const m = await p.evaluate(() => ({
         bad: [...document.querySelectorAll('main a')].filter((a) => { const r = a.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !a.contains(t); }).map((a) => a.textContent.trim()),
         small: [...document.querySelectorAll('.t3-picks a, .t3-band a')].filter((a) => { const r = a.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).map((a) => a.textContent.trim()),
-        bands: [...document.querySelectorAll('.t3-band')].map((e) => Math.round(e.getBoundingClientRect().height)),
+        bands: [...document.querySelectorAll('.t3-band:not(.t3-zei)')].map((e) => Math.round(e.getBoundingClientRect().height)),
+        zei: Math.round(document.querySelector('.t3-zei').getBoundingClientRect().height),
       }));
       assert.deepEqual(m.bad, [], `幅 ${width}`); assert.deepEqual(m.small, [], `幅 ${width}: 44px より小さい`);
+      if (width === 1280) assert.ok(m.zei <= m.bands[0] * 0.6, `税とお金の帯は低く: ${m.zei}`);
       if (width === 1280) assert.equal(new Set(m.bands).size, 1, `帯の高さ ${m.bands}`);
       await cx.close();
     }

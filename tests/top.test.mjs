@@ -105,7 +105,7 @@ test('入口: h1 は 1 つで屋号の外。ジャンルは tools/top/genres.mjs
   assert.match(html, /<a class="v3-logo" href="\.\/" aria-current="page">yorozu-craft<\/a>/, '屋号は h1 の外');
   assert.ok(GENRE.length >= 4 && GENRE[0][0] !== 'hoshi');
   assert.deepEqual([...html.matchAll(/<a class="t3-pick t3-([a-z]+)" href="([^"]+)"><span class="t3-fig" aria-hidden="true"><svg[\s\S]*?<\/span><span class="t3-name">([^<]+)<\/span><\/a>/g)].map((m) => [m[1], m[3], m[2]]), GENRE);
-  assert.deepEqual([...html.matchAll(/<section class="t3-band t3-([a-z]+)" id="g-[a-z]+"[^>]*>[\s\S]*?<h2[^>]*>([^<]+)<\/h2>/g)].map((m) => [m[1], m[2]]), GENRE.map((g) => g.slice(0, 2)));
+  assert.deepEqual([...html.matchAll(/<section class="t3-band t3-([a-z]+)" id="g-[a-z]+"[^>]*>[\s\S]*?<h2[^>]*>([^<]+)<\/h2>/g)].map((m) => [m[1], m[2]]), [...GENRE.map((g) => g.slice(0, 2)), ['zei', '税とお金']]);
   const byPath = new Map(data.pages.map((p) => [p.path, p]));
   for (const [id, name, href] of GENRE) {
     const p = pane(html, id), links = [...p.matchAll(/<li><a href="([^"]+)">([^<]+)<\/a><\/li>/g)].map((m) => [m[1], m[2]]);
@@ -121,7 +121,7 @@ test('入口: h1 は 1 つで屋号の外。ジャンルは tools/top/genres.mjs
   assert.ok(html.includes('<a href="./all/">すべてのツール</a>'), '脚から /all/ へ');
 });
 
-test('総合のトップは入口だけ: 検索の欄の外に、入れる所・押して動かす所が無い。絵は飾り（aria-hidden）で、押せる物はリンクだけ。税とお金は帯の下の 1 行。style 属性とリンクの入れ子は無い', () => {
+test('総合のトップは入口だけ: 検索の欄の外に、入れる所・押して動かす所が無い。絵は飾り（aria-hidden）で、押せる物はリンクだけ。税とお金は 4 つの帯の下の低い帯。style 属性とリンクの入れ子は無い', () => {
   const html = read('index.html'), main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   assert.ok(html.indexOf('class="yt-search"') < html.indexOf('<main'), '検索の欄は main の外');
   assert.doesNotMatch(main.replace(/<details class="yt-home">[\s\S]*?<\/details>/, ''), /<(?:input|button|select|textarea|audio|video|canvas|summary)\b|type="range"|contenteditable|tabindex|role="(?:button|slider|radio|group)"|draggable/);
@@ -130,8 +130,8 @@ test('総合のトップは入口だけ: 検索の欄の外に、入れる所・
   assert.equal((main.match(/<svg viewBox/g) || []).length, GENRE.length * 2, '絵はジャンルごとに 2 つ（入れ子の svg は x・y を持つ）');
   assert.equal((main.match(/class="t3-(?:fig|pic)" aria-hidden="true"><svg viewBox/g) || []).length, GENRE.length * 2, '絵は全部 aria-hidden の箱の中');
   const zei = [...main.matchAll(/href="\.\/seido-keisan\/[^"]*"/g)];
-  assert.equal(zei.length, 1, '税とお金へのリンクは 1 本'); assert.ok(zei[0].index > main.lastIndexOf('class="t3-band'), '帯より下');
-  assert.doesNotMatch(main.slice(0, main.indexOf('class="yt-dates"')), /税|年末調整/);
+  assert.equal(zei.length, 7, '税とお金は低い帯の 6 本と「すべて見る」'); assert.ok(zei[0].index > main.lastIndexOf('<section class="t3-band t3-zei"') && main.indexOf('t3-band t3-zei') > main.indexOf('t3-band t3-gakko'), '4 つの帯より下');
+  assert.doesNotMatch(main.slice(0, main.indexOf('<section class="t3-band t3-zei"')), /税|年末調整/);
   assert.doesNotMatch(html, /ops-signals/i);
   let deep = 0; const body = html.slice(html.indexOf('<body'), html.indexOf('<!-- top:data:begin -->'));
   for (const m of body.matchAll(/<(\/?)a\b/g)) { deep += m[1] ? -1 : 1; assert.ok(deep === 0 || deep === 1, `リンクの入れ子 ${body.slice(m.index, m.index + 80)}`); }
