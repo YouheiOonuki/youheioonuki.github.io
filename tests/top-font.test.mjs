@@ -26,7 +26,6 @@ test('題・形の並び・帯・税とお金の 1 行（日本語）と、英�
 test('ジャンルの頁の帯・中身・隣のジャンルの字は、どの太さにも入っている（足りなければ python tools/top/fonts.py）', () => {
   for (const d of ['tamesu', 'atsumari', 'ongaku', 'gakko', 'hoshi']) {
     const h = read(`${d}/index.html`), res = [/<nav class="g-nav"[\s\S]*?<\/nav>/, /<main[\s\S]*?<\/main>/];
-    if (h.includes('<nav class="g-next"')) res.push(/<nav class="g-next"[\s\S]*?<\/nav>/);
     const chars = [...new Set([...text(h, res)])].filter((c) => c.codePointAt(0) > 0x20);
     for (const w of [900, 700, 500]) assert.deepEqual(chars.filter((c) => !faces.some((f) => f.weight === w && has(f, c.codePointAt(0)))), [], `${d}: ${w} に無い字`);
   }

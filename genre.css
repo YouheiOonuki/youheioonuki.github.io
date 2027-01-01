@@ -20,17 +20,11 @@ html .g-nav a:first-child { padding-left: var(--gut); }
 .g-nav a[aria-current] { height: 68px; margin-bottom: -12px; position: relative; z-index: 2; border-bottom: 0; }
 html .g-nav a[aria-current] span b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
 @media (hover: hover) { html .g-nav a:hover span b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; } }
-.g-nav i, .g-next i { flex: none; display: flex; font-style: normal; }
+.g-nav i { flex: none; display: flex; font-style: normal; }
 .g-nav svg { display: block; height: 34px; width: auto; }
 
 
 /* 頁の終わり: 場面が続く隣のジャンル */
-.g-next { display: flex; }
-.g-next > div { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 40px; padding: 18px var(--gut); background: var(--g); color: var(--t); border-top: 1px solid var(--rule, var(--g)); }
-.g-next a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 20px; }
-html .g-next .g-to { gap: 16px; font-size: 30px; font-weight: 700; }
-html .g-next small { font-size: 17px; font-weight: 400; }
-.g-next svg { height: 44px; width: auto; }
 
 @media (max-width: 800px) {
   .g-nav { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); }   /* 1 段目に 3 つ、2 段目に 2 つ */
@@ -42,15 +36,11 @@ html .g-next small { font-size: 17px; font-weight: 400; }
   .g-nav :is(.g-atsumari, .g-tamesu) { padding: 0 2px; font-size: clamp(12px, 3.35vw, 15px); }
   .g-nav small { margin: 1px 0 0; font-size: 12px; }
   .g-nav a[aria-current] small { margin-top: 6px; } html .g-nav a[aria-current] span b { text-underline-offset: 4px; text-decoration-thickness: 2px; }
-  .g-next { display: block; }
-  .g-next > div { padding: 12px var(--gut); }
-  .g-next a { font-size: 17px; }
-  html .g-next .g-to { font-size: 24px; }
 }
 @media (max-width: 359px) { .g-nav :is(.g-atsumari, .g-tamesu) { font-size: 13px; line-height: 1.1; white-space: normal; } .g-nav small { display: none; } html .g-nav a[aria-current] span b { text-underline-offset: 2px; } }
 
 /* ジャンルの頁: 頭はトップの帯と同じ色と形、その下に道具の一覧（まとまりごと） */
-.g-nav, .g-next, .gp-sec { font-family: "Noto Sans JP Top", var(--font-ui); }
+.g-nav, .gp-sec { font-family: "Noto Sans JP Top", var(--font-ui); }
 .gp-head .t3-in { min-height: 0; padding-top: 40px; padding-bottom: 44px; }
 html .gp-head h1 { font-size: clamp(40px, 12.5vw, 96px); line-height: 1.15; font-weight: 900; letter-spacing: 0; margin: 0 0 0 -.04em; padding: 0; font-feature-settings: "palt"; max-width: 62%; }
 .t3-band.t3-hoshi { background: var(--t3-yoru); color: #fff; }
