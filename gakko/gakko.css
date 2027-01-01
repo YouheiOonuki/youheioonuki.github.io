@@ -1,10 +1,10 @@
-/* 学校の頁: 方眼のテスト用紙と、黒板の地図。赤は先生の赤ペンだけ。暗い時は、用紙も黒板になる */
+/* 学びの頁: 白い紙の九九と、黒板の地図。赤は先生の赤ペンだけ。暗い時は、用紙も黒板になる */
 @font-face { font-family: "YC Klee"; src: url("../../gakushu-print/fonts/klee-kana.woff2") format("woff2"); font-display: swap; unicode-range: U+20-7E, U+D7, U+3041-3096, U+30A1-30FE, U+FF1D; }
 html[data-genre="gakko"] { --pen: #d7281f; --rule: #d3e4ee; --sheet: #ffffff; --chalk: #ffffff; --board: #24483a; --pencil: #14181b; --ok: #d7281f; }
 @media (prefers-color-scheme: dark) { html[data-genre="gakko"] { color-scheme: dark; --bg: #1d3a2f; --bg-2: #28493c; --card: #1d3a2f; --text: #ffffff; --muted: #b9cdc3; --border: #4c6b5e; --input-border: #8aa699; --field-ink: #ffffff; --pen: #ff9d8f; --rule: #28493c; --sheet: #1d3a2f; --board: #15291f; --pencil: #ffffff; --ok: #ff9d8f; } }
 main h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
 html[data-genre="gakko"] main h2 { font-size: 24px; }
-.gk-sheet { --s: 32px; position: relative; padding: 18px var(--gut) 30px; background: var(--sheet) linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / var(--s) var(--s); background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); }
+.gk-sheet { position: relative; padding: 18px var(--gut) 30px; background: var(--sheet); }
 .gk-top { display: flex; align-items: center; gap: 0 40px; min-height: 128px; }
 .gk-top h1 { font-size: 72px; line-height: 1.2; }
 .gk-score { visibility: hidden; margin-left: auto; display: flex; align-items: baseline; gap: 10px; color: var(--pen); font-family: "YC Klee", "BIZ UDPGothic", sans-serif; transform: rotate(-5deg); }

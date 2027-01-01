@@ -1,10 +1,8 @@
-// v3 の皮「答えが主役」（yorozu-plans DESIGN.md 3.4・4.2、D2012〜D2019）: 分野の色の対比、トップの例の面の数字、頭の探す窓の一覧
+// v3 の皮「答えが主役」（yorozu-plans DESIGN.md 3.4・4.2、D2012〜D2019）: 分野の色の対比、頭の探す窓の一覧
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { REPOS, examples, have } from '../tools/top/examples.mjs';
-import { loadPages, searchRows, loadExamples } from '../tools/build-top.mjs';
-import { projectsOf } from '../tools/sync-common.mjs';
+import { loadPages, searchRows } from '../tools/build-top.mjs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -33,19 +31,6 @@ test('v3 の皮: 影・グラデーション・読み込む字・動きが無く
   const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(body, /box-shadow|gradient|@font-face|@import|url\(|animation|transition/);
   assert.deepEqual([...new Set([...body.matchAll(/font-weight:\s*(\w+)/g)].map((m) => m[1]))].sort(), ['400', '700']);
-});
-
-test('トップの「税とお金」の例は、data/top-examples.json の字のまま', () => {
-  const html = read('index.html'), list = loadExamples();
-  assert.equal(list.length, 1);
-  const i = html.indexOf('<section class="gx g-okane"'), at = html.slice(i, html.indexOf('</section>', i));
-  assert.deepEqual([...at.matchAll(/<a class="g-in" href="\.([^"]+)">[\s\S]*?<span class="g-sum">([\d,]+)<small>円<\/small><\/span>/g)].map((m) => [m[1], m[2]]), list.map((x) => [x.href, x.value]));
-  for (const x of list) assert.ok(at.includes(x.if), x.if);
-});
-
-const dir = projectsOf(ROOT);
-test('トップの例の面の数字は、その頁が開いた時の例と同じ入力・同じ関数の答え（手で書かない。D2019）', { skip: have(dir) ? false : `隣の repo（${REPOS.join('・')}）が無い` }, () => {
-  assert.deepEqual(loadExamples(), JSON.parse(JSON.stringify(examples(dir))), 'node tools/top/examples.mjs と node tools/build-top.mjs を実行する');
 });
 
 test('search-index.json は、トップに埋めた検索の一覧と同じ', () => {

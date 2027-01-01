@@ -307,17 +307,5 @@
     near(box, ask);
   };
 
-  // ---- 今の日付と時刻 ----
-  var ticks = [];
-  setup.clock = function (box) {
-    var a = box.querySelector('.lv-ymd'), b = box.querySelector('.lv-hm');
-    ticks.push(function (d) {
-      var x = (d.getMonth() + 1) + '月' + d.getDate() + '日（' + '日月火水木金土'[d.getDay()] + '）', y = d.getHours() + ':' + two(d.getMinutes());
-      if (a.textContent !== x) a.textContent = x;
-      if (b.textContent !== y) b.textContent = y;
-    });
-  };
   Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), function (el) { if (setup[el.dataset.live]) setup[el.dataset.live](el); });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-day]'), function (e) { e.textContent = new Date().getDate(); });
-  if (ticks.length) (function tick() { var d = new Date(); ticks.forEach(function (f) { f(d); }); setTimeout(tick, 1000 - d.getMilliseconds() + 5); })();
 })();

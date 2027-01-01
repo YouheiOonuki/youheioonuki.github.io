@@ -128,12 +128,3 @@ test('星空: 天文カレンダーの流星群は、極大の時刻でなく日
   assert.ok((await rows('2029-12-20T12:00:00')).some((x) => x.includes('皆既月食（日本では欠けたまま沈む）|12月21日')));
 }));
 
-test('総合の星空: 狭い画面でも、星座の名前は題の字に重ならない', { skip }, () => site(async (open, base) => {
-  const p = await open(); await p.setViewportSize({ width: 375, height: 812 });
-  await p.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.names = []; CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { if (/座$/.test(t)) { const w = this.measureText(t).width; window.names.push([t, x - (this.textAlign === 'center' ? w / 2 : 0), w, y]); } return f.apply(this, arguments); }; });
-  await p.clock.setFixedTime(new Date('2026-12-30T12:00:00+09:00')); await p.goto(base + '/');
-  await p.locator('.gx.g-hoshi').scrollIntoViewIfNeeded(); await p.waitForFunction(() => window.names.length > 3);
-  await p.evaluate(() => { window.names = []; }); await p.setViewportSize({ width: 360, height: 812 }); await p.waitForFunction(() => window.names.length > 3); await p.waitForTimeout(500);   // 描き直した後も
-  const hit = await p.evaluate(() => { const h = document.querySelector('.gx.g-hoshi h2'), l = h.offsetLeft, r = l + h.offsetWidth, b = h.offsetTop + h.offsetHeight; return window.names.filter(([, x, w, y]) => x < r && x + w > l && y - 15 < b); });
-  assert.deepEqual(hit, []); await p.close();
-}));

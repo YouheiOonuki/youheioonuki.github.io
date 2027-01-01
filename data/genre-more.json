@@ -4,6 +4,22 @@
     { "genre": "hoshi", "url": "/hoshizora-sanpo/anohi/" },
     { "genre": "ongaku", "url": "https://metal.yorozu-craft.com/", "name": "メタルの系図", "note": "デスメタルのジャンルとバンド", "aliases": ["ヘビーメタル", "デスメタル", "バンドを探す"] },
     { "genre": "gakko", "url": "/yomeru-hondana/" },
-    { "genre": "gakko", "url": "/hakken-data/" }
+    { "genre": "gakko", "url": "/hakken-data/" },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/amida/", "name": "うねうねあみだ", "note": "ななめや曲線のあみだ", "aliases": ["あみだ","くじ","子ども"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/merge-planets/", "name": "くっつけ惑星", "note": "同じ天体を合わせて育てる", "aliases": ["ゲーム","パズル","惑星"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/tactics-puzzle/", "name": "連続撃破の戦術パズル", "note": "敵を続けて倒す", "aliases": ["パズル","戦術","詰め"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/logistics/", "name": "店の物流シミュレーション", "note": "置き場と人数で店を回す", "aliases": ["シミュレーション","在庫","経営"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/snowflake/", "name": "雪の結晶メーカー", "note": "気温と湿度で形が変わる", "aliases": ["雪","結晶","お絵かき"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/shiki/", "name": "フーリエ級数で描く線画", "note": "描いた線を円でなぞる", "aliases": ["フーリエ","数学","線画"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/wave-pool/", "name": "波の干渉と回折", "note": "水面の波を重ねる", "aliases": ["波","物理","干渉","回折"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/harmonics/", "name": "倍音と和音", "note": "倍音が重なる和音を見る", "aliases": ["倍音","和音","音"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/heart-zoo/", "name": "動物の心拍数の比較", "note": "12 の動物の心拍数", "aliases": ["心拍数","動物","比べる"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/eclipse/", "name": "日食と月食の 3D", "note": "太陽・地球・月の模型", "aliases": ["日食","月食","3D"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/star-color/", "name": "色温度と星の色", "note": "温度で変わる光の色", "aliases": ["星の色","色温度"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/shadow-clock/", "name": "影の長さと向き", "note": "日付と場所で変わる影", "aliases": ["影","日時計","太陽"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/planet-scale/", "name": "月や惑星での体重", "note": "月・火星・木星で何 kg", "aliases": ["体重","重力","惑星"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/growth/", "name": "FE 成長率シミュレーター", "note": "期待値とばらつき", "aliases": ["ファイアーエムブレム","成長率"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/growth-table/", "name": "FE 成長率の比較表", "note": "兵種ごとの成長率", "aliases": ["ファイアーエムブレム","成長率","表"] },
+    { "genre": "tamesu", "url": "https://lab.yorozu-craft.com/fitbit-atlas/", "name": "Fitbit Atlas", "note": "歩数と睡眠を年ごとに", "aliases": ["Fitbit","歩数","睡眠"] }
   ]
 }

@@ -38,8 +38,8 @@ test('pin は柱の節だけ 2 件まで、ほかの節は 1 件まで（D1042�
   for (const s of data.sections) assert.ok(data.pages.filter((p) => p.section === s.id && p.pin).length <= (s.pillar ? 2 : 1), s.id);
   // 柱でない節に 2 件にすると build-top が止まる
   const two = structuredClone(data);
-  two.pages.filter((p) => p.section === 'kazoku' && p.note != null).slice(0, 2).forEach((p) => { p.pin = true; });
-  assert.ok(!data.sections.find((s) => s.id === 'kazoku').pillar);
+  two.pages.filter((p) => p.section === 'atsumari' && p.note != null).slice(0, 2).forEach((p) => { p.pin = true; });
+  assert.ok(!data.sections.find((s) => s.id === 'atsumari').pillar);
   assert.throws(() => sectionsJa(two), /pin が 2 件以上/);
   // 柱の節に 3 件にすると止まる
   const three = structuredClone(data);
@@ -47,9 +47,9 @@ test('pin は柱の節だけ 2 件まで、ほかの節は 1 件まで（D1042�
   assert.throws(() => sectionsJa(three), /pin が 3 件以上/);
   // 1 件なら priority が低くても先頭の行に出る
   const one = structuredClone(data);
-  const low = one.pages.filter((p) => p.section === 'kazoku' && p.note != null).sort((a, b) => a.priority - b.priority)[0];
+  const low = one.pages.filter((p) => p.section === 'atsumari' && p.note != null).sort((a, b) => a.priority - b.priority)[0];
   low.pin = true;
-  assert.equal(sectionsJa(one).find((s) => s.id === 'kazoku').rows[0].path, low.path);
+  assert.equal(sectionsJa(one).find((s) => s.id === 'atsumari').rows[0].path, low.path);
 });
 
 test('節の並び: pin が先、priority の降順。ジャンルのトップと総合を合わせると、すべての道具へ直接行ける', () => {
@@ -145,12 +145,12 @@ test('同点の順: 入口ページ ＞ 子ページ、次に公開日の古い�
 // /all/ の節の塊（<section> 〜 </section>）
 const block = (html, id) => { const i = html.search(new RegExp(`<section class="yt-sec g-[a-z]+" id="${id}"`)); return html.slice(i, html.indexOf('</section>', i)); };
 
-test('/all/: 1 画面目に検索欄と節の目次（7 つのジャンルへのジャンプ）', () => {
+test('/all/: 1 画面目に検索欄と節の目次（節へのジャンプ）', () => {
   const h = read('all/index.html');
   const toc = h.indexOf('<nav class="yt-toc"'), firstSec = h.indexOf('<section class="yt-sec ');
   assert.ok(h.indexOf('role="combobox"') > 0 && h.indexOf('role="combobox"') < toc && toc < firstSec);
   const nav = h.slice(toc, h.indexOf('</nav>', toc));
-  assert.deepEqual([...nav.matchAll(/href="#([a-z]+)"/g)].map((m) => m[1]), ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'okane'], 'このサイトは入れない');
+  assert.deepEqual([...nav.matchAll(/href="#([a-z]+)"/g)].map((m) => m[1]), ['tamesu', 'atsumari', 'oto', 'gakko', 'hoshi', 'okane'], 'このサイトは入れない');
   for (const s of data.sections) assert.match(block(h, s.id), new RegExp(`<h2 id="${s.id}-h">[^<]+`));
   assert.match(h, /<main id="main">/);
 });

@@ -1,4 +1,4 @@
-// ジャンルのトップの 4 枚（イベント・幹事、学校、家族・介護、セルフチェック）の中身。頁の型は genre.mjs の shell
+// ジャンルのトップの 4 枚（イベント・幹事、学び、家族・介護、あそぶ・ためす）の中身。頁の型は genre.mjs の shell
 // 開いた時の値は、隣の repo の道具の計算そのもの。頁の側は、触られた時に同じ部品を読んで計算し直す
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -26,7 +26,7 @@ export function atsumari({ shell, link, page, L, moreLi }) {
   // 割り勘
   const WHO = [['部長', 2], ['先輩', 1.3], ['同期', 1], ['新人', 0.5]], LV = [[2, '多め'], [1.3, 'やや多め'], [1, 'ふつう'], [0.5, '少なめ']];
   const total = 24000, sp = E.computeSplit({ total, people: WHO.map(([name, weight], id) => ({ id, name, weight, fixed: null })), organizerId: 0 });
-  const more = ['/quiz-hiroba/hayaoshi/', '/web-roulette/odai/', '/easy-split/quick/', '/nittei-kouho/', '/toban/', '/toban/group/', '/sekigae/', '/tabi-shiori/'];
+  const more = ['/quiz-hiroba/hayaoshi/', '/web-roulette/odai/', '/easy-split/quick/', '/nittei-kouho/', '/toban/', '/toban/group/', '/sekigae/', '/tabi-shiori/', '/otasuke/tokei/'];
   return shell({ id: 'atsumari', dir: 'atsumari', title: 'イベント・幹事', css: ['atsumari/atsumari.css'], js: ['atsumari/atsumari.js'], main: `    <section class="at-bingo" aria-labelledby="a-bingo" data-drawn="${drawn.join(',')}">
       <div class="at-side"><h1>イベント・幹事</h1><h2 id="a-bingo">${link(b, '/bingo/')}</h2>
         <p class="at-ball c-${B.letterOf(last, 1, 75)}" aria-live="polite"><span>${B.letterOf(last, 1, 75)}</span><b>${last}</b></p>
@@ -49,14 +49,16 @@ export function atsumari({ shell, link, page, L, moreLi }) {
     </div>` });
 }
 
-/** 学校: 方眼のテスト用紙。主役は、答えを書き込める九九 12 問（最後まで書くと、赤い丸が付いて点が出る） */
+/** 学び: 方眼のテスト用紙。主役は、答えを書き込める九九 12 問（最後まで書くと、赤い丸が付いて点が出る） */
 export function gakko({ shell, link, page, parts, L, moreLi }) {
   const { PREFS } = req('./todofuken-quiz/data.js'), T = req('./todofuken-quiz/calc.js'), S = req('./gakko-keisan/lib/shusseki.js');
   const Q = ['7×8', '6×7', '4×8', '8×6', '9×7', '7×4', '3×9', '8×9', '6×4', '7×7', '9×6', '8×3'];
   const total = 70, absent = 5, r = S.limit({ total, absent, ratio: S.ratioOf('2/3') }), g = S.grid(r);
   const sq = [...Array(g.size)].map((_, i) => `<i${i < g.absent ? ' class="is-off"' : i < g.absent + g.remain ? ' class="is-left"' : ''}></i>`).join('');
-  const more = ['/gakushu-print/', '/quiz-hiroba/', '/gakko-keisan/', '/quiz-hiroba/genso/', '/quiz-hiroba/nengo/', '/furigana/', '/gengo/gakunen/', '/gakko-keisan/naishin/', '/gakko-keisan/atonannichi/', '/gakushu-print/anki/', '/gakushu-print/booklet/', '/gakushu-print/angou/', '/unplugged/', '/sekigae/'];
-  return shell({ id: 'gakko', dir: 'gakko', title: '学校', css: ['gakko/gakko.css'], js: ['gakko/gakko.js'], main: `    <section class="gk-sheet" aria-labelledby="k-kuku"><div class="gk-top"><h1>学校</h1><h2 id="k-kuku">${link(b, '/gakushu-print/kuku/')}</h2><p class="gk-score" aria-live="polite"><b></b><span>点</span><small></small></p></div>
+  const more = ['/gakushu-print/', '/quiz-hiroba/', '/gakko-keisan/', '/quiz-hiroba/genso/', '/quiz-hiroba/nengo/', '/furigana/', '/gengo/gakunen/', '/gakko-keisan/naishin/', '/gakko-keisan/atonannichi/', '/gakushu-print/anki/', '/gakushu-print/booklet/', '/gakushu-print/angou/', '/unplugged/', '/quiz-hiroba/showa/', '/otasuke/kigo/', '/gengo/nenpyo/'];
+  // 星空の道具は、星空の頁（/hoshi/）と同じ順でまとめて並べる
+  const hoshi = ['/hoshizora-sanpo/', '/hoshizora-night/', '/hoshizora-sanpo/zukan/', '/hoshizora-sanpo/tsuki/', '/hoshizora-sanpo/calendar/', '/hoshizora-sanpo/hayamiban/', '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/seiza/', '/hoshizora-night/poster/', '/hoshizora-sanpo/anohi/'];
+  return shell({ id: 'gakko', dir: 'gakko', title: '学び', css: ['gakko/gakko.css'], js: ['gakko/gakko.js'], main: `    <section class="gk-sheet" aria-labelledby="k-kuku"><div class="gk-top"><h1>学び</h1><h2 id="k-kuku">${link(b, '/gakushu-print/kuku/')}</h2><p class="gk-score" aria-live="polite"><b></b><span>点</span><small></small></p></div>
       <ol class="gk-q">${Q.map((x, i) => `<li><label><span>${x.replace('×', ' × ')} ＝</span><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${x} の答え"></label><i aria-hidden="true"></i></li>`).join('')}</ol>
       <p class="gk-act"><button type="button" class="gk-btn" id="mark">まるつけ</button></p></section>
     <section class="gk-map" aria-labelledby="k-map" data-prefs="${esc(PREFS.map((p) => p.code + ':' + T.ruby(p.name, 'kanji') + ':' + T.ruby(p.name, 'kana')).join('|'))}"><div class="gk-ask"><h2 id="k-map">${link(b, '/todofuken-quiz/')}</h2>
@@ -69,37 +71,18 @@ export function gakko({ shell, link, page, parts, L, moreLi }) {
         <div class="gk-grid" aria-hidden="true">${sq}</div>
         <p class="gk-num"><span>授業 ${total} 回、出席 3分の2 以上</span><span class="gk-step"><button type="button" data-d="-1" aria-label="休んだ回数を 1 減らす">−</button><b><output>${absent}</output> 回休んだ</b><button type="button" data-d="1" aria-label="休んだ回数を 1 増やす">＋</button></span></p></section>
     </div>
-    <ul class="gk-more">${more.map((p) => `<li>${link(b, p)}</li>`).join('')}${moreLi('gakko', b, false)}</ul>` });
+    <ul class="gk-more">${more.map((p) => `<li>${link(b, p)}</li>`).join('')}${moreLi('gakko', b, false)}</ul>
+    <section class="gk-hoshi" aria-labelledby="k-hoshi"><h2 id="k-hoshi"><a href="${b}hoshi/">星空</a></h2>
+      <ul class="gk-more">${hoshi.map((p) => `<li>${link(b, p)}</li>`).join('')}</ul></section>` });
 }
 
 /** 家族・介護: 壁の日めくり。主役は、めくれる今日の 1 枚（季語つき）。段は 1 列で、字がいちばん大きい頁 */
-export function kazoku({ shell, link, page, jstNow, moreLi }) {
-  const C = req('./otasuke/constants.js'), S = req('./otasuke/kigo/sheet.js'), DATA = req('./otasuke/kigo/kigo-data.js'), H = req('./seido-keisan/lib/holidays-values.js').HOLIDAYS;
-  const N = req('./otasuke/notore/gen.js');
-  const t0 = Date.parse(jstNow().slice(0, 10)), days = [...Array(21)].map((_, i) => {
-    const iso = new Date(t0 + i * 864e5).toISOString().slice(0, 10), k = S.today(iso, DATA, C.sekki.table).pick[0];
-    return [iso, H[iso] || '', k[1], k[2], k[3]].join('|');
-  });
-  const [iso, hol, w, y, d] = days[0].split('|'), wd = new Date(t0).getUTCDay();
-  const m = N.machigai('easy', N.makeRng(3, 300));
-  const more = ['/otasuke/tejun/', '/otasuke/reizoko/', '/quiz-hiroba/showa/', '/gengo/nenpyo/', '/otasuke/daicho/', '/otasuke/shakyo/', '/otasuke/', '/line/'];
-  return shell({ id: 'kazoku', dir: 'kazoku', title: '家族・介護', css: ['kazoku/kazoku.css'], js: ['kazoku/kazoku.js'], main: `    <section class="kz-wall" aria-labelledby="k-cal" data-days="${esc(days.join('\n'))}">
-      <div class="kz-head"><h1>家族・介護</h1><h2 id="k-cal">${link(b, '/otasuke/tokei/')}</h2><h2>${link(b, '/otasuke/kigo/')}</h2></div>
-      <div class="kz-pad"><div class="kz-leaf${wd === 0 || hol ? ' is-red' : ''}" aria-live="polite"><p class="kz-ym"><span>${+iso.slice(0, 4)}年</span> <b>${+iso.slice(5, 7)}月</b></p><p class="kz-d">${+iso.slice(8)}</p><p class="kz-w">${'日月火水木金土'[wd]}曜日<small>${hol}</small></p>
-        <p class="kz-kigo"><ruby>${w}<rt>${y === w ? '' : y}</rt></ruby><span>${d}</span></p></div></div>
-      <p class="kz-act"><button type="button" class="kz-btn" id="turn">めくる</button><button type="button" class="kz-sub" id="today" hidden>今日に戻る</button></p></section>
-    <section class="kz-find" aria-labelledby="k-find" data-hit="${m.diffs.map((x) => x.i).join()}" data-seed="3"><div class="kz-row"><h2 id="k-find">${link(b, '/otasuke/notore/')}</h2><p class="kz-left" aria-live="polite">間違い探し　あと <b>${m.diffs.length}</b> つ</p></div>
-      <div class="kz-pair"><div>${N.machigaiPanelSvg(m, m.top, 'a', false)}</div><div>${N.machigaiPanelSvg(m, m.bottom, 'b', false)}</div></div>
-      <p class="kz-act"><button type="button" class="kz-btn" id="next">次の問題</button><span class="kz-time" aria-live="polite"></span></p></section>
-    <ul class="kz-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}${moreLi('kazoku', b)}</ul>` });
-}
-
-/** セルフチェック: 合図の灯。頁の頭が全部 1 つのボタンで、赤茶から緑に変わる。隣は、字の表 */
+/** あそぶ・ためす: 合図の灯。頁の頭が全部 1 つのボタンで、赤茶から緑に変わる。隣は、字の表 */
 export function tamesu({ shell, link, page, moreList }) {
   const T = req('./tameshite/calc.js');
-  return shell({ id: 'tamesu', dir: 'tamesu', title: 'セルフチェック（目・反射）', css: ['tamesu/tamesu.css'], js: ['tamesu/tamesu.js'], main: `    <section class="tm-go" aria-labelledby="k-go">
+  return shell({ id: 'tamesu', dir: 'tamesu', title: 'あそぶ・ためす', css: ['tamesu/tamesu.css'], js: ['tamesu/tamesu.js'], main: `    <section class="tm-go" aria-labelledby="k-go">
       <button type="button" class="tm-hit" aria-describedby="tm-sub"><span class="lv-sig" aria-hidden="true"><i></i><i></i></span><span class="tm-big">スタート</span><span class="tm-sub" id="tm-sub">緑になったら押す</span></button>
-      <div class="tm-head"><h1>セルフチェック<small>目・反射</small></h1><h2 id="k-go">${link(b, '/tameshite/hansha/')}</h2></div>
+      <div class="tm-head"><h1>あそぶ・ためす</h1><h2 id="k-go">${link(b, '/tameshite/hansha/')}</h2></div>
       <div class="tm-scale"><div class="tm-line">${[100, 200, 300, 400, 500].map((m) => `<i style="left:${(m - 100) / 4}%">${m}</i>`).join('')}</div><p class="tm-best" aria-live="polite">ミリ秒</p></div></section>
     <section class="tm-eye" aria-labelledby="k-eye"><div class="tm-row"><h2 id="k-eye">${link(b, '/tameshite/roogan/')}</h2><p class="tm-read" aria-live="polite">読める一番小さい行は？</p></div>
       <div class="tm-chart">${T.ROOGAN_SIZES.map((mm) => `<button type="button" data-mm="${mm}" aria-label="${mm} mm の行"><span style="--k:${(mm * T.CSS_PX_PER_MM / 40).toFixed(4)}">あさひ 3869</span><small>${mm} mm</small></button>`).join('')}</div>

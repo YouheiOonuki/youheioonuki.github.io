@@ -1,0 +1,127 @@
+/* 総合のトップ（日本語と英語）の最初の画面と帯。中身は tools/top/top3.mjs が作る（yorozu-plans 企画書 164 の 4 章）
+   ジャンルは形 1 つと色 1 つを持つ: あそぶ・ためす＝あみだと桃、イベント・幹事＝輪と黄、音楽＝鍵盤と藍、学び＝3 枚の札と黄。英語のトップの「Living in Japan」は日めくり。
+   地と字は共通の皮のトークン（--bg・--text）。明暗は端末の設定に従う（切り替えは置かない）。絵は動かせない。押せる物はリンクだけ */
+:root { --t3-k: #15151a; --t3-w: #ffffff; --t3-ai: #2a2392; --t3-yoru: #100e3d; --t3-hoshi: #ffe98f; --t3-momo: #f5629a; --t3-ki: #ffc71f; --t3-aka: #e0412a; --t3-gut: var(--gut, 16px); }
+.t3 h1, .t3-picks, .t3-band, .t3-zei { font-family: "Noto Sans JP Top", var(--font-ui); }   /* 使う字だけの Noto Sans JP（top3-font.css）。無い字は端末の字 */
+.t3 h1, .t3-band h2, .t3-name { font-feature-settings: "palt"; }
+.t3 h1, .t3 h2, .t3-band a, .t3-pick { word-break: auto-phrase; overflow-wrap: anywhere; }
+html .t3 h1 { font-size: clamp(20px, 7vw, 56px); line-height: 1.3; letter-spacing: 0; font-weight: 900; padding: 6px var(--t3-gut) 0; max-width: 1200px; margin: 0 auto; }
+
+/* 最初の画面: 1 本の線の上に立つ形と、その下の名前。数は GENRES に合わせて並び直る（スマホは 3 列、5 つの時は 3 と 2、4 つの時は 2 と 2） */
+.t3-picks { max-width: 1200px; margin: 0 auto; padding: 12px var(--t3-gut) 36px; }
+.t3-picks ul { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 14px; }
+.t3-picks li { grid-column: span 2; }
+.t3-picks li:first-child:nth-last-child(4), .t3-picks li:first-child:nth-last-child(4) ~ li, .t3-picks li:first-child:nth-last-child(5) ~ li:nth-child(n+4) { grid-column: span 3; }
+html .t3-pick { display: block; color: var(--text); text-decoration: none; }
+.t3-fig { display: flex; align-items: flex-end; justify-content: center; height: 104px; border-bottom: 3px solid var(--text); }
+.t3-fig svg { display: block; height: 100%; width: auto; max-width: 100%; transform-origin: 50% 100%; transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+.t3-pick.t3-ongaku .t3-fig svg { height: 78%; }
+.t3-pick.t3-gakko .t3-fig svg { height: auto; width: 100%; max-height: 100%; }
+.t3-pick.t3-tamesu .t3-fig svg { height: 104%; margin-bottom: -4px; }
+.t3-name { display: block; font-weight: 900; font-size: 15px; line-height: 1.3; padding: 7px 0 6px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+@media (max-width: 619px) {
+  .t3-picks li:first-child:nth-last-child(5) ~ li:nth-child(n+4) .t3-name, .t3-picks li:first-child:nth-last-child(4) ~ li .t3-name, .t3-picks li:first-child:nth-last-child(4) .t3-name { font-size: 19px; }
+  .t3-picks li:first-child:nth-last-child(5) ~ li:nth-child(n+4) .t3-fig, .t3-picks li:first-child:nth-last-child(4) ~ li .t3-fig, .t3-picks li:first-child:nth-last-child(4) .t3-fig { height: 132px; }
+  .t3-in { min-height: 560px; }
+}
+@media (hover: hover) { .t3-pick:hover .t3-name { text-decoration-thickness: 4px; } .t3-pick:hover .t3-fig svg { transform: translateY(-6px) rotate(-3deg); } }
+
+/* 絵の色 */
+.d-base { fill: var(--t3-ai); } .d-sky { fill: var(--t3-yoru); }
+.d-tick { stroke: var(--t3-hoshi); stroke-width: 3; }
+.d-line { fill: none; stroke: #fff; stroke-opacity: .42; stroke-width: 1.6; }
+.d-sw { fill: var(--t3-hoshi); } .d-so { fill: #ffa877; } .d-sb { fill: #dce6ff; }
+.d-mon { fill: var(--t3-hoshi); font: 700 13px var(--font-ui); text-anchor: middle; }
+.t3-fig .d-line { stroke-width: 4; stroke-opacity: .5; } .t3-fig .d-tick { stroke-width: 5; }
+.k-w { fill: var(--t3-w); stroke: var(--t3-k); stroke-width: 3; } .k-l { stroke: var(--t3-k); stroke-width: 3; } .k-b { fill: var(--t3-k); }
+.a-line { fill: none; stroke: var(--t3-momo); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.a-way { fill: none; stroke: var(--text); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.a-dot { fill: var(--text); }
+.w-0, .w-2 { fill: var(--t3-ki); } .w-1 { fill: var(--t3-k); } .w-3 { fill: var(--t3-w); }
+.w-rim { fill: none; stroke: var(--t3-k); stroke-width: 3; } .w-hub { fill: var(--t3-w); stroke: var(--t3-k); stroke-width: 3; } .w-pin { fill: var(--t3-aka); stroke: var(--t3-k); stroke-width: 2.5; stroke-linejoin: round; }
+.c-paper { fill: var(--t3-w); stroke: var(--t3-k); stroke-width: 2.5; } .c-yoru { fill: var(--t3-yoru); stroke: var(--t3-k); stroke-width: 2.5; }
+.c-maru { fill: var(--t3-aka); } .c-shiki { fill: var(--t3-k); font-weight: 900; font-family: var(--font-ui); text-anchor: middle; }
+.l-back { fill: var(--t3-w); stroke: var(--t3-k); stroke-width: 3; stroke-linejoin: round; }
+.l-paper { fill: var(--t3-w); } .l-top { fill: var(--t3-aka); } .l-hole { fill: var(--t3-k); }
+.l-edge { fill: none; stroke: var(--t3-k); stroke-width: 3; stroke-linejoin: round; }
+.l-num { fill: var(--t3-k); font: 900 68px var(--font-ui); text-anchor: middle; }
+
+/* ジャンルの帯: どれも同じ高さ・同じ字の大きさ。左に名前と道具、右に形 */
+.t3-band { position: relative; overflow: hidden; color: var(--text); }
+.t3-in { position: relative; max-width: 1200px; margin: 0 auto; padding: 44px var(--t3-gut) 48px; }
+html .t3-band h2 { font-size: clamp(34px, 11.6vw, 80px); line-height: 1.15; font-weight: 900; letter-spacing: 0; margin: 0 0 0 -.04em; padding: 0; border: 0; }
+.t3-tools { list-style: none; margin: 14px 0 0; padding: 0; max-width: 66%; }
+html .t3-tools a { display: inline-block; color: inherit; font-weight: 700; font-size: 18px; line-height: 1.5; padding: 9px 0; min-width: 44px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+.t3-more { margin: 14px 0 0; }
+html .t3-more a { display: inline-block; color: inherit; font-size: 15px; font-weight: 500; padding: 11px 0; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+@media (hover: hover) { html .t3-band a:hover { text-decoration-thickness: 4px; } }
+.t3-pic { position: absolute; pointer-events: none; right: -9vw; bottom: 56px; width: 44vw; }
+.t3-pic svg { display: block; width: 100%; height: auto; }
+.t3-band.t3-tamesu { background: var(--t3-momo); color: var(--t3-k); }
+.t3-band.t3-ongaku { background: var(--t3-ai); color: #fff; }
+.t3-band.t3-gakko { background: var(--t3-ki); color: var(--t3-k); }
+.t3-band :focus-visible { outline-color: currentColor; }
+.t3-pic .a-line { stroke: #fff; stroke-width: 22; } .t3-pic .a-way { stroke: var(--t3-k); stroke-width: 8; } .t3-pic .a-dot { fill: var(--t3-k); }
+.t3-pic .w-0 { fill: var(--t3-ki); } .t3-pic .w-2 { fill: var(--t3-aka); }
+.t3-pic .w-rim, .t3-pic .w-hub, .t3-pic .w-pin { stroke-width: 7; }
+.t3-band.t3-tamesu .t3-pic { top: 150px; bottom: -20px; right: -16vw; }
+.t3-band.t3-tamesu .t3-pic svg { height: 100%; width: auto; margin-left: auto; }
+.t3-band.t3-atsumari .t3-pic { width: 62vw; right: -24vw; }
+.t3-band.t3-ongaku .t3-pic { width: auto; left: 58%; right: auto; top: 34%; bottom: -36px; }
+.t3-band.t3-ongaku .t3-pic svg { height: 100%; width: auto; }
+.t3-band.t3-gakko .t3-pic { width: 74vw; right: -30vw; bottom: 40px; }
+.t3-band.t3-koyomi .t3-pic { width: 30vw; right: 3vw; transform: rotate(5deg); }
+.t3-pic .c-paper, .t3-pic .c-yoru { stroke-width: 5; }
+.t3-band details { margin-top: 6px; max-width: 66%; }
+.t3-band details > summary { font-size: 15px; }
+.t3-band details .t3-tools { max-width: none; margin-top: 0; }
+
+.t3-zei { padding: 0 var(--t3-gut); }
+html .t3-zei a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--text); font-size: 17px; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+.t3-end { max-width: 1200px; margin: 0 auto; }
+.v3-top.t3 .yt-dates { grid-template-columns: minmax(0, 1fr); }
+.t3-zei { margin-top: 40px; }
+:lang(en) .t3-band h2 { font-size: clamp(30px, 8.6vw, 60px); }
+:lang(en) .t3-in { max-width: 960px; }
+
+@media (min-width: 620px) {
+  .t3-picks ul { display: flex; gap: 24px; }
+  .t3-picks li { flex: 1 1 0; min-width: 0; }
+  .t3-fig { height: clamp(110px, 15vw, 184px); }
+  .t3-name { font-size: clamp(15px, 2vw, 24px); padding-top: 10px; }
+  .t3-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; max-width: 58%; }
+  .t3-band details { max-width: 58%; }
+  .t3-pic { width: 34vw; right: -4vw; bottom: auto; top: 50%; transform: translateY(-50%); }
+  .t3-band.t3-tamesu .t3-pic { top: -24px; bottom: -24px; right: -7vw; transform: none; }
+  .t3-in { min-height: 470px; }
+  .t3-band.t3-atsumari .t3-pic { width: 46vw; right: -14vw; }
+  .t3-band.t3-ongaku .t3-pic { left: 62%; top: 0; bottom: -48px; transform: none; }
+  .t3-band.t3-gakko .t3-pic { width: 44vw; right: -8vw; }
+  .t3-band.t3-koyomi .t3-pic { width: 22vw; right: 8vw; transform: translateY(-50%) rotate(5deg); }
+}
+@media (min-width: 1000px) {
+  .t3-end { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; padding-bottom: 56px; }
+  .t3-side { margin-top: 56px; }
+  .t3-side .t3-zei { margin-top: 0; }
+  .v3-top.t3 .yt-first { display: block; margin-top: 12px; }
+  .v3-top.t3 .yt-quick span { display: block; margin: 0 0 8px; }
+  html .t3 h1 { padding-top: 20px; }
+  .t3-picks { padding: 28px var(--t3-gut) 60px; }
+  .t3-picks ul { gap: 32px; }
+  .t3-in { padding: 72px var(--t3-gut) 76px; min-height: 520px; }
+  .t3-tools { margin-top: 22px; max-width: 640px; }
+  html .t3-tools a { font-size: 21px; padding: 7px 0; }
+  html .t3-more a { font-size: 16px; }
+  .t3-band details { max-width: 640px; }
+  .t3-pic { width: 400px; right: auto; left: calc(50% + 170px); }
+  .t3-band.t3-tamesu .t3-pic { right: auto; left: calc(50% + 190px); width: 400px; }
+  .t3-band.t3-atsumari .t3-pic { width: 560px; right: auto; left: calc(50% + 150px); }
+  .t3-band.t3-ongaku .t3-pic { left: calc(50% + 150px); }
+  .t3-band.t3-gakko .t3-pic { width: 540px; right: auto; left: calc(50% + 110px); }
+  .t3-band.t3-koyomi .t3-pic { width: 280px; right: auto; left: calc(50% + 230px); }
+  :lang(en) .t3-band.t3-gakko .t3-pic { left: calc(50% + 200px); }
+}
+@media (prefers-reduced-motion: reduce) { .t3-fig svg { transition: none; } .t3-pick:hover .t3-fig svg { transform: none; } }
+@media print { .t3-pic { display: none; } }
+/* 更新情報の行のリンクも、押す所は 44px */
+html .t3 .yt-log a { display: inline-block; padding: 9px 0; }

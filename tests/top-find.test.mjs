@@ -90,7 +90,7 @@ test('top.js は通信しないまま、打った語と件数・ぴったりか�
   assert.match(top, /new CustomEvent\('yt-pick'/);
   assert.match(read('index.html'), /<script src="\.\/top-find\.js" defer><\/script>/);
   assert.match(read('en/index.html'), /<script src="\.\.\/top-find\.js" defer><\/script>/);
-  for (const f of ['all/index.html', 'for/kaigo/index.html', 'for/teachers/index.html']) assert.doesNotMatch(read(f), /top-find\.js/, f);
+  for (const f of ['all/index.html', 'for/teachers/index.html']) assert.doesNotMatch(read(f), /top-find\.js/, f);
   assert.match(read('privacy-policy.html'), /7\.11 ツールの検索（トップの検索・LINE 版・メール）/);
   assert.match(read('privacy-policy.html'), /ツールの名前と同じ語（名前の頭が同じものを含む）のときは送りません/);
   assert.match(read('en/privacy-policy.html'), /When your words are a tool's name \(or the start of one\), nothing is sent/);
@@ -122,7 +122,7 @@ test('D604: 打つだけでは送らない（待ちのタイマーも打つた�
 
 test('D604: トップとすべての道具の箱は「探す」のボタンを持つ（送ることの 1 行は Q-1207 で外した。送る内容は privacy-policy.html の 7.11。使う人からの箱は「探す」を持たない）', () => {
   const top = read('index.html');
-  assert.match(top, /<div class="yt-row"><input id="yt-q"[^>]*placeholder="今夜の星座、年末調整"[^>]*><button type="button" class="yt-go">探す<\/button><\/div>/);
+  assert.match(top, /<div class="yt-row"><input id="yt-q"[^>]*placeholder="ビンゴ、今夜の星座"[^>]*><button type="button" class="yt-go">探す<\/button><\/div>/);
   assert.doesNotMatch(top, /yt-send|入れた文は、探すためにサーバーへ送ります/, "Q-1207: 検索の箱の下の 1 行は外した（条件 107: 送る物・残る所は privacy-policy.html の 7.11）");
   assert.match(read('top.css'), /\.yt-search \.yt-go \{[^}]*min-height: 52px; min-width: var\(--tap\);/);
   assert.doesNotMatch(top, /\.yt-search \.yt-go \{/, '押す所の形は top.css の 1 か所だけ');
@@ -157,7 +157,7 @@ const rowsOf = (html) => JSON.parse(html.match(/<script type="application\/json"
 const placeholderOf = (html) => html.match(/<input id="yt-q"[^>]*placeholder="([^"]*)"/)[1];
 
 test('検索の欄の例の語は、どれを入れても 1 件以上出る（例の全部を続けて入れても出る）', () => {
-  for (const f of ['index.html', 'all/index.html', 'en/index.html', 'for/kaigo/index.html', 'for/teachers/index.html']) {
+  for (const f of ['index.html', 'all/index.html', 'en/index.html', 'for/teachers/index.html']) {
     const html = read(f), rows = rowsOf(html), ph = placeholderOf(html);
     const words = ph.replace(/…$/, '').split(/[、,]/).map((x) => x.trim()).filter(Boolean);
     assert.ok(words.length >= 2, `${f}: ${ph}`);
