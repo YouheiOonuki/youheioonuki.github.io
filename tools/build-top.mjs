@@ -45,13 +45,7 @@ const esc = YT.esc;
 const shortTitle = (t) => t.replace(/（[^）]*）/g, '').trim();
 const label = (p) => p.short || shortTitle(p.title);
 
-// 近い道具（data/near.json。yorozu-ai near-tools.mjs が索引から作る。D368）も読み、チップの元にする（related は 7.98 で消した）
-export function loadPages(root = ROOT) {
-  const data = JSON.parse(readFileSync(join(root, 'data', 'pages.json'), 'utf8'));
-  const nf = join(root, 'data', 'near.json');
-  if (existsSync(nf)) data.near = JSON.parse(readFileSync(nf, 'utf8')).near;
-  return data;
-}
+export const loadPages = (root = ROOT) => JSON.parse(readFileSync(join(root, 'data', 'pages.json'), 'utf8'));
 const byDate = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.i - b.i);
 export function newest(data) {
   const n = data.newCount || 6;
@@ -74,7 +68,7 @@ function checkPages(data) {
     if (!Array.isArray(p.aliases)) throw new Error(`${p.path} に aliases が無い`);
     if (p.note != null) {
       if ([...p.note].length > 15) throw new Error(`${p.path} の一言が 15 字より長い: ${p.note}`);
-      if (p.related) throw new Error(`${p.path} に related がある（7.98 で消した。近い道具は data/near.json）`);
+      if (p.related) throw new Error(`${p.path} に related がある（7.98 で消した。関連するツールは data/near.json）`);
     } else if (p.related || p.pin) throw new Error(`${p.path} に note が無いのに related か pin がある`);
   }
   const kanban = data.sections.filter((s) => s.kanban);
@@ -163,10 +157,11 @@ function sectionsEnHtml(data, base = '../') {
 ${S.map((s) => bandHtml({ id: s.id, fig: EN_FIG[s.id], name: s.name, rows: s.rows.map((r) => ({ href: base + r.path.slice(1), name: r.name })) })).join('\n')}`;
 }
 
-// ---- すべての道具（/all/）: 節ごとに、ページを行の順で。同じ節の入口（/<ツール>/）の下にその子ページ。全ページが 1 回ずつ出る ----
+// ---- すべての道具（/all/）: 節ごとに、ページを行の順で。同じ節の入口（/<ツール>/）の下にその子ページ。全ページが 1 回ずつ出る（足もとに在る FOOT_ONLY は除く） ----
+export const FOOT_ONLY = ['/post/'];
 export function allRows(data) {
   checkPages(data);
-  const pages = data.pages.map((p, i) => ({ ...p, i }));
+  const pages = data.pages.map((p, i) => ({ ...p, i })).filter((p) => !FOOT_ONLY.includes(p.path));
   return data.sections.map((s) => {
     const inSec = pages.filter((p) => p.section === s.id).sort(order);
     const has = new Set(inSec.map((p) => p.path));

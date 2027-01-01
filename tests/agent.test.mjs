@@ -238,3 +238,10 @@ test('公開データの名前: クイズの 2 つは「まめちしき」（画
   assert.equal(name('quiz-hiroba/data/shuto.json'), '世界の首都のまめちしき');
   for (const d of DATASETS) assert.doesNotMatch(d.name + d.what, /「おお」の一言/, d.path);
 });
+
+test('/api/: リンク・引用・埋め込みの書き方はここの 1 か所。作る側の道具の名前は出さない', () => {
+  const h = buildApiHtml([], api);
+  assert.match(h, /<h2 id="cite">リンク・引用・埋め込みのしかた<\/h2>/);
+  for (const p of ['kogaku-ryoyohi', 'nenkin-kuriage']) assert.ok(h.includes(`&lt;iframe src=&quot;${SITE}seido-keisan/${p}/&quot;`), p);
+  assert.doesNotMatch(h, /tools\/build-agent|機械で書き出し/);
+});
