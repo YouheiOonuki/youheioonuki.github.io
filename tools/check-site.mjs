@@ -53,7 +53,7 @@ const ELDERLY_PREFIXES = ['/otasuke/'];
 const isElderly = (p) => ELDERLY_PAGES.has(p) || ELDERLY_PREFIXES.some((x) => p.startsWith(x));
 // 定型文。広告ありのページに書けば虚偽になるので、在る時だけ META_ONLY を見る（無くても落とさない）
 const AD_FREE_SENTENCE = 'このページは広告なし・登録なし・入力は端末の外に出ません。';
-const BODY_TEST_SENTENCE = 'これは遊びの目安で、医療の検査ではありません。気になるときは眼科・耳鼻科へ。';
+const BODY_TEST_SENTENCE = 'これは遊びの目安で、医療の検査ではありません。';
 // 医療・効能の NG 語（REVIEW C7 R4）。対象は体を測る道具・脳トレ・回想法のページ
 const MEDICAL_NG = /診断|改善|予防|効果|治る|若返/g;
 const MEDICAL_PREFIXES = ['/tameshite/', '/quiz-hiroba/showa/', '/seido-keisan/yobosesshu/'];
