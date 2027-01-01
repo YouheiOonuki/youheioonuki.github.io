@@ -1,19 +1,19 @@
 // トップ・すべての道具・用途別の入口・英語トップの、データから作る欄を作り直す（yorozu-plans 企画書 59・ROADMAP 7.23「トップの構成」）
-// 使い方: node tools/build-top.mjs          … 下の PAGES の <!-- top:<欄>:begin --> 〜 end（英語トップは <!-- new-tools:begin --> 〜 end も）を書き換える
-//         node tools/build-top.mjs --check  … 書き換えが要るか（要れば終了コード 1。「いまの時期」の月の違いは見ない）
-// データ: data/pages.json（ページ・別名・用途の節・英語の行）と data/season.json（月 → 最大 3 ページと理由。日付の窓 windows はその間だけ 1 行を入れ替える）
+// 使い方: node tools/build-top.mjs          … 下の PAGES の <!-- top:<欄>:begin --> 〜 endを書き換える
+//         node tools/build-top.mjs --check  … 書き換えが要るか（要れば終了コード 1）
+// データ: data/pages.json（ページ・別名・用途の節・英語の行）
 // 欄:
-//   search   … 検索欄（端末の中だけで絞る。top.js）       season … いまの時期（作った日の月。ページを開いた月が違えば top.js が入れ替える）
+//   search   … 検索欄（端末の中だけで絞る。top.js）       sections … 英語のトップの最初の画面と帯（en.sections の順）
 //   nav      … ジャンルの帯（/all/）    live … 総合のトップの最初の画面と帯（tools/top/top3.mjs）    toc … 節の目次（/all/）    all … すべての道具の行
 //   ほかに search-index.json（検索の一覧。道具の頁の頭の探す窓が、触った時に読む。screen-v3.js）
-//   data     … 検索の一覧と季節表の JSON（top.js が読む）  new-tools … 新しいツール（英語トップだけ。公開日の新しい順に newCount 件）
+//   data     … 検索の一覧の JSON（top.js が読む）
 //   updates  … 更新情報。ここでは印だけ（区間を空にする）。中身は配信の組み立てで build-updates.mjs が入れる（使える事が増えた・計算が替わった行の新しい順に 5 件）
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { navHtml, GENRES, UNDER } from './top/genre.mjs';
-import { topHtml, bandHtml, EN_FIG } from './top/top3.mjs';
+import { topHtml, bandHtml, picksHtml, EN_FIG } from './top/top3.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // トップに載せないツール（sitemap には載る）。今は 0。足すときは理由をここに書く
@@ -31,8 +31,6 @@ export const isToolPage = (p) => !isSheet(p) && /^\/[^/]+\/(?:[^/]+\/){0,2}$/.te
 // ジャンルのトップのフォルダ（税とお金は seido-keisan の repo に在るので入れない）
 export const GENRE_DIRS = [...GENRES, ...UNDER].map((g) => g[2].slice(0, -1)).filter((d) => d !== 'seido-keisan');
 const MORE = JSON.parse(readFileSync(join(ROOT, 'data/genre-more.json'), 'utf8')).rows;
-const BEGIN = '<!-- new-tools:begin -->';
-const END = '<!-- new-tools:end -->';
 
 // top.js（ブラウザと同じ関数）を読む
 export function loadTop(root = ROOT) {
@@ -54,21 +52,10 @@ export function loadPages(root = ROOT) {
   if (existsSync(nf)) data.near = JSON.parse(readFileSync(nf, 'utf8')).near;
   return data;
 }
-export function loadSeason(root = ROOT) {
-  return JSON.parse(readFileSync(join(root, 'data', 'season.json'), 'utf8'));
-}
-
 const byDate = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.i - b.i);
 export function newest(data) {
   const n = data.newCount || 6;
   return data.pages.map((p, i) => ({ ...p, i })).sort(byDate).slice(0, n);
-}
-
-// 新しいツール: 他の節と同じ行の形（アイコン・名前・一言。D360、7.100）。base はページから見たサイトの根（トップは ./）。
-// アイコンは日本語のページだけ（節の行と同じ。英語の名前は長く、アイコンを足すと 1 行に収まらない）
-function newToolsHtml(data, base = './', rows = newest(data), icon = true) {
-  const items = rows.map((p) => `        <li><a class="yt-name" href="${base}${p.path.slice(1)}">${icon ? YT.iconHtml(p.path, base, true) : ''}${esc(p.short || shortTitle(p.title))}</a>${p.note ? ` <span class="yt-note">${esc(p.note)}</span>` : ''}</li>`);
-  return `${BEGIN}\n      <ul class="yt-rows yt-new">\n${items.join('\n')}\n      </ul>\n      ${END}`;
 }
 
 // ---- 節（yorozu-plans docs/advice/2026-11-23_site-strategy-v2.md 3.1〜3.5）----
@@ -76,7 +63,6 @@ function newToolsHtml(data, base = './', rows = newest(data), icon = true) {
 // 行の並び: pin を先に（柱の節は 2 件まで、ほかは 1 件まで）、priority の降順、同点は 入口ページ（/<ツール>/）＞ 子ページ、次に公開日の古い方（同じ日は pages.json の順。7.24.2 の 2）
 // 看板の節（kanban。1 つで、先頭）: 話題（topics）ごとに、そのページ（page.topic）を税の入口（/seido-keisan/）に全部並べる。topic はほかの節のページも持てる（節は変えない）
 //   field は分野の色（skin-v3.css の data-field。yorozu-plans DESIGN 3.4）
-const EN_ROWS = 8;   // 英語トップの帯に出す行
 const rowName = (p) => p.name || label(p);
 const isEntry = (path) => /^\/[^/]+\/$/.test(path);
 export const order = (a, b) => (!!b.pin - !!a.pin) || (b.priority - a.priority) || (isEntry(b.path) - isEntry(a.path)) || (a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i);
@@ -161,16 +147,6 @@ ${topics}
     </div>`.replaceAll('"../seido-keisan/', '"./');
 }
 
-// 英語トップの節: 日本語のトップと同じ帯（tools/top/top3.mjs）。行は英語ページ。EN_ROWS 本より多い分は「N more」の中
-function sectionBlockEn(s, base) {
-  if (!EN_FIG[s.id]) throw new Error(`英語の節 ${s.id} の形が tools/top/top3.mjs の EN_FIG に無い`);
-  const row = (r) => ({ href: base + r.path.slice(1), name: r.name });
-  const rest = s.rows.slice(EN_ROWS);
-  const extra = rest.length ? `
-        <details><summary>${rest.length} more</summary><ul class="t3-tools">${rest.map((r) => `<li><a href="${base}${r.path.slice(1)}">${esc(r.name)}</a></li>`).join('')}</ul></details>` : '';
-  return bandHtml({ id: s.id, fig: EN_FIG[s.id], name: s.name, rows: s.rows.slice(0, EN_ROWS).map(row), extra });
-}
-
 // 英語トップの節（行は英語ページ。チップなし）
 function sectionsEn(data) {
   const map = new Map(data.en.pages.map((p) => [p.path, p]));
@@ -179,17 +155,12 @@ function sectionsEn(data) {
     return { path, name: p.title, note: p.note, chips: [] };
   }) }));
 }
-// 英語トップの頭: 日本に住む人の道具（data/pages.json の en.head。3 つまで。公開した頁だけ）。形は「This month」と同じ
-function headEnHtml(data, base = '../') {
-  if (data.en.head.length > 3) throw new Error('en.head が 3 件より多い');
-  return `<ul class="yt-head-en">${data.en.head.map((path) => {
-    const p = data.en.pages.find((x) => x.path === path);
-    if (!p) throw new Error(`en.head の ${path} が en.pages に無い（公開前のページは入れない）`);
-    return `<li><a href="${base}${path.slice(1)}"><strong>${esc(p.title)}</strong><span>${esc(p.note)}</span></a></li>`;
-  }).join('')}</ul>`;
-}
+/** 英語のトップ: 日本語のトップと同じ組み（最初の画面の形の並びと帯。tools/top/top3.mjs）。帯は en.sections の順で、行を全部出す */
 function sectionsEnHtml(data, base = '../') {
-  return sectionsEn(data).map((s) => sectionBlockEn(s, base)).join('\n');
+  const S = sectionsEn(data);
+  for (const s of S) if (!EN_FIG[s.id]) throw new Error(`英語の節 ${s.id} の形が tools/top/top3.mjs の EN_FIG に無い`);
+  return `${picksHtml(S.map((s) => ({ id: EN_FIG[s.id], name: s.name, href: '#' + s.id })), 'Sections')}
+${S.map((s) => bandHtml({ id: s.id, fig: EN_FIG[s.id], name: s.name, rows: s.rows.map((r) => ({ href: base + r.path.slice(1), name: r.name })) })).join('\n')}`;
 }
 
 // ---- すべての道具（/all/）: 節ごとに、ページを行の順で。同じ節の入口（/<ツール>/）の下にその子ページ。全ページが 1 回ずつ出る ----
@@ -239,10 +210,10 @@ export function searchRows(data, lang = 'ja') {
 // list: 候補の一覧の aria-label。英文は yorozu-plans ROADMAP 続き 43 の答えの文案（関門を通したもの。Q-822）
 const TEXT = {
   ja: { label: 'ツールを探す', ph: '年末調整、席替え、ふりがな…', list: 'ツールを探すの候補', empty: '見つかりません。', all: 'すべてのツールを見る', allHref: 'all/' },
-  en: { label: 'Find a tool', ph: 'Tax, furigana, bingo…', list: 'Tool suggestions', empty: 'No match.', all: 'See the Japanese tool list', allHref: 'all/' },
+  en: { label: 'Find a tool', ph: 'Bingo, kana, night sky', list: 'Tool suggestions', empty: 'No match.', all: 'See the Japanese tool list', allHref: 'all/' },
 };
 // トップの窓（7.96 D366・K192 段 3 の 1）: 日本語のトップと道具の頁の頭（v3）だけ、問いの形（見える字は例の一行）。/all/・/for/・英語は「道具を探す」のまま
-const ASK = { label: 'ツールを検索', ph: 'ビンゴ、今夜の星座', list: '検索候補' };
+const ASK = { ja: { label: 'ツールを検索', ph: 'ビンゴ、今夜の星座', list: '検索候補' }, en: { label: 'Find a tool', ph: 'Bingo, kana, night sky', list: 'Tool suggestions' } };
 // トップ（日本語と英語）の押す所と、送ることの 1 行（D604・D625）。英文は yorozu-plans ROADMAP 続き 42 の答えの文案（関門を通したもの）
 const SEND = {
   ja: { go: '探す' },   // 送ることの 1 行は、トップの頭の整理で外した（送る内容は privacy-policy.html の 7.11）
@@ -252,7 +223,7 @@ const SEND = {
 //   トップは Enter か押す所を押した時だけ top-find.js が文を送る（押す前に自動で送らない）。「保存しません」は yorozu-ai の main で確かめた事実（Q-774）
 function searchHtml(lang = 'ja', base = './', id = 'yt-q', top = false) {
   const t = TEXT[lang];
-  const w = top && lang === 'ja' ? ASK : null;
+  const w = top ? ASK[lang] : null;
   const s = top ? SEND[lang] : null;
   const label = w ? `<label for="${id}" class="visually-hidden">${w.label}</label>` : `<label for="${id}">${t.label}</label>`;
   const desc = s && s.send ? ` aria-describedby="${id}-send"` : '';
@@ -265,47 +236,9 @@ function searchHtml(lang = 'ja', base = './', id = 'yt-q', top = false) {
         <p class="yt-empty" hidden>${t.empty}<a href="${base}${t.allHref}">${t.all}</a></p>
       </div>`;
 }
-// 季節表（名前を足したもの）。path は pages にあるものだけ
-export function seasonData(data, season, lang = 'ja') {
-  const pages = lang === 'en' ? data.en.pages : data.pages;
-  const map = new Map(pages.map((p) => [p.path, p]));
-  const months = {};
-  const src = lang === 'en' ? season.en : season.months;
-  for (const [m, list] of Object.entries(src)) {
-    if (list.length > 3) throw new Error(`season ${lang} ${m} 月が 3 件より多い`);
-    months[m] = list.map((x) => {
-      const p = map.get(x.path);
-      if (!p) throw new Error(`season ${lang} ${m} 月の ${x.path} が pages に無い（公開前のページは入れない）`);
-      if (!x.source) throw new Error(`season ${lang} ${m} 月の ${x.path} に出典（source）が無い`);
-      return { path: x.path, name: lang === 'en' ? p.title : label(p), reason: x.reason, ...(lang === 'en' ? {} : { sec: p.section }) };
-    });
-  }
-  // 日付の窓（日本語だけ）: page は pages.json の行（名前とアイコン）、path はリンク先（そのページの使い方の節など）。
-  // 入れ替える行（replaces[月]）がその月の表に無ければ止める（件数は月の表のまま変わらない）
-  const windows = lang === 'en' ? [] : (season.windows || []).map((w) => {
-    const p = map.get(w.page);
-    const at = `season window ${w.year}-${w.from}`;
-    if (!p) throw new Error(`${at} の page ${w.page} が pages に無い`);
-    if (!w.path || !w.path.startsWith(w.page)) throw new Error(`${at} の path ${w.path} が page ${w.page} の下に無い`);
-    if (!Number.isInteger(w.year) || !/^\d\d-\d\d$/.test(w.from) || !/^\d\d-\d\d$/.test(w.to) || w.from > w.to) throw new Error(`${at} の year・from・to（"MM-DD"）`);
-    if (!w.source) throw new Error(`${at} に出典（source）が無い`);
-    const ms = Object.keys(w.replaces || {});
-    if (!ms.length) throw new Error(`${at} に replaces が無い`);
-    for (const m of ms) if (!(months[m] || []).some((x) => x.path === w.replaces[m])) throw new Error(`${at} の ${m} 月に ${w.replaces[m]} が無い`);
-    return { year: w.year, from: w.from, to: w.to, replaces: w.replaces, page: w.page, sec: p.section, path: w.path, name: label(p), reason: w.reason };
-  });
-  return { months, windows };
-}
-function seasonHtml(data, season, lang = 'ja', base = './', date = new Date()) {
-  const sd = seasonData(data, season, lang);
-  const m = date.getMonth() + 1;
-  const icons = lang === 'ja';
-  return `<ul class="yt-season" data-season-month="${m}" data-season-key="${YT.seasonKey(sd, date)}" data-base="${base}"${icons ? ' data-icons' : ''}>${YT.seasonItemsHtml(YT.seasonFor(sd, date), base, icons)}</ul>`;
-}
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
-function dataHtml(data, season, lang = 'ja') {
-  const s = season ? `\n  <script type="application/json" id="yt-season">${json(seasonData(data, season, lang))}</script>` : '';
-  return `<script type="application/json" id="yt-index">${json({ rows: searchRows(data, lang) })}</script>${s}`;
+function dataHtml(data, lang = 'ja') {
+  return `<script type="application/json" id="yt-index">${json({ rows: searchRows(data, lang) })}</script>`;
 }
 
 // ---- 書き換え ----
@@ -315,26 +248,21 @@ function replaceRegion(html, name, body, file = '') {
   if (i < 0 || j < 0) throw new Error(`${file} に top:${name}:begin / end が無い`);
   return html.slice(0, i + b.length) + body + html.slice(j);
 }
-const enNewest = (data) => data.en.pages.map((p, i) => ({ ...p, i, short: p.title })).sort(byDate).slice(0, data.newCount || 6);
 
 // ページごとの欄
-export function buildAll(data, season, date = new Date()) {
+export function buildAll(data) {
   return {
     'index.html': (h) => {
       h = replaceRegion(h, 'search', searchHtml('ja', './', 'yt-q', true), 'index.html');
       h = replaceRegion(h, 'live', topHtml('./'), 'index.html');
       h = replaceRegion(h, 'updates', '', 'index.html');   // 中身は配信で build-updates.mjs が入れる
-      return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), 'index.html');
+      return replaceRegion(h, 'data', dataHtml(data, 'ja'), 'index.html');
     },
     'search-index.json': () => json({ rows: searchRows(data, 'ja') }) + '\n',
     'en/index.html': (h) => {
       h = replaceRegion(h, 'search', searchHtml('en', '../', 'yt-q', true), 'en/index.html');
-      h = replaceRegion(h, 'head', headEnHtml(data, '../'), 'en/index.html');
-      h = replaceRegion(h, 'season', seasonHtml(data, season, 'en', '../', date), 'en/index.html');
       h = replaceRegion(h, 'sections', '\n' + sectionsEnHtml(data, '../') + '\n    ', 'en/index.html');
-      h = replaceRegion(h, 'data', dataHtml(data, season, 'en'), 'en/index.html');
-      const b = h.indexOf(BEGIN), e = h.indexOf(END);
-      return h.slice(0, b) + newToolsHtml(data, '../', enNewest(data), false) + h.slice(e + END.length);
+      return replaceRegion(h, 'data', dataHtml(data, 'en'), 'en/index.html');
     },
     'all/index.html': (h) => {
       h = replaceRegion(h, 'search', searchHtml('ja', '../', 'yt-q', true), 'all/index.html');
@@ -349,11 +277,9 @@ export function buildAll(data, season, date = new Date()) {
     }])),
   };
 }
-// --check で月の違いを見ないように、いまの時期の欄を空にして比べる
-export const stripSeason = (h) => h.replace(/(<!-- top:season:begin -->)[\s\S]*?(<!-- top:season:end -->)/g, '$1$2');
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const data = loadPages(), season = loadSeason();
+  const data = loadPages();
   const zei = process.argv.indexOf('--zei');
   if (zei > 0) {
     const file = join(process.argv[zei + 1], 'index.html');
@@ -362,15 +288,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const check = process.argv.includes('--check');
   let stale = [];
-  for (const [f, fn] of Object.entries(buildAll(data, season))) {
+  for (const [f, fn] of Object.entries(buildAll(data))) {
     const file = join(ROOT, f);
     const html = existsSync(file) ? readFileSync(file, 'utf8') : '';
     const next = fn(html);
-    if (check) { if (stripSeason(next) !== stripSeason(html)) stale.push(f); }
+    if (check) { if (next !== html) stale.push(f); }
     else if (next !== html) { writeFileSync(file, next); console.log('書き換え:', f); }
   }
   if (check) {
-    if (stale.length) { console.log(`データから作る欄が data/pages.json・data/season.json と違う: ${stale.join(', ')}。node tools/build-top.mjs を実行する`); process.exit(1); }
+    if (stale.length) { console.log(`データから作る欄が data/pages.json と違う: ${stale.join(', ')}。node tools/build-top.mjs を実行する`); process.exit(1); }
     console.log('トップ・すべての道具・用途別の入口・英語トップの欄は最新'); process.exit(0);
   }
   console.log(newest(data).map((p) => `${p.date} ${p.path}`).join('\n'));

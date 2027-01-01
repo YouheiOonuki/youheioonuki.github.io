@@ -85,7 +85,7 @@ test('印の形が崩れていれば throw（end が無い・end の前に次の
 });
 
 test('--write: 印の無い頁には何もしない（中身も更新の時刻も変わらない）', () => {
-  const text = '<html><footer><a href="../about.html">運営者情報</a> &copy; 2026 yorozu-craft. All rights reserved.</footer></html>\r\n';
+  const text = '<html><footer><a href="../about.html">運営者情報</a> &copy; yorozu-craft</footer></html>\r\n';
   withPage(text, (d, f) => {
     const t0 = new Date('2026-01-01T00:00:00Z'); utimesSync(f, t0, t0);
     const r = run('--write', d);

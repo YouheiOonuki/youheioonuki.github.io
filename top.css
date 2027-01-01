@@ -22,18 +22,10 @@
 .yt-search .yt-row input { flex: 1; min-width: 0; }
 .yt-search .yt-go { flex: none; min-height: 52px; min-width: var(--tap); padding: 0 var(--sp-3); font: inherit; font-size: 1.125rem; font-weight: 700; color: var(--text); background: var(--card); border: 1px solid var(--input-border); border-radius: var(--radius); cursor: pointer; }
 .yt-search .yt-send { color: var(--muted); font-size: var(--fs-s); margin: var(--sp-1) 0 0; }
-/* 選んだ行の印: 背景の差（1.2:1）だけでは見えないので、左に本文の色の線（検収役の accessibility-review、K166。強調色は「いまの時期」だけの決まり） */
+/* 選んだ行の印: 背景の差（1.2:1）だけでは見えないので、左に本文の色の線（検収役の accessibility-review、K166） */
 .yt-search [role="option"][aria-selected="true"] { border-left: 4px solid var(--text); padding-left: calc(var(--sp-3) - 4px); }
 .yt-empty { margin-top: var(--sp-1); }
 .yt-empty a { margin-left: var(--sp-2); display: inline-flex; align-items: center; min-height: var(--tap); }
-
-/* いまの時期: 名前は強調色のリンク、下に一言。行は 1px の線で区切る（面の地や左の太線で飾らない。B） */
-.yt-season { list-style: none; display: grid; gap: 0; }
-.yt-season li + li { border-top: 1px solid var(--border); }
-.yt-season a { display: block; min-height: var(--tap); padding: var(--sp-1) 0; color: var(--text); text-decoration: none; line-height: 1.4; }
-.yt-season strong { color: var(--accent); font-size: 1.125rem; font-weight: 800; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-@media (hover: hover) { .yt-season a:hover strong { text-decoration-thickness: 3px; } }
-.yt-season span { display: block; font-size: var(--fs-s); color: var(--text); }
 
 /* 用途の節: 1 行 1 入口（名前・一言・子ページのチップ最大 3） */
 .yt-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
@@ -48,7 +40,6 @@
 /* 道具のアイコン（各リポジトリの favicon.svg、20px）。行の高さは変えない（名前の 44px の中に収める）。
    favicon はタブ用に色を持つので、一覧では灰色にする（強調は 1 色だけ。DESIGN 6 章「色を持つアイコン」） */
 .yt-ico { flex: none; width: 20px; height: 20px; margin-right: var(--sp-1); filter: grayscale(1); }
-.yt-season .yt-ico { display: inline-block; vertical-align: -3px; margin-block: -2px; margin-right: var(--sp-1); }
 .yt-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); flex-basis: 100%; }
 /* チップ: 見た目は小さく、当たり判定は 44px（上下の余白を含めて） */
 .yt-chips a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-s); color: var(--text); text-underline-offset: 3px; }

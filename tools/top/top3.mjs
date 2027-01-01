@@ -19,7 +19,7 @@ export const TOOLS = {
   gakko: ['/hoshizora-sanpo/', '/quiz-hiroba/kokki/', '/gakushu-print/', '/todofuken-quiz/', '/hoshizora-night/', '/gakushu-print/kuku/', '/hoshizora-sanpo/zukan/', '/gakushu-print/anki/'],
 };
 /** 英語のトップの節（data/pages.json の en.sections の id）に当てる形 */
-export const EN_FIG = { life: 'koyomi', learn: 'gakko' };
+export const EN_FIG = { learn: 'gakko', events: 'atsumari', sky: 'hoshi', life: 'okane' };
 
 // ---- 星の円盤（北極が中心の正距方位。赤経は時計回り ＝ 空を見上げた向き。外周は、その日の 0 時に南中する赤経の目盛り）----
 function disc({ R, magMax, lines, labels, big = 1, rot = 5.6 }) {
@@ -90,10 +90,11 @@ const cards = (w, star) => { const h = w * 1.36, r = w * 0.06, card = (cls, x, y
     + card('c-paper', w * 1.16, h * 0.56, 3, `<circle class="c-maru" r="${f(w * 0.27)}"/>`)
     + card('c-yoru', w * 1.72, h * 0.68, 15, `<svg x="${f(-w * 0.44)}" y="${f(-w * 0.44)}" width="${f(w * 0.88)}" height="${f(w * 0.88)}" viewBox="-200 -200 400 400" overflow="visible">${star}</svg>`); };
 // 日めくり。数字は今日の日（top.js が入れる。JS が無い時は白い紙）
-const leaf = '<svg viewBox="0 0 100 124" focusable="false"><path class="l-back" d="M8 10H98V124H8Z"/><path class="l-paper" d="M2 4H92V118H2Z"/><path class="l-top" d="M2 4H92V30H2Z"/><circle class="l-hole" cx="26" cy="17" r="4.5"/><circle class="l-hole" cx="68" cy="17" r="4.5"/><text class="l-num" x="47" y="101" data-day></text><path class="l-edge" d="M2 4H92V118H2Z"/></svg>';
+// 税とお金: 計算の表（帯の枠の印と同じ組み）
+const table = ({ w, h, sw }) => `<svg viewBox="${-sw} ${-sw} ${w + sw * 2} ${h + sw * 2}" focusable="false"><path class="z-line" stroke-width="${sw}" d="M0 0H${w}V${h}H0ZM0 ${f(h * 0.3)}H${w}M0 ${f(h * 0.62)}H${w}M${f(w * 0.36)} 0V${f(h * 0.62)}M${f(w * 0.68)} 0V${f(h * 0.62)}"/><path class="z-bar" d="M${f(w * 0.09)} ${f(h * 0.76)}H${f(w * 0.91)}V${f(h * 0.86)}H${f(w * 0.09)}Z"/></svg>`;
 
 let memo;
-/** ジャンルの形。sm は最初の画面、lg は帯（星空の lg は、ジャンルの頁 /hoshi/ の頭） */
+/** ジャンルの形。sm は最初の画面、lg は帯（星空は /hoshi/ の頭と英語のトップ、税とお金は英語のトップ） */
 export function figs() {
   if (memo) return memo;
   memo = {
@@ -107,8 +108,11 @@ export function figs() {
       sm: `<svg viewBox="0 0 118 86" focusable="false">${cards(50, disc({ R: 200, magMax: 2.4, lines: ['ori', 'uma', 'cas'], big: 2.6 }))}</svg>`,
       lg: `<svg viewBox="0 0 566 412" focusable="false">${cards(240, disc({ R: 200, magMax: 4.0, lines: true, labels: true }))}</svg>`,
     },
-    hoshi: { lg: `<svg viewBox="-204 -204 408 408" focusable="false">${disc({ R: 200, magMax: 4.0, lines: true, labels: true })}</svg>` },
-    koyomi: { sm: leaf, lg: leaf },
+    hoshi: {
+      sm: `<svg viewBox="-204 -204 408 408" focusable="false">${disc({ R: 200, magMax: 2.4, lines: ['ori', 'uma', 'cas'], big: 2.6 })}</svg>`,
+      lg: `<svg viewBox="-204 -204 408 408" focusable="false">${disc({ R: 200, magMax: 4.0, lines: true, labels: true })}</svg>`,
+    },
+    okane: { sm: table({ w: 112, h: 84, sw: 5 }), lg: table({ w: 460, h: 340, sw: 12 }) },   // 英語のトップの Living in Japan
   };
   return memo;
 }

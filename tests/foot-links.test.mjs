@@ -6,7 +6,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const LAB = '<a href="https://lab.yorozu-craft.com/">lab（ゲーム・シミュレーション）</a>';
+const LAB = '<a href="https://lab.yorozu-craft.com/">ゲーム・シミュレーションの一覧</a>';
 
 function files(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {

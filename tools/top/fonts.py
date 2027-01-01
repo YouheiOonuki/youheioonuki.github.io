@@ -14,10 +14,10 @@ from fontTools.varLib import instancer
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SRC, OUT, WEIGHTS = pathlib.Path(sys.argv[1]), ROOT / "font", (900, 700, 500)
-GENRE = (r'<nav class="g-nav".*?</nav>', r"<main.*?</main>", r'<nav class="g-next".*?</nav>')
+GENRE = (r'<nav class="g-nav".*?</nav>', r"<main.*?</main>")
 # 先の組（top）は総合のトップの字、後の組（genre）はジャンルの頁にだけ在る字。総合のトップは先の組だけを読む
-TOP = (("index.html", (r"<h1>.*?</h1>", r"<!-- top:live:begin -->.*?<!-- top:live:end -->", r'<p class="t3-zei">.*?</p>')), ("en/index.html", (r"<!-- top:sections:begin -->.*?<!-- top:sections:end -->",)))
-PAGES = (*((f"{d}/index.html", GENRE[:2] if d == "tamesu" else GENRE) for d in ("tamesu", "atsumari", "ongaku", "gakko", "hoshi")),)
+TOP = (("index.html", (r"<h1>.*?</h1>", r"<!-- top:live:begin -->.*?<!-- top:live:end -->", r'<p class="t3-zei">.*?</p>')), ("en/index.html", (r"<h1>.*?</h1>", r"<!-- top:sections:begin -->.*?<!-- top:sections:end -->", r'<p class="en-more">.*?</p>')))
+PAGES = tuple((f"{d}/index.html", GENRE) for d in ("tamesu", "atsumari", "ongaku", "gakko", "hoshi"))
 
 
 def text(parts):

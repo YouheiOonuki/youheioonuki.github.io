@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTop, loadPages, loadSeason, buildAll, stripSeason, searchRows, seasonData, sectionsJa, topicRows, allRows, newest } from '../tools/build-top.mjs';
+import { loadTop, loadPages, buildAll, searchRows, sectionsJa, topicRows, allRows, newest } from '../tools/build-top.mjs';
 import { updatesSection, UPDATES_ROWS } from '../tools/build-updates.mjs';
 import { GENRES } from '../tools/top/genres.mjs';
 
@@ -13,7 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 const YT = loadTop(ROOT);
 const data = loadPages(ROOT);
-const season = loadSeason(ROOT);
+const season = JSON.parse(read('data/season.json'));
 
 // Q-2671: 道具の名前を知らない人が、する事の言葉で入れる
 test('検索: する事の言葉で、その道具が 3 件までに出る。ジャンルの名前では、そのジャンルの行が全部出る', () => {
@@ -72,38 +72,18 @@ test('検索は送信しない: top.js に通信が無く、ページに <form> 
   }
 });
 
-test('いまの時期: 日付で月が切り替わる', () => {
-  const sd = seasonData(data, season, 'ja');
-  const oct = YT.seasonFor(sd, new Date(2026, 9, 3)).map((x) => x.path);
-  assert.deepEqual([...oct], ['/seido-keisan/nenmatsu/', '/gakko-keisan/naishin/', '/seido-keisan/koko-mushoka/']);
-  const jan = YT.seasonFor(sd, new Date(2027, 0, 1)).map((x) => x.path);
-  assert.equal(jan[0], '/seido-keisan/iryohi/');
-  const nov30 = YT.seasonFor(sd, new Date(2026, 10, 30)).map((x) => x.path);
-  const dec1 = YT.seasonFor(sd, new Date(2026, 11, 1)).map((x) => x.path);
-  assert.notDeepEqual([...nov30], [...dec1]);
-  assert.ok(dec1.includes('/bingo/'));
-  for (let m = 0; m < 12; m++) assert.ok(YT.seasonFor(sd, new Date(2026, m, 15)).length >= 1, `${m + 1} 月が空`);
-  // 静的な HTML も作った日の月で出る
-  const html = buildAll(data, season, new Date(2027, 6, 10))['en/index.html'](read('en/index.html'));
-  assert.match(html, /data-season-key="7"/);
-});
-
-test('season.json: 各行のページが pages.json にあり、出典があり、各月 3 件まで（日英）', () => {
-  for (const [lang, src, pages] of [['ja', season.months, data.pages], ['en', season.en, data.en.pages]]) {
-    const have = new Set(pages.map((p) => p.path));
-    assert.equal(Object.keys(src).length, 12, lang);
-    for (const [m, list] of Object.entries(src)) {
-      assert.ok(list.length <= 3, `${lang} ${m}`);
-      for (const x of list) {
-        assert.ok(have.has(x.path), `${lang} ${m} 月 ${x.path} が無い`);
-        assert.ok(x.source && x.source.length > 3, `${lang} ${m} 月 ${x.path} の出典`);
-        assert.ok(x.reason && !/[。.].+[。.]/.test(x.reason), `${lang} ${m} 月 ${x.path} の理由は 1 文`);
-      }
-    }
+test('season.json: 並びの点（季節）が読む月の表だけを持つ。各行のページが pages.json にあり、各月 3 件まで。画面には出さない', () => {
+  assert.deepEqual(Object.keys(season), ['about', 'checked', 'months']);
+  const have = new Set(data.pages.map((p) => p.path));
+  assert.equal(Object.keys(season.months).length, 12);
+  for (const [m, list] of Object.entries(season.months)) {
+    assert.ok(list.length <= 3, m);
+    for (const x of list) { assert.ok(have.has(x.path), `${m} 月 ${x.path} が無い`); assert.ok(x.source && x.source.length > 3, `${m} 月 ${x.path} の出典`); }
   }
+  for (const f of ['index.html', 'en/index.html', 'top.js', 'top.css']) assert.doesNotMatch(read(f), /yt-season|data-season|seasonFor/, f);
 });
 
-test('更新情報: 「新しいツール」の見出しは無く、/updates/ を作っている行から 5 件（日付・道具の名前・更新履歴の 1 行）。repo の区間は空で、中身は配信で入る。英語トップの新着は今のまま', () => {
+test('更新情報: 「新しいツール」の見出しは無く、/updates/ を作っている行から 5 件（日付・道具の名前・更新履歴の 1 行）。repo の区間は空で、中身は配信で入る', () => {
   const html = read('index.html');
   assert.ok(!html.includes('新しいツール') && !html.includes('最近の更新'));
   assert.ok(html.includes('<!-- top:updates:begin --><!-- top:updates:end -->'), 'repo の index.html の区間は空（中身は build-updates.mjs が配信で入れる）');
@@ -113,7 +93,6 @@ test('更新情報: 「新しいツール」の見出しは無く、/updates/ �
   assert.equal(sec.split('<li>').length - 1, UPDATES_ROWS);
   assert.match(updatesSection([{ date: '2026-11-22', url: '/x/guide.html', name: '道具', what: '直した' }]), /<time datetime="2026-11-22">2026-11-22<\/time> <a href="\.\/x\/guide\.html">道具<\/a> <span class="yt-note">直した<\/span>/);
   assert.equal(newest(data).length, 3);
-  assert.match(read('en/index.html'), /class="yt-rows yt-new"/);
 });
 
 // 帯 1 つ（id で名指し）の中身
@@ -158,7 +137,7 @@ test('総合のトップは入口だけ: 検索の欄の外に、入れる所・
   for (const m of body.matchAll(/<(\/?)a\b/g)) { deep += m[1] ? -1 : 1; assert.ok(deep === 0 || deep === 1, `リンクの入れ子 ${body.slice(m.index, m.index + 80)}`); }
 });
 
-test('top.js: 本館を離れた道具の Service Worker に更新を確かめさせる所と、日めくりの日が残っている', () => {
+test('top.js: 本館を離れた道具の Service Worker に更新を確かめさせる所が残っている', () => {
   const js = read('top.js');
   assert.ok(js.includes("if (['/henkan/', '/ai-log/', '/fitbit-export/'].indexOf(new URL(r.scope).pathname) >= 0) r.update()"));
   assert.match(read('index.html'), /<script src="\.\/top\.js" defer><\/script>/);
@@ -187,9 +166,9 @@ test('トップの窓（D366）: 名前は問いの形、見える字は例の�
 });
 
 test('作った欄が data と同じ（node tools/build-top.mjs 済み）', () => {
-  for (const [f, fn] of Object.entries(buildAll(data, season))) {
+  for (const [f, fn] of Object.entries(buildAll(data))) {
     const html = read(f);
-    assert.equal(stripSeason(fn(html)), stripSeason(html), `${f} が古い`);
+    assert.equal(fn(html), html, `${f} が古い`);
   }
 });
 
@@ -221,10 +200,10 @@ test('アクセシビリティ: スキップリンク・combobox/listbox・aria-
   for (const k of ['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'aria-activedescendant', 'aria-selected']) assert.ok(js.includes(k), k);
 });
 
-test('デザイン: 動きなし・強調色の面は「いまの時期」だけ・字は 14px 以上', () => {
+test('デザイン: 動きなし・強調色の面は無い・字は 14px 以上', () => {
   const css = read('top.css');
   assert.doesNotMatch(css, /animation|transition|@keyframes|marquee/);
-  for (const m of css.matchAll(/([^{}]+)\{([^}]*var\(--accent(?:-soft)?\)[^}]*)\}/g)) assert.match(m[1], /yt-season/, `強調色: ${m[1].trim()}`);
+  for (const m of css.matchAll(/([^{}]+)\{([^}]*var\(--accent(?:-soft)?\)[^}]*)\}/g)) assert.fail(`強調色: ${m[1].trim()}`);
   assert.doesNotMatch(css, /font-size:\s*(?:0\.[0-7]|1[0-3]px|\d(?:\.\d+)?px)/);
   assert.doesNotMatch(css, /box-shadow/);
 });
@@ -237,22 +216,19 @@ test('すべての道具（/all/）: pages.json の全行が 1 回ずつ', () =>
   for (const p of data.pages) assert.ok(html.includes(`href="../${p.path.slice(1)}"`), p.path);
 });
 
-test('英語トップ: 同じ骨組み（検索・いまの時期・誰向け 2・帯 2・新着）', () => {
-  const h = read('en/index.html');
-  assert.equal((h.match(/<section class="t3-band t3-[a-z]+" id="(life|learn)"/g) || []).length, 2);
-  assert.equal((h.match(/<li><a href="#(life|learn)">/g) || []).length, 2);
-  assert.match(h, /class="yt-season"/);
-  assert.match(h, /class="yt-rows yt-new"/);
-  for (const p of data.en.pages) assert.ok(h.includes(`href="..${p.path}"`), p.path);
-});
-
-test('英語トップ: 日本に住む人の道具（en.head）が、いまの時期より上に、書いた順で出る（Q-2850）', () => {
-  const h = read('en/index.html'), head = data.en.head;
-  assert.deepEqual(head.slice(0, 2), ['/seido-keisan/en/take-home-pay/', '/seido-keisan/en/pension-refund/']);
-  assert.ok(head.length <= 3);
-  const top = h.slice(h.indexOf('<!-- top:head:begin -->'), h.indexOf('<!-- top:head:end -->'));
-  assert.deepEqual([...top.matchAll(/<a href="\.\.(\/[^"]+)"/g)].map((m) => m[1]), head);
-  assert.ok(h.indexOf('id="head-h"') < h.indexOf('id="season-h"'));
+test('英語トップ: 日本語のトップと同じ組み（頭の帯・題・形の並び 4・帯 4）。帯は en.sections の順で、英語の道具を全部 1 回ずつ出す（畳まない）', () => {
+  const h = read('en/index.html'), ids = data.en.sections.map((s) => s.id);
+  assert.deepEqual(ids, ['learn', 'events', 'sky', 'life']);
+  assert.match(h, /<header class="v3-head">\s*<a class="v3-logo" href="\.\/" aria-current="page">yorozu-craft<\/a>\s*<!-- top:search:begin -->[\s\S]*<!-- top:search:end -->\s*<a class="v3-lang" href="\.\.\/" hreflang="ja" lang="ja">日本語<\/a>\s*<\/header>/);
+  assert.match(h, /<main id="main" class="v3-top t3">\s*<h1>[^<]+<\/h1>/);
+  assert.deepEqual([...h.matchAll(/<section class="t3-band t3-[a-z]+" id="([a-z]+)"/g)].map((m) => m[1]), ids);
+  assert.deepEqual([...h.matchAll(/<a class="t3-pick t3-[a-z]+" href="#([a-z]+)">/g)].map((m) => m[1]), ids);
+  assert.deepEqual(data.en.sections.flatMap((s) => s.rows).sort(), data.en.pages.map((p) => p.path).sort(), 'en.pages の全部が、どれかの節に 1 回');
+  const main = h.match(/<main[\s\S]*<\/main>/)[0];
+  for (const p of data.en.pages) assert.equal(main.split(`<li><a href="..${p.path}">`).length - 1, 1, p.path);
+  assert.doesNotMatch(h, /<details|If you live in Japan|This month|Who it|New tools|class="lead"|translation-note|new-tools:begin/);
+  assert.match(h, /<footer class="v3-foot">/);
+  assert.equal(data.en.head, undefined);
 });
 
 test('英語トップ: 候補の一覧の aria-label は英文（「の候補」を混ぜない。Q-822）', () => {
@@ -261,7 +237,7 @@ test('英語トップ: 候補の一覧の aria-label は英文（「の候補」
   assert.match(h, /role="listbox" aria-label="Tool suggestions"/);
 });
 
-test('アイコン: /all/ の全行と、いまの時期の入れ替え（1 月）に、その道具の favicon.svg（alt 空・寸法あり・1 画面目より下は lazy）', () => {
+test('アイコン: /all/ の全行に、その道具の favicon.svg（alt 空・寸法あり・1 画面目より下は lazy）', () => {
   const fs = (u) => u.replace(/^(\.\.\/|\.\/)/, '').split('/')[0];
   const check = (html, sel, lazy, f) => {
     const items = [...html.matchAll(sel)];
@@ -288,10 +264,6 @@ test('アイコン: /all/ の全行と、いまの時期の入れ替え（1 月�
   const top = read('index.html'), all = read('all/index.html');
   assert.ok(!top.includes('class="yt-ico"'), 'トップの札の行にアイコンは付けない（札の中は名前だけ。v3）');
   assert.equal(check(all, row, true, 'all/index.html'), allRows(data).reduce((n, s) => n + s.items.length, 0));
-  // 月が変わったときの入れ替え（top.js）も同じ形
-  const sd = seasonData(data, season, 'ja');
-  const h = YT.seasonItemsHtml(YT.seasonFor(sd, new Date(2027, 0, 1)), './', true);
-  assert.equal(check(h, /<li><a href="([^"]+)"><strong>(<img class="yt-ico"[^>]*>)?/g, false, '1 月'), YT.seasonFor(sd, new Date(2027, 0, 1)).length);
   // 新しい画像は作らない: 指す先はすべて既存のリポジトリ（pages.json の第 1 階層）
   const repos = new Set(data.pages.map((p) => p.path.split('/')[1]));
   for (const m of (top + all).matchAll(/class="yt-ico" src="(?:\.\.\/|\.\/)([^/]+)\/favicon\.svg"/g)) assert.ok(repos.has(m[1]), m[1]);
@@ -317,7 +289,7 @@ test('D849・Q-1081（v2）: title・og:title、description・og:description が
 
 test('D849・Q-1082: about の「内容」は柱を言い、入力の扱いは「入力したデータの扱い」の節の 1 か所だけが書く（著作権の節の「ブラウザ内でのみ」は無い）', () => {
   const about = read('about.html');
-  assert.match(about, /<dt>内容<\/dt>\s*<dd>税・社会保険・学校の制度の計算機と、暮らし・学校・仕事で使うツールの制作・公開。/);
+  assert.match(about, /<dt>内容<\/dt>\s*<dd>ゲームとシミュレーション、くじやビンゴなど集まりで使うツール、楽器と音楽のツール、クイズ・プリント・星空など学びのツール、/);
   assert.ok(!about.includes('ちょっと便利なツール'));
   assert.ok(!about.includes('ブラウザ内でのみ扱われ'));
   assert.match(about, /<h2>入力したデータの扱い<\/h2>\s*<p>多くのツールは、入力した内容をお使いのブラウザの中だけで計算します。/);
@@ -338,7 +310,7 @@ test('D874・Q-1116: about の「このサイトについて」は節の名前�
   const ja = read('about.html'), en = read('en/about.html');
   assert.ok(!ja.includes('道具は使う人ごとに分けて並べています'), 'Q-1219: 2 段落目は消した（D1012）');
   assert.match(ja, /<h2>このサイトについて<\/h2>\s*<p>yorozu-craft は、情報システムの仕事をしている個人が作っているサイトです。/);
-  assert.match(en, /<dt>What we do<\/dt>\s*<dd>Calculators for Japan's tax and benefit rules with official sources, /);
+  assert.match(en, /<dt>What we do<\/dt>\s*<dd>Kana practice sheets and a furigana generator, a bingo caller and other tools for groups, /);
   assert.ok(!en.includes('Small, useful tools'));
   const sec = en.slice(en.indexOf('<h2 id="check">How the tools are made and checked</h2>'), en.indexOf('<h2>Disclaimer</h2>'));
   assert.ok(sec.length > 0 && en.indexOf('</dl>') < en.indexOf('<h2 id="check">'));

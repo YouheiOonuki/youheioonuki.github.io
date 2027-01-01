@@ -208,7 +208,7 @@ if (pages.has(BASE + 'en/')) {
       for (const h of hrefs(r.body)) { try { twoClick.add(new URL(h, BASE + e.slice(1)).pathname); } catch {} }
     }
     for (const p of regPaths) if (!twoClick.has(p)) fail(p, 'トップから 2 クリックで届かない（ジャンルのトップか、その道具の入口ページにリンクを置く）');
-    // すべての道具（/all/）に全ページがある・季節表（data/season.json）の行が実在して出典がある（ROADMAP 7.23）
+    // すべての道具（/all/）に全ページがある・季節表（data/season.json）の行が実在する
     const all = allTools;
     if (all.status !== 200) fail('/all/', `status ${all.status}`);
     else {
@@ -218,10 +218,8 @@ if (pages.has(BASE + 'en/')) {
     const sj = await get(BASE + 'data/season.json');
     let season = null;
     try { season = JSON.parse(sj.body); } catch { fail('/data/season.json', `読めない（${sj.status}）`); }
-    if (season) {
-      const { seasonData } = await import('./build-top.mjs');
-      for (const lang of ['ja', 'en']) { try { seasonData(reg, season, lang); } catch (e) { fail('/data/season.json', e.message); } }
-    }
+    // 季節表は並びの点（tools/top/priority.mjs の「季節」）だけが読む。行の頁が在る事を見る
+    if (season) for (const [m, list] of Object.entries(season.months || {})) for (const x of list) if (!regPaths.has(x.path)) fail('/data/season.json', `${m} 月の ${x.path} が pages に無い`);
   }
 }
 

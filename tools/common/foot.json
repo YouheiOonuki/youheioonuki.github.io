@@ -11,11 +11,11 @@
   "ja": {
     "about": "<a href=\"https://yorozu-craft.com/about.html\">運営者情報</a>",
     "privacy": "<a href=\"https://yorozu-craft.com/privacy-policy.html\">プライバシーポリシー</a>",
-    "copy": "&copy; 2026 yorozu-craft. All rights reserved."
+    "copy": "&copy; yorozu-craft"
   },
   "en": {
     "about": "<a href=\"https://yorozu-craft.com/en/about.html\">About</a>",
     "privacy": "<a href=\"https://yorozu-craft.com/en/privacy-policy.html\">Privacy policy</a>",
-    "copy": "&copy; 2026 yorozu-craft. All rights reserved."
+    "copy": "&copy; yorozu-craft"
   }
 }

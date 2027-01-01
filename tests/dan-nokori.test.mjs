@@ -14,9 +14,8 @@ test('Q-1235: /for/teachers/ の lead と og:description から「登録なし�
   assert.ok(html.includes('<title>先生向けの無料のツール（席替え・当番表・ビンゴ・学習プリント）登録なし｜yorozu-craft</title>'));
 });
 
-test('Q-1235: /en/ の lead から "No sign-up. " を消しただけ', () => {
+test('Q-1235: /en/ に "No sign-up" の句は無い', () => {
   const en = read('en/index.html');
-  assert.ok(en.includes('<p class="lead">Small, free tools. The browser tools keep what you enter in your browser.</p>'));
   assert.ok(!en.includes('No sign-up'));
 });
 

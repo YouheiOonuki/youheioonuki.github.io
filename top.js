@@ -2,7 +2,6 @@
    - 検索: ページに埋めた一覧（<script type="application/json" id="yt-index">、tools/build-top.mjs が data/pages.json から作る）を
      端末の中だけで絞る。打った文も結果も送らない（<form> を使わない）。トップでは、Enter か「探す」を押した時だけ top-find.js が文を送る（D604）
    - 話題の行: 税・社会保険・給付金の入口（/seido-keisan/）の 5 つの話題の行は topicBodyHtml が作る（tools/build-top.mjs --zei）
-   - いまの時期（英語のトップ）: 埋めた季節表（id="yt-season"、data/season.json から）から、今日の月の 3 枚を出す（日付の窓の間はその行と入れ替える。作った日と表が違えば入れ替える）
    tools/build-top.mjs とテスト（tests/top.test.mjs）も同じ関数を使う（node では vm で読む） */
 (function (root) {
   'use strict';
@@ -86,30 +85,6 @@
       .sort(function (a, b) { return b.len - a.len || a.sum - b.sum || a.i - b.i; })
       .slice(0, limit).map(function (h) { return h.row; });
   }
-  // 日付の窓（season.json の windows）: year の年の from〜to（"MM-DD"、両端を含む、端末の日付）の間だけ、その月の replaces[月] の行と入れ替える
-  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-  function windowsOn(season, date) {
-    var md = pad(date.getMonth() + 1) + '-' + pad(date.getDate());
-    return ((season && season.windows) || []).filter(function (w) {
-      return w.year === date.getFullYear() && w.from <= md && md <= w.to;
-    });
-  }
-  // 今日（Date）の季節表（月の表に窓を当てたもの）。無い月は空
-  function seasonFor(season, date) {
-    date = date || new Date();
-    var m = String(date.getMonth() + 1);
-    var list = (season && season.months && season.months[m]) || [];
-    windowsOn(season, date).forEach(function (w) {
-      var old = w.replaces && w.replaces[m];
-      list = list.map(function (x) { return x.path === old ? w : x; });
-    });
-    return list;
-  }
-  // 出している表の鍵（月と、当たっている窓）。鍵が変われば入れ替える
-  function seasonKey(season, date) {
-    date = date || new Date();
-    return [String(date.getMonth() + 1)].concat(windowsOn(season, date).map(function (w) { return w.year + '-' + w.from; })).join(' ');
-  }
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   // 最上位のフォルダのうち、道具のリポジトリではなくサイト本体（このリポジトリ）の中にあるもの。
   // check-site も道具の一覧からこれを除く（sitemap・404・保存内容の一覧を道具と同じには求めない）
@@ -122,40 +97,17 @@
     var src = base + (ROOT_DIRS.indexOf(seg) >= 0 ? '' : seg + '/') + 'favicon.svg';
     return '<img class="yt-ico" src="' + esc(src) + '" alt="" width="' + ICON + '" height="' + ICON + '"' + (lazy ? ' loading="lazy"' : '') + ' decoding="async">';
   }
-  // いまの時期の 3 枚（静的な HTML と、月が変わったときの入れ替えで同じ形）。icons: 日本語のページだけ（data-icons）。1 画面目なので lazy にしない
-  function seasonItemsHtml(items, base, icons) {
-    return items.map(function (x) {
-      return '<li><a href="' + esc(base + x.path.slice(1)) + '"><strong>' + (icons ? iconHtml(x.path, base, false) : '') + esc(x.name) + '</strong><span>' + esc(x.reason) + '</span></a></li>';
-    }).join('');
-  }
   // 話題の行。topic: { rows: [{ p, t, n }]（その話題の全行を並びの順で） }
   function topicBodyHtml(topic, base) {
     return '\n            <ul class="yt-crows">\n' + topic.rows.map(function (r) {
       return '              <li><a href="' + esc(base + r.p.slice(1)) + '"><span class="yt-cn">' + esc(r.t) + '</span> <span class="yt-cs">' + esc(r.n) + '</span></a></li>';
     }).join('\n') + '\n            </ul>\n          ';
   }
-  var api = { norm: norm, search: search, seasonFor: seasonFor, seasonKey: seasonKey, seasonItemsHtml: seasonItemsHtml, topicBodyHtml: topicBodyHtml, iconHtml: iconHtml, esc: esc, ROOT_DIRS: ROOT_DIRS };
+  var api = { norm: norm, search: search, topicBodyHtml: topicBodyHtml, iconHtml: iconHtml, esc: esc, ROOT_DIRS: ROOT_DIRS };
   root.YorozuTop = api;
   if (typeof document === 'undefined') return;
 
   function json(id) { var e = document.getElementById(id); if (!e) return null; try { return JSON.parse(e.textContent); } catch (_) { return null; } }
-
-  // いまの時期: 作った日と今日で表の鍵（月・日付の窓）が違えば入れ替える
-  var season = json('yt-season');
-  var list = document.querySelector('[data-season-month]');
-  if (season && list) {
-    var now = new Date(), m = now.getMonth() + 1, key = seasonKey(season, now);
-    if (key !== list.getAttribute('data-season-key')) {
-      var items = seasonFor(season, now);
-      if (items.length) {
-        list.innerHTML = seasonItemsHtml(items, list.getAttribute('data-base') || './', list.hasAttribute('data-icons'));
-        list.setAttribute('data-season-month', String(m));
-        list.setAttribute('data-season-key', key);
-        var mh = document.querySelector('[data-season-label]');
-        if (mh) mh.textContent = mh.getAttribute('data-season-label').replace('{m}', String(m));
-      }
-    }
-  }
 
   // 検索（WAI-ARIA の combobox ＋ listbox。矢印キーで選び Enter で開く。件数は aria-live で読む）
   var index = json('yt-index');
@@ -246,12 +198,6 @@
     input.addEventListener('focus', function () { if (results.length) { lb.hidden = false; input.setAttribute('aria-expanded', 'true'); } });
   });
 })(typeof window !== 'undefined' ? window : globalThis);
-
-// トップの日めくりの絵に、今日の日を入れる（JS が無い時は白い紙のまま）
-(function () {
-  if (typeof document === 'undefined') return;
-  Array.prototype.forEach.call(document.querySelectorAll('.t3 [data-day], .t3-band [data-day]'), function (e) { e.textContent = new Date().getDate(); });
-})();
 
 // 本館を離れた道具（henkan・ai-log・fitbit-export）を前に開いた端末に残る Service Worker へ、更新を確かめさせる。sw.js の中身は sw-off.js で、登録と控えを消す。2027-07-01 以降に、_redirects の 3 行・sw-off.js と一緒に外してよい
 (function () {
