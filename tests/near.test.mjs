@@ -154,13 +154,13 @@ test('同じ repo の道具が 1 つしか無ければ 1 つだけ（節の道�
 });
 
 test('名前で外す 3 行は、同じ節に道具が在っても欄なし（D905）', () => {
-  assert.deepEqual(NO_SECTION_FALLBACK, ['/post/', '/todofuken-quiz/', '/shaho-check/', '/zusetsu-rfc/', '/yomeru-hondana/']);
+  assert.deepEqual(NO_SECTION_FALLBACK, ['/post/', '/todofuken-quiz/', '/shaho-check/', '/yomeru-hondana/']);
   for (const p of NO_SECTION_FALLBACK) assert.deepEqual(sectionFallback(p, PAGES), [], p);
 });
 
 test('英語は日本語の対（/en/ を 1 つ除いた path）の節と priority を借り、en.pages の中で同じ決まり。対の無い英語は欄なし', () => {
   assert.equal(jaPairOf('/hoshizora-sanpo/en/calendar/'), '/hoshizora-sanpo/calendar/');
-  assert.equal(jaPairOf('/pac-tester/en/'), '/pac-tester/');
+  assert.equal(jaPairOf('/ai-log/en/'), '/ai-log/');
   assert.deepEqual(sectionFallback('/r/en/', PAGES), [{ url: '/r/en/y/', title: 'RY en', note: '' }, { url: '/r/en/x/', title: 'RX en', note: '' }]);
   assert.deepEqual(urls(sectionFallback('/a/en/', PAGES)), ['/b/en/', '/r/en/y/']);
   assert.deepEqual(sectionFallback('/b/en/', PAGES)[0], { url: '/a/en/', title: 'A en', note: '' });

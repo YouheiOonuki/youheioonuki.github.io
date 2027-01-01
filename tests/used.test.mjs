@@ -39,7 +39,7 @@ test('used.js: 開いただけ（操作の前）に結果が出ても送らな�
   assert.deepEqual(JSON.parse(p.sent[0].blob.text), { page: '/seido-keisan/juminzei/', event: 'used' });
 });
 
-test('used.js: 結果を出す関数が複数ある画面（filetime・gengo・tabi-shiori など。ROADMAP 7.182）で、別々の関数から何度呼んでも 1 回の表示で 1 回だけ送る', () => {
+test('used.js: 結果を出す関数が複数ある画面（gengo・tabi-shiori など。ROADMAP 7.182）で、別々の関数から何度呼んでも 1 回の表示で 1 回だけ送る', () => {
   const p = page({ path: '/gengo/' });
   const renderConv = () => p.window.yzUsed(), renderAge = () => p.window.yzUsed(), renderTable = () => p.window.yzUsed();
   renderConv(); renderAge(); renderTable();          // 開いたときに 3 つとも描く: 送らない
@@ -142,7 +142,7 @@ const isTarget = (r) => !EXCLUDED.kinds[r['種類']] && ['計算・制度', '道
 const P = projectsOf(ROOT);
 const isRepo = (name) => !!name && existsSync(join(P, name, '.git'));
 // csv の「ファイル」（root からの道）→ [リポジトリのフォルダ, リポジトリの中の道]。最初の段がリポジトリでなければ root
-const PAGES_SOURCE = { ADSearch: 'docs', 'zusetsu-rfc': 'docs', 'yomeru-hondana': 'site' };   // 公開元が最上位でない repo（reach.test.mjs と同じ）
+const PAGES_SOURCE = { 'zusetsu-rfc': 'docs', 'yomeru-hondana': 'site' };   // 公開元が最上位でない repo。zusetsu-rfc は別のサイトへ移ったので、yorozu-plans の content-classes.csv を作り直して行が無くなったら消す
 function locate(file) {
   const [first, ...rest] = file.split('/');
   return isRepo(first) && first !== 'youheioonuki.github.io' ? [join(P, first, PAGES_SOURCE[first] || ''), rest.join('/')] : [join(P, 'youheioonuki.github.io'), file];

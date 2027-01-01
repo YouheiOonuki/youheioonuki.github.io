@@ -25,7 +25,7 @@ export const DESC = {
   tamesu: '信号が緑になったら押す反射神経テストと、小さい字がどこまで読めるかの老眼チェックを、1つのページで続けて試せます。',
   gakko: '九九12問の答え合わせ、都道府県の地図クイズ、国旗クイズ、出席日数の計算。学習プリント、ふりがな、暗記カード、席替えも。',
   kazoku: '季語つきの日めくりカレンダー、大人向けの間違い探し、血圧などの健診グラフ。詐欺メールの確認、スマホの手順カード、家族の年表も。',
-  it: 'サブネット計算、userAccountControl、FILETIMEの変換をその場で。PACファイルのテスト、IPv6の省略と展開、JSONの整形、全角・半角の変換も。',
+  it: 'テキストの差分、全角・半角・かなの変換、JSONの整形をその場で。MarkdownとMermaidの表示、AIの会話ログやFitbitのデータの変換、通信時間の測定も。',
 };
 /** sitemap.xml の、ジャンルの 7 枚の区間を PUBLISHED に合わせる */
 export function sitemapWith(xml, on = PUBLISHED) {
@@ -74,7 +74,7 @@ const BIT = {
   tamesu: `<svg viewBox="-20 -20 40 40">${ring(0, 0, 17, 0)}</svg>`,
   gakko: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="14.500" transform="rotate(-18 20 20)" fill="none" stroke="var(--maru)" stroke-width="3.500"/></svg>',
   kazoku: '<b class="g-day" data-day>&nbsp;</b>',
-  it: '<svg viewBox="0 0 44 40"><path stroke="currentColor" stroke-width="2" fill="none" d="M1 8h42M1 20h42M1 32h42M16 8v24"/><path fill="#b3261e" d="M20 23.500h12v5H20z"/></svg>',
+  it: '<svg viewBox="0 0 44 40"><path stroke="currentColor" stroke-width="4" d="M2 8h40M2 20h12M30 20h12M2 32h28"/><path fill="#b3261e" d="M17 14h10v12H17z"/></svg>',
   okane: '<svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg>',
 };
 /** ジャンルの帯。どの頁にも同じ形で置く。cur は今いるジャンル（総合は ''） */
@@ -85,7 +85,9 @@ export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャン�
 const THEN = ['/todofuken-quiz/'];
 const names = (base, list) => `<ul class="lv-names">${list.map((p) => `<li${THEN.includes(p) ? ' class="lv-then"' : ''}>${link(base, p)}</li>`).join('')}</ul>`;
 const jstNow = () => new Date(Date.now() + 9 * 3600e3).toISOString();
-const ioHtml = (b) => `<table class="g-io"><tbody><tr><th scope="row">${link(b, '/filetime/')}<td data-ft>&nbsp;<td data-now>&nbsp;</tbody></table>`;
+// PC の道具の面: 全角・半角の変換。書き換えると live.js が henkan の部品で変換し直す
+const KANA_IN = 'ﾃﾞｰﾀ　ＡＢＣ－１２３', KANA_SET = { alnum: 'half', symbol: 'half', space: 'half', kana: 'full', hira: 'none' };
+const kanaHtml = (b) => `<div class="g-kana" data-live="kana" data-base="${b}" data-set="${esc(JSON.stringify(KANA_SET))}"><h3>${link(b, '/henkan/zenkaku/')}</h3><input type="text" aria-label="変換するテキスト" value="${KANA_IN}" autocomplete="off" spellcheck="false"><p aria-live="polite">${esc(createRequire(join(SIBLINGS, 'x.js'))('./henkan/lib/kana.js').convert(KANA_IN, KANA_SET).text)}</p></div>`;
 // 「セルフチェック」の面の下: 老眼（だんだん小さくなる字）の、その物の絵。押すとその道具
 const SMALL = [6, 4.6, 3.6, 2.8, 2.1];   // 字の高さ（mm）
 const objHtml = (b) => {
@@ -105,7 +107,7 @@ ${g('atsumari', parts.wheel(L, b), ['/web-roulette/', '/bingo/', '/easy-split/']
 ${g('tamesu', parts.react(L, b) + `<ul class="lv-names"><li>${link(b, '/tameshite/hansha/')}</li></ul>`, null)}
 ${g('gakko', parts.flag(L, b), ['/quiz-hiroba/kokki/', '/todofuken-quiz/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
 ${g('kazoku', parts.clock(), ['/otasuke/tokei/', '/otasuke/notore/', '/otasuke/kenshin/'])}
-${g('it', ioHtml(b), ['/pac-tester/', '/ADSearch/', '/henkan/'])}
+${g('it', kanaHtml(b), ['/henkan/diff/', '/henkan/json/', '/md-viewer/', '/ai-log/'])}
 ${g('okane', now, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-keisan/ikukyu/'])}
     </div>`;
 }
@@ -117,6 +119,7 @@ export const nextHtml = (id, base) => `<nav class="g-next" aria-label="隣のジ
 // ---- 頁の型（頭・帯・脚は同じ） ----
 const top = readFileSync(join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 function shell({ id, dir, title, css, js, main }) {
+  const full = id === 'it' ? `${title}（差分・全角半角・JSON）` : `${title}のツール`;
   const base = dir ? '../' : './';
   const style = top.slice(top.indexOf('  <style>'), top.indexOf('</style>') + 8);
   const head = top.slice(top.indexOf('  <header class="v3-head">'), top.indexOf('</header>') + 9)
@@ -127,11 +130,11 @@ function shell({ id, dir, title, css, js, main }) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title}のツール｜yorozu-craft</title>
+  <title>${full}｜yorozu-craft</title>
   <meta name="description" content="${esc(DESC[id])}">
   <meta name="robots" content="${PUBLISHED ? 'index, follow' : 'noindex'}">
   <link rel="canonical" href="${SITE}${dir}/">
-  <meta property="og:title" content="${title}のツール｜yorozu-craft">
+  <meta property="og:title" content="${full}｜yorozu-craft">
   <meta property="og:description" content="${esc(DESC[id])}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${SITE}${dir}/">
@@ -217,7 +220,7 @@ function ongaku() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(ROOT, 'hoshi/index.html'), hoshi());
   writeFileSync(join(ROOT, 'ongaku/index.html'), ongaku());
-  const L = loadLive(), kit = { shell, link, name, page, parts, L, wedge, ring, jstNow, moreRows, moreLi, moreList };
+  const L = loadLive(), kit = { title: GENRES.find((x) => x[0] === 'it')[1], shell, link, name, page, parts, L, wedge, ring, jstNow, moreRows, moreLi, moreList };
   for (const d of Object.keys(five)) { mkdirSync(join(ROOT, d), { recursive: true }); writeFileSync(join(ROOT, d, 'index.html'), five[d](kit)); }
   writeFileSync(join(ROOT, 'sitemap.xml'), sitemapWith(readFileSync(join(ROOT, 'sitemap.xml'), 'utf8')));
   console.log(`書いた: ${['hoshi', 'ongaku', ...Object.keys(five)].join('/ ')}/`);

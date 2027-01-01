@@ -7,7 +7,7 @@ export const SITE = 'https://yorozu-craft.com/';
 // 並びはどの頁でも同じ
 export const GENRES = [
   ['hoshi', '星空', 'hoshi/'], ['ongaku', '音楽', 'ongaku/'], ['atsumari', 'イベント・幹事', 'atsumari/'], ['tamesu', 'セルフチェック', 'tamesu/'],
-  ['gakko', '学校', 'gakko/'], ['kazoku', '家族・介護', 'kazoku/'], ['it', '情シス・PC', 'it/'], ['okane', '税とお金', 'seido-keisan/'],
+  ['gakko', '学校', 'gakko/'], ['kazoku', '家族・介護', 'kazoku/'], ['it', 'PC の道具', 'it/'], ['okane', '税とお金', 'seido-keisan/'],
 ];
 const SECTION = { oto: 'ongaku' };   // 節の id がジャンルの id と違う物
 /** 道具のページの道 → そのジャンルのトップ { url, name }。節は data/pages.json。一覧に無い道・どのジャンルでもない節は止める */

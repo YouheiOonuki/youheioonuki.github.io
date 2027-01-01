@@ -1,4 +1,4 @@
-// 学校と情シス・PC のトップの頭に出す道具（Q-1228・Q-1239）
+// 学校のトップの頭に出す道具（Q-1239）
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,10 +11,6 @@ const data = JSON.parse(read('data/pages.json'));
 
 // ジャンルのトップの、字のリンク（href → 名前）
 const links = (f) => new Map([...read(f).matchAll(/<a[^>]* href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]));
-
-test('Q-1228: 情シス・PC のトップに、ADSearch が名前で在る', () => {
-  assert.ok(read('it/index.html').includes('<a href="../ADSearch/">ADSearch</a>'));
-});
 
 // Q-1239: 学校は出席日数（答えの箱が指す先）を頭に。pin は学校でこの 1 件だけ。内申点は priority のまま
 test('Q-1239: 学校のトップで出席日数へ行ける。pin は学校でこの 1 件だけ', () => {

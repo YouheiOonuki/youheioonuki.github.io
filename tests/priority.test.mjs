@@ -52,17 +52,6 @@ test('pin は柱の節だけ 2 件まで、ほかの節は 1 件まで（D1042�
   assert.equal(sectionsJa(one).find((s) => s.id === 'kazoku').rows[0].path, low.path);
 });
 
-test('情シス・PC は PAC ファイル テスターと ADSearch に pin（節の並びの頭。2 件の中は priority の順。D1042）。総合の節と情シス・PC のトップの両方に在る', () => {
-  const pac = data.pages.find((p) => p.path === '/pac-tester/'), ad = data.pages.find((p) => p.path === '/ADSearch/');
-  assert.equal(pac.section, 'it'); assert.equal(ad.section, 'it');
-  assert.equal(pac.pin, true); assert.equal(ad.pin, true);
-  assert.deepEqual(data.pages.filter((p) => p.pin && p.section === 'it').map((p) => p.path).sort(), ['/ADSearch/', '/pac-tester/']);
-  const rows = sectionsJa(data).find((s) => s.id === 'it').rows.filter((r) => r.note != null);
-  assert.deepEqual(rows.slice(0, 2).map((r) => r.path), ['/ADSearch/', '/pac-tester/']);
-  const it = read('it/index.html'); for (const p of ['/pac-tester/', '/ADSearch/']) assert.ok(it.slice(it.indexOf('class="it-list"')).includes(`<a href="..${p}">`), p + ' は情シス・PC のトップに在る');
-  const top = read('index.html'), i = top.indexOf('class="gx g-it"'), pane = top.slice(i, top.indexOf('</section>', i)); for (const p of ['/pac-tester/', '/ADSearch/']) assert.ok(pane.includes(`href=".${p}"`), p + ' は総合の情シスの節に在る');
-});
-
 test('節の並び: pin が先、priority の降順。ジャンルのトップと総合を合わせると、すべての道具へ直接行ける', () => {
   for (const sec of sectionsJa(data)) {
     const free = sec.rows.filter((r) => !r.pin).map((r) => r.priority);
@@ -133,7 +122,7 @@ test('weekly-tools.json: 停止（OUTAGES）と重なる週を外し、新しい
 });
 
 test('台帳より前の道具の需要（DEMAND 7 章 / ROADMAP 7.24.2 の 1）', () => {
-  assert.deepEqual(input.demand.tools, { '/loan-sim/': 'A', '/hoshizora-sanpo/': 'A', '/easy-split/': 'A', '/nittei-kouho/': 'B', '/shaho-check/': 'B', '/web-metronome/': 'B', '/todofuken-quiz/': 'B', '/md-viewer/': 'B', '/denki-dai/': 'C', '/pac-tester/': 'C', '/web-roulette/': 'C' });
+  assert.deepEqual(input.demand.tools, { '/loan-sim/': 'A', '/hoshizora-sanpo/': 'A', '/easy-split/': 'A', '/nittei-kouho/': 'B', '/shaho-check/': 'B', '/web-metronome/': 'B', '/todofuken-quiz/': 'B', '/md-viewer/': 'B', '/denki-dai/': 'C', '/web-roulette/': 'C' });
   assert.match(input.demand.tools_source, /DEMAND 7 章.*7\.24\.2/);
   const v = computeAll(data.pages, input, season, weekly);
   assert.equal(v.get('/hoshizora-sanpo/zukan/').grade, 'A');

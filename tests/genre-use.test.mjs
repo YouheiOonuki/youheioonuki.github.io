@@ -16,7 +16,7 @@ const SIB = process.env.SIBLINGS_DIR || projectsOf(ROOT);
 const need = createRequire(import.meta.url);
 let chromium = null;
 try { ({ chromium } = createRequire(process.env.NODE_PATH ? import.meta.url : join(homedir(), '.yorozu', 'pw', 'node_modules', 'x.js'))('playwright')); } catch { /* 無い環境では飛ばす */ }
-const PARTS = ['web-metronome', 'web-roulette', 'tameshite', 'filetime', 'infra-calc', 'hoshizora-sanpo'];
+const PARTS = ['web-metronome', 'web-roulette', 'tameshite', 'henkan', 'hoshizora-sanpo'];
 const skip = (!chromium && 'Playwright が無い') || (PARTS.some((r) => !existsSync(join(SIB, r))) && '隣の repo が無い');
 const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
@@ -84,41 +84,26 @@ test('ルーレット: 回っている間に書き換えた候補が次から当
   await names.fill(''); await p.waitForTimeout(100); await spin.dispatchEvent('click'); await p.waitForTimeout(200); assert.equal((await res.textContent()).trim(), '');
 }));
 
-test('情シス・PC: FILETIME の欄は /filetime/ と同じ読み方・同じ値', { skip }, () => site(async (open, base) => {
-  const src = readFileSync(join(SIB, 'filetime', 'main.js'), 'utf8'), lead = (t) => ({ ...vm.runInNewContext(`(${/\{ accountExpiresNever: '無期限'[^}]*\}/.exec(t)[0]})`) });
-  assert.deepEqual(lead(readFileSync(join(ROOT, 'it', 'it.js'), 'utf8')), lead(src), '日時でない値の名前');
-  const vals = ['2026-12-26 09:00', '2026/1/2', '2026年12月26日 9時5分', '2026-12-26T00:00:00Z', '20261226000000.0Z', '0', '-1', '-36288000000000', '9223372036854775807', '-9223372036854775808', '9223372036854775808', '134424444000000000',
-    '1797970800', '1797970800000', '0x01DD9251D1BFD800', '0xFFFFFFFFFFFFFFFF', '999999999', '１２３', '', 'abc', 'accountExpires: 0', 'pwdLastSet: 0', 'pwdLastSet: -1', 'maxPwdAge: -9223372036854775808', '2147483647', '1', '2650467743999999999', '2026-02-30', '1600-01-01', '99999-01-01 00:00'];
-  for (let i = 0; i < 40; i++) vals.push(String(116444736000000000n + BigInt(i) * 77777777777777773n));
-  const a = await open(), b = await open(), box = a.locator('.it-in input'); await a.goto(`${base}/it/`); await b.goto(`${base}/filetime/`);
-  await box.fill('1'); await a.waitForFunction(() => window.Calc);
-  let same = 0;
-  for (const v of vals) {
-    await box.fill(v); await a.waitForTimeout(15);
-    const it = await a.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-f]')].map((e) => [e.dataset.f, e.textContent])));
-    if (!v) { assert.deepEqual(it, { jst: '—', utc: '—', hex: '—', unix: '—' }); continue; }   // 専用のツールは、空の時に例を出す
-    await b.fill('#value', v);
-    const ft = await b.evaluate(() => {
-      const row = (re) => { const d = [...document.querySelectorAll('#result .v3-pair')].find((x) => re.test(x.querySelector('dt').textContent)); return d ? d.querySelector('.v3-val').textContent : ''; };
-      return { bad: document.querySelector('#value').ariaInvalid === 'true', lead: document.querySelector('#result .v3-range').textContent.trim(), zone: row(/Asia\/Tokyo/), utc: row(/^UTC/), hex: row(/16 進/), unix: row(/^Unix.*秒/), span: row(/^期間$/) };
-    });
-    const day = /^\d+年/.test(ft.lead), sec = (s) => s.split('.')[0] || '—';
-    assert.deepEqual(it, ft.bad ? { jst: '—', utc: '—', hex: '—', unix: '—' } : { jst: day ? sec(ft.zone) : ft.span || ft.lead, utc: sec(ft.utc), hex: ft.hex, unix: ft.unix || '—' }, v + ' ' + JSON.stringify(ft));
-    same++;
-  }
-  assert.ok(same >= 65, String(same));
-}));
-
-test('情シス・PC: どの入力欄に端の値を続けて入れても例外が出ない', { skip }, () => site(async (open, base) => {
+test('PC の道具: 差分・全角半角・JSON の結果は、henkan の部品の値と同じ。総合の変換も同じ', { skip }, () => site(async (open, base) => {
+  const D = need(join(SIB, 'henkan', 'lib', 'diff.js')), K = need(join(SIB, 'henkan', 'lib', 'kana.js')), J = need(join(SIB, 'henkan', 'lib', 'json.js')), V = need(join(ROOT, 'it', 'diff-view.js'));
   const p = await open(); await p.goto(`${base}/it/`);
-  const boxes = p.locator('main input:not([type=checkbox])'), n = await boxes.count(); assert.ok(n >= 5, String(n));
-  for (const last of ['', '-1', '999999999', '１２３', '08', '1']) {   // 計算が済む前に、読める値から last に替わる
-    await p.evaluate((end) => { for (const v of ['', '0', '-1', '999999999', '１２３', '08', 'abc', '1', end]) for (const e of document.querySelectorAll('main input:not([type=checkbox])')) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } }, last);
-    await p.waitForTimeout(300);
+  const html = (sel) => p.locator(sel).evaluate((e) => e.innerHTML), same = (h) => p.evaluate((x) => { const e = document.createElement('div'); e.innerHTML = x; return e.innerHTML; }, h);
+  assert.equal(await html('.pc-res'), await same(V.html(D, await p.inputValue('#t-a'), await p.inputValue('#t-b'))), '開いた時の差分');
+  for (const [x, y] of [['甲\n乙\n丙', '甲\n丙\n丁'], ['', 'あ'], ['<b>1</b>&', '<b>2</b>&'], ['同じ', '同じ'], ['', '']]) {
+    await p.fill('#t-a', x); await p.fill('#t-b', y); await p.waitForTimeout(200);
+    assert.equal(await html('.pc-res'), await same(V.html(D, x, y)), JSON.stringify([x, y]));
   }
-  for (let i = 0; i < n; i++) for (const v of ['', '0', '-1', '999999999', '１２３']) await boxes.nth(i).fill(v).catch(() => {});
-  await p.waitForTimeout(300);
-}, 100));
+  assert.equal(await p.locator('.pc-res b').count(), 0);
+  for (const x of ['ｶﾞｷﾞ　ＸＹＺ', '（株）１２３', '']) {
+    await p.fill('#t-k', x); await p.waitForTimeout(100);
+    for (const d of await p.locator('[data-set]').evaluateAll((l) => l.map((e) => [e.dataset.set, e.textContent]))) assert.equal(d[1], K.convert(x, JSON.parse(d[0])).text);
+  }
+  await p.fill('#t-j', '[1,{"a":null}]'); await p.waitForFunction(() => document.querySelector('.pc-json').textContent.startsWith('['));
+  assert.equal(await p.textContent('.pc-json'), J.format(J.parse('[1,{"a":null}]').value, { indent: 2 }));
+  await p.fill('#t-j', '{"a":1,}'); assert.match(await p.textContent('.pc-json'), /^1 行 \d+ 列: /); assert.equal(await p.getAttribute('#t-j', 'aria-invalid'), 'true');
+  await p.fill('#t-j', ''); assert.equal(await p.textContent('.pc-json'), '');
+  await p.goto(base + '/'); await p.fill('.g-kana input', 'ＡＢｱ'); await p.waitForFunction(() => document.querySelector('.g-kana p').textContent === 'ABア');
+}));
 
 test('星空: 月の出・南中・月の入りの字は、月の出入りのツールと同じ', { skip }, () => site(async (open, base) => {
   const R = need(join(SIB, 'hoshizora-sanpo', 'tsuki', 'moonrise.js'));

@@ -90,7 +90,7 @@ test('top.js は通信しないまま、打った語と件数・ぴったりか�
   assert.match(top, /new CustomEvent\('yt-pick'/);
   assert.match(read('index.html'), /<script src="\.\/top-find\.js" defer><\/script>/);
   assert.match(read('en/index.html'), /<script src="\.\.\/top-find\.js" defer><\/script>/);
-  for (const f of ['all/index.html', 'for/it/index.html', 'for/kaigo/index.html', 'for/teachers/index.html']) assert.doesNotMatch(read(f), /top-find\.js/, f);
+  for (const f of ['all/index.html', 'for/kaigo/index.html', 'for/teachers/index.html']) assert.doesNotMatch(read(f), /top-find\.js/, f);
   assert.match(read('privacy-policy.html'), /7\.11 ツールの検索（トップの検索・LINE 版・メール）/);
   assert.match(read('privacy-policy.html'), /ツールの名前と同じ語（名前の頭が同じものを含む）のときは送りません/);
   assert.match(read('en/privacy-policy.html'), /When your words are a tool's name \(or the start of one\), nothing is sent/);
@@ -129,7 +129,7 @@ test('D604: トップとすべての道具の箱は「探す」のボタンを�
   assert.match(read('top.js'), /goBtn\.addEventListener\('click'/);
   assert.match(read('all/index.html'), /<button type="button" class="yt-go">探す<\/button>/);
   assert.doesNotMatch(read('all/index.html'), /yt-send/);
-  assert.doesNotMatch(read('for/it/index.html'), /yt-go|yt-send/);
+  assert.doesNotMatch(read('for/teachers/index.html'), /yt-go|yt-send/);
 });
 
 test('D625: 英語のトップの箱も Search のボタンと送ることの 1 行を持ち、押した時だけ送る（lead は今のまま）', () => {
@@ -157,7 +157,7 @@ const rowsOf = (html) => JSON.parse(html.match(/<script type="application\/json"
 const placeholderOf = (html) => html.match(/<input id="yt-q"[^>]*placeholder="([^"]*)"/)[1];
 
 test('検索の欄の例の語は、どれを入れても 1 件以上出る（例の全部を続けて入れても出る）', () => {
-  for (const f of ['index.html', 'all/index.html', 'en/index.html', 'for/it/index.html', 'for/kaigo/index.html', 'for/teachers/index.html']) {
+  for (const f of ['index.html', 'all/index.html', 'en/index.html', 'for/kaigo/index.html', 'for/teachers/index.html']) {
     const html = read(f), rows = rowsOf(html), ph = placeholderOf(html);
     const words = ph.replace(/…$/, '').split(/[、,]/).map((x) => x.trim()).filter(Boolean);
     assert.ok(words.length >= 2, `${f}: ${ph}`);

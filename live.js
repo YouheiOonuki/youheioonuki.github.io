@@ -1,5 +1,5 @@
 /* トップの「その場で動く道具」（HTML は tools/top/live.mjs、見た目は live.css）。data-live の在る物だけ動かす。
-   計算と音は、それぞれの道具のファイル（同じサイト）をそのまま読む: 星 hoshizora-sanpo/astro.js・鍵盤 web-metronome/piano/・輪 web-roulette/wheel.js・反応 tameshite/calc.js・旗 quiz-hiroba/flags/
+   計算と音は、それぞれの道具のファイル（同じサイト）をそのまま読む: 星 hoshizora-sanpo/astro.js・鍵盤 web-metronome/piano/・輪 web-roulette/wheel.js・反応 tameshite/calc.js・旗 quiz-hiroba/flags/・全角半角 henkan/lib/kana.js
    画面に近づくまで星と輪と旗は読まない。音と反応は押すまで読まない。入力・結果は保存も送信もしない */
 (function () {
   'use strict';
@@ -354,7 +354,7 @@
     near(box, ask);
   };
 
-  // ---- 時計と FILETIME（同じ今を、2 つの書き方で） ----
+  // ---- 時計と、全角・半角の変換 ----
   var ticks = [];
   setup.clock = function (box) {
     var a = box.querySelector('.lv-ymd'), b = box.querySelector('.lv-hm');
@@ -364,11 +364,10 @@
       if (b.textContent !== y) b.textContent = y;
     });
   };
-  var ft = document.querySelector('[data-ft]'), nowEl = document.querySelector('[data-now]');
-  if (ft) ticks.push(function (d) {
-    ft.textContent = String(BigInt(Math.floor(d.getTime() / 1000)) * 10000000n + 116444736000000000n);
-    nowEl.textContent = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
-  });
+  setup.kana = function (box) {
+    var inp = box.querySelector('input'), out = box.querySelector('p'), set = JSON.parse(box.dataset.set);
+    inp.addEventListener('input', function () { load(box.dataset.base + 'henkan/lib/kana.js').then(function () { out.textContent = window.HenkanKana.convert(inp.value, set).text; }, function () { /* 読めなければ、開いた時の結果のまま */ }); });
+  };
   Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), function (el) { if (setup[el.dataset.live]) setup[el.dataset.live](el); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-day]'), function (e) { e.textContent = new Date().getDate(); });
   if (ticks.length) (function tick() { var d = new Date(); ticks.forEach(function (f) { f(d); }); setTimeout(tick, 1000 - d.getMilliseconds() + 5); })();

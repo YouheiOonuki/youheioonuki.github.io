@@ -14,7 +14,6 @@
       "/todofuken-quiz/": "B",
       "/md-viewer/": "B",
       "/denki-dai/": "C",
-      "/pac-tester/": "C",
       "/web-roulette/": "C"
     },
     "pages": {
@@ -36,7 +35,6 @@
       "/henkan/diff/": "K27",
       "/henkan/json/": "K27",
       "/henkan/zenkaku/": "K27",
-      "/ADSearch/": "K33",
       "/furigana/": "K34",
       "/seido-keisan/yobosesshu/": "K36",
       "/web-metronome/drum/": "K38",
@@ -44,7 +42,6 @@
       "/hoshizora-sanpo/tsuki/": "K41",
       "/hoshizora-night/poster/": "K43",
       "/gakushu-print/anki/": "K50",
-      "/filetime/": "K64",
       "/toban/": "K74",
       "/toban/group/": "K74",
       "/seido-keisan/invoice/": "K75",
@@ -86,7 +83,6 @@
       "/hoshizora-sanpo/anohi/": "K275",
       "/hakken-data/": "K278",
       "/yomeru-hondana/": "K258",
-      "/zusetsu-rfc/": "K270",
       "/otasuke/tejun/": "K121",
       "/hoshizora-night/": "K132"
     },

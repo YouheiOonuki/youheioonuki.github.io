@@ -1,5 +1,23 @@
 # Workers の静的配信が読む転送（配信フォルダの直下だけが効くので root に置く）。ROADMAP 7.46 D313
 # .html の頁は .html を外した形で書く（配信の Worker が /x/guide.html を /x/guide に替えて静的配信を引くので、.html の形の行は当たらない。yorozu-plans tools/deploy/worker.js）
+# 別のサイト ops-signals.com へ移した 5 つの道（yorozu-plans 企画書 163）。終わりの /* の行は .html を落とした道で渡るので、.html の頁は 1 行ずつ先に書く
+/ADSearch/guide https://ops-signals.com/ADSearch/guide.html 301
+/ADSearch/en/guide https://ops-signals.com/ADSearch/en/guide.html 301
+/ADSearch/reference https://ops-signals.com/ADSearch/reference.html 301
+/pac-tester/guide https://ops-signals.com/pac-tester/guide.html 301
+/pac-tester/en/guide https://ops-signals.com/pac-tester/en/guide.html 301
+/pac-tester/pac-tester https://ops-signals.com/pac-tester/pac-tester.html 301
+/pac-tester/pac-tester-en https://ops-signals.com/pac-tester/pac-tester-en.html 301
+/filetime/guide https://ops-signals.com/filetime/guide.html 301
+/filetime/en/guide https://ops-signals.com/filetime/en/guide.html 301
+/zusetsu-rfc https://ops-signals.com/zusetsu-rfc/ 301
+/infra-calc https://ops-signals.com/infra-calc/ 301
+/pac-tester https://ops-signals.com/pac-tester/ 301
+/filetime https://ops-signals.com/filetime/ 301
+/ADSearch https://ops-signals.com/ADSearch/ 301
+# 情シス向けの入口（/for/it/）を畳んだ
+/for/it/ /it/ 301
+/for/it /it/ 301
 # 5000兆円欲しい館を畳んだ（yorozu-plans 企画書 130 の 6 章・Q-2241）。派手な発表はルーレットとビンゴの中に在る
 /hade/nenmatsu/ /seido-keisan/nenmatsu/ 301
 /hade/nenmatsu /seido-keisan/nenmatsu/ 301
@@ -92,13 +110,13 @@
 /henkan/pdf/ /henkan/ 301
 /henkan/pdf /henkan/ 301
 # 原点の問い直しで畳んだ 2 本（yorozu-plans GENTEN・Q-2249）。2進・10進・16進の変換とクリティカルパスの計算はインフラの計算機へ
-/infra-calc/kisuu/ /infra-calc/ 301
-/infra-calc/kisuu /infra-calc/ 301
-/infra-calc/critical-path/ /infra-calc/ 301
-/infra-calc/critical-path /infra-calc/ 301
+/infra-calc/kisuu/ https://ops-signals.com/infra-calc/ 301
+/infra-calc/kisuu https://ops-signals.com/infra-calc/ 301
+/infra-calc/critical-path/ https://ops-signals.com/infra-calc/ 301
+/infra-calc/critical-path https://ops-signals.com/infra-calc/ 301
 # 使い方・ポリシーを道具ごとに置いていた頃の古い URL（yorozu-plans Q-2638）
 /gakko-keisan/guide /gakko-keisan/ 301
-/infra-calc/guide /infra-calc/ 301
+/infra-calc/guide https://ops-signals.com/infra-calc/ 301
 /otasuke/guide /otasuke/ 301
 /seido-keisan/guide /seido-keisan/ 301
 /tameshite/guide /tameshite/ 301
@@ -106,7 +124,7 @@
 /easy-split/terms /about.html 301
 /web-metronome/privacy /privacy-policy.html 301
 /web-metronome/terms /about.html 301
-/zusetsu-rfc/1191/ /zusetsu-rfc/ 301
+/zusetsu-rfc/1191/ https://ops-signals.com/zusetsu-rfc/ 301
 # 保険料控除・地震保険料控除・個人年金保険料控除の計算を、年末調整の計算の頁にまとめた（yorozu-plans GENTEN 第 54 回・Q-2784）。保険料の欄を開いて出す
 /seido-keisan/nenmatsu/hoken/guide /seido-keisan/nenmatsu/guide.html#hoken 301
 /seido-keisan/nenmatsu/hoken/ /seido-keisan/nenmatsu/#opt-hoken 301
@@ -117,3 +135,9 @@
 /seido-keisan/nenmatsu/kojin-nenkin/guide /seido-keisan/nenmatsu/guide.html#hoken 301
 /seido-keisan/nenmatsu/kojin-nenkin/ /seido-keisan/nenmatsu/#s-newNenkin 301
 /seido-keisan/nenmatsu/kojin-nenkin /seido-keisan/nenmatsu/#s-newNenkin 301
+# 移した 5 つの道の残り全部（上の 1 行ずつの後に当たる）
+/zusetsu-rfc/* https://ops-signals.com/zusetsu-rfc/:splat 301
+/infra-calc/* https://ops-signals.com/infra-calc/:splat 301
+/pac-tester/* https://ops-signals.com/pac-tester/:splat 301
+/filetime/* https://ops-signals.com/filetime/:splat 301
+/ADSearch/* https://ops-signals.com/ADSearch/:splat 301

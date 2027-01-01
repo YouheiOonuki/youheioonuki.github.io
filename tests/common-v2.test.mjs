@@ -96,7 +96,7 @@ test('更新情報の表の数と単位は、折れない印で包む（Q-2391�
   assert.equal(nb('配偶者 65 万円・2026年8月'), '配偶者 <span class="v3-nb">65 万円</span>・<span class="v3-nb">2026年</span><span class="v3-nb">8月</span>');
 });
 
-test('ボタンの線と角丸は .btn を持たない .btn-primary にも当たり、塗り・字・余白の規則は button と .btn だけ（yorozu-plans D695・Q-905: henkan・pac-tester の <a class="btn-primary"> が角丸 0 だった）', () => {
+test('ボタンの線と角丸は .btn を持たない .btn-primary にも当たり、塗り・字・余白の規則は button と .btn だけ（yorozu-plans D695・Q-905: henkan の <a class="btn-primary"> が角丸 0 だった）', () => {
   const rule = (sel) => { const i = skin.indexOf(sel + ' {'); assert.ok(i >= 0, sel); return skin.slice(i, skin.indexOf('}', i)); };
   const line = rule(':where(html:not([data-skin="base"])) :where(button, .btn, .btn-primary)');
   for (const d of ['border: 1px solid var(--input-border)', 'border-radius: var(--radius)']) assert.ok(line.includes(d), `線と角丸: ${d}`);

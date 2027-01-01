@@ -13,7 +13,7 @@ import { PUBLISHED } from '../tools/top/genres.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SIB = process.env.SIBLINGS_DIR || join(ROOT, '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
-const NAMES = { hoshi: '星空', ongaku: '音楽', atsumari: 'イベント・幹事', tamesu: 'セルフチェック', gakko: '学校', kazoku: '家族・介護', it: '情シス・PC' };
+const NAMES = { hoshi: '星空', ongaku: '音楽', atsumari: 'イベント・幹事', tamesu: 'セルフチェック', gakko: '学校', kazoku: '家族・介護', it: 'PC の道具' };
 const nav = (h) => h.match(/<nav class="g-nav"[\s\S]*?<\/nav>/)[0].replace(/ aria-current="page"/g, '').replace(/href="(?:\.\.?\/)/g, 'href="');
 
 test('7 つのジャンルのトップ: h1 は 1 つでジャンルの名前だけ、総合と同じ帯で自分に印、終わりにすべての道具', () => {
@@ -37,7 +37,7 @@ test('ジャンルのトップの頭: title・description・canonical・OG が�
   assert.equal(sitemapWith(map), map, 'sitemap.xml が PUBLISHED と食い違う（node tools/top/genre.mjs）');
   for (const d of GENRE_DIRS) {
     const h = read(`${d}/index.html`), at = (re) => (h.match(re) || [])[1], url = `https://yorozu-craft.com/${d}/`, title = at(/<title>([^<]+)/), desc = at(/<meta name="description" content="([^"]+)">/);
-    assert.equal(title, `${NAMES[d]}${d === 'tamesu' ? '（目・反射）' : ''}のツール｜yorozu-craft`);
+    assert.equal(title, d === 'it' ? 'PC の道具（差分・全角半角・JSON）｜yorozu-craft' : `${NAMES[d]}${d === 'tamesu' ? '（目・反射）' : ''}のツール｜yorozu-craft`);
     assert.equal(desc, DESC[d]); assert.ok(desc.length >= 50 && desc.length <= 120, `${d}: ${desc.length} 字`);
     assert.equal(at(/<link rel="canonical" href="([^"]+)">/), url);
     assert.equal(at(/property="og:title" content="([^"]+)"/), title); assert.equal(at(/property="og:description" content="([^"]+)"/), desc); assert.equal(at(/property="og:url" content="([^"]+)"/), url);

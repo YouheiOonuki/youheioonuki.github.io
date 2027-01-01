@@ -5,12 +5,12 @@
 .g-tamesu { --g: #7a2e22; --t: #ffffff; }
 .g-gakko { --g: #ffffff; --t: #14181b; --maru: #d7281f; --rule: #cfd5da; }
 .g-kazoku { --g: #ffffff; --t: #0b6b3a; --rule: #cfd5da; }
-.g-it { --g: #dfe5e1; --t: #14181b; --line: #7d8a83; }
+.g-it { --g: #dfe5e1; --t: #14181b; --line: #5d6a64; --sheet: #ffffff; }
 .g-okane { --g: #1f3f8f; --t: #ffffff; }
-@media (prefers-color-scheme: dark) {   /* 白い 2 つは、暗い時は黒板と夜の置き時計。情シスは暗い端末 */
+@media (prefers-color-scheme: dark) {   /* 白い 2 つは、暗い時は黒板と夜の置き時計。PC の道具は暗い端末 */
   .g-gakko { --g: #1d3a2f; --t: #ffffff; --maru: #ffb3a8; --rule: #1d3a2f; }
   .g-kazoku { --g: #0c1510; --t: #7fd3a2; --rule: #2f373e; }
-  .g-it { --g: #20272a; --t: #e8ecef; --line: #5d6a6f; }
+  .g-it { --g: #20272a; --t: #e8ecef; --line: #7f8c90; --sheet: #14191b; }
 }
 
 .g-nav { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: start; border-top: 1px solid var(--border); }
@@ -71,12 +71,11 @@ html .g-obj a { display: flex; flex-direction: column; justify-content: space-be
 .gx.g-kazoku .lv-hm { font-size: clamp(84px, 8.4vw, 150px); margin: auto 0; white-space: nowrap; }
 .gx.g-kazoku .lv-clock { flex: 1; display: flex; flex-direction: column; }
 .gx.g-it { font-family: "BIZ UDGothic", Consolas, monospace; }
-.g-io { width: 100%; border-collapse: collapse; border-top: 2px solid var(--t); font-variant-numeric: tabular-nums; }
-.g-io tr { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 10px; border-bottom: 1px solid var(--line); padding: 0 0 8px; }
-.g-io :is(th, td) { text-align: left; font-size: 16px; font-weight: 400; line-height: 1.4; }
-.g-io th a { display: inline-flex; align-items: center; min-height: var(--tap); }
-.g-io td { text-align: right; letter-spacing: -0.02em; }
-.g-io td:last-child { grid-column: 1 / -1; text-align: left; font-size: clamp(30px, 2.75vw, 44px); line-height: 1.3; font-weight: 700; word-break: keep-all; }
+.g-kana { border-top: 2px solid var(--t); }
+.g-kana h3 { font-size: 16px; font-weight: 400; }
+.g-kana h3 a { display: inline-flex; align-items: center; min-height: var(--tap); }
+html .g-kana input { display: block; width: 100%; height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: var(--sheet); color: var(--t); font: 400 20px "BIZ UDGothic", Consolas, monospace; }
+.g-kana p { margin: 12px 0 0; min-height: 1.3em; font-size: clamp(30px, 3.1vw, 48px); line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; white-space: pre-wrap; overflow-wrap: anywhere; }
 .gx.g-okane { padding: 12px 0 10px; }
 .gx.g-okane :is(h2, .lv-names) { padding-left: var(--pad); padding-right: var(--gut); }
 .gx .v3-now { flex: 1; grid-template-columns: 1fr; }
@@ -135,7 +134,6 @@ html .g-next small { font-size: 17px; font-weight: 400; }
   .gx.g-it, .gx.g-okane { padding-top: 6px; }
   .gx .v3-now .v3-n { font-size: 17vw; }
   html .gx .v3-now a, html .gx .v3-now a:first-child { padding: 6px var(--gut) 10px; }
-  .g-io td:last-child { font-size: 8.4vw; }
   .g-next { display: block; }
   .g-next > div { padding: 12px var(--gut); }
   .g-next a { font-size: 17px; }

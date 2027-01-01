@@ -52,7 +52,7 @@ export const isMetaOnly = (p) => META_ONLY_PAGES.has(p) || META_ONLY_PREFIXES.so
 // 待ちの集合（D898）。AdSense 審査が通るまで本文の薄いページは広告 script を外す（2026-10-04）。通ったら本文を足したページから戻す
 // 広告 script の数（下の「script が 0 か 1 か」）だけでこの集合を「script 0」とみなす。「広告なし」の定型文・高齢者・子どもの外部リンクの判定には混ぜない
 export const REVIEW_HOLD_PAGES = new Set([
-  '/for/teachers/', '/for/it/',
+  '/for/teachers/',
   '/web-roulette/', '/web-roulette/amida/',
   '/easy-split/', '/easy-split/kakeibo/',
   '/web-metronome/', '/web-metronome/capo/',
@@ -61,11 +61,9 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/nittei-kouho/',
   '/denki-dai/',
   '/seido-keisan/nenmatsu/', '/seido-keisan/gensen/', '/seido-keisan/kyuyo-gensen/', '/seido-keisan/juminzei/', '/seido-keisan/ikukyu/', '/seido-keisan/shobyo/', '/seido-keisan/iryohi/', '/seido-keisan/iryohi/meisai/', '/seido-keisan/koko-mushoka/', '/seido-keisan/dattai-ichiji/', '/seido-keisan/en/', '/seido-keisan/en/withholding-slip/', '/seido-keisan/en/child-vaccinations/', '/seido-keisan/invoice/', '/seido-keisan/shienkin/', '/seido-keisan/yobosesshu/', '/seido-keisan/hikkoshi/', '/seido-keisan/nenmatsu/jishin/', '/seido-keisan/nenmatsu/kojin-nenkin/',
-  '/infra-calc/', '/infra-calc/subnet/', '/infra-calc/ipv6/', '/infra-calc/ad-flags/', // Q-653 で本館に載せた（12-13）。本番の infra-calc は script を持たないので、ここもそれに合わせる
   '/tabi-shiori/',
   '/gakushu-print/en/', '/gakushu-print/booklet/', '/gakushu-print/angou/',
   '/bingo/cards.html', '/bingo/en/cards.html',
-  '/filetime/', '/filetime/en/',
   '/gengo/gakunen/', '/gengo/en/school-grades/', '/gengo/nenpyo/',
   '/furigana/', '/furigana/en/',
   '/toban/', '/toban/group/', '/toban/kondate/',
@@ -91,7 +89,7 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/', '/all/', '/en/', '/about.html', '/privacy-policy.html', '/en/about.html', '/en/privacy-policy.html',
 ]);
 // 配下のページをすべて待ちにするパス。どれも script を持たない（青空文庫は本文を読む画面）
-export const REVIEW_HOLD_PREFIXES = ['/zusetsu-rfc/', '/yomeru-hondana/'];
+export const REVIEW_HOLD_PREFIXES = ['/yomeru-hondana/'];
 export const isReviewHold = (p) => REVIEW_HOLD_PAGES.has(p) || REVIEW_HOLD_PREFIXES.some((x) => p.startsWith(x));
 // 広告の script が在るページか。script を置かない集合の全部（META_ONLY・その配下・REVIEW_HOLD）の外なら在る。check-site の「script が 0 か 1 か」と同じ集合（Q-1118）
 export const hasAdScript = (p) => !isMetaOnly(p) && !isReviewHold(p);

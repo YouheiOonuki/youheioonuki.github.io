@@ -74,8 +74,6 @@ const visibleText = html => html.replace(/^[\s\S]*?<body\b[^>]*>/i, '').replace(
   .replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
 // 共通ページへの直リンクを持たなくてよいページ（全画面の本体。運営者情報へは「このアプリについて」から 1 ホップ）
 const NO_COMMON_LINK_PAGES = new Set(['/hoshizora-sanpo/', '/hoshizora-sanpo/en/']);
-// 共通の土台と皮（yorozu-common）を持たないツール。図説 RFC は 1 枚で完結するページで、見た目と書体を自分で持つ
-const OWN_CSS = new Set(['zusetsu-rfc']);
 
 const failures = [];
 const notes = [];
@@ -530,7 +528,7 @@ notes.push(`YouTube の着地 /yt/: ${Object.keys(YT_PAGES).length} ページ`);
 // 「時間がたっています」の注意を出す。ここでは全ページのスクリプトから確認日を読み、画面より先に知らせる。
 //   読む形（どれを「値の確認日」とみなすか）:
 //   (a) CHECKED という名前の定数: `CHECKED: '2026-09-23'`（loan-sim・denki-dai・nittei-kouho）、
-//       `var CHECKED = '2026-09-24'`（seido-keisan の lib/*-values.js・tax2026.js、shaho-check の judge.js、gengo・filetime）。
+//       `var CHECKED = '2026-09-24'`（seido-keisan の lib/*-values.js・tax2026.js、shaho-check の judge.js、gengo）。
 //       画面が注意を出す基準そのものなので、あればこれだけを見る（出典ごとの `checked: CHECKED` は同じ日）
 //   (b) CHECKED が無く、値ごとに `checked: '2026-09-24'` と日付を直書きしている（furigana・gakushu-print の constants.js）: いちばん古い日
 //   (c) SOURCES（出典の一覧）や値ごとの `checked:` を定義しているのに日付が読めない → メモ（確認日の書き方が変わった・書き忘れ）。
@@ -659,7 +657,7 @@ const NOT_TOOL_SCREENS = {
   }
   // sitemap に 1 ページも無いツール（全ページ noindex）は、巡回するページが無いので数えない
   const withPages = new Set([...pages].map(toolOf));
-  for (const t of [...toolsInRobots, '(トップ)']) if (withPages.has(t) && !marked.has(t) && !OWN_CSS.has(t)) fail(t, '共通の土台と皮（yorozu-common:begin〜end）が配られていない');
+  for (const t of [...toolsInRobots, '(トップ)']) if (withPages.has(t) && !marked.has(t)) fail(t, '共通の土台と皮（yorozu-common:begin〜end）が配られていない');
   notes.push(`共通の土台と皮: 印のあるファイル ${total} 件のうち正本と同じ ${same} 件（${marked.size} 個のツールとトップ）`);
 }
 // 道具をまたいで使う計算の写しの同一性（yorozu-plans D484・企画書 102 の 4 章）: 公開されている写し（/<repo>/<場所>）が「生成物の印の 1 行＋正本（root の tools/common/calc）」と同じ。

@@ -48,6 +48,6 @@ test('check-site の外部リンクの検査は CHILD_SCREEN_PAGES に掛かる�
   assert.ok(!/META_ONLY_PAGES\.has\(p\)/.test(head));
 });
 
-test('図説 RFC の全ページは待ちの側（script を置かず、「広告なし」と名乗らない）', () => {
-  for (const p of ['/zusetsu-rfc/', '/zusetsu-rfc/9293/']) { assert.equal(hasAdScript(p), false, p); assert.ok(!isMetaOnly(p), p); }
+test('青空文庫の全ページは待ちの側（script を置かず、「広告なし」と名乗らない）', () => {
+  for (const p of ['/yomeru-hondana/', '/yomeru-hondana/yomu/']) { assert.equal(hasAdScript(p), false, p); assert.ok(!isMetaOnly(p), p); }
 });
