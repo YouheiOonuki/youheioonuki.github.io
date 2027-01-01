@@ -57,12 +57,11 @@ const AD_FREE_SENTENCE = 'このページは広告なし・登録なし・入力
 const BODY_TEST_SENTENCE = 'これは遊びの目安で、医療の検査ではありません。気になるときは眼科・耳鼻科へ。';
 // 医療・効能の NG 語（REVIEW C7 R4）。対象は体を測る道具・脳トレ・回想法のページ
 const MEDICAL_NG = /診断|改善|予防|効果|治る|若返/g;
-const MEDICAL_PREFIXES = ['/tameshite/', '/otasuke/notore/', '/quiz-hiroba/showa/', '/seido-keisan/yobosesshu/'];
+const MEDICAL_PREFIXES = ['/tameshite/', '/quiz-hiroba/showa/', '/seido-keisan/yobosesshu/'];
 // 法令の名前としての語（NG 語を含むが効能の主張ではない）。数える前に除く（D230）
 const MEDICAL_TERMS = ['予防接種'];
 // NG 語を含んでよい文（打ち消しの注意だけ。ページと文の組で、文は画面の文字そのまま）
 const MEDICAL_ALLOWED = {
-  '/otasuke/notore/guide.html': ['脳トレプリントで認知症は予防できますか？', 'このプリントは楽しむための問題で、病気の予防や改善を確かめたものではありません。'],
   '/quiz-hiroba/showa/guide.html': ['医療やリハビリの効果をうたうものではありません。'],
 };
 // 子どもが遊ぶ画面（ad-lists.mjs の CHILD_SCREEN_PAGES）に置かない外部リンク（README「ツールを追加するとき」・REVIEW C7 R7）

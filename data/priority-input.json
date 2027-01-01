@@ -59,13 +59,9 @@
       "/web-metronome/piano/": "K103",
       "/gakushu-print/booklet/": "K104",
       "/gakko-keisan/atonannichi/": "K106",
-      "/otasuke/notore/": "K107",
       "/quiz-hiroba/showa/": "K108",
-      "/otasuke/shakyo/": "K109",
       "/seido-keisan/nenkin-kuriage/": "K111",
       "/seido-keisan/kogaku-ryoyohi/": "K112",
-      "/otasuke/reizoko/": "K113",
-      "/otasuke/daicho/": "K114",
       "/tameshite/roogan/": "K115",
       "/otasuke/tokei/": "K116",
       "/otasuke/kigo/": "K117",
@@ -73,7 +69,6 @@
       "/hoshizora-sanpo/anohi/": "K275",
       "/hakken-data/": "K278",
       "/yomeru-hondana/": "K258",
-      "/otasuke/tejun/": "K121",
       "/hoshizora-night/": "K132"
     },
     "grades": {

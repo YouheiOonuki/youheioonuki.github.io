@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { footMaster, footBlocks, replaceFoot, genreFor, pathOf } from '../tools/sync-common.mjs';
-import { PUBLISHED, GENRES, genreOf } from '../tools/top/genres.mjs';
+import { PUBLISHED, GENRES, UNDER, genreOf } from '../tools/top/genres.mjs';
 
 const tool = fileURLToPath(new URL('../tools/sync-common.mjs', import.meta.url));
 const run = (...a) => spawnSync(process.execPath, [tool, ...a], { encoding: 'utf8' });
@@ -135,11 +135,12 @@ test('ジャンルへ戻る道（begin genre 〈形〉）: 公開前は入れ物
   }
 });
 
-test('道 → ジャンル: pages.json の「このサイト」以外の全ページに 7 つのどれかが在り、一覧に無い道は止める', () => {
-  const pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url), 'utf8')).pages, urls = GENRES.map((g) => `https://yorozu-craft.com/${g[2]}`);
+test('道 → ジャンル: pages.json の「このサイト」以外の全ページにジャンルの頁（帯の物か、星空）が在り、一覧に無い道は止める', () => {
+  const pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url), 'utf8')).pages, urls = [...GENRES, ...UNDER].map((g) => `https://yorozu-craft.com/${g[2]}`);
   for (const p of pages.filter((x) => x.section !== 'site')) assert.ok(urls.includes(genreOf(p.path, pages).url), p.path);
   assert.deepEqual(genreOf('/web-metronome/drum/', pages), { url: 'https://yorozu-craft.com/ongaku/', name: '音楽' });
-  assert.deepEqual(genreOf('/tameshite/hansha/', pages), { url: 'https://yorozu-craft.com/tamesu/', name: 'セルフチェック' });
+  assert.deepEqual(genreOf('/tameshite/hansha/', pages), { url: 'https://yorozu-craft.com/tamesu/', name: 'あそぶ・ためす' });
+  assert.deepEqual(genreOf('/hoshizora-sanpo/', pages), { url: 'https://yorozu-craft.com/hoshi/', name: '星空' });
   assert.throws(() => genreOf('/nai/', pages), /pages\.json に無い/);
   assert.throws(() => genreOf('/post/', pages), /ジャンルでない/);
 });

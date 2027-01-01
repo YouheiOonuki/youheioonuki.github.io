@@ -113,7 +113,7 @@
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   // 最上位のフォルダのうち、道具のリポジトリではなくサイト本体（このリポジトリ）の中にあるもの。
   // check-site も道具の一覧からこれを除く（sitemap・404・保存内容の一覧を道具と同じには求めない）
-  var ROOT_DIRS = ['en', 'all', 'line', 'post', 'updates', 'api', 'hoshi', 'ongaku', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'hakken-data'];
+  var ROOT_DIRS = ['en', 'all', 'line', 'post', 'updates', 'api', 'hoshi', 'ongaku', 'atsumari', 'tamesu', 'gakko', 'hakken-data'];
   // 道具のアイコン: そのページのリポジトリ（/<ツール>/）の favicon.svg。子ページは親のもの。サイト本体のページは本体の favicon.svg。新しい画像は作らない
   // 飾りなので alt は空。寸法を書いて読み込みでずれない（CLS 0）。1 画面目より下は lazy
   var ICON = 20;
@@ -246,6 +246,12 @@
     input.addEventListener('focus', function () { if (results.length) { lb.hidden = false; input.setAttribute('aria-expanded', 'true'); } });
   });
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// トップの日めくりの絵に、今日の日を入れる（JS が無い時は白い紙のまま）
+(function () {
+  if (typeof document === 'undefined') return;
+  Array.prototype.forEach.call(document.querySelectorAll('.t3 [data-day], .t3-band [data-day]'), function (e) { e.textContent = new Date().getDate(); });
+})();
 
 // 本館を離れた道具（henkan・ai-log・fitbit-export）を前に開いた端末に残る Service Worker へ、更新を確かめさせる。sw.js の中身は sw-off.js で、登録と控えを消す。2027-07-01 以降に、_redirects の 3 行・sw-off.js と一緒に外してよい
 (function () {

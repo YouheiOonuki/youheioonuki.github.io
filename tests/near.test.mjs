@@ -81,9 +81,9 @@ test('near.js は data-near-link を押したときだけ、行き先の道と n
   assert.doesNotMatch(js, /\.value|localStorage|document\.cookie/);
 });
 
-test('data/near.json は 100 ページ分より多く、各 3 つまで・自分を含まない', () => {
+test('data/near.json は 90 ページ分より多く、各 3 つまで・自分を含まない', () => {
   const near = JSON.parse(readFileSync(new URL('../data/near.json', import.meta.url), 'utf8')).near;
-  assert.ok(Object.keys(near).length >= 100);
+  assert.ok(Object.keys(near).length >= 90);
   for (const [p, list] of Object.entries(near)) {
     assert.ok(list.length <= 3, p);
     assert.ok(!list.some((n) => n.url === p), p);

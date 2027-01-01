@@ -64,9 +64,9 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | `tools/common/v2/base.css`・`skin.css` / `tools/sync-common.mjs` | 共通の土台と皮の正本と、それを各ツール・このリポジトリのページに配る・確かめるスクリプト（下の「共通の部品とトークン」） |
 | `hakken-data/` / `tools/hakken-data/` / `tests/hakken-*.test.js` | 発見の元データ（`/hakken-data/` と、産科病院・コレラ・ナイチンゲール・日食・ハッブル・チャレンジャー・マイケルソン・ゴルトン・ダーウィン・キーリング・リービット・マイケルソンとモーリーの 12 枚）。元の表から写した数は `tools/hakken-data/*.tsv`、照らす計算は同じフォルダの `check-*.py` とその出力 `kekka-*.txt`（試験はこの出力と照らす）。写した数は 2026-12-23（マイケルソンとゴルトンは 2026-12-29、ダーウィン・リービット・マイケルソンとモーリーは 2026-12-30）に Claude が元の本・論文の表と照らした。キーリングは写しではなく、スクリップス海洋研究所の 2026-12-07 のファイル（`keeling-mlo-2026-12-07.csv`、CC BY 4.0）をそのまま置いて固定し、取り直さない。STS-9 の打ち上げ日は 2026-12-24 に NASA の公式のページで確かめた。授業で配る 1 枚は、`hakken-data/kami.js`・`kami.css`（組み方と印刷）と、各ページの `mondai.js`（説明・問い・先生用の答え）。表の数は `keisan.js` から取り、`mondai.js` に写さない（キーリングは表が 1 枚に入らないので作らない）。単元の名前は、2026-12-30 に文部科学省の学習指導要領（中学は平成 29 年、高校は平成 30 年の告示）で、答えに使う計算の範囲は数学の解説で確かめた。先生用の答え（`kotae`）は、生徒用の紙に在る値と単元の範囲の計算だけで書き、範囲の外は「発展」（`hatten`）、論文の値は注（`chui`）に分ける。答えの数は、試験が紙の表から計算し直して照らす。OG 画像は `tools/hakken-data/og.mjs` で撮る。`data/pages.json` には一覧の 1 行だけを置き、1 枚ずつは載せない（`tools/build-top.mjs` の `SHEET_DIRS`） |
 | `tools/common/v3/skin-v3.css`・`screen-v3.js` / `tests/v3.test.mjs` | v3 の皮「答えが主役」の正本（下の「v3 の皮」） |
-| `tools/top/examples.mjs` / `data/top-examples.json` | トップの「税とお金」の面の例の額。隣の repo（seido-keisan）の、頁が開いた時の例と同じ入力・同じ計算の関数から出す（手で書かない）。計算や例を変えたら `node tools/top/examples.mjs` → `node tools/build-top.mjs` |
+| `tools/top/top3.mjs` / `top3.css` / `tests/top.test.mjs` | 総合のトップ（日本語と英語）の、最初の画面の形の並びとジャンルの帯。ジャンルは `tools/top/genres.mjs` の並び（税とお金は帯にせず、下の 1 行）、帯に出す道具は `top3.mjs` の `TOOLS`（8 つまで）。絵は飾りで、押せる物はリンクだけ。直したら `node tools/build-top.mjs` |
 | `search-index.json` | 道具のページの頭の探す窓が、触った時に読む一覧。トップに埋めた一覧と同じ中身を `tools/build-top.mjs` が書く |
-| `tools/top/genres.mjs` | ジャンルの 7 つと公開の切り替え（下の「ジャンルのトップの公開」） |
+| `tools/top/genres.mjs` | ジャンルの一覧（`GENRES`。総合のトップ・帯・道具の戻る道が同じ並びを読む）、学びの下の星空（`UNDER`）と、公開の切り替え（下の「ジャンルのトップの公開」） |
 | `data/genre-more.json` | ジャンルのトップの一覧の終わりに足す行（下の「ジャンルの一覧に、公開したページを 1 行足す」） |
 | `tools/common/calc/*.js` | 道具をまたいで使う計算の正本（`sync-common.mjs --calc` で各リポジトリに配る。下の「道具をまたいで使う計算」。D484） |
 | `LICENSE` | MIT License（著作権者 Youhei Oonuki） |
@@ -171,7 +171,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 
 ### ジャンルのトップの公開
 
-切り替えは `tools/top/genres.mjs` の `PUBLISHED` の 1 か所。`false` の間は、6 枚とも noindex で sitemap に載らず、道具のページの戻る道も空。
+切り替えは `tools/top/genres.mjs` の `PUBLISHED` の 1 か所。`false` の間は、ジャンルの頁はどれも noindex で sitemap に載らず、道具のページの戻る道も空。
 
 1. `PUBLISHED = true` にして、`node tools/top/genre.mjs` と `node tools/build-top.mjs` を実行する（robots・sitemap.xml・総合のトップ）
 2. `node tools/sync-common.mjs --foot <道具のリポジトリのフォルダ ...>` で、道具のページの印の間を埋め、各リポジトリのテストを通す
@@ -298,7 +298,7 @@ node tools/check-site.mjs http://127.0.0.1:8000/    # ローカル配信を確�
 - ブラウザに保存するページ（インラインと同じオリジンの `<script src>` に `localStorage`・`indexedDB` がある。コメントの中は数えない。noindex のページも対象）: 「保存したデータをすべて削除」ボタン（`data-reset-storage`）と `reset-storage.js` がある（「ツールを追加するとき」27）
 - プライバシーポリシー 3 章の「このサイトのすべてのツールの保存データを削除」: 日英で同じ接頭辞・旧キーの一覧で、トップの全ツールの `<リポジトリ名>_` と、各ページの消すボタンのキーをすべて含む
 - 「広告なし」の定型文（WRITING 2 章「このページは広告なし・登録なし・入力は端末の外に出ません。」）か、title・description の「広告なし」があるページは `META_ONLY_PAGES`・`META_ONLY_PREFIXES` に入っている。高齢者向け（`ELDERLY_PAGES`・`ELDERLY_PREFIXES`）は META_ONLY で、定型文がある（REVIEW C7 R12）
-- 医療・効能の NG 語（診断・改善・予防・効果・治る・若返）が `/tameshite/`・`/otasuke/notore/`・`/quiz-hiroba/showa/`・`/seido-keisan/yobosesshu/` の画面の文に無い（法令の名前「予防接種」は除いて数える。D230）。定型文と、ページごとに認めた打ち消しの文（`MEDICAL_ALLOWED`）は除く。ためして の測る画面は、体を測る道具の定型文が `#result-card` より前にある（REVIEW C7 R4）。
+- 医療・効能の NG 語（診断・改善・予防・効果・治る・若返）が `/tameshite/`・`/quiz-hiroba/showa/`・`/seido-keisan/yobosesshu/` の画面の文に無い（法令の名前「予防接種」は除いて数える。D230）。定型文と、ページごとに認めた打ち消しの文（`MEDICAL_ALLOWED`）は除く。ためして の測る画面は、体を測る道具の定型文が `#result-card` より前にある（REVIEW C7 R4）。
 - 子どもが遊ぶ画面（`CHILD_SCREEN_PAGES`）に github.com・x.com・twitter.com・note.com へのリンクが無い（「ツールを追加するとき」28）
 - 各ツール: 存在しない URL がツールの `404.html`（ビーコンあり）になる、`manifest.webmanifest` の `id` が `/<リポジトリ名>/`、`sw.js` のキャッシュ名が `<リポジトリ名>-` で始まる
 

@@ -135,7 +135,7 @@
 # 使い方・ポリシーを道具ごとに置いていた頃の古い URL（yorozu-plans Q-2638）
 /gakko-keisan/guide /gakko-keisan/ 301
 /infra-calc/guide https://ops-signals.com/infra-calc/ 301
-/otasuke/guide /otasuke/ 301
+/otasuke/guide / 301
 /seido-keisan/guide /seido-keisan/ 301
 /tameshite/guide /tameshite/ 301
 /easy-split/privacy /privacy-policy.html 301
@@ -155,12 +155,12 @@
 /seido-keisan/nenmatsu/kojin-nenkin /seido-keisan/nenmatsu/#s-newNenkin 301
 # 畳んだ 5 本（yorozu-plans 企画書 164 の 3.9）。/otasuke/kenshin/ は 2027-03-31 まで、保存した値の書き出しだけの頁が残るので、使い方の頁だけを送る
 /otasuke/kenshin/guide /otasuke/kenshin/ 301
-/otasuke/honmono/guide /otasuke/ 301
-/otasuke/honmono/ /otasuke/ 301
-/otasuke/honmono /otasuke/ 301
-/otasuke/yasashii/guide /otasuke/ 301
-/otasuke/yasashii/ /otasuke/ 301
-/otasuke/yasashii /otasuke/ 301
+/otasuke/honmono/guide / 301
+/otasuke/honmono/ / 301
+/otasuke/honmono / 301
+/otasuke/yasashii/guide / 301
+/otasuke/yasashii/ / 301
+/otasuke/yasashii / 301
 /ai-log/guide / 301
 /ai-log/en/guide /en/ 301
 /ai-log/en/ /en/ 301
@@ -175,6 +175,26 @@
 /fitbit-export https://lab.yorozu-craft.com/fitbit-atlas/ 301
 # 献立ローテーションを畳んだ（yorozu-plans 企画書 164 の 3.10）。2027-03-31 まで、保存した値の書き出しだけの頁が残るので、使い方の頁だけを送る
 /toban/kondate/guide /toban/kondate/ 301
+# 「家族・介護」のジャンルをなくし、くらしのおたすけの入口と 5 つの道具を畳んだ（yorozu-plans 企画書 164）。健診グラフ（/otasuke/kenshin/）は書き出しの頁が残るので、道を 1 本ずつ書く
+/kazoku / 301
+/kazoku/ / 301
+/otasuke/ / 301
+/otasuke / 301
+/otasuke/notore/guide /gakko/ 301
+/otasuke/notore/ /gakko/ 301
+/otasuke/notore /gakko/ 301
+/otasuke/shakyo/guide /gakko/ 301
+/otasuke/shakyo/ /gakko/ 301
+/otasuke/shakyo /gakko/ 301
+/otasuke/reizoko/guide / 301
+/otasuke/reizoko/ / 301
+/otasuke/reizoko / 301
+/otasuke/tejun/guide / 301
+/otasuke/tejun/ / 301
+/otasuke/tejun / 301
+/otasuke/daicho/guide / 301
+/otasuke/daicho/ / 301
+/otasuke/daicho / 301
 # 移した 7 つの道の残り全部（上の 1 行ずつの後に当たる）
 /zusetsu-rfc/* https://ops-signals.com/zusetsu-rfc/:splat 301
 /infra-calc/* https://ops-signals.com/infra-calc/:splat 301

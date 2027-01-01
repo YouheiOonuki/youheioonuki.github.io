@@ -2,7 +2,8 @@
   "about": "トップから届く道具と子ページの一覧と公開日（その index.html を初めてコミットした日。git log --diff-filter=A）。新しいページを公開したら 1 行足して node tools/top/priority.mjs と node tools/build-top.mjs を実行する。1 行 ＝ 1 用途（入口も子ページも同列。ROADMAP 7.24.1）: section（節の id）・priority（tools/top/priority.mjs が data/priority-input.json から計算して書く。手で直さない）・aliases（検索の別名）は全行に。note（一言 15 字以内）がある行が節の行の候補で、related（用途のつながりで手で選ぶ最大 3 の path）を持つ。name は行とチップの表示名（無ければ short か題名）。pin: true は節ごとに 1 件まで（常に行に出す）。節（札）ごとに priority の上位が行（柱 5・そのほか 3。節の visible があればその数）、残りは札の「ほかに N 件」に名前で全部。層（layer）は節の上の束で、たのしみの層だけ見出しが出る。pillar は柱の印。lead は /all/ の節の頭に出る。check-site が、sitemap の道具のページがここに全部あるか・新しいツールの欄が最新か・どのページもトップから 2 クリック以内かを確かめる（企画書 59）。ended は終わったツールのお知らせ（date・what。/updates/ に出る。リンクは持たない）。en は英語トップ",
   "newCount": 3,
   "ended": [
-    {"date": "2027-01-01", "what": "健診グラフ・献立ローテーション表・詐欺メールの確認・やさしい日本語・AI 会話ログ変換・Fitbit データ CSV 変換を終了"}
+    {"date": "2027-01-01", "what": "健診グラフ・献立ローテーション表・詐欺メールの確認・やさしい日本語・AI 会話ログ変換・Fitbit データ CSV 変換を終了"},
+    {"date": "2027-01-01", "what": "くらしのおたすけの入口・脳トレプリント・救急情報シート・親のスマホ手順カード・紙のアカウント台帳・写経用紙を終了"}
   ],
   "pages": [
     {"path": "/yomeru-hondana/", "date": "2026-12-24", "title": "学年の漢字で読める青空文庫（長さと習う漢字の割合で探す）", "short": "学年の漢字で読める青空文庫", "section": "gakko", "priority": 3, "aliases": ["青空文庫", "読み聞かせ", "寝る前の話", "朝読書", "童話", "読書"], "name": "学年の漢字で読める青空文庫", "note": "習った漢字と長さで探す"},
@@ -18,7 +19,7 @@
     {"path": "/hoshizora-night/poster/", "date": "2026-10-03", "title": "生まれた日の星空ポスター", "short": "星空ポスター", "section": "hoshi", "priority": 3, "aliases": ["誕生日"], "chip": "星空ポスター", "name": "星空ポスター"},
     {"path": "/web-metronome/drum/", "date": "2026-10-03", "title": "ドラムマシン", "short": "ドラムマシン", "section": "oto", "priority": 7, "aliases": ["リズムマシン", "打ち込み"], "name": "ドラムマシン", "note": "打ち込みのリズム"},
     {"path": "/easy-split/kakeibo/", "date": "2026-10-03", "title": "家計簿テンプレート", "short": "家計簿テンプレ", "section": "okane", "topic": "kakei", "priority": 7, "aliases": ["家計簿"], "chip": "家計簿", "name": "家計簿テンプレート", "note": "夫婦の按分つき家計簿"},
-    {"path": "/gengo/nenpyo/", "date": "2026-10-03", "title": "家族の年表", "short": "家族の年表", "section": "kazoku", "priority": 7, "aliases": ["年表"], "name": "家族の年表"},
+    {"path": "/gengo/nenpyo/", "date": "2026-10-03", "title": "家族の年表", "short": "家族の年表", "section": "gakko", "priority": 7, "aliases": ["年表"], "name": "家族の年表"},
     {"path": "/web-metronome/capo/", "date": "2026-10-03", "title": "カポ・移調の計算（ギターのコード変換）", "short": "カポ・移調", "section": "oto", "priority": 7, "aliases": ["移調", "ギター"], "chip": "カポ・移調"},
     {"path": "/seido-keisan/yobosesshu/", "date": "2026-10-03", "title": "子どもの予防接種スケジュール", "short": "子どもの予防接種", "section": "okane", "topic": "yotei", "priority": 8, "aliases": ["ワクチン", "予防接種"], "chip": "予防接種", "name": "子どもの予防接種", "note": "接種の予定を一覧に"},
     {"path": "/seido-keisan/hikkoshi/", "date": "2026-11-05", "title": "引越しの手続きの一覧（期限の日付つき）", "section": "okane", "topic": "yotei", "priority": 7, "aliases": ["転入届", "転出届", "住所変更"], "chip": "引越しの手続き", "name": "引越しの手続き", "note": "手続きの順と期限"},
@@ -42,20 +43,14 @@
     {"path": "/seido-keisan/kogaku-ryoyohi/", "date": "2026-09-25", "title": "高額療養費の計算", "section": "okane", "topic": "kyufu", "priority": 9, "aliases": ["医療費の上限", "入院"], "chip": "高額療養費", "name": "高額療養費", "note": "医療費の月の上限"},
     {"path": "/seido-keisan/kaitei/", "date": "2026-09-25", "title": "制度の改定カレンダー", "section": "okane", "topic": "yotei", "priority": 8, "aliases": ["法改正", "施行日"], "chip": "改定カレンダー", "name": "制度の改定カレンダー", "note": "税・社保の施行日の一覧"},
     {"path": "/seido-keisan/invoice/", "date": "2026-09-25", "title": "インボイスの消費税（2割特例の後）", "section": "okane", "topic": "nenmatsu", "priority": 8, "aliases": ["インボイス", "2割特例", "3割特例"], "chip": "2割特例の後", "name": "インボイス 2割特例の終了後", "note": "3割特例・簡易課税と比較"},
-    {"path": "/quiz-hiroba/showa/", "date": "2026-09-25", "title": "昭和クイズ（回想法カード）", "section": "kazoku", "priority": 8, "aliases": ["回想法"], "chip": "昭和クイズ", "name": "昭和クイズ", "note": "回想法のカード"},
+    {"path": "/quiz-hiroba/showa/", "date": "2026-09-25", "title": "昭和クイズ（回想法カード）", "section": "gakko", "priority": 8, "aliases": ["回想法"], "chip": "昭和クイズ", "name": "昭和クイズ", "note": "回想法のカード"},
     {"path": "/quiz-hiroba/nengo/", "date": "2026-09-25", "title": "歴史年号クイズ（日本の歴史）", "section": "gakko", "priority": 7, "aliases": ["年号", "日本史"], "chip": "年号クイズ"},
     {"path": "/quiz-hiroba/kokki/", "date": "2026-09-25", "title": "国旗クイズ（196か国）", "section": "gakko", "priority": 8, "aliases": ["国旗"], "chip": "国旗", "name": "国旗クイズ", "note": "196 か国の旗"},
     {"path": "/quiz-hiroba/hayaoshi/", "date": "2026-09-25", "title": "早押しボタン", "section": "atsumari", "priority": 8, "aliases": ["早押し"], "chip": "早押し", "name": "早押しボタン", "note": "1 台で 2〜4 人の早押し"},
     {"path": "/quiz-hiroba/genso/", "date": "2026-09-25", "title": "元素記号クイズ（118）", "section": "gakko", "priority": 7, "aliases": ["元素", "周期表"], "chip": "元素記号"},
     {"path": "/quiz-hiroba/", "date": "2026-09-25", "title": "クイズ広場", "section": "gakko", "priority": 6, "aliases": ["クイズ"], "chip": "クイズ広場", "name": "クイズ広場", "note": "国旗・元素・昭和"},
-    {"path": "/otasuke/tokei/", "date": "2026-09-25", "title": "日めくり大時計", "section": "kazoku", "priority": 8, "aliases": ["置き時計", "デジタル時計"], "name": "日めくり大時計", "note": "タブレットを置き時計に"},
-    {"path": "/otasuke/tejun/", "date": "2026-09-25", "title": "親のスマホ手順カード", "section": "kazoku", "priority": 8, "aliases": ["スマホ 使い方", "LINE"], "chip": "手順カード", "name": "親のスマホ手順カード"},
-    {"path": "/otasuke/shakyo/", "date": "2026-09-25", "title": "写経用紙を印刷（般若心経）", "section": "kazoku", "priority": 8, "aliases": ["般若心経"], "chip": "写経"},
-    {"path": "/otasuke/reizoko/", "date": "2026-09-25", "title": "救急情報シート・服薬カレンダー・血圧記録表", "section": "kazoku", "priority": 8, "aliases": ["救急情報", "おくすりカレンダー", "冷蔵庫に貼る紙", "QR", "薬の飲み忘れ", "薬を飲んだか"], "chip": "救急情報シート"},
-    {"path": "/otasuke/notore/", "date": "2026-09-25", "title": "脳トレプリント（大人向け・大きな字）", "section": "kazoku", "priority": 9, "aliases": ["脳トレ", "大人の脳トレ"], "chip": "脳トレ", "name": "脳トレプリント", "note": "大きな字の脳トレ"},
-    {"path": "/otasuke/kigo/", "date": "2026-09-25", "title": "季語カレンダー", "section": "kazoku", "priority": 8, "aliases": ["季語", "俳句"], "chip": "季語"},
-    {"path": "/otasuke/daicho/", "date": "2026-09-25", "title": "紙のアカウント台帳", "section": "kazoku", "priority": 8, "aliases": ["デジタル遺品", "パスワード管理"], "chip": "アカウント台帳", "name": "アカウント・サブスクの一覧表", "note": "ID・支払い・解約先を紙に"},
-    {"path": "/otasuke/", "date": "2026-09-25", "title": "くらしのおたすけ（親・シニア向け）", "section": "kazoku", "priority": 7, "aliases": ["シニア", "高齢者", "介護"], "name": "くらしのおたすけ", "note": "大きな字の紙と時計"},
+    {"path": "/otasuke/tokei/", "date": "2026-09-25", "title": "日めくり大時計", "section": "atsumari", "priority": 8, "aliases": ["置き時計", "デジタル時計"], "name": "日めくり大時計", "note": "タブレットを置き時計に"},
+    {"path": "/otasuke/kigo/", "date": "2026-09-25", "title": "季語カレンダー", "section": "gakko", "priority": 8, "aliases": ["季語", "俳句"], "chip": "季語"},
     {"path": "/hoshizora-sanpo/hayamiban/", "date": "2026-09-25", "title": "星座早見盤を印刷して作る", "section": "hoshi", "priority": 8, "aliases": ["星座早見"], "chip": "早見盤", "name": "星座早見盤", "note": "印刷して組み立てる"},
     {"path": "/gengo/gakunen/", "date": "2026-09-25", "title": "学年早見表（生年月日・和暦・年齢）", "section": "gakko", "priority": 8, "aliases": ["何年生", "早生まれ"], "name": "学年早見表", "note": "生年月日から学年"},
     {"path": "/gakushu-print/kuku/", "date": "2026-09-25", "title": "にがてな九九プリント・九九ゲーム", "section": "gakko", "priority": 8, "aliases": ["九九"], "name": "九九", "note": "にがてな九九だけのプリント"},
@@ -92,12 +87,11 @@
   ],
   "sections": [
     {"id": "okane", "name": "税とお金", "layer": "看板", "kanban": true, "pillar": true, "topics": [{"id": "nenmatsu", "name": "年末調整・申告", "field": "shinkoku"}, {"id": "kyufu", "name": "給付金・年金", "field": "kyufu"}, {"id": "kakei", "name": "住宅ローン・家計", "field": "kakei"}, {"id": "juminzei", "name": "住民税・社会保険料", "field": "jumin"}, {"id": "yotei", "name": "期限と予定", "field": "kigen"}], "lead": "年末調整は令和 8 年分、住民税は令和 9 年度の制度で計算します。", "tagFromLead": true, "foot": [{"name": "制度の計算機", "href": "/seido-keisan/"}]},
-    {"id": "gakko", "name": "学校", "layer": "ほかのツール", "pillar": true, "lead": "内申点は、東京・神奈川・埼玉・千葉・大阪・兵庫の入試の式で計算します。", "foot": [{"name": "学校の計算機", "href": "/gakko-keisan/"}, {"name": "先生向けのツール", "href": "/for/teachers/"}]},
-    {"id": "kazoku", "name": "家族・介護", "layer": "ほかのツール", "foot": [{"name": "くらしのおたすけ", "href": "/otasuke/"}, {"name": "介護・デイサービス向けのツール", "href": "/for/kaigo/"}]},
+    {"id": "gakko", "name": "学び", "layer": "ほかのツール", "pillar": true, "lead": "内申点は、東京・神奈川・埼玉・千葉・大阪・兵庫の入試の式で計算します。", "foot": [{"name": "学校の計算機", "href": "/gakko-keisan/"}, {"name": "先生向けのツール", "href": "/for/teachers/"}]},
     {"id": "atsumari", "name": "イベント・幹事", "layer": "ほかのツール"},
     {"id": "hoshi", "name": "星空", "layer": "ほかのツール", "lead": "星の位置と月の出入りはこのサイトの天文計算で、流星群と日食・月食の日時は国立天文台の発表で載せています。", "foot": [{"name": "ほしぞらさんぽ", "href": "/hoshizora-sanpo/"}]},
     {"id": "oto", "name": "音楽", "layer": "ほかのツール"},
-    {"id": "tamesu", "name": "セルフチェック（目・反射）", "layer": "ほかのツール", "foot": [{"name": "反射神経・老眼のセルフチェック", "href": "/tameshite/"}]},
+    {"id": "tamesu", "name": "あそぶ・ためす", "layer": "ほかのツール", "foot": [{"name": "反射神経・老眼のセルフチェック", "href": "/tameshite/"}]},
     {"id": "site", "name": "このサイト"}
   ],
   "en": {

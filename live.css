@@ -54,13 +54,6 @@
 .lv-ans .is-ok i { position: absolute; right: 4px; top: 50%; width: 24px; height: 21px; margin-top: -11px; border: 3px solid var(--ok); border-radius: 50%; transform: rotate(-14deg); }
 .lv-ans .lv-next { border: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
-/* 総合の面の時計 */
-.lv-clock .lv-ymd { font-size: 26px; font-weight: 700; line-height: 1.4; }
-.lv-clock .lv-hm { font-size: clamp(96px, 13vw, 188px); font-weight: 700; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
-
-.lv-names { list-style: none; display: flex; flex-wrap: wrap; gap: 0 24px; }
-.lv-names a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 17px; }
-
 @media (max-width: 800px) {
   .lv-sky canvas { height: 250px; }
   .lv-when { font-size: 16px; }
@@ -71,7 +64,4 @@
   .lv-flag { position: relative; } .lv-ans { min-height: 184px; }
   .lv-ans .lv-next { position: absolute; left: 0; bottom: 0; width: auto; }   /* 次の問題は旗の下 */
   .lv-ans button:not(.lv-next) { height: 46px; min-height: 46px; font-size: 16px; }
-  .lv-names { gap: 0 20px; }
-  .lv-names a { font-size: 16px; }
-  .lv-clock .lv-hm { font-size: 27vw; }
 }

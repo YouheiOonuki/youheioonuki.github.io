@@ -44,11 +44,6 @@
   ],
   "/line/": [
    {
-    "url": "/otasuke/tejun/",
-    "title": "親のスマホ手順カード",
-    "note": ""
-   },
-   {
     "url": "/seido-keisan/",
     "title": "制度の計算機",
     "note": "税・保険・給付の計算"
@@ -200,11 +195,6 @@
     "note": ""
    },
    {
-    "url": "/otasuke/notore/",
-    "title": "脳トレプリント（大人向け・大きな字）",
-    "note": "大きな字の脳トレ"
-   },
-   {
     "url": "/quiz-hiroba/showa/",
     "title": "昭和クイズ（回想法カード）",
     "note": "回想法のカード"
@@ -237,19 +227,9 @@
   ],
   "/unplugged/": [
    {
-    "url": "/otasuke/tejun/",
-    "title": "親のスマホ手順カード",
-    "note": ""
-   },
-   {
     "url": "/hoshizora-sanpo/hayamiban/",
     "title": "星座早見盤を印刷して作る",
     "note": "印刷して組み立てる"
-   },
-   {
-    "url": "/otasuke/notore/",
-    "title": "脳トレプリント（大人向け・大きな字）",
-    "note": "大きな字の脳トレ"
    }
   ],
   "/toban/group/": [
@@ -272,11 +252,6 @@
    }
   ],
   "/tameshite/roogan/": [
-   {
-    "url": "/otasuke/tejun/",
-    "title": "親のスマホ手順カード",
-    "note": ""
-   },
    {
     "url": "/tameshite/hansha/",
     "title": "反射神経テスト",
@@ -375,11 +350,6 @@
     "note": ""
    },
    {
-    "url": "/otasuke/notore/",
-    "title": "脳トレプリント（大人向け・大きな字）",
-    "note": "大きな字の脳トレ"
-   },
-   {
     "url": "/gakushu-print/booklet/",
     "title": "おでかけ冊子",
     "note": ""
@@ -418,73 +388,9 @@
     "url": "/quiz-hiroba/kokki/",
     "title": "国旗クイズ（196か国）",
     "note": "196 か国の旗"
-   },
-   {
-    "url": "/otasuke/notore/",
-    "title": "脳トレプリント（大人向け・大きな字）",
-    "note": "大きな字の脳トレ"
    }
   ],
-  "/otasuke/tokei/": [
-   {
-    "url": "/otasuke/",
-    "title": "くらしのおたすけ（親・シニア向け）",
-    "note": "大きな字の紙と時計"
-   }
-  ],
-  "/otasuke/tejun/": [
-   {
-    "url": "/tameshite/roogan/",
-    "title": "老眼チェック",
-    "note": "近くの見え方の目安"
-   },
-   {
-    "url": "/line/",
-    "title": "LINE で計算する",
-    "note": "送ると計算して返信"
-   },
-   {
-    "url": "/gakushu-print/anki/",
-    "title": "暗記カード作成",
-    "note": ""
-   }
-  ],
-  "/otasuke/shakyo/": [
-   {
-    "url": "/otasuke/notore/",
-    "title": "脳トレプリント（大人向け・大きな字）",
-    "note": "大きな字の脳トレ"
-   }
-  ],
-  "/otasuke/reizoko/": [
-   {
-    "url": "/otasuke/daicho/",
-    "title": "紙のアカウント台帳",
-    "note": ""
-   },
-   {
-    "url": "/gakushu-print/anki/",
-    "title": "暗記カード作成",
-    "note": ""
-   }
-  ],
-  "/otasuke/notore/": [
-   {
-    "url": "/gakushu-print/",
-    "title": "学習プリントメーカー",
-    "note": "計算・漢字・時計"
-   },
-   {
-    "url": "/gakushu-print/anki/",
-    "title": "暗記カード作成",
-    "note": ""
-   },
-   {
-    "url": "/quiz-hiroba/showa/",
-    "title": "昭和クイズ（回想法カード）",
-    "note": "回想法のカード"
-   }
-  ],
+  "/otasuke/tokei/": [],
   "/otasuke/kigo/": [
    {
     "url": "/easy-split/kakeibo/",
@@ -497,24 +403,6 @@
     "note": ""
    }
   ],
-  "/otasuke/daicho/": [
-   {
-    "url": "/otasuke/reizoko/",
-    "title": "救急情報シート・服薬カレンダー・血圧記録表",
-    "note": ""
-   },
-   {
-    "url": "/otasuke/tejun/",
-    "title": "親のスマホ手順カード",
-    "note": ""
-   },
-   {
-    "url": "/easy-split/kakeibo/",
-    "title": "家計簿テンプレート",
-    "note": "夫婦の按分つき家計簿"
-   }
-  ],
-  "/otasuke/": [],
   "/hoshizora-sanpo/hayamiban/": [
    {
     "url": "/bingo/",
@@ -764,11 +652,6 @@
   "/pac-tester/": [],
   "/gakushu-print/": [
    {
-    "url": "/otasuke/notore/",
-    "title": "脳トレプリント（大人向け・大きな字）",
-    "note": "大きな字の脳トレ"
-   },
-   {
     "url": "/gakushu-print/angou/",
     "title": "暗号メーカー",
     "note": ""
@@ -809,11 +692,6 @@
     "url": "/web-roulette/",
     "title": "無料ルーレット・くじ引きアプリ",
     "note": "回して決める"
-   },
-   {
-    "url": "/otasuke/notore/",
-    "title": "脳トレプリント（大人向け・大きな字）",
-    "note": "大きな字の脳トレ"
    }
   ],
   "/ADSearch/": [],
