@@ -181,7 +181,7 @@ test('話題（税とお金の 5 つ）: 話題を持つのは税とお金の頁
 test('トップの窓（D366）: 名前は問いの形、見える字は例の一行。/all/ も同じ形、/for/ は「ツールを探す」のまま', () => {
   const top = read('index.html');
   assert.match(top, /<label for="yt-q" class="visually-hidden">ツールを検索<\/label>/);
-  assert.match(top, /placeholder="今夜の星座、年末調整"/);
+  assert.match(top, /placeholder="ビンゴ、今夜の星座"/);
   assert.match(read('all/index.html'), /<label for="yt-q" class="visually-hidden">ツールを検索<\/label>/);
   assert.match(read('for/teachers/index.html'), /<label for="yt-q">ツールを探す<\/label>/);
 });
@@ -301,7 +301,7 @@ test('D849・Q-1081（v2）: title・og:title、description・og:description が
   const top = read('index.html');
   const meta = (re) => (top.match(re) || [])[1];
   const title = meta(/<title>([^<]+)<\/title>/), desc = meta(/<meta name="description" content="([^"]+)">/);
-  assert.equal(title, '星空から年末調整まで 計算ツールと道具箱｜yorozu-craft');
+  assert.equal(title, 'クイズ・くじ引き・音楽・学びのツール｜yorozu-craft'); assert.doesNotMatch(title + desc, /税|年末調整/);
   assert.equal(meta(/<meta property="og:title" content="([^"]+)">/), title);
   assert.equal(meta(/<meta property="og:description" content="([^"]+)">/), desc);
   for (const w of ['無料ツール集', 'ちょっと便利', '便利ツール', '少しずつ増やして']) assert.ok(!(title + desc).includes(w), w);

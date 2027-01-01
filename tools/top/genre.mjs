@@ -59,7 +59,7 @@ export function figure(id, size = 100, pad = 10) {
   let d = ''; for (let i = 0; i < c[3].length; i += 2) d += `M${f(xy[c[3][i]]).join(' ')}L${f(xy[c[3][i + 1]]).join(' ')}`;
   return `<path d="${d}"/>${xy.map((p) => { const q = f(p); return `<circle cx="${q[0]}" cy="${q[1]}" r="${(Math.max(1, 4.2 - p[2] * 0.75) * size / 100).toFixed(1)}"/>`; }).join('')}`;
 }
-const WEDGE = ['#e79a86', '#8fb8dc', '#93c79f', '#eaae6e'];
+const WEDGE = ['#ffc71f', '#15151a', '#ffc71f', '#ffffff'];
 const wedge = (i, n, r) => { const a = (i / n - 0.25) * 2 * Math.PI, b = ((i + 1) / n - 0.25) * 2 * Math.PI; return `M0 0L${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}A${r} ${r} 0 0 1 ${(r * Math.cos(b)).toFixed(1)} ${(r * Math.sin(b)).toFixed(1)}Z`; };
 const ring = (x, y, r, turn, c = 'currentColor') => `<path transform="translate(${x} ${y}) rotate(${turn})" fill="${c}" d="M${r} ${-r / 5}A${r * 1.02} ${r * 1.02} 0 1 0 ${r} ${r / 5}H${r * 0.566}A${r * 0.6} ${r * 0.6} 0 1 1 ${r * 0.566} ${-r / 5}Z"/>`;
 // 帯の枠の中の、そのジャンルの面を小さく切った物
@@ -67,7 +67,7 @@ const BIT = {
   ongaku: '<svg viewBox="0 0 48 40"><path fill="#fff" d="M0 0h15v40H0zM16.500 0h15v40h-15zM33 0h15v40H33z"/><path fill="#14181b" d="M11 0h9v24h-9zM28 0h9v24h-9z"/></svg>',
   atsumari: `<svg viewBox="-20 -20 40 40">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path stroke="#14181b" stroke-width="1" fill="${WEDGE[i % 4]}" d="${wedge(i, 8, 18)}"/>`).join('')}</svg>`,
   tamesu: `<svg viewBox="-20 -20 40 40">${ring(0, 0, 17, 0)}</svg>`,
-  gakko: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="14.500" transform="rotate(-18 20 20)" fill="none" stroke="var(--maru)" stroke-width="3.500"/></svg>',
+  gakko: '<svg viewBox="0 0 44 40"><g fill="#fff" stroke="#15151a" stroke-width="2.500" stroke-linejoin="round"><path transform="rotate(-14 14 22)" d="M5 8h18v28H5z"/><path d="M15 5h18v28H15z"/></g><path transform="rotate(12 32 22)" fill="#100e3d" stroke="#15151a" stroke-width="2.500" stroke-linejoin="round" d="M24 8h18v28H24z"/><circle cx="24" cy="19" r="5" fill="#e0412a"/></svg>',
   okane: '<svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg>',
 };
 /** ジャンルの帯。どの頁にも同じ形で置く。cur は今いるジャンル（総合は ''） */

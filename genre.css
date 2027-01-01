@@ -1,18 +1,18 @@
 /* ジャンルの帯と、頁の終わりの隣のジャンル（tools/top/genre.mjs）。色は、その題材で実際に使う物の色。総合のトップは top3.css */
 .g-hoshi { --g: #090e1e; --t: #ffffff; }
-.g-ongaku { --g: #1b1c1e; --t: #ffffff; }
-.g-atsumari { --g: #f0c95a; --t: #14181b; }
-.g-tamesu { --g: #7a2e22; --t: #ffffff; }
-.g-gakko { --g: #ffffff; --t: #14181b; --maru: #d7281f; --rule: #cfd5da; }
+.g-ongaku { --g: #2a2392; --t: #ffffff; }
+.g-atsumari { --g: #ffffff; --t: #15151a; --rule: #cfd5da; }
+.g-tamesu { --g: #f5629a; --t: #15151a; }
+.g-gakko { --g: #ffc71f; --t: #15151a; }
 .g-okane { --g: #1f3f8f; --t: #ffffff; }
 @media (prefers-color-scheme: dark) {
-  .g-gakko { --g: #1d3a2f; --t: #ffffff; --maru: #ffb3a8; --rule: #1d3a2f; }
+  .g-atsumari { --g: #15191d; --t: #ffffff; --rule: #2f373e; }
 }
 
 .g-nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; border-top: 1px solid var(--border); }
 html .g-nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 56px; padding: 0 12px 0 16px; background: var(--g); color: var(--t); font-size: 17px; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; border-bottom: 1px solid var(--border); outline-offset: -5px; }
 html .g-nav a:first-child { padding-left: var(--gut); }
-.g-nav .g-gakko { border-left: 1px solid var(--rule); }
+.g-nav .g-atsumari { border-left: 1px solid var(--rule); }
 .g-nav b { word-break: keep-all; }
 .g-nav :is(.g-atsumari, .g-tamesu) { gap: 4px; padding: 0 8px 0 14px; font-size: clamp(15px, 1.25vw, 17px); }   /* 長い名 */
 .g-nav :is(.g-atsumari, .g-tamesu) svg { height: 28px; }
