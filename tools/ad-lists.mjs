@@ -66,7 +66,7 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/bingo/cards.html', '/bingo/en/cards.html',
   '/gengo/gakunen/', '/gengo/en/school-grades/', '/gengo/nenpyo/',
   '/furigana/', '/furigana/en/',
-  '/toban/', '/toban/group/', '/toban/kondate/',
+  '/toban/', '/toban/group/',
   '/gakko-keisan/', '/gakko-keisan/naishin/', '/gakko-keisan/shusseki/',
   '/tameshite/',
   '/unplugged/', '/unplugged/en/',

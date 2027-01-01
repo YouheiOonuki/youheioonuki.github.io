@@ -108,23 +108,6 @@
     "note": "公平に回す当番表"
    }
   ],
-  "/toban/kondate/": [
-   {
-    "url": "/toban/",
-    "title": "当番表を作る",
-    "note": "公平に回す当番表"
-   },
-   {
-    "url": "/sekigae/",
-    "title": "席替え・座席表の作成",
-    "note": "前回と同じ席を避ける"
-   },
-   {
-    "url": "/easy-split/kakeibo/",
-    "title": "家計簿テンプレート",
-    "note": "夫婦の按分つき家計簿"
-   }
-  ],
   "/gengo/nenpyo/": [
    {
     "url": "/gengo/gakunen/",
@@ -277,11 +260,6 @@
    }
   ],
   "/toban/": [
-   {
-    "url": "/toban/kondate/",
-    "title": "献立ローテーション",
-    "note": ""
-   },
    {
     "url": "/sekigae/",
     "title": "席替え・座席表の作成",
@@ -679,11 +657,6 @@
     "note": "公平に回す当番表"
    },
    {
-    "url": "/toban/kondate/",
-    "title": "献立ローテーション",
-    "note": ""
-   },
-   {
     "url": "/gengo/nenpyo/",
     "title": "家族の年表",
     "note": ""
@@ -849,11 +822,6 @@
    {
     "url": "/gakko-keisan/atonannichi/",
     "title": "○○まであと何日",
-    "note": ""
-   },
-   {
-    "url": "/toban/kondate/",
-    "title": "献立ローテーション",
     "note": ""
    }
   ],

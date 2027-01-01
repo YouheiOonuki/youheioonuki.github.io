@@ -169,6 +169,10 @@
 /fitbit-export/en https://lab.yorozu-craft.com/fitbit-atlas/ 301
 /fitbit-export/ https://lab.yorozu-craft.com/fitbit-atlas/ 301
 /fitbit-export https://lab.yorozu-craft.com/fitbit-atlas/ 301
+# 献立ローテーションを畳んだ（yorozu-plans 企画書 164 の 3.10）。当番表の入口へ
+/toban/kondate/guide /toban/ 301
+/toban/kondate/ /toban/ 301
+/toban/kondate /toban/ 301
 # 移した 7 つの道の残り全部（上の 1 行ずつの後に当たる）
 /zusetsu-rfc/* https://ops-signals.com/zusetsu-rfc/:splat 301
 /infra-calc/* https://ops-signals.com/infra-calc/:splat 301

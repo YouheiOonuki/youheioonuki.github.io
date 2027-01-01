@@ -18,7 +18,7 @@ test('移した道具と畳んだ道具の行き先', () => {
   const same = ['/henkan/', '/henkan/guide.html', '/henkan/henkan.html', '/henkan/og-image.png', ...['diff', 'json', 'zenkaku'].flatMap((d) => [`/henkan/${d}/`, `/henkan/${d}/guide.html`]), '/md-viewer/', '/md-viewer/guide.html', '/md-viewer/md-viewer.html'];
   for (const p of same) { assert.equal(go(p), OPS + p, p); if (p.endsWith('/')) assert.equal(go(p.slice(0, -1)), OPS + p, p); }
   const all = (d) => [`/${d}`, `/${d}/`, `/${d}/guide.html`], en = (d) => [...all(d), ...all(`${d}/en`)];
-  const to = [[['/it', '/it/', '/for/it', '/for/it/'], OPS + '/'], [[...all('henkan/csv'), ...all('henkan/pdf')], OPS + '/henkan/'], [[...all('otasuke/honmono'), ...all('otasuke/yasashii')], '/otasuke/'], [en('ai-log'), '/'], [en('fitbit-export'), ATLAS], [['/otasuke/kenshin/guide.html'], '/otasuke/kenshin/']];
+  const to = [[['/it', '/it/', '/for/it', '/for/it/'], OPS + '/'], [[...all('henkan/csv'), ...all('henkan/pdf')], OPS + '/henkan/'], [[...all('otasuke/honmono'), ...all('otasuke/yasashii')], '/otasuke/'], [all('toban/kondate'), '/toban/'], [en('ai-log'), '/'], [en('fitbit-export'), ATLAS], [['/otasuke/kenshin/guide.html'], '/otasuke/kenshin/']];
   for (const [list, want] of to) for (const p of list) assert.equal(go(p), want, p);
 });
 
