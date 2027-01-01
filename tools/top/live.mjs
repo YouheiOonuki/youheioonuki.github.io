@@ -1,8 +1,9 @@
-// トップの「その場で動く道具」（live.js・live.css が動かす・見せる）の元を、隣の repo の道具のデータから作る
+// ジャンルのトップの「その場で動く道具」（live.js・live.css が動かす・見せる）と、総合のトップの絵の元を、隣の repo の道具のデータから作る
 // 使い方: node tools/top/live.mjs [隣の repo の在る場所]   … data/top-live.json と sky-stars.json を書く
 //   sky-stars.json … 星（ほしぞらさんぽの星座の星と、カタログの 4.7 等まで）と星座の線・名前。J2000 のまま（歳差は画面で掛ける）
 //   data/top-live.json … ルーレットの候補（お題）・国旗の 30 か国（小学生の段）・鍵盤の音名
 // tests/live.test.mjs が、隣の repo が在る時に作り直して同じ物になるかを確かめる
+import { projectsOf } from '../sync-common.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const SIBLINGS = process.env.SIBLINGS_DIR || join(ROOT, '..');
+export const SIBLINGS = process.env.SIBLINGS_DIR || projectsOf(ROOT);   // 隣の repo。worktree から走らせても作業コピーの隣
 const MAG = 4.7;        // ここまでの明るさの星を描く
 const SOUTH = -58;      // 東京の地平線より上に出ない星は入れない
 const DEG = Math.PI / 180;
@@ -55,12 +56,10 @@ export function liveData(dir) {
 export const loadLive = (root = ROOT) => JSON.parse(readFileSync(join(root, 'data', 'top-live.json'), 'utf8'));
 
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-// 1 つずつの HTML。base はページから見たサイトの根。名前（name）は呼ぶ側が pages.json から渡す
+// ジャンルのトップの、動かせる物の HTML。base はページから見たサイトの根
 export const parts = {
-  sky: (L, base, name) => `<div class="lv-sky" data-live="sky" data-base="${base}">
+  sky: (L, base) => `<div class="lv-sky" data-live="sky" data-base="${base}">
           <canvas tabindex="0" role="slider" aria-label="空の向き" aria-valuemin="0" aria-valuemax="359" aria-valuenow="180" aria-valuetext="南"></canvas>
-          <div class="lv-bar">${name ? `<a href="${base}hoshizora-sanpo/">${esc(name)}</a>` : ''}<span class="lv-when">東京の今夜</span>
-            <label class="lv-time"><span class="visually-hidden">時刻</span><span aria-hidden="true">18時</span><input type="range" min="0" max="660" step="5" value="120" aria-valuetext="20:00"><span aria-hidden="true">5時</span></label></div>
         </div>`,
   piano: (L, base) => {   // 白鍵 15（800px 以下は 8）
     const w = [];
@@ -70,16 +69,10 @@ export const parts = {
     const btn = (k, first) => `<button type="button" class="${k.b ? 'lv-b' : 'lv-w'}" data-m="${k.m}" tabindex="${first ? 0 : -1}" aria-label="${k.n}">${k.b ? '' : `<span>${k.n}</span>`}</button>`;
     return `<div class="lv-piano" data-live="piano" data-base="${base}" role="group" aria-label="鍵盤">${w.map((x, i) => `<span class="lv-k">${x.map((k) => btn(k, i === 0 && !k.b)).join('')}</span>`).join('')}</div>`;
   },
-  wheel: (L, base) => `<div class="lv-wheel" data-live="wheel" data-base="${base}" data-items="${esc(L.wheel.items.join('|'))}">
-          <div class="lv-disc" aria-hidden="true"></div>
-          <div class="lv-side"><p class="lv-res" aria-live="polite">${esc(L.wheel.title)}</p><button type="button" class="lv-btn">回す</button></div>
-        </div>`,
-  react: (L, base) => `<button type="button" class="lv-react" data-live="react" data-base="${base}"><span class="lv-sig" aria-hidden="true"><i></i><i></i></span><span class="lv-big">スタート</span><span class="lv-sub">緑になったら押す</span></button>`,
   flag: (L, base) => `<div class="lv-flag" data-live="flag" data-base="${base}" data-flags="${esc(L.flags.map((f) => f.join(':')).join('|'))}">
           <div class="lv-pic"><img alt="国旗" width="640" height="480"></div>
           <div class="lv-ans"></div>
         </div>`,
-  clock: () => `<div class="lv-clock" data-live="clock"><p class="lv-ymd">&nbsp;</p><p class="lv-hm">&nbsp;</p></div>`,
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

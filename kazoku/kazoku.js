@@ -1,4 +1,4 @@
-/* 家族・介護の頁: 日めくり・間違い探し・健診グラフ。道具の計算は、触られた時に読む */
+/* 家族・介護の頁: 日めくり・間違い探し。道具の計算は、触られた時に読む */
 (function () {
   'use strict';
   var $ = function (s, p) { return (p || document).querySelector(s); }, all = function (s, p) { return Array.prototype.slice.call((p || document).querySelectorAll(s)); }, got = {};
@@ -58,16 +58,4 @@
     });
   });
   start();
-
-  // ---- 健診グラフ ----
-  var bp = $('#bp'), first = +bp.value;
-  bp.addEventListener('input', function () {
-    $('.kz-bp output').textContent = bp.value;
-    load(['otasuke/calc.js', 'otasuke/kenshin/kenshin-values.js', 'otasuke/kenshin/kenshin-calc.js']).then(function () {
-      var K = window.KenshinCalc, p = K.viewOf({ people: [] }).person, item = K.itemOf('sbp'); p.records[p.records.length - 1].v.sbp = +bp.value;
-      var s = K.series(p, 'sbp'), o = function (w, h, f) { return K.chartSVG({ item: item, points: s, lines: K.linesFor(item, p, s), years: K.yearRange(p), w: w, h: h, font: f, labels: 'all' }); };
-      $('.is-wide').innerHTML = o(1168, 420, 22); $('.is-slim').innerHTML = o(358, 330, 15);
-    });
-  });
-  if (first !== +bp.defaultValue) bp.dispatchEvent(new Event('input'));
 })();

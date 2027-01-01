@@ -19,10 +19,10 @@ test('検索: する事の言葉で、その道具が 3 件までに出る。ジ
   const rows = searchRows(data, 'ja'), got = (q) => YT.search(rows, q, 8).map((r) => r.p);
   for (const [q, p] of [['席を決める', '/sekigae/'], ['幹事 席を決める', '/sekigae/'], ['席', '/sekigae/'], ['席替え', '/sekigae/'], ['班を分ける', '/toban/group/'], ['人を分ける', '/toban/group/'], ['順番を決める', '/web-roulette/'],
     ['くじを引く', '/web-roulette/'], ['お金を分ける', '/easy-split/'], ['日にちを決める', '/nittei-kouho/'], ['旅行の予定を作る', '/tabi-shiori/'], ['漢字を練習する', '/gakushu-print/'],
-    ['読み方を付ける', '/furigana/'], ['文章を比べる', '/henkan/diff/'], ['曲の速さを測る', '/web-metronome/'], ['CSV を整える', '/henkan/'], ['月が出る時間', '/hoshizora-sanpo/tsuki/'], ['怪しいメール', '/otasuke/honmono/'],
-    ['メタル', 'https://metal.yorozu-craft.com/'], ['通信の速さを測る', 'https://sokutei.yorozu-craft.com/']]) assert.ok(got(q).slice(0, 3).includes(p), `${q} → ${got(q).join(' ')}`);
+    ['読み方を付ける', '/furigana/'], ['曲の速さを測る', '/web-metronome/'], ['月が出る時間', '/hoshizora-sanpo/tsuki/'],
+    ['メタル', 'https://metal.yorozu-craft.com/']]) assert.ok(got(q).slice(0, 3).includes(p), `${q} → ${got(q).join(' ')}`);
   for (const q of ['席を決める', '幹事 席を決める']) assert.equal(got(q)[0], '/sekigae/', q);
-  for (const q of ['幹事', '学校', '介護', '星空', '情シス', '税とお金']) { const g = got(q), nai = rows.filter((r) => r.g.split(/[・（）]/).includes(q) && !g.includes(r.p)); assert.deepEqual(nai.map((r) => r.p), [], q); }
+  for (const q of ['幹事', '学校', '介護', '星空', '税とお金']) { const g = got(q), nai = rows.filter((r) => r.g.split(/[・（）]/).includes(q) && !g.includes(r.p)); assert.deepEqual(nai.map((r) => r.p), [], q); }
   assert.equal(got('高い').length, 0);
 });
 
@@ -66,7 +66,7 @@ test('検索（英語）: 英語の全行が題名と別名で引ける', () => 
 test('検索は送信しない: top.js に通信が無く、ページに <form> が無い', () => {
   const js = read('top.js');
   assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.submit\(|new Image/);
-  for (const f of ['index.html', 'en/index.html', 'all/index.html', 'for/teachers/index.html', 'for/kaigo/index.html', 'for/it/index.html']) {
+  for (const f of ['index.html', 'en/index.html', 'all/index.html', 'for/teachers/index.html', 'for/kaigo/index.html']) {
     assert.doesNotMatch(read(f), /<form\b/i, f);
   }
 });
@@ -117,22 +117,20 @@ test('更新情報: 「新しいツール」の見出しは無く、/updates/ �
 
 // 1 つの section（id の頭で名指し）の中身
 const pane = (html, id) => { const i = html.indexOf(`<section class="gx g-${id}"`); assert.ok(i >= 0, id); return html.slice(i, html.indexOf('</section>', i)); };
-const GENRE = [['hoshi', '星空', './hoshi/'], ['ongaku', '音楽', './ongaku/'], ['atsumari', 'イベント・幹事', './atsumari/'], ['tamesu', 'セルフチェック', './tamesu/'], ['gakko', '学校', './gakko/'], ['kazoku', '家族・介護', './kazoku/'], ['it', '情シス・PC', './it/'], ['okane', '税とお金', './seido-keisan/']];
-test('入口: h1 は 1 つで屋号の外。8 つのジャンルが、帯と同じ順・同じ行き先で並び、どれも開いた所で動かせる物と、道具へのリンクを持つ', () => {
+const GENRE = [['hoshi', '星空', './hoshi/'], ['ongaku', '音楽', './ongaku/'], ['atsumari', 'イベント・幹事', './atsumari/'], ['tamesu', 'セルフチェック', './tamesu/'], ['gakko', '学校', './gakko/'], ['kazoku', '家族・介護', './kazoku/'], ['okane', '税とお金', './seido-keisan/']];
+test('入口: h1 は 1 つで屋号の外。7 つのジャンルが、帯と同じ順・同じ行き先で並び、どれも絵と道具へのリンクを持つ', () => {
   const html = read('index.html');
   assert.deepEqual([...html.matchAll(/<h1>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')), ['星空から年末調整までの道具箱']);
   assert.match(html, /<a class="v3-logo" href="\.\/" aria-current="page">yorozu-craft<\/a>/, '屋号は h1 の外');
   const nav = html.match(/<nav class="g-nav"[\s\S]*?<\/nav>/)[0].replaceAll('<wbr>', '');
   assert.deepEqual([...nav.matchAll(/<a class="g-([a-z]+)" href="([^"]+)"><span><b>([^<]+)/g)].map((m) => [m[1], m[3], m[2]]), GENRE);
   assert.deepEqual([...html.matchAll(/<section class="gx g-([a-z]+)"[^>]*><h2[^>]*><a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[3], m[2]]), GENRE);
-  const LIVE = { hoshi: 'sky', ongaku: 'piano', atsumari: 'wheel', tamesu: 'react', gakko: 'flag', kazoku: 'clock' };
   const byPath = new Map(data.pages.map((p) => [p.path, p]));
   for (const [id] of GENRE) {
     const p = pane(html, id);
-    if (LIVE[id]) assert.ok(p.includes(`data-live="${LIVE[id]}"`), id);
-    const links = [...p.slice(p.indexOf('<ul class="lv-names">')).matchAll(/<a href="\.([^"]+)">([\s\S]*?)<\/a>/g)].map((m) => [m[0], m[1], m[2].replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '')]);   // 「セルフチェック」は、下の絵もリンク
-    assert.ok(links.length >= (id === 'tamesu' ? 2 : 3), id);   // セルフチェックの道具は 2 つ
-    for (const [, path, name] of links) { const r = byPath.get(path); assert.ok(r, path); assert.equal(name, r.name || r.short || r.title.replace(/（[^）]*）/g, '').trim(), path); }
+    const links = [...p.slice(p.indexOf('</h2>')).matchAll(/<a (?:class="g-in[^"]*" )?href="\.([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[0], m[1], m[2].replace(/^[\s\S]*<span class="g-name">/, '').replace(/<[^>]+>/g, '')]);
+    assert.ok(links.length >= (['tamesu', 'kazoku'].includes(id) ? 2 : 3), id);   // セルフチェックと家族・介護は 2 つ
+    for (const [, path, name] of links) { const r = byPath.get(path); assert.ok(r, path); assert.equal(name, path === '/seido-keisan/juminzei/' ? '住民税' : r.name || r.short || r.title.replace(/（[^）]*）/g, '').trim(), path); }
     assert.equal(new Set(links.map((m) => m[1])).size, links.length, id + ' に同じ頁が 2 回');
   }
   assert.ok(html.indexOf('role="search"') < html.indexOf('</header>'), '検索の箱は頭');
@@ -140,6 +138,22 @@ test('入口: h1 は 1 つで屋号の外。8 つのジャンルが、帯と同�
   assert.match(html, /<p class="yt-quick"><a href="\.\/line\/">LINE で聞く<\/a>/);
   assert.match(html, /<details class="yt-home">/);
   assert.ok(html.includes('<a href="./all/">すべてのツール</a>'), '脚から /all/ へ');
+});
+
+test('総合のトップは入口だけ: 検索の欄の外に、入れる所・押して動かす所が無い。絵の面はどれも 1 つのリンクで、行き先はその絵の道具。リンクの入れ子は無い', () => {
+  const html = read('index.html'), main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  assert.ok(html.indexOf('class="yt-search"') < html.indexOf('<main'), '検索の欄は main の外');
+  assert.doesNotMatch(main, /<(?:input|button|select|textarea|audio|video)\b|type="range"|contenteditable|tabindex|role="(?:button|slider|radio|group)"|draggable/);
+  assert.doesNotMatch(main, /回す|スタート|緑になったら|次の問題/);
+  const PIC = { hoshi: ['/hoshizora-sanpo/'], ongaku: ['/web-metronome/piano/'], atsumari: ['/web-roulette/'], tamesu: ['/tameshite/hansha/', '/tameshite/roogan/'], gakko: ['/quiz-hiroba/kokki/'], kazoku: ['/otasuke/tokei/'], okane: ['/seido-keisan/juminzei/'] };
+  const paths = new Set(data.pages.map((p) => p.path));
+  for (const [id] of GENRE) {
+    const pics = [...pane(html, id).matchAll(/<a class="g-in[^"]*" href="\.([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.deepEqual(pics.map((m) => m[1]), PIC[id], id);
+    for (const m of pics) { assert.ok(paths.has(m[1]), m[1]); assert.match(m[2], /<span class="g-name"><b>[^<]+<\/b><\/span>$/, `${m[1]}: 絵の中に道具の名`); }
+  }
+  let deep = 0; const body = html.slice(html.indexOf('<body'), html.indexOf('<!-- top:data:begin -->'));
+  for (const m of body.matchAll(/<(\/?)a\b/g)) { deep += m[1] ? -1 : 1; assert.ok(deep === 0 || deep === 1, `リンクの入れ子 ${body.slice(m.index, m.index + 80)}`); }
 });
 
 test('話題（税とお金の 5 つ）: 話題を持つのは税とお金の頁だけで、全部に一言が在る。決まりを外すと止まる', () => {
@@ -161,7 +175,7 @@ test('トップの窓（D366）: 名前は問いの形、見える字は例の�
   assert.match(top, /<label for="yt-q" class="visually-hidden">ツールを検索<\/label>/);
   assert.match(top, /placeholder="今夜の星座、年末調整"/);
   assert.match(read('all/index.html'), /<label for="yt-q" class="visually-hidden">ツールを検索<\/label>/);
-  assert.match(read('for/it/index.html'), /<label for="yt-q">ツールを探す<\/label>/);
+  assert.match(read('for/teachers/index.html'), /<label for="yt-q">ツールを探す<\/label>/);
 });
 
 test('作った欄が data と同じ（node tools/build-top.mjs 済み）', () => {
@@ -174,11 +188,11 @@ test('作った欄が data と同じ（node tools/build-top.mjs 済み）', () =
 test('節の目次は /all/ だけで、並びはジャンルの帯と同じ', () => {
   assert.ok(!read('index.html').includes('class="yt-toc"'));
   const all = read('all/index.html'), toc = all.match(/<nav class="yt-toc"[\s\S]*?<\/nav>/)[0];
-  const SEC = ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'it', 'okane'];
+  const SEC = ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'okane'];
   assert.deepEqual([...toc.matchAll(/href="#([a-z]+)"/g)].map((m) => m[1]), SEC);
   assert.deepEqual([...all.matchAll(/<section class="yt-sec g-[a-z]+" id="([a-z]+)"/g)].map((m) => m[1]), [...SEC, 'site']);
   const names = new Map(data.sections.map((x) => [x.id, x.name]));
-  assert.deepEqual(SEC.map((x) => names.get(x)), ['星空', '音楽', 'イベント・幹事', 'セルフチェック（目・反射）', '学校', '家族・介護', '情シス・PC', '税とお金']);
+  assert.deepEqual(SEC.map((x) => names.get(x)), ['星空', '音楽', 'イベント・幹事', 'セルフチェック（目・反射）', '学校', '家族・介護', '税とお金']);
   for (const p of data.pages) if (p.note != null) assert.ok([...p.note].length <= 15, p.note);
 });
 
@@ -215,10 +229,10 @@ test('すべての道具（/all/）: pages.json の全行が 1 回ずつ', () =>
   for (const p of data.pages) assert.ok(html.includes(`href="../${p.path.slice(1)}"`), p.path);
 });
 
-test('英語トップ: 同じ骨組み（検索・いまの時期・誰向け 3・節 3・新着）', () => {
+test('英語トップ: 同じ骨組み（検索・いまの時期・誰向け 2・節 2・新着）', () => {
   const h = read('en/index.html');
-  assert.equal((h.match(/<section class="yt-sec" id="(life|learn|it)"/g) || []).length, 3);
-  assert.equal((h.match(/<li><a href="#(life|learn|it)">/g) || []).length, 3);
+  assert.equal((h.match(/<section class="yt-sec" id="(life|learn)"/g) || []).length, 2);
+  assert.equal((h.match(/<li><a href="#(life|learn)">/g) || []).length, 2);
   assert.match(h, /class="yt-season"/);
   assert.match(h, /class="yt-rows yt-new"/);
   for (const p of data.en.pages) assert.ok(h.includes(`href="..${p.path}"`), p.path);
@@ -304,7 +318,7 @@ test('D849・Q-1082: about の「内容」は柱を言い、入力の扱いは�
 test('節の頭の 1 文（D865）: lead の在る節だけ、/all/ の節の頭に 1 回。トップには出さない', () => {
   const html = read('index.html'), all = read('all/index.html');
   const leads = data.sections.filter((s) => s.lead).map((s) => s.id);
-  assert.deepEqual(leads, ['okane', 'gakko', 'it', 'hoshi']);
+  assert.deepEqual(leads, ['okane', 'gakko', 'hoshi']);
   for (const s of data.sections.filter((x) => x.lead)) {
     assert.equal(html.split(s.lead).length - 1, 0, s.id + ': トップには出さない');
     assert.equal(all.split(`<p class="yt-lead">${s.lead}</p>`).length - 1, 1, s.id + ': /all/ に 1 回');
@@ -326,7 +340,7 @@ test('D874・Q-1116: about の「このサイトについて」は節の名前�
 });
 
 test('救急情報シートの頁の名は、どの頁・どのデータでも同じ字（道具の h1 と同じ）', () => {
-  for (const f of ['data/pages.json', 'data/near.json', 'index.html', 'all/index.html', 'for/kaigo/index.html', 'for/it/index.html', 'for/teachers/index.html']) {
+  for (const f of ['data/pages.json', 'data/near.json', 'index.html', 'all/index.html', 'for/kaigo/index.html', 'for/teachers/index.html']) {
     assert.ok(read(f).includes('救急情報シート・服薬カレンダー・血圧記録表'), f);
   }
 });

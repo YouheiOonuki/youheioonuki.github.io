@@ -1,8 +1,8 @@
 // build.mjs の手元の配り口が、URL の道からどのファイルを返してよいか（K191 段 2）。テストから読めるように build.mjs と分ける
 import path from 'node:path';
 
-/** 配るのは、印刷物のセットが開く 3 つのリポジトリの中だけ */
-export const SERVE = ['otasuke', 'bingo', 'henkan'];
+/** 配るのは、印刷物のセットが開く 2 つのリポジトリの中だけ */
+export const SERVE = ['otasuke', 'bingo'];
 
 /** URL の道 → 配ってよいファイルの場所（projects はリポジトリの並ぶ所）。配らないものは null */
 export function servePath(projects, url) {

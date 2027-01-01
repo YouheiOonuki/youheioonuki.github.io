@@ -1,4 +1,4 @@
-// ジャンルのトップ（/hoshi/・/ongaku/・/atsumari/・/tamesu/・/gakko/・/kazoku/・/it/。企画書 136）の決まり
+// ジャンルのトップ（/hoshi/・/ongaku/・/atsumari/・/tamesu/・/gakko/・/kazoku/。企画書 136）の決まり
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { PUBLISHED } from '../tools/top/genres.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SIB = process.env.SIBLINGS_DIR || join(ROOT, '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
-const NAMES = { hoshi: '星空', ongaku: '音楽', atsumari: 'イベント・幹事', tamesu: 'セルフチェック', gakko: '学校', kazoku: '家族・介護', it: '情シス・PC' };
+const NAMES = { hoshi: '星空', ongaku: '音楽', atsumari: 'イベント・幹事', tamesu: 'セルフチェック', gakko: '学校', kazoku: '家族・介護' };
 const nav = (h) => h.match(/<nav class="g-nav"[\s\S]*?<\/nav>/)[0].replace(/ aria-current="page"/g, '').replace(/href="(?:\.\.?\/)/g, 'href="');
 
 test('7 つのジャンルのトップ: h1 は 1 つでジャンルの名前だけ、総合と同じ帯で自分に印、終わりにすべての道具', () => {
@@ -32,7 +32,7 @@ test('7 つのジャンルのトップ: h1 は 1 つでジャンルの名前だ�
 
 test('ジャンルのトップの頭: title・description・canonical・OG がそろい、robots と sitemap.xml は PUBLISHED の 1 か所に従う', () => {
   assert.deepEqual(Object.keys(DESC).sort(), [...GENRE_DIRS].sort());
-  assert.equal(new Set(Object.values(DESC)).size, 7);
+  assert.equal(new Set(Object.values(DESC)).size, 6);
   const map = read('sitemap.xml');
   assert.equal(sitemapWith(map), map, 'sitemap.xml が PUBLISHED と食い違う（node tools/top/genre.mjs）');
   for (const d of GENRE_DIRS) {
@@ -45,7 +45,7 @@ test('ジャンルのトップの頭: title・description・canonical・OG が�
     assert.equal(map.includes(`<loc>${url}</loc>`), PUBLISHED, d);
   }
   const on = sitemapWith(map, true), off = sitemapWith(map, false);
-  assert.equal((on.match(/<loc>/g) || []).length, (off.match(/<loc>/g) || []).length + 7);
+  assert.equal((on.match(/<loc>/g) || []).length, (off.match(/<loc>/g) || []).length + 6);
   assert.equal(sitemapWith(on, true), on); assert.equal(sitemapWith(on, false), off);
 });
 
@@ -80,12 +80,12 @@ test('音楽: web-metronome の drum-core.js・drum-synth.js の口（makeKit・
 });
 
 test('data/genre-more.json: 1 行足すとそのジャンルだけに出る。行はどれもジャンルの頁に入っていて、公開前の行を書く欄は無い', () => {
-  const rows = [{ genre: 'it', url: 'https://metal.yorozu-craft.com/x/', name: '甲<', note: '説明' }, { genre: 'hoshi', url: '/hoshizora-sanpo/' }];
-  assert.deepEqual(moreRows('it', '../', rows), [{ a: '<a href="https://metal.yorozu-craft.com/x/">甲&lt;</a>', note: '説明' }]);
+  const rows = [{ genre: 'kazoku', url: 'https://metal.yorozu-craft.com/x/', name: '甲<', note: '説明' }, { genre: 'hoshi', url: '/hoshizora-sanpo/' }];
+  assert.deepEqual(moreRows('kazoku', '../', rows), [{ a: '<a href="https://metal.yorozu-craft.com/x/">甲&lt;</a>', note: '説明' }]);
   assert.match(moreLi('hoshi', '../', true, rows), /^<li><a href="\.\.\/hoshizora-sanpo\/">[^<]+<\/a>/);
   assert.equal(moreList('ongaku', '../', rows), '');
   assert.match(moreList('ongaku', '../', [{ ...rows[0], genre: 'ongaku' }]), /<ul class="g-more"><li>/);
-  assert.throws(() => moreRows('it', '../', [{ genre: 'it', url: '/nai/' }]), /pages\.json に無い/);
+  assert.throws(() => moreRows('kazoku', '../', [{ genre: 'kazoku', url: '/nai/' }]), /pages\.json に無い/);
   for (const r of JSON.parse(read('data/genre-more.json')).rows) {
     assert.ok(GENRE_DIRS.includes(r.genre), r.genre);
     assert.deepEqual(Object.keys(r).filter((k) => !['genre', 'url', 'name', 'note', 'aliases'].includes(k)), []);

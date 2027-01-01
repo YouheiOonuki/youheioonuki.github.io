@@ -17,7 +17,6 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | https://yorozu-craft.com/gakushu-print/ | [gakushu-print](https://github.com/YouheiOonuki/gakushu-print) |
 | https://yorozu-craft.com/bingo/ | [bingo](https://github.com/YouheiOonuki/bingo)（日英） |
 | https://yorozu-craft.com/sekigae/ | [sekigae](https://github.com/YouheiOonuki/sekigae) |
-| https://yorozu-craft.com/filetime/ | [filetime](https://github.com/YouheiOonuki/filetime)（日英） |
 | https://yorozu-craft.com/gengo/gakunen/ | [gengo](https://github.com/YouheiOonuki/gengo)（日英） |
 | https://yorozu-craft.com/furigana/ | [furigana](https://github.com/YouheiOonuki/furigana)（日英） |
 | https://yorozu-craft.com/web-metronome/ | [web-metronome](https://github.com/YouheiOonuki/web-metronome) |
@@ -28,22 +27,14 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | https://yorozu-craft.com/nittei-kouho/ | [nittei-kouho](https://github.com/YouheiOonuki/nittei-kouho) |
 | https://yorozu-craft.com/denki-dai/ | [denki-dai](https://github.com/YouheiOonuki/denki-dai) |
 | https://yorozu-craft.com/todofuken-quiz/ | [todofuken-quiz](https://github.com/YouheiOonuki/todofuken-quiz) |
-| https://yorozu-craft.com/md-viewer/ | [md-viewer](https://github.com/YouheiOonuki/md-viewer) |
-| https://yorozu-craft.com/pac-tester/ | [pac-tester](https://github.com/YouheiOonuki/pac-tester) |
 | https://yorozu-craft.com/seido-keisan/ | [seido-keisan](https://github.com/YouheiOonuki/seido-keisan)（制度の計算機。`/nenmatsu/` 年末調整、`/juminzei/` 住民税、`/ikukyu/` 育休・産休、`/iryohi/` 医療費控除。今後ページを足す） |
 | https://yorozu-craft.com/toban/ | [toban](https://github.com/YouheiOonuki/toban)（日英。英語はグループ分け） |
 | https://yorozu-craft.com/gakko-keisan/ | [gakko-keisan](https://github.com/YouheiOonuki/gakko-keisan) |
 | https://yorozu-craft.com/quiz-hiroba/ | [quiz-hiroba](https://github.com/YouheiOonuki/quiz-hiroba) |
-| https://yorozu-craft.com/fitbit-export/ | [fitbit-export](https://github.com/YouheiOonuki/fitbit-export) |
 | https://yorozu-craft.com/otasuke/ | [otasuke](https://github.com/YouheiOonuki/otasuke)（広告なし: D118） |
 | https://yorozu-craft.com/tameshite/ | [tameshite](https://github.com/YouheiOonuki/tameshite)（老眼チェックは広告なし: D118） |
 | https://yorozu-craft.com/unplugged/ | [unplugged](https://github.com/YouheiOonuki/unplugged) |
-| https://yorozu-craft.com/henkan/ | [henkan](https://github.com/YouheiOonuki/henkan)（1 ファイル版 henkan.html あり） |
-| https://yorozu-craft.com/ai-log/ | [ai-log](https://github.com/YouheiOonuki/ai-log)（日英） |
-| https://yorozu-craft.com/ADSearch/ | [ADSearch](https://github.com/YouheiOonuki/ADSearch)（PowerShell ライブラリ。紹介ページは `docs/` から公開） |
-| https://yorozu-craft.com/infra-calc/ | [infra-calc](https://github.com/YouheiOonuki/infra-calc)（インフラの計算機） |
 | https://yorozu-craft.com/yomeru-hondana/ | yomeru-hondana（学年の漢字で読める青空文庫。手元だけのリポジトリ。`site/` から公開。本文と `index.json` は別の配る単位） |
-| https://yorozu-craft.com/zusetsu-rfc/ | zusetsu-rfc（図説 RFC。手元だけのリポジトリ。`docs/` から公開。1 本ずつは `/zusetsu-rfc/<番号>/`） |
 
 ## ファイル
 
@@ -64,7 +55,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | `print-help.html` | **全ツール共通**の「スマホで印刷する」（家のプリンター・PDF・コンビニ・A5 冊子と横向き）。2026-09-24（コンビニの期限と料金は 2026-12-22）。手順は公式ページ（Apple・Google・ネットプリント・シャープ・ローソン）で確かめたものだけ書き、出典と確認日をページ内の折りたたみに置く。印刷できるツールの印刷ボタンの近くと使い方ページから `../print-help.html` で 1 行リンクする。スタイルは `legal.css`。日本語だけ（英語版を作るときは hreflang を足す） |
 | `calendar-help.html` | **全ツール共通**の「カレンダーに登録する」（Google カレンダーの URL で追加・iPhone の照会カレンダー・Outlook の Web からサブスクライブ）。2026-10-02（ROADMAP 7.14 の 2、K129）。`print-help.html` と同じ型（intro 600 字以内、手順と出典は折りたたみ）。手順は Google・Apple・Microsoft の公式ヘルプで確かめたものだけ。購読用の .ics（`/seido-keisan/data/kaitei.ics`・`/hoshizora-sanpo/data/tenmon.ics`、CC0）の「カレンダーに登録」の欄から `../../calendar-help.html` でリンクする。.ics は sitemap に入れない。.ics を足したらこのページの「登録できるカレンダー」にも足す |
 | `llms.txt` / `api/index.html` / `api/index.json` / `api/openapi.json` / `tools/build-agent.mjs` | **agent 向けの読み口**（2026-10-03。yorozu-plans ROADMAP 7.17 の K133、7.184 F の Q-090）。`llms.txt` は全ツール（`data/pages.json` の節の順。題名・説明・使い方ページ・hreflang の英語／日本語の対）を 1 行ずつと、pages.json に無い sitemap のページ（入口）、公開データの URL・ライセンス・確認日、計算の API と MCP。`api/openapi.json` は計算の API の OpenAPI 3.1 で、手元の yorozu-api の原文（`AGENT_API_DIR`。build.ps1 が `Claude\Projects\yorozu-api` を渡す）の `GET /v1`・MCP の `tools/list`・`MAX_BODY` から作る。本番の Worker は呼ばず、原文が無ければ build を止める（yorozu-plans 7.186 D477）。本番の Worker との一致は check-site の警告。テストはネットに出ない写し `tests/fixtures/agent-api.json`（yorozu-api を変えたら `AGENT_API_DIR=… node tools/build-agent.mjs --write-fixture`。写しと今のコードの一致は yorozu-api が隣か `YOROZU_API_DIR` にあるときの 1 本が見る）。`api/` は公開データ（各リポジトリの `data/*.json`・`*.ics`、どれも CC0）の一覧で、各ファイルの中の `license`・`checked`・`generated`・`source` を写したもの（人が読む `index.html` と機械が読む `index.json`）。**生成物で、git に入れない**: サイトのビルド（yorozu-plans `tools/deploy/build.ps1`）が、組み立てた配信フォルダから毎回作る（yorozu-plans 7.70 D342。前は手で作り直していて、10-03 から止まっていた）。`check.ps1` が llms.txt の作成日を sitemap の最新の lastmod と比べる。データを足したら `build-agent.mjs` の `DATASETS` に 1 行。robots.txt は全部許可のまま（7.17 (d)）。データは GitHub Pages の既定で `Access-Control-Allow-Origin: *` |
-| `for/teachers/` / `for/kaigo/` / `for/it/` | **用途別の入口**（2026-10-01。yorozu-plans GROWTH 10 章・ROADMAP 7.10.3 b）。先生・介護・デイサービス・情シスの方に向けて、載せる道具をこの順で 1 行ずつ並べ、印刷の手順（情シスは 1 ファイル版の持ち込み方）を置く。在日外国人向けは英語のトップ `/en/` がそれ（新しいページは作らない）。**載せる道具と順は GROWTH 10 章の表が正本**（増やすときは表を直してからページを直す）。トップからは、ナビの下の「使う人から」1 行（`.for-row`）で届く（カードは増やさない。2026-10-03 に節の末尾から移した）。`for/kaigo/` は高齢者向けなので広告なし（D118。AdSense は meta だけ、先頭に定型文。check-site の `META_ONLY_PAGES`・`ELDERLY_PAGES`）で、載せる道具も広告なしのページだけ。コミュニティや X・note に貼るときはこの URL を使う（参照元で数える） |
+| `for/teachers/` / `for/kaigo/` | **用途別の入口**（2026-10-01。yorozu-plans GROWTH 10 章・ROADMAP 7.10.3 b）。先生・介護・デイサービスの方に向けて、載せる道具をこの順で 1 行ずつ並べ、印刷の手順を置く。在日外国人向けは英語のトップ `/en/` がそれ（新しいページは作らない）。**載せる道具と順は GROWTH 10 章の表が正本**（増やすときは表を直してからページを直す）。トップからは、ナビの下の「使う人から」1 行（`.for-row`）で届く（カードは増やさない。2026-10-03 に節の末尾から移した）。`for/kaigo/` は高齢者向けなので広告なし（D118。AdSense は meta だけ、先頭に定型文。check-site の `META_ONLY_PAGES`・`ELDERLY_PAGES`）で、載せる道具も広告なしのページだけ。コミュニティや X・note に貼るときはこの URL を使う（参照元で数える） |
 | `yt/<道具>/`（`yt/sekigae/`・`yt/toban/`・`yt/furigana/`） | **YouTube ショートの着地**（2026-10-03。yorozu-plans ROADMAP 7.16 D207、K128）。動画の終わりと説明欄に出す短い URL `yorozu-craft.com/yt/<道具>`。中身は `noindex` と即時の転送（`meta refresh 0` ＋ `load` で `location.replace`）だけで、**文は置かない・sitemap に載せない・AdSense は入れない**。Cloudflare ビーコンは入れる（`/yt/` の PV が YouTube から来た数。JS の転送は `load` の後なので、ビーコンの読み込みを待つ）。転送先は道具の入口（`/<リポジトリ名>/`）。道具を足すときは、同じ形のページを写し、check-site の `YT_PAGES` と yorozu-plans の `tools/video/scripts/*.json` の `end.urlText` にも足す |
 | `ads.txt` | AdSense の販売者情報。ドメイン直下に1つだけ置く（全ツール共通） |
 | `tools/check-site.mjs` / `.github/workflows/check-site.yml` | サイト横断チェックと、その週1回の自動実行（下の「共通の確認テスト」） |
@@ -73,9 +64,9 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 | `tools/common/v2/base.css`・`skin.css` / `tools/sync-common.mjs` | 共通の土台と皮の正本と、それを各ツール・このリポジトリのページに配る・確かめるスクリプト（下の「共通の部品とトークン」） |
 | `hakken-data/` / `tools/hakken-data/` / `tests/hakken-*.test.js` | 発見の元データ（`/hakken-data/` と、産科病院・コレラ・ナイチンゲール・日食・ハッブル・チャレンジャー・マイケルソン・ゴルトン・ダーウィン・キーリング・リービット・マイケルソンとモーリーの 12 枚）。元の表から写した数は `tools/hakken-data/*.tsv`、照らす計算は同じフォルダの `check-*.py` とその出力 `kekka-*.txt`（試験はこの出力と照らす）。写した数は 2026-12-23（マイケルソンとゴルトンは 2026-12-29、ダーウィン・リービット・マイケルソンとモーリーは 2026-12-30）に Claude が元の本・論文の表と照らした。キーリングは写しではなく、スクリップス海洋研究所の 2026-12-07 のファイル（`keeling-mlo-2026-12-07.csv`、CC BY 4.0）をそのまま置いて固定し、取り直さない。STS-9 の打ち上げ日は 2026-12-24 に NASA の公式のページで確かめた。授業で配る 1 枚は、`hakken-data/kami.js`・`kami.css`（組み方と印刷）と、各ページの `mondai.js`（説明・問い・先生用の答え）。表の数は `keisan.js` から取り、`mondai.js` に写さない（キーリングは表が 1 枚に入らないので作らない）。単元の名前は、2026-12-30 に文部科学省の学習指導要領（中学は平成 29 年、高校は平成 30 年の告示）で、答えに使う計算の範囲は数学の解説で確かめた。先生用の答え（`kotae`）は、生徒用の紙に在る値と単元の範囲の計算だけで書き、範囲の外は「発展」（`hatten`）、論文の値は注（`chui`）に分ける。答えの数は、試験が紙の表から計算し直して照らす。OG 画像は `tools/hakken-data/og.mjs` で撮る。`data/pages.json` には一覧の 1 行だけを置き、1 枚ずつは載せない（`tools/build-top.mjs` の `SHEET_DIRS`） |
 | `tools/common/v3/skin-v3.css`・`screen-v3.js` / `tests/v3.test.mjs` | v3 の皮「答えが主役」の正本（下の「v3 の皮」） |
-| `tools/top/examples.mjs` / `data/top-examples.json` | トップの例の面 3 つの数字。隣の repo（loan-sim・seido-keisan）の、頁が開いた時の例と同じ入力・同じ計算の関数から出す（手で書かない）。計算や例を変えたら `node tools/top/examples.mjs` → `node tools/build-top.mjs` |
+| `tools/top/examples.mjs` / `data/top-examples.json` | トップの「税とお金」の面の例の額。隣の repo（seido-keisan）の、頁が開いた時の例と同じ入力・同じ計算の関数から出す（手で書かない）。計算や例を変えたら `node tools/top/examples.mjs` → `node tools/build-top.mjs` |
 | `search-index.json` | 道具のページの頭の探す窓が、触った時に読む一覧。トップに埋めた一覧と同じ中身を `tools/build-top.mjs` が書く |
-| `tools/top/genres.mjs` | ジャンルの 8 つと公開の切り替え（下の「ジャンルのトップの公開」） |
+| `tools/top/genres.mjs` | ジャンルの 7 つと公開の切り替え（下の「ジャンルのトップの公開」） |
 | `data/genre-more.json` | ジャンルのトップの一覧の終わりに足す行（下の「ジャンルの一覧に、公開したページを 1 行足す」） |
 | `tools/common/calc/*.js` | 道具をまたいで使う計算の正本（`sync-common.mjs --calc` で各リポジトリに配る。下の「道具をまたいで使う計算」。D484） |
 | `LICENSE` | MIT License（著作権者 Youhei Oonuki） |
@@ -83,7 +74,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 ## ツールを追加するとき
 
 1. `yorozu-template` の「Use this template」でツール用のリポジトリを作り（名前は URL になるので、短いローマ字＋種類。例: `loan-sim`、`nittei-kouho`。2026-09-23 決定 D9）、クローンして `node tools/init.mjs <リポジトリ名> "<ツール名>" "<説明文>" [--pwa]` を 1 回だけ実行する（名前・説明・日付を置き換え、`--pwa` なしならオフライン対応の部分を消す。詳しくは yorozu-template の README）。Settings → Pages で `main` / `(root)` を公開する。証明書が発行されたら **Enforce HTTPS にチェック**（2026-09-23 に 6 リポジトリすべて on にした。それまで http のまま 200 を返していた。API なら `gh api -X PUT repos/YouheiOonuki/<リポジトリ名>/pages -F https_enforced=true`）
-2. **トップは `data/pages.json` から作る**（`index.html` を手で書かない）。**規則（ROADMAP 7.23・7.24.1）: 1 行 ＝ 1 用途（入口ページも子ページも同列）。節（`section`）はページごと。一言 `note`（15 字以内）のあるページが行の候補で、節（札。v3 で節 ＝ 札、柱 5・そのほか 3 行、残りは札の「もっと見る（N 件）」。チップは消えた）ごとに `priority` の上位が行（`pin: true` は柱の節（`pillar`）で 2 件まで・ほかの節は 1 件まで、priority より先。2 件の中の順は priority の順。同点は入口ページ ＞ 子ページ、次に公開日の古い方: 7.24.2 の 2）、残りの候補は「もっと見る（N 件）」（`<details>`）。チップは**節の先頭の行だけ**（7.24.2 の 3。2〜3 行目の子ページは入口ページで届く）に、その行の `related`（その節で人が次に行きやすい 3 つ。用途のつながりで手で選ぶ。同じリポジトリに限らない）を出し、3 つに満たなければ同じ節のページを priority の順で埋める。同じ節で行に出ているページとチップに出たページは重ねない（チップに出たページは「ほかに」から外す）。「ほかに」の行のチップは related だけ**。全体 3 画面の上限を優先する（`tools/build-top.mjs` の `CHIP_ROWS`＝1。上位 3 行すべてに出すと 2,800px 前後、2026-10-03 の実測）。`/all/` は一覧なので 3 画面の対象外で、1 画面目に検索欄と節の目次（7 つへのジャンプ）、各節の見出しに「トップへ」（7.24.2 の 4）。新しいページの行は `section`・`aliases`（検索の別名。全行に 1 つ以上）と、行の候補にするなら `name`（表示名）・`note`・`related`、短いチップ名が要れば `chip`。足したら `node tools/top/priority.mjs` → `node tools/build-top.mjs`。全ページは `/all/` と検索でも引ける。スマホ（390×844）で 1 画面目 700px・全体 3 画面（2,532px）以内（`measure_fold.cjs`）。節は「くらし・お金」／「集まり・イベント」／「情シス・IT」／「変換・データ」／「子どもの学び」／「あそぶ・ためす・星空」／「親・家族のために（広告なし）」の 7 つ（`sections`）。check-site の「トップの一覧と sitemap」は入口（`./<リポジトリ名>/`）だけを数える
+2. **トップは `data/pages.json` から作る**（`index.html` を手で書かない）。**規則（ROADMAP 7.23・7.24.1）: 1 行 ＝ 1 用途（入口ページも子ページも同列）。節（`section`）はページごと。一言 `note`（15 字以内）のあるページが行の候補で、節（札。v3 で節 ＝ 札、柱 5・そのほか 3 行、残りは札の「もっと見る（N 件）」。チップは消えた）ごとに `priority` の上位が行（`pin: true` は柱の節（`pillar`）で 2 件まで・ほかの節は 1 件まで、priority より先。2 件の中の順は priority の順。同点は入口ページ ＞ 子ページ、次に公開日の古い方: 7.24.2 の 2）、残りの候補は「もっと見る（N 件）」（`<details>`）。チップは**節の先頭の行だけ**（7.24.2 の 3。2〜3 行目の子ページは入口ページで届く）に、その行の `related`（その節で人が次に行きやすい 3 つ。用途のつながりで手で選ぶ。同じリポジトリに限らない）を出し、3 つに満たなければ同じ節のページを priority の順で埋める。同じ節で行に出ているページとチップに出たページは重ねない（チップに出たページは「ほかに」から外す）。「ほかに」の行のチップは related だけ**。全体 3 画面の上限を優先する（`tools/build-top.mjs` の `CHIP_ROWS`＝1。上位 3 行すべてに出すと 2,800px 前後、2026-10-03 の実測）。`/all/` は一覧なので 3 画面の対象外で、1 画面目に検索欄と節の目次、各節の見出しに「トップへ」（7.24.2 の 4）。新しいページの行は `section`・`aliases`（検索の別名。全行に 1 つ以上）と、行の候補にするなら `name`（表示名）・`note`・`related`、短いチップ名が要れば `chip`。足したら `node tools/top/priority.mjs` → `node tools/build-top.mjs`。全ページは `/all/` と検索でも引ける。スマホ（390×844）で 1 画面目 700px・全体 3 画面（2,532px）以内（`measure_fold.cjs`）。節は `data/pages.json` の `sections`。check-site の「トップの一覧と sitemap」は入口（`./<リポジトリ名>/`）だけを数える
    - **新しいページ（道具でも子ページでも）を公開したら、`data/pages.json` に 1 行（`path`・`date`＝その index.html を初めてコミットした日・`title`、欄で短くしたいときは `short`）足して `node tools/build-top.mjs`** を実行する。トップの「新しいツール」が公開日の新しい順の 6 件に入れ替わる（手で書かない）。check-site が、sitemap の道具のページが `data/pages.json` に全部あるか・欄が最新か・どのページもトップから 2 クリック以内（トップか、トップにある入口のページから）かを確かめる。新しいツールは公開後すぐ載せる（REVIEW R11 の実機の再点検を待たない。ROADMAP 7.20）
 3. `robots.txt` に `Sitemap: https://yorozu-craft.com/<リポジトリ名>/sitemap.xml` を追加する
 4. ツール側の canonical / OGP の URL は `https://yorozu-craft.com/<リポジトリ名>/` にする
@@ -180,7 +171,7 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 
 ### ジャンルのトップの公開
 
-切り替えは `tools/top/genres.mjs` の `PUBLISHED` の 1 か所。`false` の間は、7 枚とも noindex で sitemap に載らず、道具のページの戻る道も空。
+切り替えは `tools/top/genres.mjs` の `PUBLISHED` の 1 か所。`false` の間は、6 枚とも noindex で sitemap に載らず、道具のページの戻る道も空。
 
 1. `PUBLISHED = true` にして、`node tools/top/genre.mjs` と `node tools/build-top.mjs` を実行する（robots・sitemap.xml・総合のトップ）
 2. `node tools/sync-common.mjs --foot <道具のリポジトリのフォルダ ...>` で、道具のページの印の間を埋め、各リポジトリのテストを通す
@@ -190,8 +181,8 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 
 `data/genre-more.json` の `rows` に 1 行足して、`node tools/top/genre.mjs` を実行する。公開前の物は書かない（書いた行はそのまま出る）。
 
-- このサイトの中のページ: 先に `data/pages.json` に 1 行足し、`{ "genre": "it", "url": "/zusetsu-rfc/" }`。名前と説明は `pages.json` の物
-- 別の host のページ: `{ "genre": "it", "url": "https://…", "name": "名前", "note": "15 字ほどの説明" }`
+- このサイトの中のページ: 先に `data/pages.json` に 1 行足し、`{ "genre": "hoshi", "url": "/hoshizora-sanpo/anohi/" }`。名前と説明は `pages.json` の物
+- 別の host のページ: `{ "genre": "ongaku", "url": "https://…", "name": "名前", "note": "15 字ほどの説明" }`
 
 ### トップの行の順（priority）
 
@@ -208,7 +199,6 @@ GitHub Pages の仕様により、Pages を有効にしたほかのリポジト�
 例: 年末調整 ＝ A 3 ＋ 表示 1 位 3 ＋ 季節 2 ＝ 8、住宅ローン ＝ 道具の A 3 ＋ 表示 1 ＋ 0 ＝ 4（`tests/priority.test.mjs`）。
 
 - **入力の流れ**（7.24.3）: `node tools/top/priority.mjs` は隣のクローン `../yorozu-plans/docs/data/weekly-tools.json`（`WEEKLY_TOOLS` で変えられる）を読んで `data/weekly-tools.json` に写し、priority を書き換える。続けて `node tools/build-top.mjs`。`--check` は写しだけを見る。初回（2026-10-03）は週次レポート 2026-10-01 の 1 週分
-- **いまの pin（情シス・PC）**: `/pac-tester/`（priority 5）と `/ADSearch/`（4）。優先度のままだと「ほかに」に入る行を札に上げる（site-strategy-v2 3.5・D1042。`priority-input.json` の `demand` は動かさない）
 - **いまの pin（星空）**: 「星空」の節の `/hoshizora-night/`（オーナー決定 2026-10-03「星空さんぽは入口は軽量版のまま、フル版を目立たせる」）。節の先頭の行がフル版になり、軽量版 `/hoshizora-sanpo/` はその行のチップ（related）で届く。英語のトップ（`en.sections` の手で並べた行）もフル版を軽量版の前に置く
 - 毎月（第 1 月曜の企画サイクル）`month` を当月にして再計算する。台帳の根拠が変わったら `ledger.mjs` を流し直す
 - 4 週後からは、検索の項を Cloudflare の「トップから移った先」の PV ＋ 表示回数の順位にする予定（7.24.1「4 週後の自動化」。式の 3 項は同じ）
@@ -308,7 +298,7 @@ node tools/check-site.mjs http://127.0.0.1:8000/    # ローカル配信を確�
 - ブラウザに保存するページ（インラインと同じオリジンの `<script src>` に `localStorage`・`indexedDB` がある。コメントの中は数えない。noindex のページも対象）: 「保存したデータをすべて削除」ボタン（`data-reset-storage`）と `reset-storage.js` がある（「ツールを追加するとき」27）
 - プライバシーポリシー 3 章の「このサイトのすべてのツールの保存データを削除」: 日英で同じ接頭辞・旧キーの一覧で、トップの全ツールの `<リポジトリ名>_` と、各ページの消すボタンのキーをすべて含む
 - 「広告なし」の定型文（WRITING 2 章「このページは広告なし・登録なし・入力は端末の外に出ません。」）か、title・description の「広告なし」があるページは `META_ONLY_PAGES`・`META_ONLY_PREFIXES` に入っている。高齢者向け（`ELDERLY_PAGES`・`ELDERLY_PREFIXES`）は META_ONLY で、定型文がある（REVIEW C7 R12）
-- 医療・効能の NG 語（診断・改善・予防・効果・治る・若返）が `/tameshite/`・`/otasuke/notore/`・`/otasuke/kenshin/`・`/quiz-hiroba/showa/`・`/seido-keisan/yobosesshu/` の画面の文に無い（法令の名前「予防接種」は除いて数える。D230）。定型文と、ページごとに認めた打ち消しの文（`MEDICAL_ALLOWED`）は除く。ためして の測る画面は、体を測る道具の定型文が `#result-card` より前にある（REVIEW C7 R4）。`/otasuke/kenshin/` は健診版の定型文が `#result-card` より前にある（D196）
+- 医療・効能の NG 語（診断・改善・予防・効果・治る・若返）が `/tameshite/`・`/otasuke/notore/`・`/quiz-hiroba/showa/`・`/seido-keisan/yobosesshu/` の画面の文に無い（法令の名前「予防接種」は除いて数える。D230）。定型文と、ページごとに認めた打ち消しの文（`MEDICAL_ALLOWED`）は除く。ためして の測る画面は、体を測る道具の定型文が `#result-card` より前にある（REVIEW C7 R4）。
 - 子どもが遊ぶ画面（`CHILD_SCREEN_PAGES`）に github.com・x.com・twitter.com・note.com へのリンクが無い（「ツールを追加するとき」28）
 - 各ツール: 存在しない URL がツールの `404.html`（ビーコンあり）になる、`manifest.webmanifest` の `id` が `/<リポジトリ名>/`、`sw.js` のキャッシュ名が `<リポジトリ名>-` で始まる
 

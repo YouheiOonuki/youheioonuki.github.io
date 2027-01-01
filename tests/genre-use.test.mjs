@@ -16,7 +16,7 @@ const SIB = process.env.SIBLINGS_DIR || projectsOf(ROOT);
 const need = createRequire(import.meta.url);
 let chromium = null;
 try { ({ chromium } = createRequire(process.env.NODE_PATH ? import.meta.url : join(homedir(), '.yorozu', 'pw', 'node_modules', 'x.js'))('playwright')); } catch { /* 無い環境では飛ばす */ }
-const PARTS = ['web-metronome', 'web-roulette', 'tameshite', 'filetime', 'infra-calc', 'hoshizora-sanpo'];
+const PARTS = ['web-metronome', 'web-roulette', 'tameshite', 'hoshizora-sanpo'];
 const skip = (!chromium && 'Playwright が無い') || (PARTS.some((r) => !existsSync(join(SIB, r))) && '隣の repo が無い');
 const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
@@ -59,8 +59,8 @@ test('音楽: 部品を読む間に続けて押しても、時計は 1 本で、
   assert.equal(await n(), 1, '鳴り続ける物は 1 つだけ');
 }, 200));
 
-test('反射: 部品を読む間に押し直しても、待つ時計は 1 本（セルフチェックと総合）', { skip }, () => site(async (open, base) => {
-  for (const [url, sel] of [['/tamesu/', '.tm-hit'], ['/', '[data-live="react"]']]) {
+test('反射: 部品を読む間に押し直しても、待つ時計は 1 本', { skip }, () => site(async (open, base) => {
+  for (const [url, sel] of [['/tamesu/', '.tm-hit']]) {
     const p = await open();
     await p.addInitScript(() => { const set = window.setTimeout; window.long = 0; window.setTimeout = (f, ms, ...a) => { if (ms >= 1000 && ms < 10000) window.long++; return set(f, ms, ...a); }; });
     await p.goto(base + url); const b = p.locator(sel); await b.scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
@@ -83,42 +83,6 @@ test('ルーレット: 回っている間に書き換えた候補が次から当
   assert.equal(await p.locator('.wheel-sector').count(), 15);
   await names.fill(''); await p.waitForTimeout(100); await spin.dispatchEvent('click'); await p.waitForTimeout(200); assert.equal((await res.textContent()).trim(), '');
 }));
-
-test('情シス・PC: FILETIME の欄は /filetime/ と同じ読み方・同じ値', { skip }, () => site(async (open, base) => {
-  const src = readFileSync(join(SIB, 'filetime', 'main.js'), 'utf8'), lead = (t) => ({ ...vm.runInNewContext(`(${/\{ accountExpiresNever: '無期限'[^}]*\}/.exec(t)[0]})`) });
-  assert.deepEqual(lead(readFileSync(join(ROOT, 'it', 'it.js'), 'utf8')), lead(src), '日時でない値の名前');
-  const vals = ['2026-12-26 09:00', '2026/1/2', '2026年12月26日 9時5分', '2026-12-26T00:00:00Z', '20261226000000.0Z', '0', '-1', '-36288000000000', '9223372036854775807', '-9223372036854775808', '9223372036854775808', '134424444000000000',
-    '1797970800', '1797970800000', '0x01DD9251D1BFD800', '0xFFFFFFFFFFFFFFFF', '999999999', '１２３', '', 'abc', 'accountExpires: 0', 'pwdLastSet: 0', 'pwdLastSet: -1', 'maxPwdAge: -9223372036854775808', '2147483647', '1', '2650467743999999999', '2026-02-30', '1600-01-01', '99999-01-01 00:00'];
-  for (let i = 0; i < 40; i++) vals.push(String(116444736000000000n + BigInt(i) * 77777777777777773n));
-  const a = await open(), b = await open(), box = a.locator('.it-in input'); await a.goto(`${base}/it/`); await b.goto(`${base}/filetime/`);
-  await box.fill('1'); await a.waitForFunction(() => window.Calc);
-  let same = 0;
-  for (const v of vals) {
-    await box.fill(v); await a.waitForTimeout(15);
-    const it = await a.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-f]')].map((e) => [e.dataset.f, e.textContent])));
-    if (!v) { assert.deepEqual(it, { jst: '—', utc: '—', hex: '—', unix: '—' }); continue; }   // 専用のツールは、空の時に例を出す
-    await b.fill('#value', v);
-    const ft = await b.evaluate(() => {
-      const row = (re) => { const d = [...document.querySelectorAll('#result .v3-pair')].find((x) => re.test(x.querySelector('dt').textContent)); return d ? d.querySelector('.v3-val').textContent : ''; };
-      return { bad: document.querySelector('#value').ariaInvalid === 'true', lead: document.querySelector('#result .v3-range').textContent.trim(), zone: row(/Asia\/Tokyo/), utc: row(/^UTC/), hex: row(/16 進/), unix: row(/^Unix.*秒/), span: row(/^期間$/) };
-    });
-    const day = /^\d+年/.test(ft.lead), sec = (s) => s.split('.')[0] || '—';
-    assert.deepEqual(it, ft.bad ? { jst: '—', utc: '—', hex: '—', unix: '—' } : { jst: day ? sec(ft.zone) : ft.span || ft.lead, utc: sec(ft.utc), hex: ft.hex, unix: ft.unix || '—' }, v + ' ' + JSON.stringify(ft));
-    same++;
-  }
-  assert.ok(same >= 65, String(same));
-}));
-
-test('情シス・PC: どの入力欄に端の値を続けて入れても例外が出ない', { skip }, () => site(async (open, base) => {
-  const p = await open(); await p.goto(`${base}/it/`);
-  const boxes = p.locator('main input:not([type=checkbox])'), n = await boxes.count(); assert.ok(n >= 5, String(n));
-  for (const last of ['', '-1', '999999999', '１２３', '08', '1']) {   // 計算が済む前に、読める値から last に替わる
-    await p.evaluate((end) => { for (const v of ['', '0', '-1', '999999999', '１２３', '08', 'abc', '1', end]) for (const e of document.querySelectorAll('main input:not([type=checkbox])')) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } }, last);
-    await p.waitForTimeout(300);
-  }
-  for (let i = 0; i < n; i++) for (const v of ['', '0', '-1', '999999999', '１２３']) await boxes.nth(i).fill(v).catch(() => {});
-  await p.waitForTimeout(300);
-}, 100));
 
 test('星空: 月の出・南中・月の入りの字は、月の出入りのツールと同じ', { skip }, () => site(async (open, base) => {
   const R = need(join(SIB, 'hoshizora-sanpo', 'tsuki', 'moonrise.js'));
@@ -169,7 +133,7 @@ test('総合の星空: 狭い画面でも、星座の名前は題の字に重な
   await p.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.names = []; CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { if (/座$/.test(t)) { const w = this.measureText(t).width; window.names.push([t, x - (this.textAlign === 'center' ? w / 2 : 0), w, y]); } return f.apply(this, arguments); }; });
   await p.clock.setFixedTime(new Date('2026-12-30T12:00:00+09:00')); await p.goto(base + '/');
   await p.locator('.gx.g-hoshi').scrollIntoViewIfNeeded(); await p.waitForFunction(() => window.names.length > 3);
-  await p.evaluate(() => { window.names = []; const r = document.querySelector('.g-hoshi input'); r.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForFunction(() => window.names.length > 3); await p.waitForTimeout(500);   // 描き直した後も
+  await p.evaluate(() => { window.names = []; }); await p.setViewportSize({ width: 360, height: 812 }); await p.waitForFunction(() => window.names.length > 3); await p.waitForTimeout(500);   // 描き直した後も
   const hit = await p.evaluate(() => { const h = document.querySelector('.gx.g-hoshi h2'), l = h.offsetLeft, r = l + h.offsetWidth, b = h.offsetTop + h.offsetHeight; return window.names.filter(([, x, w, y]) => x < r && x + w > l && y - 15 < b); });
   assert.deepEqual(hit, []); await p.close();
 }));

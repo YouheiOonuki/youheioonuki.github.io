@@ -1,6 +1,6 @@
 /* トップ・すべての道具・用途別の入口・英語トップで共有する部品（yorozu-plans ROADMAP 7.23「トップの構成」）
    - 検索: ページに埋めた一覧（<script type="application/json" id="yt-index">、tools/build-top.mjs が data/pages.json から作る）を
-     端末の中だけで絞る。このファイルは通信を一切しない（<form> を使わない）。トップでは、Enter か「探す」を押した時だけ top-find.js が文を送る（D604）
+     端末の中だけで絞る。打った文も結果も送らない（<form> を使わない）。トップでは、Enter か「探す」を押した時だけ top-find.js が文を送る（D604）
    - 話題の行: 税・社会保険・給付金の入口（/seido-keisan/）の 5 つの話題の行は topicBodyHtml が作る（tools/build-top.mjs --zei）
    - いまの時期（英語のトップ）: 埋めた季節表（id="yt-season"、data/season.json から）から、今日の月の 3 枚を出す（日付の窓の間はその行と入れ替える。作った日と表が違えば入れ替える）
    tools/build-top.mjs とテスト（tests/top.test.mjs）も同じ関数を使う（node では vm で読む） */
@@ -113,7 +113,7 @@
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   // 最上位のフォルダのうち、道具のリポジトリではなくサイト本体（このリポジトリ）の中にあるもの。
   // check-site も道具の一覧からこれを除く（sitemap・404・保存内容の一覧を道具と同じには求めない）
-  var ROOT_DIRS = ['en', 'all', 'line', 'post', 'updates', 'api', 'hoshi', 'ongaku', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'it', 'hakken-data'];
+  var ROOT_DIRS = ['en', 'all', 'line', 'post', 'updates', 'api', 'hoshi', 'ongaku', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'hakken-data'];
   // 道具のアイコン: そのページのリポジトリ（/<ツール>/）の favicon.svg。子ページは親のもの。サイト本体のページは本体の favicon.svg。新しい画像は作らない
   // 飾りなので alt は空。寸法を書いて読み込みでずれない（CLS 0）。1 画面目より下は lazy
   var ICON = 20;
@@ -246,3 +246,13 @@
     input.addEventListener('focus', function () { if (results.length) { lb.hidden = false; input.setAttribute('aria-expanded', 'true'); } });
   });
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// 本館を離れた道具（henkan・ai-log・fitbit-export）を前に開いた端末に残る Service Worker へ、更新を確かめさせる。sw.js の中身は sw-off.js で、登録と控えを消す。2027-07-01 以降に、_redirects の 3 行・sw-off.js と一緒に外してよい
+(function () {
+  if (typeof navigator === 'undefined' || !navigator.serviceWorker) return;
+  navigator.serviceWorker.getRegistrations().then(function (list) {
+    list.forEach(function (r) {
+      if (['/henkan/', '/ai-log/', '/fitbit-export/'].indexOf(new URL(r.scope).pathname) >= 0) r.update().catch(function () {});
+    });
+  }).catch(function () {});
+})();

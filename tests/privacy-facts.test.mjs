@@ -35,8 +35,8 @@ test('about の文は privacy-policy の 7 章へリンクし、7 章の見出�
   }
 });
 
-test('トップと情シス・PC のトップは、開いただけでは計算 API と稼働状況の口を読まない。読むと書いた文も無い', () => {
-  for (const f of ['index.html', 'en/index.html', 'it/index.html', 'it/it.js', 'live.js']) assert.doesNotMatch(read(f), /now\.json|\/api\/v1|\/v1\/kaitei/, f);
+test('トップは、開いただけでは計算 API と稼働状況の口を読まない。読むと書いた文も無い', () => {
+  for (const f of ['index.html', 'en/index.html', 'live.js']) assert.doesNotMatch(read(f), /now\.json|\/api\/v1|\/v1\/kaitei/, f);
   assert.doesNotMatch(read('top.js'), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|new Image/, 'top.js は通信をしない');
   for (const f of ['privacy-policy.html', 'en/privacy-policy.html']) assert.doesNotMatch(read(f), /次の改定|今の状態を読み込|next revision|loads the current status/, f);
 });

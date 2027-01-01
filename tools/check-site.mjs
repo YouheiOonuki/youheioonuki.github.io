@@ -55,11 +55,9 @@ const isElderly = (p) => ELDERLY_PAGES.has(p) || ELDERLY_PREFIXES.some((x) => p.
 // 定型文。広告ありのページに書けば虚偽になるので、在る時だけ META_ONLY を見る（無くても落とさない）
 const AD_FREE_SENTENCE = 'このページは広告なし・登録なし・入力は端末の外に出ません。';
 const BODY_TEST_SENTENCE = 'これは遊びの目安で、医療の検査ではありません。気になるときは眼科・耳鼻科へ。';
-// 健診版（D196）。/otasuke/kenshin/ の結果の欄より前
-const KENSHIN_SENTENCE = 'これは健診の結果を並べて見るツールで、医療の検査ではありません。気になるときは、健診を受けた所か、かかりつけの医師へ。';
 // 医療・効能の NG 語（REVIEW C7 R4）。対象は体を測る道具・脳トレ・回想法のページ
 const MEDICAL_NG = /診断|改善|予防|効果|治る|若返/g;
-const MEDICAL_PREFIXES = ['/tameshite/', '/otasuke/notore/', '/otasuke/kenshin/', '/quiz-hiroba/showa/', '/seido-keisan/yobosesshu/'];
+const MEDICAL_PREFIXES = ['/tameshite/', '/otasuke/notore/', '/quiz-hiroba/showa/', '/seido-keisan/yobosesshu/'];
 // 法令の名前としての語（NG 語を含むが効能の主張ではない）。数える前に除く（D230）
 const MEDICAL_TERMS = ['予防接種'];
 // NG 語を含んでよい文（打ち消しの注意だけ。ページと文の組で、文は画面の文字そのまま）
@@ -74,8 +72,6 @@ const visibleText = html => html.replace(/^[\s\S]*?<body\b[^>]*>/i, '').replace(
   .replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
 // 共通ページへの直リンクを持たなくてよいページ（全画面の本体。運営者情報へは「このアプリについて」から 1 ホップ）
 const NO_COMMON_LINK_PAGES = new Set(['/hoshizora-sanpo/', '/hoshizora-sanpo/en/']);
-// 共通の土台と皮（yorozu-common）を持たないツール。図説 RFC は 1 枚で完結するページで、見た目と書体を自分で持つ
-const OWN_CSS = new Set(['zusetsu-rfc']);
 
 const failures = [];
 const notes = [];
@@ -351,12 +347,6 @@ await pool([...pages], 6, async (url) => {
     else if (at > html.search(/\sid="result-card"/)) fail(p, '体を測る道具の定型文が結果の欄（#result-card）より後にある');
   }
 
-  if (p === '/otasuke/kenshin/') {
-    const at = html.indexOf(KENSHIN_SENTENCE);
-    if (at < 0) fail(p, `健診版の定型文「${KENSHIN_SENTENCE}」が無い`);
-    else if (at > html.search(/\sid="result-card"/)) fail(p, '健診版の定型文が結果の欄（#result-card）より後にある');
-  }
-
   if (p.startsWith('/tameshite/en/') && /\sid="result-card"/.test(html) && !/not medical advice/i.test(text)) fail(p, '英語の体の道具に「not medical advice」の注意が無い');
 
   // Cloudflare Web Analytics（</body> 直前に 1 個）
@@ -530,7 +520,7 @@ notes.push(`YouTube の着地 /yt/: ${Object.keys(YT_PAGES).length} ページ`);
 // 「時間がたっています」の注意を出す。ここでは全ページのスクリプトから確認日を読み、画面より先に知らせる。
 //   読む形（どれを「値の確認日」とみなすか）:
 //   (a) CHECKED という名前の定数: `CHECKED: '2026-09-23'`（loan-sim・denki-dai・nittei-kouho）、
-//       `var CHECKED = '2026-09-24'`（seido-keisan の lib/*-values.js・tax2026.js、shaho-check の judge.js、gengo・filetime）。
+//       `var CHECKED = '2026-09-24'`（seido-keisan の lib/*-values.js・tax2026.js、shaho-check の judge.js、gengo）。
 //       画面が注意を出す基準そのものなので、あればこれだけを見る（出典ごとの `checked: CHECKED` は同じ日）
 //   (b) CHECKED が無く、値ごとに `checked: '2026-09-24'` と日付を直書きしている（furigana・gakushu-print の constants.js）: いちばん古い日
 //   (c) SOURCES（出典の一覧）や値ごとの `checked:` を定義しているのに日付が読めない → メモ（確認日の書き方が変わった・書き忘れ）。
@@ -659,7 +649,7 @@ const NOT_TOOL_SCREENS = {
   }
   // sitemap に 1 ページも無いツール（全ページ noindex）は、巡回するページが無いので数えない
   const withPages = new Set([...pages].map(toolOf));
-  for (const t of [...toolsInRobots, '(トップ)']) if (withPages.has(t) && !marked.has(t) && !OWN_CSS.has(t)) fail(t, '共通の土台と皮（yorozu-common:begin〜end）が配られていない');
+  for (const t of [...toolsInRobots, '(トップ)']) if (withPages.has(t) && !marked.has(t)) fail(t, '共通の土台と皮（yorozu-common:begin〜end）が配られていない');
   notes.push(`共通の土台と皮: 印のあるファイル ${total} 件のうち正本と同じ ${same} 件（${marked.size} 個のツールとトップ）`);
 }
 // 道具をまたいで使う計算の写しの同一性（yorozu-plans D484・企画書 102 の 4 章）: 公開されている写し（/<repo>/<場所>）が「生成物の印の 1 行＋正本（root の tools/common/calc）」と同じ。

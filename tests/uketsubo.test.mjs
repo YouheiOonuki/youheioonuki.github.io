@@ -1,4 +1,4 @@
-// Q-1219: 受け皿（/for/teachers/・/for/it/・/for/kaigo/・/en/）の字。先生の「授業」から星座早見盤と天文カレンダーに届く。
+// Q-1219: 受け皿（/for/teachers/・/for/kaigo/・/en/）の字。先生の「授業」から星座早見盤と天文カレンダーに届く。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,19 +24,5 @@ test('Q-1219: /for/kaigo/ の description と /en/ の description・og:descript
   assert.ok(!read('for/kaigo/index.html').includes('広告なし・登録なし、'));
   const en = read('en/index.html');
   assert.equal(en.split('Made by one person. No sign-up.').length - 1, 0);
-  assert.equal(en.split('IT admin tools (PAC file tester, ADSearch, FILETIME converter). Made by one person.">').length - 1, 2);
-});
-
-test('Q-1227: /for/it/ の最初の 1 行は誰の棚かを言う。「決まりごと」の節は足さない', () => {
-  const html = read('for/it/index.html');
-  assert.ok(html.indexOf('<h1>情シス向けのツール</h1>\n      <p class="lead">システムの開発・保守をする IT 部門の人のためのツールです。</p>') > 0);
-  assert.ok(!html.includes('決まりごと'));
-});
-
-test('Q-1239: /for/it/ の og:description は lead と同じ字（description と title は別）', () => {
-  const html = read('for/it/index.html');
-  const lead = html.match(/<p class="lead">([^<]*)<\/p>/)[1];
-  const og = html.match(/<meta property="og:description" content="([^"]*)">/)[1];
-  assert.equal(og, lead);
-  assert.equal(lead, 'システムの開発・保守をする IT 部門の人のためのツールです。');
+  assert.equal(en.split('and a web planetarium with a sky calendar. Made by one person.">').length - 1, 2);
 });

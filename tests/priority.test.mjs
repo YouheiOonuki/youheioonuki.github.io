@@ -43,24 +43,13 @@ test('pin は柱の節だけ 2 件まで、ほかの節は 1 件まで（D1042�
   assert.throws(() => sectionsJa(two), /pin が 2 件以上/);
   // 柱の節に 3 件にすると止まる
   const three = structuredClone(data);
-  three.pages.filter((p) => p.section === 'it' && p.note != null).slice(0, 3).forEach((p) => { p.pin = true; });
+  three.pages.filter((p) => p.section === 'gakko' && p.note != null).slice(0, 3).forEach((p) => { p.pin = true; });
   assert.throws(() => sectionsJa(three), /pin が 3 件以上/);
   // 1 件なら priority が低くても先頭の行に出る
   const one = structuredClone(data);
   const low = one.pages.filter((p) => p.section === 'kazoku' && p.note != null).sort((a, b) => a.priority - b.priority)[0];
   low.pin = true;
   assert.equal(sectionsJa(one).find((s) => s.id === 'kazoku').rows[0].path, low.path);
-});
-
-test('情シス・PC は PAC ファイル テスターと ADSearch に pin（節の並びの頭。2 件の中は priority の順。D1042）。総合の節と情シス・PC のトップの両方に在る', () => {
-  const pac = data.pages.find((p) => p.path === '/pac-tester/'), ad = data.pages.find((p) => p.path === '/ADSearch/');
-  assert.equal(pac.section, 'it'); assert.equal(ad.section, 'it');
-  assert.equal(pac.pin, true); assert.equal(ad.pin, true);
-  assert.deepEqual(data.pages.filter((p) => p.pin && p.section === 'it').map((p) => p.path).sort(), ['/ADSearch/', '/pac-tester/']);
-  const rows = sectionsJa(data).find((s) => s.id === 'it').rows.filter((r) => r.note != null);
-  assert.deepEqual(rows.slice(0, 2).map((r) => r.path), ['/ADSearch/', '/pac-tester/']);
-  const it = read('it/index.html'); for (const p of ['/pac-tester/', '/ADSearch/']) assert.ok(it.slice(it.indexOf('class="it-list"')).includes(`<a href="..${p}">`), p + ' は情シス・PC のトップに在る');
-  const top = read('index.html'), i = top.indexOf('class="gx g-it"'), pane = top.slice(i, top.indexOf('</section>', i)); for (const p of ['/pac-tester/', '/ADSearch/']) assert.ok(pane.includes(`href=".${p}"`), p + ' は総合の情シスの節に在る');
 });
 
 test('節の並び: pin が先、priority の降順。ジャンルのトップと総合を合わせると、すべての道具へ直接行ける', () => {
@@ -133,7 +122,7 @@ test('weekly-tools.json: 停止（OUTAGES）と重なる週を外し、新しい
 });
 
 test('台帳より前の道具の需要（DEMAND 7 章 / ROADMAP 7.24.2 の 1）', () => {
-  assert.deepEqual(input.demand.tools, { '/loan-sim/': 'A', '/hoshizora-sanpo/': 'A', '/easy-split/': 'A', '/nittei-kouho/': 'B', '/shaho-check/': 'B', '/web-metronome/': 'B', '/todofuken-quiz/': 'B', '/md-viewer/': 'B', '/denki-dai/': 'C', '/pac-tester/': 'C', '/web-roulette/': 'C' });
+  assert.deepEqual(input.demand.tools, { '/loan-sim/': 'A', '/hoshizora-sanpo/': 'A', '/easy-split/': 'A', '/nittei-kouho/': 'B', '/shaho-check/': 'B', '/web-metronome/': 'B', '/todofuken-quiz/': 'B', '/denki-dai/': 'C', '/web-roulette/': 'C' });
   assert.match(input.demand.tools_source, /DEMAND 7 章.*7\.24\.2/);
   const v = computeAll(data.pages, input, season, weekly);
   assert.equal(v.get('/hoshizora-sanpo/zukan/').grade, 'A');
@@ -156,12 +145,12 @@ test('同点の順: 入口ページ ＞ 子ページ、次に公開日の古い�
 // /all/ の節の塊（<section> 〜 </section>）
 const block = (html, id) => { const i = html.search(new RegExp(`<section class="yt-sec g-[a-z]+" id="${id}"`)); return html.slice(i, html.indexOf('</section>', i)); };
 
-test('/all/: 1 画面目に検索欄と節の目次（8 つのジャンルへのジャンプ）', () => {
+test('/all/: 1 画面目に検索欄と節の目次（7 つのジャンルへのジャンプ）', () => {
   const h = read('all/index.html');
   const toc = h.indexOf('<nav class="yt-toc"'), firstSec = h.indexOf('<section class="yt-sec ');
   assert.ok(h.indexOf('role="combobox"') > 0 && h.indexOf('role="combobox"') < toc && toc < firstSec);
   const nav = h.slice(toc, h.indexOf('</nav>', toc));
-  assert.deepEqual([...nav.matchAll(/href="#([a-z]+)"/g)].map((m) => m[1]), ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'it', 'okane'], 'このサイトは入れない');
+  assert.deepEqual([...nav.matchAll(/href="#([a-z]+)"/g)].map((m) => m[1]), ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'okane'], 'このサイトは入れない');
   for (const s of data.sections) assert.match(block(h, s.id), new RegExp(`<h2 id="${s.id}-h">[^<]+`));
   assert.match(h, /<main id="main">/);
 });

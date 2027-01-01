@@ -43,3 +43,31 @@ test('総合の時計（20:08・00:00・10:00・11:11）は面の中に入り、
     }
   } finally { await browser.close(); srv.close(); }
 });
+
+test('総合の絵は、絵の面のどこを押しても、その絵の道具が開く（ジャンルの見出しの字の上だけは、ジャンルの頁）', { skip: !chromium && 'Playwright が無い' }, async () => {
+  const srv = createServer((q, r) => {
+    const u = decodeURIComponent(q.url.split('?')[0]), f = join(ROOT, u === '/' ? 'index.html' : u);
+    if (!existsSync(f) || statSync(f).isDirectory()) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<title>道具</title>'); }
+    r.writeHead(200, { 'content-type': TYPE[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f));
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const base = `http://127.0.0.1:${srv.address().port}/`, browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  try {
+    for (const width of [375, 1280]) {
+      const cx = await browser.newContext({ viewport: { width, height: 4000 } }); await cx.route(/^https:/, (r) => r.abort());
+      const p = await cx.newPage(); await p.goto(base); await p.waitForTimeout(300);
+      const pics = await p.locator('.g-in').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [e.getAttribute('href'), r.x, r.y + scrollY, r.width, r.height]; }));
+      assert.equal(pics.length, 8);
+      const bad = await p.evaluate(() => [...document.querySelectorAll('.g-in')].flatMap((a) => {
+        const r = a.getBoundingClientRect(), out = [];
+        for (let x = 0.02; x < 1; x += 0.04) for (let y = 0.02; y < 1; y += 0.04) { const t = document.elementFromPoint(r.x + r.width * x, r.y + r.height * y); if (!a.contains(t) && !t.closest('h2')) out.push(a.getAttribute('href') + ' ' + t.outerHTML.slice(0, 60)); }
+        return out;
+      }));
+      assert.deepEqual(bad, [], `幅 ${width}`);
+      for (const [href, x, y, w, h] of pics) for (const [dx, dy] of [[0.5, 0.45], [0.94, 0.94]]) {
+        await p.goto(base); await p.mouse.click(x + w * dx, y + h * dy); await p.waitForURL(base + href.slice(2), { timeout: 5000 });
+      }
+      await cx.close();
+    }
+  } finally { await browser.close(); srv.close(); }
+});

@@ -16,7 +16,7 @@ import { NOT_ON_TOP, NOINDEX_ON_TOP, isToolPage } from '../tools/build-top.mjs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 const PROJECTS = projectsOf(ROOT);
-const PAGES_SOURCE = { ADSearch: 'docs', 'zusetsu-rfc': 'docs', 'yomeru-hondana': 'site' }; // Pages の公開元が最上位でない repo（yorozu-plans tools/deploy/build.ps1 の $PagesSource と同じ）
+const PAGES_SOURCE = { 'yomeru-hondana': 'site' }; // Pages の公開元が最上位でない repo（yorozu-plans tools/deploy/build.ps1 の $PagesSource と同じ）
 const repos = [...read('robots.txt').matchAll(/^Sitemap:\s*https:\/\/yorozu-craft\.com\/([^/]+)\/sitemap\.xml/gm)].map((m) => m[1]);
 const smFile = (r) => join(PROJECTS, r, PAGES_SOURCE[r] || '', 'sitemap.xml');
 const missing = repos.filter((r) => !existsSync(join(PROJECTS, r))); // 隣の repo が無い環境（CI など）では飛ばす。repo があって sitemap.xml が無いのは落とす
@@ -68,7 +68,7 @@ test('pages.json のページで noindex の在る物は、NOINDEX_ON_TOP にあ
   assert.ok(NOINDEX_ON_TOP.every((p) => noindexed.includes(p)), 'NOINDEX_ON_TOP のページが pages.json に無いか、noindex でない');
 });
 
-test('図説 RFC は、一覧を道具のページに数え、1 本ずつは数えない（冊が増えても pages.json に足さない）', () => {
-  assert.ok(isToolPage('/zusetsu-rfc/'));
-  assert.ok(!isToolPage('/zusetsu-rfc/9293/') && !isToolPage('/zusetsu-rfc/791/'));
+test('一覧の 1 行で載せるフォルダは、一覧だけを道具のページに数え、1 枚ずつは数えない（枚数が増えても pages.json に足さない）', () => {
+  assert.ok(isToolPage('/hakken-data/'));
+  assert.ok(!isToolPage('/hakken-data/hubble-1929/'));
 });

@@ -1,7 +1,7 @@
 // 更新情報（/updates/。yorozu-plans QUEUE Q-018）の一覧と、トップの「更新情報」（その上から UPDATES_ROWS 件）を、組み上がった配信フォルダから作って差し込む。
 // トップの区間（<!-- top:updates:begin --> 〜 end）は repo の index.html では空（build-top.mjs は印だけを書く）。中身はここで /updates/ と同じ行から入れる
-// 行は 2 種類: data/pages.json の公開日（「公開」）と、各ページの使い方（guide.html）の「更新履歴」（id="changelog"）の最新の 1 行。
-// 日付の新しい順に、組み立ての日（JST）から RECENT_DAYS 日以内の行を全部。それが MIN_ROWS 行に足りない時だけ、古い行で MIN_ROWS 行まで足す（yorozu-plans D1959）。英語のページ（/en/ の下）は入れない。手で書いた行は持たない（どの道具の更新履歴が正本）。
+// 行は 3 種類: data/pages.json の公開日（「公開」）、pages.json の ended（終わったツール）、各ページの使い方（guide.html）の「更新履歴」（id="changelog"）の最新の 1 行。
+// 日付の新しい順に、組み立ての日（JST）から RECENT_DAYS 日以内の行を全部。それが MIN_ROWS 行に足りない時だけ、古い行で MIN_ROWS 行まで足す（yorozu-plans D1959）。英語のページ（/en/ の下）は入れない。道具の変更は手で書かない（その道具の更新履歴が正本）。
 // 同じ回に /updates/ の「出典を確かめた日」（<!-- checked:begin --> 〜 end。repo では空）も入れる: 看板の 6 群の値のファイルが持つ「確かめた日・出典の URL」から（QUEUE Q-1939、D1600、企画書 124 の 4 章の 2）
 // build.ps1 が build-near.mjs と同じように呼ぶ: UPDATES_SITE_DIR=<dist> node tools/build-updates.mjs
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -34,9 +34,9 @@ export function latestChange(html) {
   return best;
 }
 
-/** 一覧の行（新しい順。date から RECENT_DAYS 日以内は全部、足りなければ MIN_ROWS 行まで）。pages: data/pages.json の pages。readGuide(path) → guide.html の中身か null */
-export function updateRows(pages, readGuide, date = new Date()) {
-  const rows = [];
+/** 一覧の行（新しい順。date から RECENT_DAYS 日以内は全部、足りなければ MIN_ROWS 行まで）。pages・ended: data/pages.json の pages・ended（ended の行は url と name が空）。readGuide(path) → guide.html の中身か null */
+export function updateRows(pages, readGuide, date = new Date(), ended = []) {
+  const rows = ended.map((e) => ({ date: e.date, url: '', name: '', what: e.what }));
   const seenGuide = new Set();
   for (const p of pages) {
     if (p.path.startsWith('/en/') || p.path.includes('/en/')) continue;
@@ -57,7 +57,7 @@ export function updateRows(pages, readGuide, date = new Date()) {
 }
 
 function updatesHtml(rows) {
-  const li = rows.map((r) => `        <li><time datetime="${r.date}">${r.date}</time> <a href="${esc(r.url)}">${esc(r.name)}</a>: ${esc(r.what)}</li>`).join('\n');
+  const li = rows.map((r) => `        <li><time datetime="${r.date}">${r.date}</time> ${r.url ? `<a href="${esc(r.url)}">${esc(r.name)}</a>: ` : ''}${esc(r.what)}</li>`).join('\n');
   return `${BEGIN}\n      <ul class="updates-list">\n${li}\n      </ul>\n      ${END}`;
 }
 
@@ -66,7 +66,7 @@ export const UPDATES_ROWS = 5;
 const TOP_BEGIN = '<!-- top:updates:begin -->';
 const TOP_END = '<!-- top:updates:end -->';
 /** トップに出す行: 使える事が増えた・計算が替わった物だけ。字の大きさ・例の出し方・説明やリンクの直しは /updates/ にだけ出す */
-export const forTop = (r) => r.what === '公開' || (/足し|追加|(られる|できる|選べる|出す|見せる)よう|分にした|の値に|変更|表示$/.test(r.what) && !/開いた|例[のをが]|リンク|字を|説明|前提|出典|案内/.test(r.what));
+export const forTop = (r) => r.what === '公開' || (r.url !== '' && /足し|追加|(られる|できる|選べる|出す|見せる)よう|分にした|の値に|変更|表示$/.test(r.what) && !/開いた|例[のをが]|リンク|字を|説明|前提|出典|案内/.test(r.what));
 export function updatesSection(rows, base = './') {
   const li = rows.map((r) => `        <li><time datetime="${r.date}">${r.date}</time> <a href="${base}${esc(r.url.slice(1))}">${esc(r.name)}</a> <span class="yt-note">${esc(r.what)}</span></li>`).join('\n');
   return `
@@ -305,9 +305,9 @@ export function fill(html, rows) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const site = process.env.UPDATES_SITE_DIR;
   if (!site) { console.error('UPDATES_SITE_DIR（配信フォルダ）を指定してください'); process.exit(2); }
-  const { pages } = JSON.parse(readFileSync(join(ROOT, 'data', 'pages.json'), 'utf8'));
+  const { pages, ended } = JSON.parse(readFileSync(join(ROOT, 'data', 'pages.json'), 'utf8'));
   const readGuide = (p) => { const f = join(site, ...p.split('/').filter(Boolean)); return existsSync(f) ? readFileSync(f, 'utf8') : null; };
-  const rows = updateRows(pages, readGuide);
+  const rows = updateRows(pages, readGuide, new Date(), ended);
   const target = join(site, 'updates', 'index.html');
   if (existsSync(target)) {
     const ck = checkedRows(pages, readGuide);   // readGuide は配信フォルダの中の道を読むだけ（guide.html に限らない）

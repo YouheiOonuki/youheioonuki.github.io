@@ -111,11 +111,11 @@ const page = (title, desc, alt = '') => `<html><head><title>${title}</title><met
 const hl = (lang, u) => `<link rel="alternate" hreflang="${lang}" href="${u}">`;
 const site = (() => {
   const pages = {
-    sections: [{ id: 'okane', name: 'お金と制度' }, { id: 'it', name: '情シス・PC' }],
+    sections: [{ id: 'okane', name: 'お金と制度' }, { id: 'gakko', name: '学校' }],
     pages: [
       { path: '/t/a/', title: '計算 A', section: 'okane', priority: 3 },
       { path: '/t/b/', title: '計算 B', section: 'okane', priority: 9 },
-      { path: '/u/', title: '道具 U', section: 'it', priority: 1 },
+      { path: '/u/', title: '道具 U', section: 'gakko', priority: 1 },
     ],
     en: { pages: [{ path: '/t/en/a/', title: 'Calc A' }] },
   };
@@ -138,7 +138,7 @@ test('llms.txt: H1・要約・作成日（check.ps1 が読む形）、計算の 
   assert.ok(t.includes(`- [OpenAPI 3.1](${SITE}api/openapi.json)`));
   assert.ok(t.includes(`- [MCP](${API}/mcp): `) && t.includes(`ツール ${fx.tools.length} 本: `));
   const heads = [...t.matchAll(/^##+ (.+)$/gm)].map((m) => m[1]);
-  assert.deepEqual(heads, ['計算の API と MCP', 'データ（CC0）', '入口', 'ツール（日本語）', 'お金と制度', '情シス・PC', 'English', 'Optional']);
+  assert.deepEqual(heads, ['計算の API と MCP', 'データ（CC0）', '入口', 'ツール（日本語）', 'お金と制度', '学校', 'English', 'Optional']);
   assert.ok(t.indexOf('[計算 B]') < t.indexOf('[計算 A]'), '節の中は priority の高い順');
 });
 
@@ -161,7 +161,7 @@ test('llms.txt: noindex のページは、ツール・English・入口のどの�
     [SITE + 't/b/']: page('B｜y', 'B の説明', hl('en', SITE + 't/en/b/')),
   };
   const s = {
-    pages: { ...site.pages, pages: [...site.pages.pages, { path: '/u/quick/', title: 'Quick', section: 'it', priority: 5 }], en: { pages: [...site.pages.en.pages, { path: '/t/en/b/', title: 'Calc B' }] } },
+    pages: { ...site.pages, pages: [...site.pages.pages, { path: '/u/quick/', title: 'Quick', section: 'gakko', priority: 5 }], en: { pages: [...site.pages.en.pages, { path: '/t/en/b/', title: 'Calc B' }] } },
     urls: [...site.urls, SITE + 'naibu/'],
     info: { ...site.info, ...Object.fromEntries(Object.entries(add).map(([u, h]) => [u, pageInfo(u, h)])) },
   };

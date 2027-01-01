@@ -31,18 +31,6 @@ html[data-genre="kazoku"] main { font-size: 22px; }
 .kz-find .kz-btn { background: #ffffff; color: #0b6b3a; }
 .kz-time { white-space: nowrap; font-size: 32px; font-weight: 700; }
 
-.kz-kenshin { padding: 24px var(--gut) 30px; }
-.kz-bp { margin-top: 4px; } .kz-bp :is(b, output) { font-size: 76px; line-height: 1.15; } .kz-bp b { margin-left: 12px; }
-.kz-chart svg { display: block; width: 100%; height: auto; } .kz-chart.is-slim { display: none; }
-.kz-kenshin input { display: block; width: 100%; height: 56px; margin: 8px 0; accent-color: var(--ink); cursor: pointer; }
-.kz-kenshin .k-grid { stroke: var(--border); stroke-width: 0.8; } .kz-kenshin .k-frame { fill: none; stroke: var(--border); }
-.kz-kenshin .k-muted { fill: var(--muted); } .kz-kenshin .k-linelabel { fill: var(--red); }
-.kz-kenshin .k-line { stroke: var(--red); stroke-width: 2.6; }
-.kz-kenshin .k-data { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; } .kz-kenshin .k-pt { fill: var(--ink); }
-.kz-kenshin .k-val { fill: var(--text); font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
-.kz-key { display: flex; flex-wrap: wrap; gap: 4px 40px; font-size: 20px; }
-.kz-key span::before { content: ""; display: inline-block; width: 46px; margin-right: 12px; border-top: 4px solid var(--red); vertical-align: middle; } .kz-key .is-guide::before { border-top-style: dashed; }
-
 .kz-more { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
 .kz-more li { border-bottom: 1px solid var(--border); }
 .kz-more li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; min-height: 66px; padding: 6px var(--gut); font-size: 20px; }
@@ -63,8 +51,5 @@ html[data-genre="kazoku"] .g-next a { font-size: 24px; }
   .kz-btn { min-width: 160px; min-height: 60px; font-size: 24px; } .kz-act { flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; } .kz-sub { font-size: 20px; }
   .kz-find { padding: 14px var(--gut) 24px; } .kz-left { font-size: 22px; } .kz-left b { font-size: 44px; }
   .kz-pair { grid-template-columns: minmax(0, 1fr); gap: 12px; } .kz-time { font-size: 24px; }
-  .kz-kenshin { padding: 14px var(--gut) 22px; } .kz-bp :is(b, output) { font-size: 60px; } .kz-bp b { margin-left: 0; } .kz-bp label { display: block; }
-  .kz-chart.is-wide { display: none; } .kz-chart.is-slim { display: block; }
-  .kz-kenshin .k-data { stroke-width: 3.5; } .kz-key { font-size: 18px; }
   .kz-more li { min-height: 60px; font-size: 18px; } .kz-more a { font-size: 22px; }
 }

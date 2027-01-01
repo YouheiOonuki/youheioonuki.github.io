@@ -1,6 +1,6 @@
-// トップの例の面 3 つの数字を、その頁が開いた時点に出す例の値と同じ入力・同じ関数から作る（yorozu-plans D2019・DESIGN 4.2。手で書かない）
+// トップの「税とお金」の面の例の額を、その頁が開いた時点に出す例の値と同じ入力・同じ関数から作る（yorozu-plans D2019・DESIGN 4.2。手で書かない）
 // 使い方: node tools/top/examples.mjs          … data/top-examples.json を書き直す（その後 node tools/build-top.mjs）
-//         node tools/top/examples.mjs --check  … 違えば終了コード 1（tests/top-examples.test.mjs も同じ比べ方）
+//         node tools/top/examples.mjs --check  … 違えば終了コード 1（tests/v3.test.mjs も同じ比べ方）
 // 入力は、隣の repo の画面の script（EXAMPLE・defaults()）から読む。計算はその repo の計算のファイルを動かす。隣の場所は sync-common の projectsOf（YOROZU_PROJECTS で替えられる）
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -25,7 +25,7 @@ function exampleOf(src, now) {
   return vm.runInNewContext(`var EXAMPLE = ${m[1]};\n${sets.join('\n')}\nEXAMPLE`, { now });
 }
 const ROWS = [
-  { href: '/seido-keisan/juminzei/', field: 'jumin', name: '住民税', go: '自分の数字で計算する', of(dir) {
+  { href: '/seido-keisan/juminzei/', name: '住民税', of(dir) {
     const d = join(dir, 'seido-keisan'), ex = exampleOf(readFileSync(join(d, 'juminzei', 'app.js'), 'utf8').replace(/\r/g, ''), new Date());
     const J = require(join(d, 'lib', 'juminzei.js')), V = require(join(d, 'lib', 'juminzei-values.js'));
     return { if: `年収${man(ex.income)}なら、年`, value: comma(J.calc(J.normalizeInput(ex), V.CURRENT).total) };

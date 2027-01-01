@@ -1,4 +1,4 @@
-// ジャンルで分けるトップ: ジャンルの帯・総合のトップ・星空（/hoshi/）・音楽（/ongaku/）。残りの 5 つ（/it/ /atsumari/ /gakko/ /kazoku/ /tamesu/）の中身は five.mjs
+// ジャンルで分けるトップ: ジャンルの帯・総合のトップ・星空（/hoshi/）・音楽（/ongaku/）。残りの 4 つ（/atsumari/ /gakko/ /kazoku/ /tamesu/）の中身は five.mjs
 // 使い方: node tools/top/genre.mjs … 星空・音楽・下絵の頁を書く。総合のトップと税の入口は node tools/build-top.mjs がここの関数で作る
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -24,10 +24,9 @@ export const DESC = {
   atsumari: 'ビンゴの抽選、ルーレット、あみだくじ、割り勘をその場で使えます。早押しボタン、席替え、当番表、日程調整、旅のしおりも。',
   tamesu: '信号が緑になったら押す反射神経テストと、小さい字がどこまで読めるかの老眼チェックを、1つのページで続けて試せます。',
   gakko: '九九12問の答え合わせ、都道府県の地図クイズ、国旗クイズ、出席日数の計算。学習プリント、ふりがな、暗記カード、席替えも。',
-  kazoku: '季語つきの日めくりカレンダー、大人向けの間違い探し、血圧などの健診グラフ。詐欺メールの確認、スマホの手順カード、家族の年表も。',
-  it: 'サブネット計算、userAccountControl、FILETIMEの変換をその場で。PACファイルのテスト、IPv6の省略と展開、JSONの整形、全角・半角の変換も。',
+  kazoku: '季語つきの日めくりカレンダー、大人向けの間違い探しを、その場で使えます。スマホの手順カード、救急情報シート、家族の年表、アカウントの台帳も。',
 };
-/** sitemap.xml の、ジャンルの 7 枚の区間を PUBLISHED に合わせる */
+/** sitemap.xml の、ジャンルの 6 枚の区間を PUBLISHED に合わせる */
 export function sitemapWith(xml, on = PUBLISHED) {
   const bare = xml.replace(/  <!-- genre:begin -->[\s\S]*?<!-- genre:end -->\r?\n/, '');
   if (!on) return bare;
@@ -74,49 +73,66 @@ const BIT = {
   tamesu: `<svg viewBox="-20 -20 40 40">${ring(0, 0, 17, 0)}</svg>`,
   gakko: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="14.500" transform="rotate(-18 20 20)" fill="none" stroke="var(--maru)" stroke-width="3.500"/></svg>',
   kazoku: '<b class="g-day" data-day>&nbsp;</b>',
-  it: '<svg viewBox="0 0 44 40"><path stroke="currentColor" stroke-width="2" fill="none" d="M1 8h42M1 20h42M1 32h42M16 8v24"/><path fill="#b3261e" d="M20 23.500h12v5H20z"/></svg>',
   okane: '<svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg>',
 };
 /** ジャンルの帯。どの頁にも同じ形で置く。cur は今いるジャンル（総合は ''） */
 const BREAK = { atsumari: 'イベント・<wbr>幹事', tamesu: 'セルフ<wbr>チェック' };   // 帯の幅が足りない時に折る所
 export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span><b>${BREAK[id] || n}</b>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
 
-// 結果が出た後に目立つ、次の道具（旗の後）
-const THEN = ['/todofuken-quiz/'];
-const names = (base, list) => `<ul class="lv-names">${list.map((p) => `<li${THEN.includes(p) ? ' class="lv-then"' : ''}>${link(base, p)}</li>`).join('')}</ul>`;
+const names = (base, list) => `<ul class="lv-names">${list.map((p) => `<li>${link(base, p)}</li>`).join('')}</ul>`;
 const jstNow = () => new Date(Date.now() + 9 * 3600e3).toISOString();
-const ioHtml = (b) => `<table class="g-io"><tbody><tr><th scope="row">${link(b, '/filetime/')}<td data-ft>&nbsp;<td data-now>&nbsp;</tbody></table>`;
-// 「セルフチェック」の面の下: 老眼（だんだん小さくなる字）の、その物の絵。押すとその道具
-const SMALL = [6, 4.6, 3.6, 2.8, 2.1];   // 字の高さ（mm）
-const objHtml = (b) => {
-  let y = 0; const rows = SMALL.map((mm) => { const k = mm * 96 / 25.4 / 40; y += 40 * k + 4.5; return `<text transform="translate(100 ${(y - 5 * k).toFixed(1)}) scale(${k.toFixed(3)})" font-size="40" text-anchor="middle" fill="currentColor">あさひ 3869</text>`; }).join('');
-  return `<div class="g-obj"><a href="${b}tameshite/roogan/"><svg viewBox="0 0 200 96" aria-hidden="true">${rows}</svg><span>${esc(name('/tameshite/roogan/'))}</span></a></div>`;
+// ---- 総合のトップの絵。どれも動かない見本で、絵と道具の名の全体が、その道具への 1 つのリンク（動かせる物は、道具とジャンルの頁に置く） ----
+const sib = () => createRequire(join(SIBLINGS, 'x.js'));
+/** 絵の面。pic は絵、label は絵の中に出す道具の名 */
+export const entry = (b, path, pic, { cls = '', attr = '', label = name(path) } = {}) => `<a class="g-in${cls && ' ' + cls}" href="${b}${path.slice(1)}"${attr}>${pic}<span class="g-name"><b>${esc(label)}</b></span></a>`;
+// 鍵盤: ドからドまで。和音ドミソの鍵に色と音名
+const CHORD = [60, 64, 67];
+const pianoPic = (L) => {
+  const keys = L.keys.filter((k) => k.m <= 72), on = (k) => (CHORD.includes(k.m) ? ' is-down' : '');
+  return `<span class="lv-piano" aria-hidden="true">${keys.filter((k) => !k.b).map((k) => `<span class="lv-k"><span class="lv-w${on(k)}">${on(k) && `<span>${k.n}</span>`}</span>${keys.some((x) => x.b && x.m === k.m + 1) ? '<span class="lv-b"></span>' : ''}</span>`).join('')}</span>`;
 };
-/** 総合のトップの 8 つの面。now は例の面 3 つの HTML */
-export function topHtml(now) {
+// 輪: 扇形・名前の置き方は、ルーレット・くじ引きの web-roulette/wheel.js の計算
+const wheelPic = (L) => {
+  const W = sib()('./web-roulette/wheel.js'), list = L.wheel.items, sec = W.sectors(list, false), start = -sec[0].to * 180;
+  const part = sec.map((s, i) => {
+    const deg = (s.from + s.to) * 180 - 90, left = Math.cos((deg + start) * Math.PI / 180) < -0.01, l = W.label(list[i], s.to - s.from);
+    return `<g class="wheel-sector"><path d="${W.sectorPath(s, 100)}" fill="var(--wheel-${W.colorOf(i, list.length)})" stroke-width="1.2"/><text transform="rotate(${(left ? deg + 180 : deg).toFixed(1)})" x="${left ? -86 : 86}" dy=".36em" text-anchor="${left ? 'start' : 'end'}" font-size="${l.size.toFixed(1)}">${esc(l.text)}</text></g>`;
+  }).join('');
+  const peg = sec.map((s) => { const a = (s.from - 0.25) * Math.PI * 2; return `<circle cx="${(103 * Math.cos(a)).toFixed(1)}" cy="${(103 * Math.sin(a)).toFixed(1)}" r="1.8" class="wheel-peg"/>`; }).join('');
+  return `<svg class="lv-wheel" viewBox="-110 -116 220 226" aria-hidden="true"><g transform="rotate(${start})">${part}<circle r="103" class="wheel-rim"/>${peg}</g><circle r="12" class="wheel-hub"/><path d="M0 -89L-8 -106A8.5 8.5 0 1 1 8 -106Z" class="wheel-needle"/></svg>`;
+};
+// 老眼: だんだん小さくなる字
+const SMALL = [6, 4.6, 3.6, 2.8, 2.1];   // 字の高さ（mm）
+const eyePic = () => {
+  let y = 0; const rows = SMALL.map((mm) => { const k = mm * 96 / 25.4 / 40; y += 40 * k + 4.5; return `<text transform="translate(100 ${(y - 5 * k).toFixed(1)}) scale(${k.toFixed(3)})" font-size="40" text-anchor="middle" fill="currentColor">あさひ 3869</text>`; }).join('');
+  return `<svg viewBox="0 0 200 96" aria-hidden="true">${rows}</svg>`;
+};
+const FLAG = 'za';
+/** 総合のトップの 7 つの面。tax は「税とお金」の例（build-top.mjs が data/top-examples.json から作る） */
+export function topHtml(tax) {
   const L = loadLive(), b = './';
-  const g = (id, live, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</h2>
-        ${live}
-        ${list ? names(b, list) : objHtml(b)}</section>`; };
+  const g = (id, pic, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</h2>
+        ${pic}${list ? `
+        ${names(b, list)}` : ''}</section>`; };
   return `<div class="g-all">
-${g('hoshi', parts.sky(L, b), ['/hoshizora-sanpo/', '/hoshizora-sanpo/zukan/', '/hoshizora-sanpo/calendar/'])}
-${g('ongaku', parts.piano(L, b), ['/web-metronome/', '/web-metronome/piano/', '/web-metronome/drum/', '/web-metronome/capo/'])}
-${g('atsumari', parts.wheel(L, b), ['/web-roulette/', '/bingo/', '/easy-split/'])}
-${g('tamesu', parts.react(L, b) + `<ul class="lv-names"><li>${link(b, '/tameshite/hansha/')}</li></ul>`, null)}
-${g('gakko', parts.flag(L, b), ['/quiz-hiroba/kokki/', '/todofuken-quiz/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
-${g('kazoku', parts.clock(), ['/otasuke/tokei/', '/otasuke/notore/', '/otasuke/kenshin/'])}
-${g('it', ioHtml(b), ['/pac-tester/', '/ADSearch/', '/henkan/'])}
-${g('okane', now, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-keisan/ikukyu/'])}
+${g('hoshi', entry(b, '/hoshizora-sanpo/', '<canvas aria-hidden="true"></canvas><span class="lv-when">東京の今夜</span>', { cls: 'lv-sky', attr: ` data-live="sky" data-base="${b}"` }), ['/hoshizora-sanpo/zukan/', '/hoshizora-sanpo/calendar/'])}
+${g('ongaku', entry(b, '/web-metronome/piano/', pianoPic(L)), ['/web-metronome/', '/web-metronome/drum/', '/web-metronome/capo/'])}
+${g('atsumari', entry(b, '/web-roulette/', wheelPic(L)), ['/bingo/', '/easy-split/'])}
+${g('tamesu', entry(b, '/tameshite/hansha/', '<span class="lv-sig" aria-hidden="true"><i></i><i></i></span>') + entry(b, '/tameshite/roogan/', eyePic(), { cls: 'g-eye' }), null)}
+${g('gakko', entry(b, '/quiz-hiroba/kokki/', `<img src="${b}quiz-hiroba/flags/4x3/${FLAG}.svg" alt="" width="640" height="480" loading="lazy">`), ['/todofuken-quiz/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
+${g('kazoku', entry(b, '/otasuke/tokei/', '<span class="lv-ymd">&nbsp;</span> <span class="lv-hm">&nbsp;</span>', { cls: 'lv-clock', attr: ' data-live="clock"' }), ['/otasuke/notore/'])}
+${g('okane', tax, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-keisan/ikukyu/'])}
     </div>`;
 }
 
 // ジャンルのトップの終わりに置く、場面が続く隣（2 つまで）。[ジャンル, 道具]
-const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/hansha/']], atsumari: [['tamesu', '/tameshite/hansha/']], gakko: [['kazoku', '/otasuke/notore/']], okane: [['kazoku', '/otasuke/yasashii/']] };
+const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/hansha/']], atsumari: [['tamesu', '/tameshite/hansha/']], gakko: [['kazoku', '/otasuke/notore/']], okane: [['kazoku', '/otasuke/daicho/']] };
 export const nextHtml = (id, base) => `<nav class="g-next" aria-label="隣のジャンル">${NEXT[id].map(([g, p]) => { const [, n, href] = GENRES.find((x) => x[0] === g); return `<div class="g-${g}"><a class="g-to" href="${base}${href}"><i aria-hidden="true">${BIT[g]}</i>${n}${SUB[g] ? `<small>${SUB[g]}</small>` : ''}</a>${link(base, p)}</div>`; }).join('')}</nav>`;
 
 // ---- 頁の型（頭・帯・脚は同じ） ----
 const top = readFileSync(join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 function shell({ id, dir, title, css, js, main }) {
+  const full = `${title}のツール`;
   const base = dir ? '../' : './';
   const style = top.slice(top.indexOf('  <style>'), top.indexOf('</style>') + 8);
   const head = top.slice(top.indexOf('  <header class="v3-head">'), top.indexOf('</header>') + 9)
@@ -127,11 +143,11 @@ function shell({ id, dir, title, css, js, main }) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title}のツール｜yorozu-craft</title>
+  <title>${full}｜yorozu-craft</title>
   <meta name="description" content="${esc(DESC[id])}">
   <meta name="robots" content="${PUBLISHED ? 'index, follow' : 'noindex'}">
   <link rel="canonical" href="${SITE}${dir}/">
-  <meta property="og:title" content="${title}のツール｜yorozu-craft">
+  <meta property="og:title" content="${full}｜yorozu-craft">
   <meta property="og:description" content="${esc(DESC[id])}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${SITE}${dir}/">
@@ -174,7 +190,8 @@ function hoshi() {
   const b = '../', L = loadLive();
   const sky = parts.sky(L, b).replace('data-live="sky"', 'data-live="sky" data-from="16"')
     .replace('<canvas', '<h1 data-shun>星空</h1>\n          <canvas')
-    .replace(/<div class="lv-bar">[\s\S]*<\/label><\/div>/, `<div class="hs-bar"><label class="hs-place"><span class="visually-hidden">場所</span><select>${PLACES.map((p) => `<option value="${p.lat},${p.lon}"${p.name === '東京' ? ' selected' : ''}>${p.name}</option>`).join('')}</select></label><span class="lv-when">今夜</span>${link(b, '/hoshizora-sanpo/')}${link(b, '/hoshizora-night/')}</div>
+    .replace('</canvas>', `</canvas>
+          <div class="hs-bar"><label class="hs-place"><span class="visually-hidden">場所</span><select>${PLACES.map((p) => `<option value="${p.lat},${p.lon}"${p.name === '東京' ? ' selected' : ''}>${p.name}</option>`).join('')}</select></label><span class="lv-when">今夜</span>${link(b, '/hoshizora-sanpo/')}${link(b, '/hoshizora-night/')}</div>
           <div class="hs-chart"><svg aria-hidden="true"></svg><label><span class="visually-hidden">時刻</span><input type="range" min="0" max="900" step="5" value="240"></label></div>
           <dl class="hs-tonight" aria-live="polite"></dl>`);
   const li = (p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`;

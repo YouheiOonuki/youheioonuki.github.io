@@ -52,7 +52,7 @@ export const isMetaOnly = (p) => META_ONLY_PAGES.has(p) || META_ONLY_PREFIXES.so
 // 待ちの集合（D898）。AdSense 審査が通るまで本文の薄いページは広告 script を外す（2026-10-04）。通ったら本文を足したページから戻す
 // 広告 script の数（下の「script が 0 か 1 か」）だけでこの集合を「script 0」とみなす。「広告なし」の定型文・高齢者・子どもの外部リンクの判定には混ぜない
 export const REVIEW_HOLD_PAGES = new Set([
-  '/for/teachers/', '/for/it/',
+  '/for/teachers/',
   '/web-roulette/', '/web-roulette/amida/',
   '/easy-split/', '/easy-split/kakeibo/',
   '/web-metronome/', '/web-metronome/capo/',
@@ -61,20 +61,15 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/nittei-kouho/',
   '/denki-dai/',
   '/seido-keisan/nenmatsu/', '/seido-keisan/gensen/', '/seido-keisan/kyuyo-gensen/', '/seido-keisan/juminzei/', '/seido-keisan/ikukyu/', '/seido-keisan/shobyo/', '/seido-keisan/iryohi/', '/seido-keisan/iryohi/meisai/', '/seido-keisan/koko-mushoka/', '/seido-keisan/dattai-ichiji/', '/seido-keisan/en/', '/seido-keisan/en/withholding-slip/', '/seido-keisan/en/child-vaccinations/', '/seido-keisan/invoice/', '/seido-keisan/shienkin/', '/seido-keisan/yobosesshu/', '/seido-keisan/hikkoshi/', '/seido-keisan/nenmatsu/jishin/', '/seido-keisan/nenmatsu/kojin-nenkin/',
-  '/infra-calc/', '/infra-calc/subnet/', '/infra-calc/ipv6/', '/infra-calc/ad-flags/', // Q-653 で本館に載せた（12-13）。本番の infra-calc は script を持たないので、ここもそれに合わせる
   '/tabi-shiori/',
   '/gakushu-print/en/', '/gakushu-print/booklet/', '/gakushu-print/angou/',
   '/bingo/cards.html', '/bingo/en/cards.html',
-  '/filetime/', '/filetime/en/',
   '/gengo/gakunen/', '/gengo/en/school-grades/', '/gengo/nenpyo/',
   '/furigana/', '/furigana/en/',
-  '/toban/', '/toban/group/', '/toban/kondate/',
+  '/toban/', '/toban/group/',
   '/gakko-keisan/', '/gakko-keisan/naishin/', '/gakko-keisan/shusseki/',
-  '/fitbit-export/', '/fitbit-export/en/',
   '/tameshite/',
   '/unplugged/', '/unplugged/en/',
-  '/henkan/', '/henkan/diff/', '/henkan/json/', '/henkan/zenkaku/',
-  '/ai-log/', '/ai-log/en/',
   // AdSense の審査員の目でページごとに判定し、広告を外した 15 枚（yorozu-plans ROADMAP 7.269・D863・Q-1093）。子どもの画面ではない（D882）。
   // 約束（META_ONLY）の側に置いていたが、D863 は「承認の後に戻すかは、その時に決める」なので待ちの側（D898・Q-1137。どのページも「広告なし」と名乗っていない）。道具の画面 9 枚
   '/sekigae/', '/shaho-check/', '/gakushu-print/', '/toban/en/',
@@ -87,11 +82,11 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/hakken-data/', '/hakken-data/semmelweis/', '/hakken-data/snow-cholera/', '/hakken-data/nightingale/', '/hakken-data/darwin-1876/', '/hakken-data/michelson-1879/', '/hakken-data/galton-1886/', '/hakken-data/michelson-morley-1887/', '/hakken-data/leavitt-1912/', '/hakken-data/nisshoku-1919/', '/hakken-data/hubble-1929/', '/hakken-data/keeling-1958/', '/hakken-data/challenger/', // 発見の元データ。画面いっぱいの図を動かすページで、人が亡くなった記録も扱う
   '/print/',               // 無料の印刷物のセット（K173）。介護施設に配る案内のページで、広告を置かない
   // ナビゲーション・運営情報の画面（Google のポリシー「ナビゲーション・アラート目的の画面には広告を置かない」に合わせる。2026-10-04）
-  '/hoshi/', '/ongaku/', '/atsumari/', '/tamesu/', '/gakko/', '/kazoku/', '/it/',   // ジャンルのトップ
+  '/hoshi/', '/ongaku/', '/atsumari/', '/tamesu/', '/gakko/', '/kazoku/',   // ジャンルのトップ
   '/', '/all/', '/en/', '/about.html', '/privacy-policy.html', '/en/about.html', '/en/privacy-policy.html',
 ]);
 // 配下のページをすべて待ちにするパス。どれも script を持たない（青空文庫は本文を読む画面）
-export const REVIEW_HOLD_PREFIXES = ['/zusetsu-rfc/', '/yomeru-hondana/'];
+export const REVIEW_HOLD_PREFIXES = ['/yomeru-hondana/'];
 export const isReviewHold = (p) => REVIEW_HOLD_PAGES.has(p) || REVIEW_HOLD_PREFIXES.some((x) => p.startsWith(x));
 // 広告の script が在るページか。script を置かない集合の全部（META_ONLY・その配下・REVIEW_HOLD）の外なら在る。check-site の「script が 0 か 1 か」と同じ集合（Q-1118）
 export const hasAdScript = (p) => !isMetaOnly(p) && !isReviewHold(p);

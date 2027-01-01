@@ -4,7 +4,7 @@
 // データ: data/pages.json（ページ・別名・用途の節・英語の行）と data/season.json（月 → 最大 3 ページと理由。日付の窓 windows はその間だけ 1 行を入れ替える）
 // 欄:
 //   search   … 検索欄（端末の中だけで絞る。top.js）       season … いまの時期（作った日の月。ページを開いた月が違えば top.js が入れ替える）
-//   nav      … ジャンルの帯    live … 総合のトップの 8 つの節（tools/top/genre.mjs）    toc … 節の目次（/all/）    all … すべての道具の行
+//   nav      … ジャンルの帯    live … 総合のトップの 7 つの節（tools/top/genre.mjs）    toc … 節の目次（/all/）    all … すべての道具の行
 //   「税とお金」の節の例の数字は data/top-examples.json（node tools/top/examples.mjs が、その頁の開いた時の例と同じ入力・同じ関数で作る）
 //   ほかに search-index.json（検索の一覧。道具の頁の頭の探す窓が、触った時に読む。screen-v3.js）
 //   data     … 検索の一覧と季節表の JSON（top.js が読む）  new-tools … 新しいツール（英語トップだけ。公開日の新しい順に newCount 件）
@@ -13,7 +13,7 @@ import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { topHtml, navHtml, nextHtml, GENRES } from './top/genre.mjs';
+import { topHtml, entry, navHtml, nextHtml, GENRES } from './top/genre.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // トップに載せないツール（sitemap には載る）。今は 0。足すときは理由をここに書く
@@ -23,11 +23,11 @@ export const NOT_ON_TOP = [];
 // スマホ版の割り勘は 90 日の表示が 0 なので索引から外し、トップからは行けるまま（D417）。check-site.mjs と tests/reach.test.mjs がここを読む
 export const NOINDEX_ON_TOP = ['/easy-split/quick/'];
 // sitemap の URL のうち、data/pages.json に 1 行ずつ載せる道具のページ: /<ツール>/ と、その下 2 段までのフォルダ（/seido-keisan/iryohi/meisai/ など）。
-// 英語（/en/ を含む。英語は pages.json の en.pages）・印刷の着地（/print/）・共有の着地（/s/）・サイト本体の案内（/for/ /api/ /yt/ /all/ /updates/）・ジャンルのトップ（/hoshi/ など 7 つ）・.html の頁（使い方・読み物）は数えない
+// 英語（/en/ を含む。英語は pages.json の en.pages）・印刷の着地（/print/）・共有の着地（/s/）・サイト本体の案内（/for/ /api/ /yt/ /all/ /updates/）・ジャンルのトップ（/hoshi/ など 6 つ）・.html の頁（使い方・読み物）は数えない
 // 一覧のページ 1 行で載せ、その下の 1 枚ずつは pages.json に書かないフォルダ（1 枚ずつへは一覧から行く）
-export const SHEET_DIRS = ['/hoshizora-sanpo/anohi/', '/zusetsu-rfc/', '/hakken-data/', '/yomeru-hondana/'];
+export const SHEET_DIRS = ['/hoshizora-sanpo/anohi/', '/hakken-data/', '/yomeru-hondana/'];
 export const isSheet = (p) => SHEET_DIRS.some((d) => p.startsWith(d) && p !== d);
-export const isToolPage = (p) => !isSheet(p) && /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates|hoshi|ongaku|atsumari|tamesu|gakko|kazoku|it)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
+export const isToolPage = (p) => !isSheet(p) && /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates|hoshi|ongaku|atsumari|tamesu|gakko|kazoku)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
 // ジャンルのトップのフォルダ（税とお金は seido-keisan の repo に在るので入れない）
 export const GENRE_DIRS = GENRES.map((g) => g[2].slice(0, -1)).filter((d) => d !== 'seido-keisan');
 const MORE = JSON.parse(readFileSync(join(ROOT, 'data/genre-more.json'), 'utf8')).rows;
@@ -209,7 +209,7 @@ export function allRows(data) {
   });
 }
 // /all/ の節の並びは、ジャンルの帯と同じ（帯に無い site は最後）
-const ALL_ORDER = ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'it', 'okane', 'site'];
+const ALL_ORDER = ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'okane', 'site'];
 const byGenre = (list) => ALL_ORDER.map((id) => list.find((s) => s.id === id));
 // 節の目次（/all/ の 1 画面目）
 function tocHtml(data) {
@@ -268,13 +268,12 @@ function searchHtml(lang = 'ja', base = './', id = 'yt-q', top = false) {
         <p class="yt-empty" hidden>${t.empty}<a href="${base}${t.allHref}">${t.all}</a></p>
       </div>`;
 }
-// トップの「税とお金」の例（DESIGN 4.2）。値は手で書かない（data/top-examples.json）
-function nowHtml(data, base = './') {
-  const li = loadExamples().map((x) => {
+// トップの「税とお金」の絵: 例の額（DESIGN 4.2）。値は手で書かない（data/top-examples.json）
+function taxHtml(data, base = './') {
+  return loadExamples().map((x) => {
     if (!data.pages.some((p) => p.path === x.href)) throw new Error(`例の面の href ${x.href} が pages に無い`);
-    return `      <a href="${esc(base + x.href.slice(1))}" data-field="${esc(x.field)}"><b>${esc(x.name)}</b> <span class="v3-if">${esc(x.if).replace('%で', '%&#8288;で')}</span> <span class="v3-n">${esc(x.value)}<small>円</small></span> <span class="v3-go">${esc(x.go)}</span></a>`;
-  });
-  return `<div class="v3-now">\n${li.join('\n')}\n    </div>`;
+    return entry(base, x.href, `<span class="g-if">${esc(x.if).replace('%で', '%&#8288;で')}</span> <span class="g-sum">${esc(x.value)}<small>円</small></span> `, { label: x.name });
+  }).join('');
 }
 // 季節表（名前を足したもの）。path は pages にあるものだけ
 export function seasonData(data, season, lang = 'ja') {
@@ -334,7 +333,7 @@ export function buildAll(data, season, date = new Date()) {
     'index.html': (h) => {
       h = replaceRegion(h, 'search', searchHtml('ja', './', 'yt-q', true), 'index.html');
       h = replaceRegion(h, 'nav', navHtml('', './'), 'index.html');
-      h = replaceRegion(h, 'live', topHtml(nowHtml(data, './')), 'index.html');
+      h = replaceRegion(h, 'live', topHtml(taxHtml(data, './')), 'index.html');
       h = replaceRegion(h, 'updates', '', 'index.html');   // 中身は配信で build-updates.mjs が入れる
       return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), 'index.html');
     },
@@ -355,7 +354,7 @@ export function buildAll(data, season, date = new Date()) {
       h = replaceRegion(h, 'all', '\n' + allHtml(data, '../') + '\n    ', 'all/index.html');
       return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), 'all/index.html');
     },
-    ...Object.fromEntries(['teachers', 'kaigo', 'it'].map((f) => [`for/${f}/index.html`, (h) => {
+    ...Object.fromEntries(['teachers', 'kaigo'].map((f) => [`for/${f}/index.html`, (h) => {
       h = replaceRegion(h, 'search', searchHtml('ja', '../../'), `for/${f}/index.html`);
       return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), `for/${f}/index.html`);
     }])),

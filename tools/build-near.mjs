@@ -58,7 +58,6 @@ export const NO_SECTION_FALLBACK = [
   '/post/',            // 投書の口で、道具でない
   '/todofuken-quiz/',  // 同じ repo の道具が無く、節の上の 2 つのうち 1 つ（内申点）がこどもの画面に合わない
   '/shaho-check/',     // 同じ repo の道具が無く、節の上の 2 つのうち 1 つ（高校無償化）が合わない
-  '/zusetsu-rfc/',      // 見た目を自分で持つページで、欄の css（共通のトークン）が無い
   '/yomeru-hondana/',   // 画面いっぱいの図と一覧で、欄を置く場所が無い
 ];
 
