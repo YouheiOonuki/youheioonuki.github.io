@@ -109,7 +109,7 @@
       {"path": "/seido-keisan/en/", "date": "2026-10-03", "title": "Japan Tax and Benefit Calculators", "note": "All calculators in English", "aliases": ["Japan tax", "social insurance", "benefits"]},
       {"path": "/hoshizora-sanpo/en/", "date": "2026-09-24", "title": "Web Planetarium", "note": "Tonight’s sky for your city", "aliases": ["stars", "constellations", "night sky"]},
       {"path": "/hoshizora-sanpo/en/planisphere/", "date": "2026-09-25", "title": "Printable Planisphere", "note": "Star wheel for your latitude", "aliases": ["star wheel", "star finder", "planisphere PDF"]},
-      {"path": "/hoshizora-sanpo/en/calendar/", "date": "2026-09-24", "title": "Astronomy Calendar 2026–2027", "note": "Full moons, meteors, eclipses", "aliases": ["meteor shower", "full moon", "eclipse"]},
+      {"path": "/hoshizora-sanpo/en/calendar/", "date": "2026-09-24", "title": "Astronomy Calendar", "note": "Full moons, meteors, eclipses", "aliases": ["meteor shower", "full moon", "eclipse"]},
       {"path": "/hoshizora-night/en/", "date": "2026-10-03", "title": "Night Sky Tonight, Full Version", "note": "Tonight’s sky, drawn large", "aliases": ["stars"]},
       {"path": "/gakushu-print/en/", "date": "2026-09-24", "title": "Hiragana & Katakana Practice Sheets", "note": "Printable kana tracing sheets", "aliases": ["kana", "worksheet", "JLPT", "genkouyoushi"]},
       {"path": "/furigana/en/", "date": "2026-09-24", "title": "Furigana Generator", "note": "Readings above kanji", "aliases": ["ruby", "kanji reading"]},
