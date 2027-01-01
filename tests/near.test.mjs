@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { nearBlock, injectNear, injectScreen, NEAR_STYLE, GUIDE_ANCHORS, isGuideFile, sectionFallback, buildNear, NO_SECTION_FALLBACK, jaPairOf } from '../tools/build-near.mjs';
 
-const items = [{ url: '/seido-keisan/iryohi/', title: '医療費控除の計算', note: 'いくら戻るかの目安' }, { url: '/otasuke/kenshin/', title: '健診グラフ<b>', note: '' }];
+const items = [{ url: '/seido-keisan/iryohi/', title: '医療費控除の計算', note: 'いくら戻るかの目安' }, { url: '/otasuke/tejun/', title: '手順カード<b>', note: '' }];
 
 test('0 個なら欄を出さない。中身はエスケープし、日英で見出しが変わる', () => {
   assert.equal(nearBlock([]), '');
@@ -14,7 +14,7 @@ test('0 個なら欄を出さない。中身はエスケープし、日英で見
   const b = nearBlock(items);
   assert.match(b, /<h2 id="yz-near-h">関連するツール<\/h2>/);
   assert.match(b, /<a href="\/seido-keisan\/iryohi\/" data-near-link>医療費控除の計算<\/a><span>いくら戻るかの目安<\/span>/);
-  assert.match(b, /健診グラフ&lt;b&gt;/);
+  assert.match(b, /手順カード&lt;b&gt;/);
   assert.match(nearBlock(items, 'en'), /<h2 id="yz-near-h">Related tools<\/h2>/);
   assert.match(b, /class="yz-near no-print"/, '印刷しない');
 });
@@ -81,9 +81,9 @@ test('near.js は data-near-link を押したときだけ、行き先の道と n
   assert.doesNotMatch(js, /\.value|localStorage|document\.cookie/);
 });
 
-test('data/near.json は 119 ページ分で、各 3 つまで・自分を含まない', () => {
+test('data/near.json は 100 ページ分より多く、各 3 つまで・自分を含まない', () => {
   const near = JSON.parse(readFileSync(new URL('../data/near.json', import.meta.url), 'utf8')).near;
-  assert.ok(Object.keys(near).length >= 110);
+  assert.ok(Object.keys(near).length >= 100);
   for (const [p, list] of Object.entries(near)) {
     assert.ok(list.length <= 3, p);
     assert.ok(!list.some((n) => n.url === p), p);
@@ -104,22 +104,22 @@ test('見た目の <style> は <section> の中でなく </head> の直前に 1 
 // D905・Q-1144: 同じ repo（path の最初の区切り）の道具が在れば同じ repo だけから。名前で外す 3 行。キーの無い道具。英語は日本語の対の節と priority を借りる
 const PAGES = {
   pages: [
-    { path: '/a/', title: 'A', section: 'it', priority: 5, note: 'a の道具' },
-    { path: '/b/', title: 'B', section: 'it', priority: 7 },
-    { path: '/d/', title: 'D', section: 'it', priority: 5, note: 'd' },
-    { path: '/c/', title: 'C', section: 'it', priority: 5, note: 'c' },
-    { path: '/easy-split/quick/', title: 'Q', section: 'it', priority: 9 },
+    { path: '/a/', title: 'A', section: 'kazoku', priority: 5, note: 'a の道具' },
+    { path: '/b/', title: 'B', section: 'kazoku', priority: 7 },
+    { path: '/d/', title: 'D', section: 'kazoku', priority: 5, note: 'd' },
+    { path: '/c/', title: 'C', section: 'kazoku', priority: 5, note: 'c' },
+    { path: '/easy-split/quick/', title: 'Q', section: 'kazoku', priority: 9 },
     { path: '/z/', title: 'Z', section: 'oya', priority: 9 },
     { path: '/k/', title: 'K', section: 'kurashi', priority: 3 },
-    { path: '/r/', title: 'R', section: 'it', priority: 1 },
-    { path: '/r/x/', title: 'RX', section: 'it', priority: 2 },
-    { path: '/r/y/', title: 'RY', section: 'it', priority: 4 },
-    { path: '/r/w/', title: 'RW', section: 'it', priority: 4 },
+    { path: '/r/', title: 'R', section: 'kazoku', priority: 1 },
+    { path: '/r/x/', title: 'RX', section: 'kazoku', priority: 2 },
+    { path: '/r/y/', title: 'RY', section: 'kazoku', priority: 4 },
+    { path: '/r/w/', title: 'RW', section: 'kazoku', priority: 4 },
     { path: '/r/other/', title: 'RO', section: 'kodomo', priority: 9 },
     { path: '/s/', title: 'S', section: 'kurashi', priority: 1 },
     { path: '/s/one/', title: 'S1', section: 'kurashi', priority: 2 },
-    { path: '/post/', title: 'P', section: 'it', priority: 3 },
-    { path: '/todofuken-quiz/', title: 'TQ', section: 'it', priority: 3 },
+    { path: '/post/', title: 'P', section: 'kazoku', priority: 3 },
+    { path: '/todofuken-quiz/', title: 'TQ', section: 'kazoku', priority: 3 },
     { path: '/shaho-check/', title: 'SC', section: 'kurashi', priority: 3 },
   ],
   en: { pages: [
@@ -160,7 +160,7 @@ test('名前で外す 3 行は、同じ節に道具が在っても欄なし（D9
 
 test('英語は日本語の対（/en/ を 1 つ除いた path）の節と priority を借り、en.pages の中で同じ決まり。対の無い英語は欄なし', () => {
   assert.equal(jaPairOf('/hoshizora-sanpo/en/calendar/'), '/hoshizora-sanpo/calendar/');
-  assert.equal(jaPairOf('/ai-log/en/'), '/ai-log/');
+  assert.equal(jaPairOf('/bingo/en/'), '/bingo/');
   assert.deepEqual(sectionFallback('/r/en/', PAGES), [{ url: '/r/en/y/', title: 'RY en', note: '' }, { url: '/r/en/x/', title: 'RX en', note: '' }]);
   assert.deepEqual(urls(sectionFallback('/a/en/', PAGES)), ['/b/en/', '/r/en/y/']);
   assert.deepEqual(sectionFallback('/b/en/', PAGES)[0], { url: '/a/en/', title: 'A en', note: '' });
@@ -177,9 +177,9 @@ test('配信フォルダに差し込む: guide-*.html にも入り、0 個の行
   const site = mkdtempSync(join(tmpdir(), 'near-'));
   const BN = {
     pages: [
-      { path: '/a/', title: 'A', section: 'it', priority: 5 },
-      { path: '/b/', title: 'B', section: 'it', priority: 7 },
-      { path: '/c/', title: 'C', section: 'it', priority: 5, note: 'c' },
+      { path: '/a/', title: 'A', section: 'kazoku', priority: 5 },
+      { path: '/b/', title: 'B', section: 'kazoku', priority: 7 },
+      { path: '/c/', title: 'C', section: 'kazoku', priority: 5, note: 'c' },
       { path: '/z/', title: 'Z', section: 'oya', priority: 9 },
       { path: '/loan/', title: 'L', section: 'kurashi', priority: 6 },
       { path: '/loan/x/', title: 'LX', section: 'kurashi', priority: 3 },

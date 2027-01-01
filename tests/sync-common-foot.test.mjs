@@ -135,7 +135,7 @@ test('ジャンルへ戻る道（begin genre 〈形〉）: 公開前は入れ物
   }
 });
 
-test('道 → ジャンル: pages.json の「このサイト」以外の全ページに 8 つのどれかが在り、一覧に無い道は止める', () => {
+test('道 → ジャンル: pages.json の「このサイト」以外の全ページに 7 つのどれかが在り、一覧に無い道は止める', () => {
   const pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url), 'utf8')).pages, urls = GENRES.map((g) => `https://yorozu-craft.com/${g[2]}`);
   for (const p of pages.filter((x) => x.section !== 'site')) assert.ok(urls.includes(genreOf(p.path, pages).url), p.path);
   assert.deepEqual(genreOf('/web-metronome/drum/', pages), { url: 'https://yorozu-craft.com/ongaku/', name: '音楽' });

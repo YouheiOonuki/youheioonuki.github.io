@@ -42,8 +42,7 @@
     ],
     "9": [
       {"path": "/gakko-keisan/naishin/", "reason": "東京都の入試の要綱が出る時期です", "source": "MAINTENANCE L34（東京都は 9 月中旬に公表）"},
-      {"path": "/seido-keisan/nenmatsu/", "reason": "年末調整の準備に", "source": "MAINTENANCE L35（9 月末に翌年版）"},
-      {"path": "/otasuke/kenshin/", "reason": "健診の結果を並べて見る", "source": "7.23 初版"}
+      {"path": "/seido-keisan/nenmatsu/", "reason": "年末調整の準備に", "source": "MAINTENANCE L35（9 月末に翌年版）"}
     ],
     "10": [
       {"path": "/seido-keisan/nenmatsu/", "reason": "年末調整の書類が配られる時期です", "source": "GROWTH 5-3（10 月中旬）・MAINTENANCE L35・L42"},

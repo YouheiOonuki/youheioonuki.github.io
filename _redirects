@@ -1,6 +1,6 @@
 # Workers の静的配信が読む転送（配信フォルダの直下だけが効くので root に置く）。ROADMAP 7.46 D313
 # .html の頁は .html を外した形で書く（配信の Worker が /x/guide.html を /x/guide に替えて静的配信を引くので、.html の形の行は当たらない。yorozu-plans tools/deploy/worker.js）
-# 別のサイト ops-signals.com へ移した 5 つの道（yorozu-plans 企画書 163）。終わりの /* の行は .html を落とした道で渡るので、.html の頁は 1 行ずつ先に書く
+# 別のサイト ops-signals.com へ移した 7 つの道（yorozu-plans 企画書 163）。終わりの /* の行は .html を落とした道で渡るので、.html の頁は 1 行ずつ先に書く
 /ADSearch/guide https://ops-signals.com/ADSearch/guide.html 301
 /ADSearch/en/guide https://ops-signals.com/ADSearch/en/guide.html 301
 /ADSearch/reference https://ops-signals.com/ADSearch/reference.html 301
@@ -10,14 +10,28 @@
 /pac-tester/pac-tester-en https://ops-signals.com/pac-tester/pac-tester-en.html 301
 /filetime/guide https://ops-signals.com/filetime/guide.html 301
 /filetime/en/guide https://ops-signals.com/filetime/en/guide.html 301
+/henkan/guide https://ops-signals.com/henkan/guide.html 301
+/henkan/henkan https://ops-signals.com/henkan/henkan.html 301
+/henkan/diff/guide https://ops-signals.com/henkan/diff/guide.html 301
+/henkan/json/guide https://ops-signals.com/henkan/json/guide.html 301
+/henkan/zenkaku/guide https://ops-signals.com/henkan/zenkaku/guide.html 301
+/md-viewer/guide https://ops-signals.com/md-viewer/guide.html 301
+/md-viewer/md-viewer https://ops-signals.com/md-viewer/md-viewer.html 301
+/henkan/diff https://ops-signals.com/henkan/diff/ 301
+/henkan/json https://ops-signals.com/henkan/json/ 301
+/henkan/zenkaku https://ops-signals.com/henkan/zenkaku/ 301
+/henkan https://ops-signals.com/henkan/ 301
+/md-viewer https://ops-signals.com/md-viewer/ 301
 /zusetsu-rfc https://ops-signals.com/zusetsu-rfc/ 301
 /infra-calc https://ops-signals.com/infra-calc/ 301
 /pac-tester https://ops-signals.com/pac-tester/ 301
 /filetime https://ops-signals.com/filetime/ 301
 /ADSearch https://ops-signals.com/ADSearch/ 301
-# 情シス向けの入口（/for/it/）を畳んだ
-/for/it/ /it/ 301
-/for/it /it/ 301
+# PC の道具のジャンル（/it/・/for/it/）を畳んだ。IT の道具は ops-signals.com に在る
+/for/it/ https://ops-signals.com/ 301
+/for/it https://ops-signals.com/ 301
+/it/ https://ops-signals.com/ 301
+/it https://ops-signals.com/ 301
 # 5000兆円欲しい館を畳んだ（yorozu-plans 企画書 130 の 6 章・Q-2241）。派手な発表はルーレットとビンゴの中に在る
 /hade/nenmatsu/ /seido-keisan/nenmatsu/ 301
 /hade/nenmatsu /seido-keisan/nenmatsu/ 301
@@ -103,12 +117,12 @@
 /tameshite/mimi/ /tameshite/ 301
 /tameshite/mimi /tameshite/ 301
 /tameshite/mimi/s/* /tameshite/ 301
-/henkan/csv/guide /henkan/ 301
-/henkan/csv/ /henkan/ 301
-/henkan/csv /henkan/ 301
-/henkan/pdf/guide /henkan/ 301
-/henkan/pdf/ /henkan/ 301
-/henkan/pdf /henkan/ 301
+/henkan/csv/guide https://ops-signals.com/henkan/ 301
+/henkan/csv/ https://ops-signals.com/henkan/ 301
+/henkan/csv https://ops-signals.com/henkan/ 301
+/henkan/pdf/guide https://ops-signals.com/henkan/ 301
+/henkan/pdf/ https://ops-signals.com/henkan/ 301
+/henkan/pdf https://ops-signals.com/henkan/ 301
 # 原点の問い直しで畳んだ 2 本（yorozu-plans GENTEN・Q-2249）。2進・10進・16進の変換とクリティカルパスの計算はインフラの計算機へ
 /infra-calc/kisuu/ https://ops-signals.com/infra-calc/ 301
 /infra-calc/kisuu https://ops-signals.com/infra-calc/ 301
@@ -135,9 +149,31 @@
 /seido-keisan/nenmatsu/kojin-nenkin/guide /seido-keisan/nenmatsu/guide.html#hoken 301
 /seido-keisan/nenmatsu/kojin-nenkin/ /seido-keisan/nenmatsu/#s-newNenkin 301
 /seido-keisan/nenmatsu/kojin-nenkin /seido-keisan/nenmatsu/#s-newNenkin 301
-# 移した 5 つの道の残り全部（上の 1 行ずつの後に当たる）
+# 畳んだ 5 本（yorozu-plans 企画書 164 の 3.9）。/otasuke/kenshin/ は 2027-03-31 まで、保存した値の書き出しだけの頁が残るので、使い方の頁だけを送る。/ai-log/ と /fitbit-export/ は sw.js を送らない様に、頁を 1 行ずつ書く
+/otasuke/kenshin/guide /otasuke/kenshin/ 301
+/otasuke/honmono/guide /otasuke/ 301
+/otasuke/honmono/ /otasuke/ 301
+/otasuke/honmono /otasuke/ 301
+/otasuke/yasashii/guide /otasuke/ 301
+/otasuke/yasashii/ /otasuke/ 301
+/otasuke/yasashii /otasuke/ 301
+/ai-log/guide / 301
+/ai-log/en/guide / 301
+/ai-log/en/ / 301
+/ai-log/en / 301
+/ai-log/ / 301
+/ai-log / 301
+/fitbit-export/guide https://lab.yorozu-craft.com/fitbit-atlas/ 301
+/fitbit-export/en/guide https://lab.yorozu-craft.com/fitbit-atlas/ 301
+/fitbit-export/en/ https://lab.yorozu-craft.com/fitbit-atlas/ 301
+/fitbit-export/en https://lab.yorozu-craft.com/fitbit-atlas/ 301
+/fitbit-export/ https://lab.yorozu-craft.com/fitbit-atlas/ 301
+/fitbit-export https://lab.yorozu-craft.com/fitbit-atlas/ 301
+# 移した 7 つの道の残り全部（上の 1 行ずつの後に当たる）
 /zusetsu-rfc/* https://ops-signals.com/zusetsu-rfc/:splat 301
 /infra-calc/* https://ops-signals.com/infra-calc/:splat 301
 /pac-tester/* https://ops-signals.com/pac-tester/:splat 301
 /filetime/* https://ops-signals.com/filetime/:splat 301
 /ADSearch/* https://ops-signals.com/ADSearch/:splat 301
+/henkan/* https://ops-signals.com/henkan/:splat 301
+/md-viewer/* https://ops-signals.com/md-viewer/:splat 301

@@ -1,4 +1,4 @@
-// ジャンルで分けるトップ: ジャンルの帯・総合のトップ・星空（/hoshi/）・音楽（/ongaku/）。残りの 5 つ（/it/ /atsumari/ /gakko/ /kazoku/ /tamesu/）の中身は five.mjs
+// ジャンルで分けるトップ: ジャンルの帯・総合のトップ・星空（/hoshi/）・音楽（/ongaku/）。残りの 4 つ（/atsumari/ /gakko/ /kazoku/ /tamesu/）の中身は five.mjs
 // 使い方: node tools/top/genre.mjs … 星空・音楽・下絵の頁を書く。総合のトップと税の入口は node tools/build-top.mjs がここの関数で作る
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -24,10 +24,9 @@ export const DESC = {
   atsumari: 'ビンゴの抽選、ルーレット、あみだくじ、割り勘をその場で使えます。早押しボタン、席替え、当番表、日程調整、旅のしおりも。',
   tamesu: '信号が緑になったら押す反射神経テストと、小さい字がどこまで読めるかの老眼チェックを、1つのページで続けて試せます。',
   gakko: '九九12問の答え合わせ、都道府県の地図クイズ、国旗クイズ、出席日数の計算。学習プリント、ふりがな、暗記カード、席替えも。',
-  kazoku: '季語つきの日めくりカレンダー、大人向けの間違い探し、血圧などの健診グラフ。詐欺メールの確認、スマホの手順カード、家族の年表も。',
-  it: 'テキストの差分、全角・半角・かなの変換、JSONの整形をその場で。MarkdownとMermaidの表示、AIの会話ログやFitbitのデータの変換、通信時間の測定も。',
+  kazoku: '季語つきの日めくりカレンダー、大人向けの間違い探しを、その場で使えます。スマホの手順カード、救急情報シート、家族の年表、アカウントの台帳も。',
 };
-/** sitemap.xml の、ジャンルの 7 枚の区間を PUBLISHED に合わせる */
+/** sitemap.xml の、ジャンルの 6 枚の区間を PUBLISHED に合わせる */
 export function sitemapWith(xml, on = PUBLISHED) {
   const bare = xml.replace(/  <!-- genre:begin -->[\s\S]*?<!-- genre:end -->\r?\n/, '');
   if (!on) return bare;
@@ -74,7 +73,6 @@ const BIT = {
   tamesu: `<svg viewBox="-20 -20 40 40">${ring(0, 0, 17, 0)}</svg>`,
   gakko: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="14.500" transform="rotate(-18 20 20)" fill="none" stroke="var(--maru)" stroke-width="3.500"/></svg>',
   kazoku: '<b class="g-day" data-day>&nbsp;</b>',
-  it: '<svg viewBox="0 0 44 40"><path stroke="currentColor" stroke-width="4" d="M2 8h40M2 20h12M30 20h12M2 32h28"/><path fill="#b3261e" d="M17 14h10v12H17z"/></svg>',
   okane: '<svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg>',
 };
 /** ジャンルの帯。どの頁にも同じ形で置く。cur は今いるジャンル（総合は ''） */
@@ -109,11 +107,8 @@ const eyePic = () => {
   let y = 0; const rows = SMALL.map((mm) => { const k = mm * 96 / 25.4 / 40; y += 40 * k + 4.5; return `<text transform="translate(100 ${(y - 5 * k).toFixed(1)}) scale(${k.toFixed(3)})" font-size="40" text-anchor="middle" fill="currentColor">あさひ 3869</text>`; }).join('');
   return `<svg viewBox="0 0 200 96" aria-hidden="true">${rows}</svg>`;
 };
-// 全角・半角・かな変換: 元の字と、変換した字
-const KANA_IN = 'ﾃﾞｰﾀ　ＡＢＣ－１２３', KANA_SET = { alnum: 'half', symbol: 'half', space: 'half', kana: 'full', hira: 'none' };
-const kanaPic = () => `<span class="g-kana" aria-hidden="true"><span>${KANA_IN}</span><i>↓</i><b>${esc(sib()('./henkan/lib/kana.js').convert(KANA_IN, KANA_SET).text)}</b></span>`;
 const FLAG = 'za';
-/** 総合のトップの 8 つの面。tax は「税とお金」の例（build-top.mjs が data/top-examples.json から作る） */
+/** 総合のトップの 7 つの面。tax は「税とお金」の例（build-top.mjs が data/top-examples.json から作る） */
 export function topHtml(tax) {
   const L = loadLive(), b = './';
   const g = (id, pic, list) => { const [, n, href] = GENRES.find((x) => x[0] === id); return `      <section class="gx g-${id}" aria-labelledby="g-${id}-h"><h2 id="g-${id}-h"${id === 'hoshi' ? ' data-shun' : ''}><a href="${b}${href}">${n}</a>${SUB[id] ? `<small>${SUB[id]}</small>` : ''}</h2>
@@ -125,20 +120,19 @@ ${g('ongaku', entry(b, '/web-metronome/piano/', pianoPic(L)), ['/web-metronome/'
 ${g('atsumari', entry(b, '/web-roulette/', wheelPic(L)), ['/bingo/', '/easy-split/'])}
 ${g('tamesu', entry(b, '/tameshite/hansha/', '<span class="lv-sig" aria-hidden="true"><i></i><i></i></span>') + entry(b, '/tameshite/roogan/', eyePic(), { cls: 'g-eye' }), null)}
 ${g('gakko', entry(b, '/quiz-hiroba/kokki/', `<img src="${b}quiz-hiroba/flags/4x3/${FLAG}.svg" alt="" width="640" height="480" loading="lazy">`), ['/todofuken-quiz/', '/gakushu-print/', '/gakko-keisan/shusseki/'])}
-${g('kazoku', entry(b, '/otasuke/tokei/', '<span class="lv-ymd">&nbsp;</span> <span class="lv-hm">&nbsp;</span>', { cls: 'lv-clock', attr: ' data-live="clock"' }), ['/otasuke/notore/', '/otasuke/kenshin/'])}
-${g('it', entry(b, '/henkan/zenkaku/', kanaPic()), ['/henkan/diff/', '/henkan/json/', '/md-viewer/', '/ai-log/'])}
+${g('kazoku', entry(b, '/otasuke/tokei/', '<span class="lv-ymd">&nbsp;</span> <span class="lv-hm">&nbsp;</span>', { cls: 'lv-clock', attr: ' data-live="clock"' }), ['/otasuke/notore/'])}
 ${g('okane', tax, ['/seido-keisan/nenmatsu/', '/seido-keisan/iryohi/', '/seido-keisan/ikukyu/'])}
     </div>`;
 }
 
 // ジャンルのトップの終わりに置く、場面が続く隣（2 つまで）。[ジャンル, 道具]
-const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/hansha/']], atsumari: [['tamesu', '/tameshite/hansha/']], gakko: [['kazoku', '/otasuke/notore/']], okane: [['kazoku', '/otasuke/yasashii/']] };
+const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/hansha/']], atsumari: [['tamesu', '/tameshite/hansha/']], gakko: [['kazoku', '/otasuke/notore/']], okane: [['kazoku', '/otasuke/daicho/']] };
 export const nextHtml = (id, base) => `<nav class="g-next" aria-label="隣のジャンル">${NEXT[id].map(([g, p]) => { const [, n, href] = GENRES.find((x) => x[0] === g); return `<div class="g-${g}"><a class="g-to" href="${base}${href}"><i aria-hidden="true">${BIT[g]}</i>${n}${SUB[g] ? `<small>${SUB[g]}</small>` : ''}</a>${link(base, p)}</div>`; }).join('')}</nav>`;
 
 // ---- 頁の型（頭・帯・脚は同じ） ----
 const top = readFileSync(join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 function shell({ id, dir, title, css, js, main }) {
-  const full = id === 'it' ? `${title}（差分・全角半角・JSON）` : `${title}のツール`;
+  const full = `${title}のツール`;
   const base = dir ? '../' : './';
   const style = top.slice(top.indexOf('  <style>'), top.indexOf('</style>') + 8);
   const head = top.slice(top.indexOf('  <header class="v3-head">'), top.indexOf('</header>') + 9)
@@ -240,7 +234,7 @@ function ongaku() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(ROOT, 'hoshi/index.html'), hoshi());
   writeFileSync(join(ROOT, 'ongaku/index.html'), ongaku());
-  const L = loadLive(), kit = { title: GENRES.find((x) => x[0] === 'it')[1], shell, link, name, page, parts, L, wedge, ring, jstNow, moreRows, moreLi, moreList };
+  const L = loadLive(), kit = { shell, link, name, page, parts, L, wedge, ring, jstNow, moreRows, moreLi, moreList };
   for (const d of Object.keys(five)) { mkdirSync(join(ROOT, d), { recursive: true }); writeFileSync(join(ROOT, d, 'index.html'), five[d](kit)); }
   writeFileSync(join(ROOT, 'sitemap.xml'), sitemapWith(readFileSync(join(ROOT, 'sitemap.xml'), 'utf8')));
   console.log(`書いた: ${['hoshi', 'ongaku', ...Object.keys(five)].join('/ ')}/`);

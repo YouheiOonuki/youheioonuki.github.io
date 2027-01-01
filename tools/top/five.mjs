@@ -1,4 +1,4 @@
-// ジャンルのトップの 5 枚（PC の道具、イベント・幹事、学校、家族・介護、セルフチェック）の中身。頁の型は genre.mjs の shell
+// ジャンルのトップの 4 枚（イベント・幹事、学校、家族・介護、セルフチェック）の中身。頁の型は genre.mjs の shell
 // 開いた時の値は、隣の repo の道具の計算そのもの。頁の側は、触られた時に同じ部品を読んで計算し直す
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -7,29 +7,6 @@ import { SIBLINGS } from './live.mjs';
 const req = createRequire(join(SIBLINGS, 'x.js'));
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const b = '../';
-
-/** PC の道具: 主役は、2 つの文の違う字に印が付くテキスト差分 */
-export function it({ shell, link, moreRows, title }) {
-  const D = req('./henkan/lib/diff.js'), K = req('./henkan/lib/kana.js'), J = req('./henkan/lib/json.js'), V = createRequire(import.meta.url)('../../it/diff-view.js');
-  const before = '打ち合わせは4月9日（金）14:00から。\n場所は3階の会議室です。\n資料は前日までに送ります。', after = '打ち合わせは4月16日（金）15:30から。\n場所は3階の会議室です。\n資料は当日の朝に送ります。';
-  // 変換のしかたは、全角・半角・かな変換（henkan/app/zenkaku.js）の見本と同じ
-  const wide = 'ﾃﾞｰﾀ　ＡＢＣ－１２３', SETS = [['英数字・記号は半角、カナは全角', { alnum: 'half', symbol: 'half', space: 'half', kana: 'full', hira: 'none' }], ['すべて全角', { alnum: 'full', symbol: 'full', space: 'full', kana: 'full', hira: 'none' }], ['カタカナ → ひらがな', { alnum: 'none', symbol: 'none', space: 'none', kana: 'full', hira: 'hira' }]];
-  const json = '{"id":1,"name":"山田","tags":["a","b"]}';
-  const rows = [['/henkan/', 'テキスト', '差分・JSON・全角半角'], ['/md-viewer/', '.md', 'プレビュー（Mermaid の図つき）'], ['/ai-log/', 'conversations.json', '会話ごとの .md'], ['/fitbit-export/', '書き出しの .zip', '日ごとの .csv']];
-  const area = (id, name, v, n) => `<label class="pc-in"><span>${name}</span><textarea id="${id}" rows="${n}" spellcheck="false" autocomplete="off">${esc(v)}</textarea></label>`;
-  return shell({ id: 'it', dir: 'it', title, css: ['it/it.css'], js: ['it/diff-view.js', 'it/it.js'], main: `    <section class="pc-diff" aria-labelledby="i-diff"><div class="pc-top"><h1>${title}</h1><h2 id="i-diff">${link(b, '/henkan/diff/')}</h2></div>
-      <div class="pc-ab">${area('t-a', '元のテキスト', before, 3)}${area('t-b', '変更後のテキスト', after, 3)}</div>
-      <div class="pc-res" aria-live="polite">${V.html(D, before, after)}</div></section>
-    <div class="pc-two">
-      <section aria-labelledby="i-kana"><h2 id="i-kana">${link(b, '/henkan/zenkaku/')}</h2>
-        <label class="pc-in"><span>テキスト</span><input type="text" id="t-k" value="${esc(wide)}" autocomplete="off" spellcheck="false"></label>
-        <dl class="pc-kana" aria-live="polite">${SETS.map(([n, o]) => `<div><dt>${n}</dt><dd data-set="${esc(JSON.stringify(o))}">${esc(K.convert(wide, o).text)}</dd></div>`).join('')}</dl></section>
-      <section aria-labelledby="i-json"><h2 id="i-json">${link(b, '/henkan/json/')}</h2>
-        ${area('t-j', 'JSON', json, 2)}
-        <pre class="pc-json" aria-live="polite">${esc(J.format(J.parse(json).value, { indent: 2 }))}</pre></section>
-    </div>
-    <section class="pc-list" aria-label="ほかのツール"><table><thead><tr><th scope="col">ツール<th scope="col">入力<th scope="col">結果</thead><tbody>${rows.map((x) => `<tr><th scope="row">${link(b, x[0])}<td>${esc(x[1])}<td>${esc(x[2])}`).join('')}${moreRows('it', b).map((x) => `<tr class="pc-more"><th scope="row">${x.a}<td colspan="2">${x.note}`).join('')}</tbody></table></section>` });
-}
 
 /** イベント・幹事: 宴会の卓。主役は、途中まで進んだビンゴ（1 回の抽選で、球・番号の板・3 枚のカードが動く） */
 export function atsumari({ shell, link, page, L, moreLi }) {
@@ -98,15 +75,14 @@ export function gakko({ shell, link, page, parts, L, moreLi }) {
 /** 家族・介護: 壁の日めくり。主役は、めくれる今日の 1 枚（季語つき）。段は 1 列で、字がいちばん大きい頁 */
 export function kazoku({ shell, link, page, jstNow, moreLi }) {
   const C = req('./otasuke/constants.js'), S = req('./otasuke/kigo/sheet.js'), DATA = req('./otasuke/kigo/kigo-data.js'), H = req('./seido-keisan/lib/holidays-values.js').HOLIDAYS;
-  const N = req('./otasuke/notore/gen.js'), K = req('./otasuke/kenshin/kenshin-calc.js');
+  const N = req('./otasuke/notore/gen.js');
   const t0 = Date.parse(jstNow().slice(0, 10)), days = [...Array(21)].map((_, i) => {
     const iso = new Date(t0 + i * 864e5).toISOString().slice(0, 10), k = S.today(iso, DATA, C.sekki.table).pick[0];
     return [iso, H[iso] || '', k[1], k[2], k[3]].join('|');
   });
   const [iso, hol, w, y, d] = days[0].split('|'), wd = new Date(t0).getUTCDay();
-  const m = N.machigai('easy', N.makeRng(3, 300)), who = K.viewOf({ people: [] }).person, item = K.itemOf('sbp'), pts = K.series(who, 'sbp'), last = pts[pts.length - 1].y;
-  const chart = (w, h, font) => K.chartSVG({ item, points: pts, lines: K.linesFor(item, who, pts), years: K.yearRange(who), w, h, font, labels: 'all' });
-  const more = ['/otasuke/yasashii/', '/otasuke/honmono/', '/otasuke/tejun/', '/otasuke/reizoko/', '/quiz-hiroba/showa/', '/gengo/nenpyo/', '/otasuke/daicho/', '/otasuke/shakyo/', '/otasuke/', '/line/'];
+  const m = N.machigai('easy', N.makeRng(3, 300));
+  const more = ['/otasuke/tejun/', '/otasuke/reizoko/', '/quiz-hiroba/showa/', '/gengo/nenpyo/', '/otasuke/daicho/', '/otasuke/shakyo/', '/otasuke/', '/line/'];
   return shell({ id: 'kazoku', dir: 'kazoku', title: '家族・介護', css: ['kazoku/kazoku.css'], js: ['kazoku/kazoku.js'], main: `    <section class="kz-wall" aria-labelledby="k-cal" data-days="${esc(days.join('\n'))}">
       <div class="kz-head"><h1>家族・介護</h1><h2 id="k-cal">${link(b, '/otasuke/tokei/')}</h2><h2>${link(b, '/otasuke/kigo/')}</h2></div>
       <div class="kz-pad"><div class="kz-leaf${wd === 0 || hol ? ' is-red' : ''}" aria-live="polite"><p class="kz-ym"><span>${+iso.slice(0, 4)}年</span> <b>${+iso.slice(5, 7)}月</b></p><p class="kz-d">${+iso.slice(8)}</p><p class="kz-w">${'日月火水木金土'[wd]}曜日<small>${hol}</small></p>
@@ -115,11 +91,6 @@ export function kazoku({ shell, link, page, jstNow, moreLi }) {
     <section class="kz-find" aria-labelledby="k-find" data-hit="${m.diffs.map((x) => x.i).join()}" data-seed="3"><div class="kz-row"><h2 id="k-find">${link(b, '/otasuke/notore/')}</h2><p class="kz-left" aria-live="polite">間違い探し　あと <b>${m.diffs.length}</b> つ</p></div>
       <div class="kz-pair"><div>${N.machigaiPanelSvg(m, m.top, 'a', false)}</div><div>${N.machigaiPanelSvg(m, m.bottom, 'b', false)}</div></div>
       <p class="kz-act"><button type="button" class="kz-btn" id="next">次の問題</button><span class="kz-time" aria-live="polite"></span></p></section>
-    <section class="kz-kenshin" aria-labelledby="k-ken"><div class="kz-row"><h2 id="k-ken">${link(b, '/otasuke/kenshin/')}</h2><p>見本</p></div>
-      <p class="kz-bp"><label for="bp">収縮期血圧 2024年6月</label> <b><output for="bp">${last}</output></b> mmHg</p>
-      <div class="kz-chart is-wide">${chart(1168, 420, 22)}</div><div class="kz-chart is-slim">${chart(358, 330, 15)}</div>
-      <input type="range" id="bp" min="100" max="180" value="${last}">
-      <p class="kz-key"><span class="is-refer">受診勧奨判定値 140 以上</span><span class="is-guide">保健指導判定値 130 以上</span></p></section>
     <ul class="kz-more">${more.map((p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`).join('')}${moreLi('kazoku', b)}</ul>` });
 }
 

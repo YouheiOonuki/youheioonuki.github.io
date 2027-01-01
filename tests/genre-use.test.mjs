@@ -16,7 +16,7 @@ const SIB = process.env.SIBLINGS_DIR || projectsOf(ROOT);
 const need = createRequire(import.meta.url);
 let chromium = null;
 try { ({ chromium } = createRequire(process.env.NODE_PATH ? import.meta.url : join(homedir(), '.yorozu', 'pw', 'node_modules', 'x.js'))('playwright')); } catch { /* 無い環境では飛ばす */ }
-const PARTS = ['web-metronome', 'web-roulette', 'tameshite', 'henkan', 'hoshizora-sanpo'];
+const PARTS = ['web-metronome', 'web-roulette', 'tameshite', 'hoshizora-sanpo'];
 const skip = (!chromium && 'Playwright が無い') || (PARTS.some((r) => !existsSync(join(SIB, r))) && '隣の repo が無い');
 const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
@@ -82,26 +82,6 @@ test('ルーレット: 回っている間に書き換えた候補が次から当
   await names.fill(Array.from({ length: 15 }, (_, i) => `人${i + 1}`).join('、')); await p.waitForTimeout(200);
   assert.equal(await p.locator('.wheel-sector').count(), 15);
   await names.fill(''); await p.waitForTimeout(100); await spin.dispatchEvent('click'); await p.waitForTimeout(200); assert.equal((await res.textContent()).trim(), '');
-}));
-
-test('PC の道具: 差分・全角半角・JSON の結果は、henkan の部品の値と同じ', { skip }, () => site(async (open, base) => {
-  const D = need(join(SIB, 'henkan', 'lib', 'diff.js')), K = need(join(SIB, 'henkan', 'lib', 'kana.js')), J = need(join(SIB, 'henkan', 'lib', 'json.js')), V = need(join(ROOT, 'it', 'diff-view.js'));
-  const p = await open(); await p.goto(`${base}/it/`);
-  const html = (sel) => p.locator(sel).evaluate((e) => e.innerHTML), same = (h) => p.evaluate((x) => { const e = document.createElement('div'); e.innerHTML = x; return e.innerHTML; }, h);
-  assert.equal(await html('.pc-res'), await same(V.html(D, await p.inputValue('#t-a'), await p.inputValue('#t-b'))), '開いた時の差分');
-  for (const [x, y] of [['甲\n乙\n丙', '甲\n丙\n丁'], ['', 'あ'], ['<b>1</b>&', '<b>2</b>&'], ['同じ', '同じ'], ['', '']]) {
-    await p.fill('#t-a', x); await p.fill('#t-b', y); await p.waitForTimeout(200);
-    assert.equal(await html('.pc-res'), await same(V.html(D, x, y)), JSON.stringify([x, y]));
-  }
-  assert.equal(await p.locator('.pc-res b').count(), 0);
-  for (const x of ['ｶﾞｷﾞ　ＸＹＺ', '（株）１２３', '']) {
-    await p.fill('#t-k', x); await p.waitForTimeout(100);
-    for (const d of await p.locator('[data-set]').evaluateAll((l) => l.map((e) => [e.dataset.set, e.textContent]))) assert.equal(d[1], K.convert(x, JSON.parse(d[0])).text);
-  }
-  await p.fill('#t-j', '[1,{"a":null}]'); await p.waitForFunction(() => document.querySelector('.pc-json').textContent.startsWith('['));
-  assert.equal(await p.textContent('.pc-json'), J.format(J.parse('[1,{"a":null}]').value, { indent: 2 }));
-  await p.fill('#t-j', '{"a":1,}'); assert.match(await p.textContent('.pc-json'), /^1 行 \d+ 列: /); assert.equal(await p.getAttribute('#t-j', 'aria-invalid'), 'true');
-  await p.fill('#t-j', ''); assert.equal(await p.textContent('.pc-json'), '');
 }));
 
 test('星空: 月の出・南中・月の入りの字は、月の出入りのツールと同じ', { skip }, () => site(async (open, base) => {

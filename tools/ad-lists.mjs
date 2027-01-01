@@ -68,11 +68,8 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/furigana/', '/furigana/en/',
   '/toban/', '/toban/group/', '/toban/kondate/',
   '/gakko-keisan/', '/gakko-keisan/naishin/', '/gakko-keisan/shusseki/',
-  '/fitbit-export/', '/fitbit-export/en/',
   '/tameshite/',
   '/unplugged/', '/unplugged/en/',
-  '/henkan/', '/henkan/diff/', '/henkan/json/', '/henkan/zenkaku/',
-  '/ai-log/', '/ai-log/en/',
   // AdSense の審査員の目でページごとに判定し、広告を外した 15 枚（yorozu-plans ROADMAP 7.269・D863・Q-1093）。子どもの画面ではない（D882）。
   // 約束（META_ONLY）の側に置いていたが、D863 は「承認の後に戻すかは、その時に決める」なので待ちの側（D898・Q-1137。どのページも「広告なし」と名乗っていない）。道具の画面 9 枚
   '/sekigae/', '/shaho-check/', '/gakushu-print/', '/toban/en/',
@@ -85,7 +82,7 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/hakken-data/', '/hakken-data/semmelweis/', '/hakken-data/snow-cholera/', '/hakken-data/nightingale/', '/hakken-data/darwin-1876/', '/hakken-data/michelson-1879/', '/hakken-data/galton-1886/', '/hakken-data/michelson-morley-1887/', '/hakken-data/leavitt-1912/', '/hakken-data/nisshoku-1919/', '/hakken-data/hubble-1929/', '/hakken-data/keeling-1958/', '/hakken-data/challenger/', // 発見の元データ。画面いっぱいの図を動かすページで、人が亡くなった記録も扱う
   '/print/',               // 無料の印刷物のセット（K173）。介護施設に配る案内のページで、広告を置かない
   // ナビゲーション・運営情報の画面（Google のポリシー「ナビゲーション・アラート目的の画面には広告を置かない」に合わせる。2026-10-04）
-  '/hoshi/', '/ongaku/', '/atsumari/', '/tamesu/', '/gakko/', '/kazoku/', '/it/',   // ジャンルのトップ
+  '/hoshi/', '/ongaku/', '/atsumari/', '/tamesu/', '/gakko/', '/kazoku/',   // ジャンルのトップ
   '/', '/all/', '/en/', '/about.html', '/privacy-policy.html', '/en/about.html', '/en/privacy-policy.html',
 ]);
 // 配下のページをすべて待ちにするパス。どれも script を持たない（青空文庫は本文を読む画面）

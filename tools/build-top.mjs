@@ -4,7 +4,7 @@
 // データ: data/pages.json（ページ・別名・用途の節・英語の行）と data/season.json（月 → 最大 3 ページと理由。日付の窓 windows はその間だけ 1 行を入れ替える）
 // 欄:
 //   search   … 検索欄（端末の中だけで絞る。top.js）       season … いまの時期（作った日の月。ページを開いた月が違えば top.js が入れ替える）
-//   nav      … ジャンルの帯    live … 総合のトップの 8 つの節（tools/top/genre.mjs）    toc … 節の目次（/all/）    all … すべての道具の行
+//   nav      … ジャンルの帯    live … 総合のトップの 7 つの節（tools/top/genre.mjs）    toc … 節の目次（/all/）    all … すべての道具の行
 //   「税とお金」の節の例の数字は data/top-examples.json（node tools/top/examples.mjs が、その頁の開いた時の例と同じ入力・同じ関数で作る）
 //   ほかに search-index.json（検索の一覧。道具の頁の頭の探す窓が、触った時に読む。screen-v3.js）
 //   data     … 検索の一覧と季節表の JSON（top.js が読む）  new-tools … 新しいツール（英語トップだけ。公開日の新しい順に newCount 件）
@@ -23,11 +23,11 @@ export const NOT_ON_TOP = [];
 // スマホ版の割り勘は 90 日の表示が 0 なので索引から外し、トップからは行けるまま（D417）。check-site.mjs と tests/reach.test.mjs がここを読む
 export const NOINDEX_ON_TOP = ['/easy-split/quick/'];
 // sitemap の URL のうち、data/pages.json に 1 行ずつ載せる道具のページ: /<ツール>/ と、その下 2 段までのフォルダ（/seido-keisan/iryohi/meisai/ など）。
-// 英語（/en/ を含む。英語は pages.json の en.pages）・印刷の着地（/print/）・共有の着地（/s/）・サイト本体の案内（/for/ /api/ /yt/ /all/ /updates/）・ジャンルのトップ（/hoshi/ など 7 つ）・.html の頁（使い方・読み物）は数えない
+// 英語（/en/ を含む。英語は pages.json の en.pages）・印刷の着地（/print/）・共有の着地（/s/）・サイト本体の案内（/for/ /api/ /yt/ /all/ /updates/）・ジャンルのトップ（/hoshi/ など 6 つ）・.html の頁（使い方・読み物）は数えない
 // 一覧のページ 1 行で載せ、その下の 1 枚ずつは pages.json に書かないフォルダ（1 枚ずつへは一覧から行く）
 export const SHEET_DIRS = ['/hoshizora-sanpo/anohi/', '/hakken-data/', '/yomeru-hondana/'];
 export const isSheet = (p) => SHEET_DIRS.some((d) => p.startsWith(d) && p !== d);
-export const isToolPage = (p) => !isSheet(p) && /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates|hoshi|ongaku|atsumari|tamesu|gakko|kazoku|it)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
+export const isToolPage = (p) => !isSheet(p) && /^\/[^/]+\/(?:[^/]+\/){0,2}$/.test(p) && !/^\/(?:for|api|yt|en|all|updates|hoshi|ongaku|atsumari|tamesu|gakko|kazoku)\//.test(p) && !/\/en\//.test(p) && !/\/(?:print|s)\/$/.test(p);
 // ジャンルのトップのフォルダ（税とお金は seido-keisan の repo に在るので入れない）
 export const GENRE_DIRS = GENRES.map((g) => g[2].slice(0, -1)).filter((d) => d !== 'seido-keisan');
 const MORE = JSON.parse(readFileSync(join(ROOT, 'data/genre-more.json'), 'utf8')).rows;
@@ -209,7 +209,7 @@ export function allRows(data) {
   });
 }
 // /all/ の節の並びは、ジャンルの帯と同じ（帯に無い site は最後）
-const ALL_ORDER = ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'it', 'okane', 'site'];
+const ALL_ORDER = ['hoshi', 'oto', 'atsumari', 'tamesu', 'gakko', 'kazoku', 'okane', 'site'];
 const byGenre = (list) => ALL_ORDER.map((id) => list.find((s) => s.id === id));
 // 節の目次（/all/ の 1 画面目）
 function tocHtml(data) {

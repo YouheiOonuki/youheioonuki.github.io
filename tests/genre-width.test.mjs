@@ -57,7 +57,7 @@ test('総合の絵は、絵の面のどこを押しても、その絵の道具�
       const cx = await browser.newContext({ viewport: { width, height: 4000 } }); await cx.route(/^https:/, (r) => r.abort());
       const p = await cx.newPage(); await p.goto(base); await p.waitForTimeout(300);
       const pics = await p.locator('.g-in').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [e.getAttribute('href'), r.x, r.y + scrollY, r.width, r.height]; }));
-      assert.equal(pics.length, 9);
+      assert.equal(pics.length, 8);
       const bad = await p.evaluate(() => [...document.querySelectorAll('.g-in')].flatMap((a) => {
         const r = a.getBoundingClientRect(), out = [];
         for (let x = 0.02; x < 1; x += 0.04) for (let y = 0.02; y < 1; y += 0.04) { const t = document.elementFromPoint(r.x + r.width * x, r.y + r.height * y); if (!a.contains(t) && !t.closest('h2')) out.push(a.getAttribute('href') + ' ' + t.outerHTML.slice(0, 60)); }

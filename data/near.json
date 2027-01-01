@@ -65,11 +65,6 @@
     "url": "/loan-sim/",
     "title": "住宅ローン 返済シミュレーター",
     "note": "金利の上昇と繰上返済"
-   },
-   {
-    "url": "/otasuke/kenshin/",
-    "title": "健診結果の経年グラフ",
-    "note": "健診の値をグラフに"
    }
   ],
   "/hoshizora-night/poster/": [
@@ -142,13 +137,7 @@
     "note": ""
    }
   ],
-  "/web-metronome/capo/": [
-   {
-    "url": "/henkan/zenkaku/",
-    "title": "全角・半角・かな変換",
-    "note": ""
-   }
-  ],
+  "/web-metronome/capo/": [],
   "/seido-keisan/yobosesshu/": [
    {
     "url": "/gengo/nenpyo/",
@@ -183,18 +172,6 @@
     "url": "/gengo/nenpyo/",
     "title": "家族の年表",
     "note": ""
-   }
-  ],
-  "/otasuke/kenshin/": [
-   {
-    "url": "/lifeplan/",
-    "title": "ライフプラン 簡易シミュレーション",
-    "note": "家計の先行きを試算"
-   },
-   {
-    "url": "/seido-keisan/nenkin-kuriage/",
-    "title": "年金の繰上げ・繰下げの計算",
-    "note": "受け取る年齢で比べる"
    }
   ],
   "/hoshizora-sanpo/shinwa/": [
@@ -542,20 +519,6 @@
     "note": ""
    }
   ],
-  "/otasuke/honmono/": [
-   {
-    "url": "/otasuke/tejun/",
-    "title": "親のスマホ手順カード",
-    "note": ""
-   }
-  ],
-  "/otasuke/yasashii/": [
-   {
-    "url": "/otasuke/daicho/",
-    "title": "紙のアカウント台帳",
-    "note": ""
-   }
-  ],
   "/otasuke/daicho/": [
    {
     "url": "/otasuke/reizoko/",
@@ -588,28 +551,6 @@
    {
     "url": "/gakushu-print/anki/",
     "title": "暗記カード作成",
-    "note": ""
-   }
-  ],
-  "/henkan/zenkaku/": [
-   {
-    "url": "/web-metronome/capo/",
-    "title": "カポ・移調の計算（ギターのコード変換）",
-    "note": ""
-   }
-  ],
-  "/henkan/json/": [],
-  "/henkan/diff/": [
-   {
-    "url": "/henkan/",
-    "title": "テキスト変換",
-    "note": "差分・JSON・全角半角"
-   }
-  ],
-  "/henkan/": [
-   {
-    "url": "/henkan/diff/",
-    "title": "テキスト差分（比較）",
     "note": ""
    }
   ],
@@ -711,20 +652,6 @@
     "url": "/gakko-keisan/naishin/",
     "title": "内申点の計算（都立の換算内申・神奈川・埼玉・千葉・大阪・兵庫）",
     "note": "都立の換算内申など"
-   }
-  ],
-  "/fitbit-export/": [
-   {
-    "url": "/henkan/",
-    "title": "テキスト変換",
-    "note": "差分・JSON・全角半角"
-   }
-  ],
-  "/ai-log/": [
-   {
-    "url": "/md-viewer/",
-    "title": "Markdown＋Mermaid ビューア",
-    "note": "通信なしで読む"
    }
   ],
   "/todofuken-quiz/": [],
@@ -862,13 +789,6 @@
    }
   ],
   "/pac-tester/": [],
-  "/md-viewer/": [
-   {
-    "url": "/ai-log/",
-    "title": "AI 会話ログ Markdown 変換",
-    "note": "会話ごとの Markdown"
-   }
-  ],
   "/gakushu-print/": [
    {
     "url": "/otasuke/notore/",
@@ -1220,8 +1140,6 @@
   ],
   "/pac-tester/en/": [],
   "/ADSearch/en/": [],
-  "/filetime/en/": [],
-  "/fitbit-export/en/": [],
-  "/ai-log/en/": []
+  "/filetime/en/": []
  }
 }

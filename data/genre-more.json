@@ -4,7 +4,6 @@
     { "genre": "hoshi", "url": "/hoshizora-sanpo/anohi/" },
     { "genre": "ongaku", "url": "https://metal.yorozu-craft.com/", "name": "メタルの系図", "note": "デスメタルのジャンルとバンド", "aliases": ["ヘビーメタル", "デスメタル", "バンドを探す"] },
     { "genre": "gakko", "url": "/yomeru-hondana/" },
-    { "genre": "gakko", "url": "/hakken-data/" },
-    { "genre": "it", "url": "https://sokutei.yorozu-craft.com/", "name": "通信時間の測定", "note": "DNS・TCP・TLS・TTFB", "aliases": ["通信の速さ", "回線速度", "通信速度", "レイテンシ"] }
+    { "genre": "gakko", "url": "/hakken-data/" }
   ]
 }
