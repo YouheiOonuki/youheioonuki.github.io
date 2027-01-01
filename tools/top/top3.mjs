@@ -93,8 +93,8 @@ const cards = (w, star) => { const h = w * 1.36, r = w * 0.06, card = (cls, x, y
 const leaf = '<svg viewBox="0 0 100 124" focusable="false"><path class="l-back" d="M8 10H98V124H8Z"/><path class="l-paper" d="M2 4H92V118H2Z"/><path class="l-top" d="M2 4H92V30H2Z"/><circle class="l-hole" cx="26" cy="17" r="4.5"/><circle class="l-hole" cx="68" cy="17" r="4.5"/><text class="l-num" x="47" y="101" data-day></text><path class="l-edge" d="M2 4H92V118H2Z"/></svg>';
 
 let memo;
-/** ジャンルの形。sm は最初の画面、lg は帯 */
-function figs() {
+/** ジャンルの形。sm は最初の画面、lg は帯（星空の lg は、ジャンルの頁 /hoshi/ の頭） */
+export function figs() {
   if (memo) return memo;
   memo = {
     tamesu: {
@@ -107,6 +107,7 @@ function figs() {
       sm: `<svg viewBox="0 0 118 86" focusable="false">${cards(50, disc({ R: 200, magMax: 2.4, lines: ['ori', 'uma', 'cas'], big: 2.6 }))}</svg>`,
       lg: `<svg viewBox="0 0 566 412" focusable="false">${cards(240, disc({ R: 200, magMax: 4.0, lines: true, labels: true }))}</svg>`,
     },
+    hoshi: { lg: `<svg viewBox="-204 -204 408 408" focusable="false">${disc({ R: 200, magMax: 4.0, lines: true, labels: true })}</svg>` },
     koyomi: { sm: leaf, lg: leaf },
   };
   return memo;

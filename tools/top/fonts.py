@@ -1,7 +1,7 @@
-"""総合のトップ（日本語と英語）の題・形の並び・帯の字を、使う字だけの Noto Sans JP にして font/ と top3-font.css に書く: python tools/top/fonts.py <NotoSansJP-VF.ttf>
+"""総合のトップ（日本語と英語）の題・形の並び・帯と、ジャンルの頁の字を、使う字だけの Noto Sans JP にして font/ と top3-font.css に書く: python tools/top/fonts.py <NotoSansJP-VF.ttf>
 
 元は Noto Sans JP の可変書体（SIL OFL 1.1。Windows 11 では C:/Windows/Fonts/NotoSansJP-VF.ttf）。fontTools と brotli が要る。許諾の字は font/OFL.txt（手で置いた物）。
-入れる字は、index.html と en/index.html の「題（h1）・top:live の区間・top:sections の区間・税とお金の 1 行」に在る字と、数字（作り方は infra-dashboard の tools/fonts.py と同じ）。
+入れる字は、index.html と en/index.html の「題（h1）・top:live の区間・top:sections の区間・税とお金の 1 行」と、ジャンルの頁（帯・main・隣のジャンル）に在る字と、数字（作り方は infra-dashboard の tools/fonts.py と同じ）。
 ここに無い字（検索の候補・更新情報のように配信の時に変わる所）は端末の字で出る。題や帯の道具を変えたら node tools/build-top.mjs の後に作り直す（足りないと tests/top-font.test.mjs が落ちる）。
 詰め組み（palt）と、英字と数字の kern を残す。
 """
@@ -14,12 +14,15 @@ from fontTools.varLib import instancer
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SRC, OUT, WEIGHTS = pathlib.Path(sys.argv[1]), ROOT / "font", (900, 700, 500)
-PARTS = (("index.html", (r"<h1>.*?</h1>", r"<!-- top:live:begin -->.*?<!-- top:live:end -->", r'<p class="t3-zei">.*?</p>')), ("en/index.html", (r"<!-- top:sections:begin -->.*?<!-- top:sections:end -->",)))
+GENRE = (r'<nav class="g-nav".*?</nav>', r"<main.*?</main>", r'<nav class="g-next".*?</nav>')
+# 先の組（top）は総合のトップの字、後の組（genre）はジャンルの頁にだけ在る字。総合のトップは先の組だけを読む
+TOP = (("index.html", (r"<h1>.*?</h1>", r"<!-- top:live:begin -->.*?<!-- top:live:end -->", r'<p class="t3-zei">.*?</p>')), ("en/index.html", (r"<!-- top:sections:begin -->.*?<!-- top:sections:end -->",)))
+PAGES = (*((f"{d}/index.html", GENRE[:2] if d == "tamesu" else GENRE) for d in ("tamesu", "atsumari", "ongaku", "gakko", "hoshi")),)
 
 
-def text():
+def text(parts):
     out = "0123456789"
-    for name, res in PARTS:
+    for name, res in parts:
         html = (ROOT / name).read_text("utf-8")
         for r in res:
             m = re.search(r, html, re.S)
@@ -50,16 +53,19 @@ def ranges(chars):
     return ",".join(f"U+{a:X}" + (f"-{b:X}" if b > a else "") for a, b in out)
 
 
-chars = ({ord(c) for c in text() if ord(c) > 0x20} | {0x20}) & set(TTFont(SRC).getBestCmap())
+have = set(TTFont(SRC).getBestCmap())
+top = ({ord(c) for c in text(TOP) if ord(c) > 0x20} | {0x20}) & have
+sets = (("top", top), ("genre", ({ord(c) for c in text(PAGES) if ord(c) > 0x20} & have) - top))
 for f in OUT.glob("*.woff2"):
     f.unlink()
-css = ["/* tools/top/fonts.py が書く（手で直さない）。総合のトップの題・形の並び・帯の字。許諾は /font/OFL.txt */"]
+css = ["/* tools/top/fonts.py が書く（手で直さない）。総合のトップとジャンルの頁の字。許諾は /font/OFL.txt */"]
 for weight in WEIGHTS:
     b = io.BytesIO()
     instancer.instantiateVariableFont(TTFont(SRC), {"wght": weight}).save(b)
-    data = woff2(b.getvalue(), chars)
-    name = f"top{weight}.{hashlib.sha256(data).hexdigest()[:8]}.woff2"
-    (OUT / name).write_bytes(data)
-    css.append(f'@font-face{{font-family:"Noto Sans JP Top";font-weight:{weight};font-display:swap;src:url(font/{name}) format("woff2");unicode-range:{ranges(chars)}}}')
-    print(weight, len(chars), len(data))
+    for key, chars in sets:
+        data = woff2(b.getvalue(), chars)
+        name = f"{key}{weight}.{hashlib.sha256(data).hexdigest()[:8]}.woff2"
+        (OUT / name).write_bytes(data)
+        css.append(f'@font-face{{font-family:"Noto Sans JP Top";font-weight:{weight};font-display:swap;src:url(font/{name}) format("woff2");unicode-range:{ranges(chars)}}}')
+        print(weight, key, len(chars), len(data))
 (ROOT / "top3-font.css").write_text("\n".join(css) + "\n", "utf-8", newline="\n")

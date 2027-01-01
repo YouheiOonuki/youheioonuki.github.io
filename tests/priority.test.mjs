@@ -60,7 +60,7 @@ test('節の並び: pin が先、priority の降順。ジャンルのトップ�
   const on = new Set(), take = (html, at) => { for (const m of html.matchAll(/<a\b[^>]*\shref="([^"#?]+)/g)) { const u = new URL(m[1], 'https://yorozu-craft.com' + at); if (u.host === 'yorozu-craft.com') on.add(u.pathname); } };
   take(read('index.html'), '/');
   for (const d of GENRE_DIRS) take(read(`${d}/index.html`), `/${d}/`);
-  for (const p of data.pages.filter((x) => !x.topic && x.section !== 'okane' && x.section !== 'site')) assert.ok(on.has(p.path), p.path + ' がどのジャンルのトップにも無い（tools/top/genre.mjs・five.mjs）');
+  for (const p of data.pages.filter((x) => !x.topic && x.section !== 'okane' && x.section !== 'site')) assert.ok(on.has(p.path), p.path + ' がどのジャンルのトップにも無い（tools/top/genre.mjs の GROUPS）');
 });
 
 test('priority.mjs の式（第 2 版 D323）: 需要＋表示＋PV＋季節（年末調整 ＝ A3＋表示3＋PV3＋季節2＝11 の形）。トップからの遷移は使わない', () => {
