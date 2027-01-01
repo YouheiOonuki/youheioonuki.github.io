@@ -1,29 +1,26 @@
-// ジャンルで分けるトップ: ジャンルの帯・星空（/hoshi/）・音楽（/ongaku/）。総合のトップは top3.mjs。残りの 3 つ（/atsumari/ /gakko/ /tamesu/）の中身は five.mjs
-// 使い方: node tools/top/genre.mjs … 星空・音楽・下絵の頁を書く。税の入口の帯は node tools/build-top.mjs がここの関数で作る
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+// ジャンルのページ（/tamesu/ /atsumari/ /ongaku/ /gakko/ /hoshi/）と、どの頁にも置くジャンルの帯。総合のトップ（top3.mjs）の帯と同じ色・形・字で始まり、その下に、そのジャンルの道具を全部、まとまりごとに並べる
+// 押せる物はリンクだけ（その場で動く部品は置かない）。使い方: node tools/top/genre.mjs … 5 枚と sitemap.xml を書く。税の入口の帯は node tools/build-top.mjs がここの関数で作る
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
-import { parts, loadLive, SIBLINGS } from './live.mjs';
-import * as five from './five.mjs';
+import { figs } from './top3.mjs';
 import { PUBLISHED, SITE, GENRES, UNDER } from './genres.mjs';
 export { GENRES, UNDER };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const stars = JSON.parse(readFileSync(join(ROOT, 'sky-stars.json'), 'utf8'));
 const pages = JSON.parse(readFileSync(join(ROOT, 'data/pages.json'), 'utf8')).pages;
 const page = (path) => { const p = pages.find((x) => x.path === path); if (!p) throw new Error(path + ' が pages.json に無い'); return p; };
 const name = (path) => { const p = page(path); return p.name || p.short || p.title.replace(/（[^）]*）/g, '').trim(); };
 const link = (base, path, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${base}${path.slice(1)}">${esc(name(path))}</a>`;
 
-// 検索と共有に出す 1 文: そのジャンルのページで、開いた時に動いている物（企画書 136 の 5 章）
+// 検索と共有に出す 1 文: そのページに並ぶ道具
 export const DESC = {
-  hoshi: '東京の今夜の星空を、夕方から翌朝まで動かして見られます。札幌や那覇にも替えられます。月と惑星が見える時刻と方角、15日分の月の形、次の満月や流星群までの日数、12の星座も。',
-  ongaku: '画面の鍵盤を弾くと五線に音符が出ます。ドラムマシン、メトロノーム、ギターのカポ・移調の計算も、同じページで音を出して使えます。',
-  atsumari: 'ビンゴの抽選、ルーレット、あみだくじ、割り勘をその場で使えます。早押しボタン、席替え、当番表、日程調整、旅のしおりも。',
-  tamesu: '信号が緑になったら押す反射神経テストと、小さい字がどこまで読めるかの老眼チェックを、その場で試せます。あみだ、くっつけ惑星、雪の結晶、波の干渉などのゲームとシミュレーションも。',
-  gakko: '九九12問の答え合わせ、都道府県の地図クイズ、国旗クイズ、出席日数の計算。学習プリント、ふりがな、暗記カード、今夜の星空と星座図鑑も。',
+  hoshi: '今夜の星空、プラネタリウム、月の出入り、天文カレンダー、星座図鑑、星座早見盤、ギリシャ神話と星座の由来、生まれた日の星空ポスター。星空を見る・調べるツールです。',
+  ongaku: 'メトロノーム、ブラウザで弾けるピアノ、ドラムマシン、ギターのカポ・移調の計算、メタルの系図。音楽の練習と調べものに使うツールを、ブラウザでそのまま使えます。',
+  atsumari: 'ルーレット、ビンゴの抽選、あみだくじ、早押しボタン、割り勘、日程調整、席替え、班分け、当番表、旅のしおり。集まりの幹事が使うツールを、ブラウザでそのまま使えます。',
+  tamesu: 'あみだくじ、くっつけ惑星、戦術パズル、雪の結晶メーカーなどのゲームと、波の干渉、日食と月食、倍音のシミュレーション。反射神経テストと老眼チェックも。ブラウザでそのまま使えます。',
+  gakko: '国旗・都道府県・元素記号・歴史年号のクイズ、計算や漢字の学習プリント、九九、暗記カード、ふりがな、今夜の星空と星座図鑑、内申点と出席日数の計算。ブラウザでそのまま使えます。',
 };
 /** sitemap.xml の、ジャンルの 6 枚の区間を PUBLISHED に合わせる */
 export function sitemapWith(xml, on = PUBLISHED) {
@@ -33,40 +30,15 @@ export function sitemapWith(xml, on = PUBLISHED) {
   return bare.replace('</urlset>', `  <!-- genre:begin -->\n${rows}  <!-- genre:end -->\n</urlset>`);
 }
 
-// 一覧の終わりに足す行（data/genre-more.json）。1 行足して node tools/top/genre.mjs を回すと、そのジャンルに出る
+// まとまりに足す行（data/genre-more.json）。1 行足して node tools/top/genre.mjs を回すと、そのジャンルの頁に出る
 const MORE = JSON.parse(readFileSync(join(ROOT, 'data/genre-more.json'), 'utf8')).rows;
-export function moreRows(id, base, rows = MORE) {
-  return rows.filter((r) => r.genre === id).map((r) => {
-    const p = r.url.startsWith('/') ? page(r.url) : { name: r.name, note: r.note };
-    return { a: `<a href="${p.path ? base + r.url.slice(1) : esc(r.url)}">${esc(r.name || name(r.url))}</a>`, note: esc(r.note ?? p.note ?? '') };
-  });
-}
-/** 一覧の <li>。note を出さない一覧（学校）は note を false に */
-export const moreLi = (id, base, note = true, rows = MORE) => moreRows(id, base, rows).map((r) => `<li>${r.a}${note && r.note ? `<span>${r.note}</span>` : ''}</li>`).join('');
-/** 一覧を持たないジャンル（音楽・セルフチェック）の一覧。行が無い間は何も置かない */
-export const moreList = (id, base, rows = MORE) => { const li = moreLi(id, base, true, rows); return li && `
-    <ul class="g-more">${li}</ul>`; };
-
-/** 星座 1 つの形（北が上、東が左）。sky-stars.json の値から */
-export function figure(id, size = 100, pad = 10) {
-  const c = stars.cons.find((x) => x[4] === id), D = Math.PI / 180, pt = [];
-  for (let k = c[1]; k < c[1] + c[2]; k++) pt.push([stars.s[k * 4] / 1000 * 15 * D, stars.s[k * 4 + 1] / 100 * D, stars.s[k * 4 + 2] / 100]);
-  const v = pt.reduce((a, [r, d]) => [a[0] + Math.cos(d) * Math.cos(r), a[1] + Math.cos(d) * Math.sin(r), a[2] + Math.sin(d)], [0, 0, 0]);
-  const r0 = Math.atan2(v[1], v[0]), d0 = Math.atan2(v[2], Math.hypot(v[0], v[1]));
-  const xy = pt.map(([r, d, m]) => { const q = 1 + Math.sin(d0) * Math.sin(d) + Math.cos(d0) * Math.cos(d) * Math.cos(r - r0); return [-Math.cos(d) * Math.sin(r - r0) / q, -(Math.cos(d0) * Math.sin(d) - Math.sin(d0) * Math.cos(d) * Math.cos(r - r0)) / q, m]; });
-  const X = xy.map((p) => p[0]), Y = xy.map((p) => p[1]), w = Math.max(...X) - Math.min(...X), h = Math.max(...Y) - Math.min(...Y), k = (size - pad * 2) / Math.max(w, h);
-  const f = (p) => [(size / 2 + (p[0] - (Math.max(...X) + Math.min(...X)) / 2) * k).toFixed(1), (size / 2 + (p[1] - (Math.max(...Y) + Math.min(...Y)) / 2) * k).toFixed(1)];
-  let d = ''; for (let i = 0; i < c[3].length; i += 2) d += `M${f(xy[c[3][i]]).join(' ')}L${f(xy[c[3][i + 1]]).join(' ')}`;
-  return `<path d="${d}"/>${xy.map((p) => { const q = f(p); return `<circle cx="${q[0]}" cy="${q[1]}" r="${(Math.max(1, 4.2 - p[2] * 0.75) * size / 100).toFixed(1)}"/>`; }).join('')}`;
-}
 const WEDGE = ['#ffc71f', '#15151a', '#ffc71f', '#ffffff'];
 const wedge = (i, n, r) => { const a = (i / n - 0.25) * 2 * Math.PI, b = ((i + 1) / n - 0.25) * 2 * Math.PI; return `M0 0L${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}A${r} ${r} 0 0 1 ${(r * Math.cos(b)).toFixed(1)} ${(r * Math.sin(b)).toFixed(1)}Z`; };
-const ring = (x, y, r, turn, c = 'currentColor') => `<path transform="translate(${x} ${y}) rotate(${turn})" fill="${c}" d="M${r} ${-r / 5}A${r * 1.02} ${r * 1.02} 0 1 0 ${r} ${r / 5}H${r * 0.566}A${r * 0.6} ${r * 0.6} 0 1 1 ${r * 0.566} ${-r / 5}Z"/>`;
 // 帯の枠の中の、そのジャンルの面を小さく切った物
 const BIT = {
   ongaku: '<svg viewBox="0 0 48 40"><path fill="#fff" d="M0 0h15v40H0zM16.500 0h15v40h-15zM33 0h15v40H33z"/><path fill="#14181b" d="M11 0h9v24h-9zM28 0h9v24h-9z"/></svg>',
   atsumari: `<svg viewBox="-20 -20 40 40">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path stroke="#14181b" stroke-width="1" fill="${WEDGE[i % 4]}" d="${wedge(i, 8, 18)}"/>`).join('')}</svg>`,
-  tamesu: `<svg viewBox="-20 -20 40 40">${ring(0, 0, 17, 0)}</svg>`,
+  tamesu: '<svg viewBox="0 0 40 40"><path fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" d="M6 4c4 5-4 11 0 16s-4 11 0 16M20 4c4 5-4 11 0 16s-4 11 0 16M34 4c4 5-4 11 0 16s-4 11 0 16M7 14h12M21 27h12"/><path fill="none" stroke="#15151a" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round" d="M6 4c2.500 3.500 1 7 0 10h13.500c-2 4-1.500 9 1.500 13h12c1.500 3 1.500 6 1 9"/></svg>',
   gakko: '<svg viewBox="0 0 44 40"><g fill="#fff" stroke="#15151a" stroke-width="2.500" stroke-linejoin="round"><path transform="rotate(-14 14 22)" d="M5 8h18v28H5z"/><path d="M15 5h18v28H15z"/></g><path transform="rotate(12 32 22)" fill="#100e3d" stroke="#15151a" stroke-width="2.500" stroke-linejoin="round" d="M24 8h18v28H24z"/><circle cx="24" cy="19" r="5" fill="#e0412a"/></svg>',
   okane: '<svg viewBox="0 0 48 40"><path fill="none" stroke="#fff" stroke-width="2" d="M1 4h46v32H1zM1 14h46M1 25h46M17 4v21M32 4v21"/><path fill="#fff" d="M5 29h38v3H5z"/></svg>',
 };
@@ -74,14 +46,13 @@ const BIT = {
 const BREAK = { atsumari: 'イベント・<wbr>幹事', tamesu: 'あそぶ・<wbr>ためす' };   // 帯の幅が足りない時に折る所
 export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span><b>${BREAK[id] || n}</b></span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
 
-const jstNow = () => new Date(Date.now() + 9 * 3600e3).toISOString();
 // ジャンルのトップの終わりに置く、場面が続く隣（2 つまで）。[ジャンル, 道具]
 const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/hansha/']], atsumari: [['tamesu', '/tameshite/hansha/']], gakko: [['atsumari', '/quiz-hiroba/hayaoshi/']], okane: [['gakko', '/gakko-keisan/naishin/']] };
 export const nextHtml = (id, base) => `<nav class="g-next" aria-label="隣のジャンル">${NEXT[id].map(([g, p]) => { const [, n, href] = GENRES.find((x) => x[0] === g); return `<div class="g-${g}"><a class="g-to" href="${base}${href}"><i aria-hidden="true">${BIT[g]}</i>${n}</a>${link(base, p)}</div>`; }).join('')}</nav>`;
 
 // ---- 頁の型（頭・帯・脚は同じ） ----
 const top = readFileSync(join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
-function shell({ id, dir, title, css, js, main }) {
+function shell({ id, dir, title, main }) {
   const full = `${title}のツール`;
   const base = dir ? '../' : './';
   const style = top.slice(top.indexOf('  <style>'), top.indexOf('</style>') + 8);
@@ -112,9 +83,9 @@ function shell({ id, dir, title, css, js, main }) {
   <link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
 ${style}
   <link rel="stylesheet" href="${base}skin-v3.css">
-  <link rel="stylesheet" href="${base}live.css">
+  <link rel="stylesheet" href="${base}top3-font.css">
+  <link rel="stylesheet" href="${base}top3.css">
   <link rel="stylesheet" href="${base}genre.css">
-${css.map((c) => `  <link rel="stylesheet" href="${base}${c}">`).join('\n')}
 </head>
 <body>
 ${head}
@@ -125,67 +96,65 @@ ${main}
   ${nextHtml(id, base)}` : ''}
 ${foot}
   <script src="${base}screen-v3.js"></script>
-  <script src="${base}live.js" defer></script>
-${js.map((c) => `  <script src="${base}${c}" defer></script>`).join('\n')}
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 `;
 }
 
-// ---- 星空 ----
-// 場所はほしぞらさんぽの data.js の LOCS（日本の 7 か所）と同じ値（tests/genre-use.test.mjs が突き合わせる）
-const PLACES = [['札幌', 43.062, 141.354], ['仙台', 38.27, 140.87], ['東京', 35.681, 139.767], ['大阪', 34.694, 135.502], ['福岡', 33.59, 130.402], ['那覇', 26.212, 127.679], ['石垣島', 24.34, 124.156]].map(([name, lat, lon]) => ({ name, lat, lon }));
-function hoshi() {
-  const b = '../', L = loadLive();
-  const sky = parts.sky(L, b).replace('data-live="sky"', 'data-live="sky" data-from="16"')
-    .replace('<canvas', '<h1 data-shun>星空</h1>\n          <canvas')
-    .replace('</canvas>', `</canvas>
-          <div class="hs-bar"><label class="hs-place"><span class="visually-hidden">場所</span><select>${PLACES.map((p) => `<option value="${p.lat},${p.lon}"${p.name === '東京' ? ' selected' : ''}>${p.name}</option>`).join('')}</select></label><span class="lv-when">今夜</span>${link(b, '/hoshizora-sanpo/')}${link(b, '/hoshizora-night/')}</div>
-          <div class="hs-chart"><svg aria-hidden="true"></svg><label><span class="visually-hidden">時刻</span><input type="range" min="0" max="900" step="5" value="240"></label></div>
-          <dl class="hs-tonight" aria-live="polite"></dl>`);
-  const li = (p) => `<li>${link(b, p)}${page(p).note ? `<span>${esc(page(p).note)}</span>` : ''}</li>`;
-  return shell({ id: 'hoshi', dir: 'hoshi', title: '星空', css: ['hoshi/hoshi.css'], js: ['hoshi/hoshi.js'], main: `    ${sky}
-    <section class="hs-sec" aria-labelledby="h-zukan"><h2 id="h-zukan">${link(b, '/hoshizora-sanpo/zukan/')}</h2><ul class="hs-figs"></ul></section>
-    <section class="hs-sec" aria-labelledby="h-tsuki"><h2 id="h-tsuki">${link(b, '/hoshizora-sanpo/tsuki/')}</h2><p class="hs-rise"></p><ol class="hs-moons"></ol></section>
-    <section class="hs-sec" aria-labelledby="h-cal"><h2 id="h-cal">${link(b, '/hoshizora-sanpo/calendar/')}</h2><ol class="hs-days"></ol></section>
-    <ul class="hs-sec hs-more">${['/hoshizora-sanpo/hayamiban/', '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/seiza/', '/hoshizora-night/poster/'].map(li).join('')}${moreLi('hoshi', b)}</ul>` });
+// ---- 頁の中身 ----
+// まとまりごとの道具。'/道/' は data/pages.json の頁、data/genre-more.json の行は group にまとまりの名前を書く。どのまとまりにも無い道具が在ると止まる
+export const GROUPS = {
+  tamesu: [['あそぶ', []], ['シミュレーション', []], ['ためす', ['/tameshite/hansha/', '/tameshite/roogan/', '/tameshite/']], ['ファイアーエムブレム', []]],   // ファイアーエムブレムは最後の独立したまとまり（外しても、ほかの並びは変わらない）
+  atsumari: [['くじ・抽選', ['/web-roulette/', '/bingo/', '/web-roulette/amida/', '/web-roulette/odai/']], ['会場で使う', ['/quiz-hiroba/hayaoshi/', '/otasuke/tokei/']], ['席・班・当番', ['/sekigae/', '/toban/group/', '/toban/']], ['お金・日程', ['/easy-split/', '/easy-split/quick/', '/nittei-kouho/', '/tabi-shiori/']]],
+  ongaku: [['', ['/web-metronome/', '/web-metronome/piano/', '/web-metronome/drum/', '/web-metronome/capo/']]],
+  gakko: [
+    ['クイズ', ['/quiz-hiroba/kokki/', '/todofuken-quiz/', '/quiz-hiroba/genso/', '/quiz-hiroba/nengo/', '/quiz-hiroba/showa/', '/quiz-hiroba/']],
+    ['プリント', ['/gakushu-print/', '/gakushu-print/kuku/', '/gakushu-print/anki/', '/gakushu-print/angou/', '/gakushu-print/booklet/', '/unplugged/', '/furigana/']],
+    ['星空', 'hoshi'],
+    ['読む・調べる', ['/otasuke/kigo/', '/gengo/nenpyo/', '/gengo/gakunen/']],
+    ['学校の計算', ['/gakko-keisan/', '/gakko-keisan/naishin/', '/gakko-keisan/shusseki/', '/gakko-keisan/atonannichi/']],
+  ],
+  hoshi: [['今夜の空', ['/hoshizora-sanpo/', '/hoshizora-night/', '/hoshizora-sanpo/tsuki/', '/hoshizora-sanpo/calendar/']], ['星座', ['/hoshizora-sanpo/zukan/', '/hoshizora-sanpo/hayamiban/', '/hoshizora-sanpo/shinwa/', '/hoshizora-sanpo/shinwa/seiza/']], ['つくる・読む', ['/hoshizora-night/poster/']]],
+};
+// data/pages.json に一言（note）が無い頁の添え書き（頁の題から）
+const NOTE = { '/tameshite/hansha/': '緑になったら押す', '/web-metronome/capo/': 'ギターのコード変換', '/hoshizora-sanpo/tsuki/': '時刻と方角', '/hoshizora-night/poster/': '生まれた日の星空', '/quiz-hiroba/nengo/': '日本の歴史', '/quiz-hiroba/genso/': '118 の元素' };
+const SECTION = { tamesu: 'tamesu', atsumari: 'atsumari', ongaku: 'oto', gakko: 'gakko', hoshi: 'hoshi' };   // ジャンル → data/pages.json の節
+const TITLE = Object.fromEntries([...GENRES, ...UNDER].map(([id, n]) => [id, n]));
+
+/** そのジャンルのまとまりと行（[{ name, under, rows: [{ href, name, note }] }]）。pages.json の節の頁と genre-more.json の行を、全部どこかに入れる */
+export function groupsOf(id, base, list = pages, more = MORE) {
+  const row = (path) => { const p = list.find((x) => x.path === path); if (!p) throw new Error(path + ' が pages.json に無い'); return { href: base + path.slice(1), name: p.name || p.short || p.title.replace(/（[^）]*）/g, '').trim(), note: p.note || NOTE[path] || '', path }; };
+  const out = GROUPS[id].map(([name, paths]) => (typeof paths === 'string' ? { name, under: paths, rows: groupsOf(paths, base, list, more).flatMap((g) => g.rows) } : { name, rows: paths.map(row) }));
+  for (const r of more.filter((x) => x.genre === id)) {
+    const g = out.find((x) => x.name === (r.group || out[out.length - 1].name) && !x.under);
+    if (!g) throw new Error(`data/genre-more.json の ${r.url}: まとまり「${r.group}」が ${id} に無い`);
+    g.rows.push(r.url.startsWith('/') ? row(r.url) : { href: r.url, name: r.name, note: r.note || '', path: r.url });
+  }
+  const have = new Set(out.flatMap((g) => g.rows.map((r) => r.path)));
+  const lost = list.filter((p) => p.section === SECTION[id] && !have.has(p.path)).map((p) => p.path);
+  if (lost.length) throw new Error(`${id} のまとまり（tools/top/genre.mjs の GROUPS）に無い頁: ${lost.join(' ')}`);
+  return out;
 }
 
-// ---- 音楽 ----
-function ongaku() {
-  const b = '../', L = loadLive(), req = createRequire(join(SIBLINGS, 'x.js'));
-  const D = req('./web-metronome/drum/drum-core.js'), C = req('./web-metronome/capo/capo-core.js');
-  const sets = ['rock8', 'beat16'].map((id) => D.PRESETS.find((p) => p.id === id));
-  const TR = ['chh', 'snare', 'kick'].map((id) => D.TRACKS.find((t) => t.id === id));
-  const pads = TR.map((t) => `<div class="on-row" role="group" aria-label="${t.name}"><b>${t.name}</b>${[...sets[0].rows[t.id]].map((c, i) => `<button type="button" data-t="${t.id}" data-i="${i}" data-q="${Math.floor(i / 4)}" style="--c:${2 + i + Math.floor(i / 4)}" aria-label="${i + 1}" aria-pressed="${c !== '.'}"${c === 'o' ? ' data-soft' : ''}></button>`).join('')}</div>`).join('\n        ');
-  const table = C.compute('B♭ Gm E♭ F', {}).capoTable.slice(0, 8), best = 3;
-  const line = (a) => a.map((x) => `<span>${esc(x)}</span>`).join('');
-  return shell({ id: 'ongaku', dir: 'ongaku', title: '音楽', css: ['ongaku/ongaku.css'], js: ['ongaku/ongaku.js'], main: `    <section class="on-piano" aria-labelledby="o-piano"><div class="on-top"><h1>音楽</h1><h2 id="o-piano">${link(b, '/web-metronome/piano/')}</h2><button type="button" class="on-btn" id="replay">再生</button></div>
-      <svg class="on-staff" role="img" aria-label="弾いた音の譜面"></svg>
-      ${parts.piano(L, b)}</section>
-    <section class="on-drum" aria-labelledby="o-drum" data-sets="${esc(JSON.stringify(sets.map((s) => ({ bpm: s.bpm, rows: s.rows }))))}"><div class="on-top"><h2 id="o-drum">${link(b, '/web-metronome/drum/')}</h2>
-        <div class="on-set" role="group" aria-label="見本">${sets.map((s, i) => `<button type="button" data-set="${i}" aria-pressed="${i === 0}">${esc(s.name.replace(/（.*/, ''))}</button>`).join('')}</div>
-        <button type="button" class="on-btn" id="drum">再生</button></div>
-      <div class="on-pads">
-        ${pads}
-      </div></section>
-    <div class="on-two">
-      <section class="on-metro" aria-labelledby="o-metro"><div class="on-top"><h2 id="o-metro">${link(b, '/web-metronome/')}</h2><button type="button" class="on-btn" id="metro">再生</button></div>
-        <p class="on-bpm"><b id="bpm">120</b><small>BPM</small></p>
-        <div class="on-beat" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <label class="on-tempo"><span class="visually-hidden">テンポ</span><input type="range" min="40" max="220" value="120"></label></section>
-      <section class="on-capo" aria-labelledby="o-capo" data-shapes="${esc(table.map((r) => r.shapes.join(' ')).join('|'))}"><div class="on-top"><h2 id="o-capo">${link(b, '/web-metronome/capo/')}</h2></div>
-        <dl><dt>実際のコード</dt><dd>${line(table[0].shapes)}</dd><dt>押さえるコード</dt><dd class="on-shape" aria-live="polite">${line(table[best].shapes)}</dd></dl>
-        <div class="on-neck" role="radiogroup" aria-label="カポの位置">${table.map((r, i) => `<button type="button" role="radio" aria-checked="${i === best}" tabindex="${i === best ? 0 : -1}">${i || 'なし'}</button>`).join('')}</div></section>
-    </div>${moreList('ongaku', b)}` });
+export function genrePage(id) {
+  const b = '../', up = UNDER.find((u) => u[0] === id), gs = groupsOf(id, b);
+  const li = (r) => `<li><a href="${esc(r.href)}">${esc(r.name)}</a>${r.note ? `<span>${esc(r.note)}</span>` : ''}</li>`;
+  const sec = (g, i) => {
+    const u = g.under && UNDER.find((x) => x[0] === g.under);
+    const h = g.name ? `<h2 id="gp-${i}">${u ? `<a href="${b}${u[2]}">${esc(g.name)}</a>` : esc(g.name)}</h2>` : '';
+    return `    <section class="gp-sec${u ? ` gp-${u[0]}` : ''}" ${g.name ? `aria-labelledby="gp-${i}"` : `aria-label="${esc(TITLE[id])}のツール"`}><div class="gp-in">${h}
+      <ul class="gp-list">${g.rows.map(li).join('')}</ul></div></section>`;
+  };
+  return shell({ id, dir: id, title: TITLE[id], main: `    <section class="t3-band t3-${id} gp-head" aria-labelledby="gp-h">
+      <div class="t3-pic" aria-hidden="true">${figs()[id].lg}</div>
+      <div class="t3-in">${up ? `<p class="gp-up"><a href="${b}${GENRES.find((g) => g[0] === up[3])[2]}">${esc(TITLE[up[3]])}</a></p>` : ''}<h1 id="gp-h">${esc(TITLE[id])}</h1></div>
+    </section>
+${gs.map(sec).join('\n')}` });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  writeFileSync(join(ROOT, 'hoshi/index.html'), hoshi());
-  writeFileSync(join(ROOT, 'ongaku/index.html'), ongaku());
-  const L = loadLive(), kit = { shell, link, name, page, parts, L, wedge, ring, jstNow, moreRows, moreLi, moreList };
-  for (const d of Object.keys(five)) { mkdirSync(join(ROOT, d), { recursive: true }); writeFileSync(join(ROOT, d, 'index.html'), five[d](kit)); }
+  for (const d of Object.keys(GROUPS)) writeFileSync(join(ROOT, d, 'index.html'), genrePage(d));
   writeFileSync(join(ROOT, 'sitemap.xml'), sitemapWith(readFileSync(join(ROOT, 'sitemap.xml'), 'utf8')));
-  console.log(`書いた: ${['hoshi', 'ongaku', ...Object.keys(five)].join('/ ')}/`);
+  console.log(`書いた: ${Object.keys(GROUPS).join('/ ')}/`);
 }

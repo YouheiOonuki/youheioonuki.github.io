@@ -2,16 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
-import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { GENRE_DIRS, loadPages, loadTop } from '../tools/build-top.mjs';
-import { DESC, sitemapWith, moreRows, moreLi, moreList } from '../tools/top/genre.mjs';
+import { DESC, GROUPS, sitemapWith, groupsOf } from '../tools/top/genre.mjs';
 import { PUBLISHED } from '../tools/top/genres.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SIB = process.env.SIBLINGS_DIR || join(ROOT, '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 const NAMES = { hoshi: '星空', ongaku: '音楽', atsumari: 'イベント・幹事', tamesu: 'あそぶ・ためす', gakko: '学び' };
 const nav = (h) => h.match(/<nav class="g-nav"[\s\S]*?<\/nav>/)[0].replace(/ aria-current="page"/g, '').replace(/href="(?:\.\.?\/)/g, 'href="');
@@ -54,7 +51,6 @@ test('ジャンルのトップは、外の host の物を読まない（script�
     const h = read(`${d}/index.html`);
     assert.doesNotMatch(h, /<(?:script|img|iframe|audio|video|source)[^>]*\ssrc="(?:https?:)?\/\//, d);
     assert.doesNotMatch(h, /<link[^>]*rel="(?:stylesheet|preload|preconnect|modulepreload)"[^>]*href="(?:https?:)?\/\//, d);
-    for (const f of [`${d}/${d}.js`, `${d}/${d}.css`]) if (existsSync(join(ROOT, f))) assert.doesNotMatch(read(f), /fetch\(\s*['"`](?:https?:)?\/\/|url\(\s*['"]?(?:https?:)?\/\/|@import|sendBeacon|XMLHttpRequest|WebSocket/, f);
   }
 });
 
@@ -67,29 +63,53 @@ test('ジャンルのトップの、道具へのリンクは pages.json の頁�
   }
 });
 
-test('音楽: web-metronome の drum-core.js・drum-synth.js の口（makeKit・hit）で、置いた音が鳴る', { skip: !existsSync(join(SIB, 'web-metronome', 'drum', 'drum-synth.js')) && 'web-metronome が無い' }, () => {
-  const js = read('ongaku/ongaku.js'), self = {}; let started = 0;
-  for (const f of ['drum-core.js', 'drum-synth.js']) { assert.ok(js.includes(`drum/${f}`), f); vm.runInNewContext(readFileSync(join(SIB, 'web-metronome', 'drum', f), 'utf8'), { self, Math, Float32Array }); }
-  const param = () => new Proxy({ value: 0 }, { get: (o, k) => (k in o ? o[k] : () => {}) });
-  const node = () => new Proxy({}, { get: (o, k) => (k === 'connect' ? (d) => d : k === 'start' ? () => { started++; } : k === 'stop' ? () => {} : (o[k] ??= param())), set: (o, k, v) => { o[k] = v; return true; } });
-  const ctx = { sampleRate: 8000, currentTime: 0, destination: {}, createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n), copyToChannel() {} }) };
-  for (const k of ['Gain', 'DynamicsCompressor', 'WaveShaper', 'BufferSource', 'BiquadFilter', 'Oscillator']) ctx['create' + k] = node;
-  const kit = self.DrumSynth.makeKit(ctx, 'standard', 0.7), ids = [...new Set([...read('ongaku/index.html').matchAll(/data-t="([^"]+)"/g)].map((m) => m[1]))];
-  assert.ok(ids.length >= 3);
-  for (const id of ids) for (const level of [1, 2]) { const n = started; kit.hit(id, 0, level); assert.ok(started > n, `${id} が鳴らない`); }
+test('ジャンルの頁は、押せる物がリンクだけ（その場で動く部品を置かない）。読む script は共通の 1 本と計測だけで、頁ごとの css・js は無い', () => {
+  for (const d of GENRE_DIRS) {
+    const h = read(`${d}/index.html`), main = h.match(/<main[\s\S]*<\/main>/)[0];
+    assert.doesNotMatch(main, /<(?:button|input|select|textarea|canvas|form|details|audio|video|script)\b|\srole="(?:button|slider|radio)|\stabindex=|\sdata-live=|\sstyle="/, d);
+    assert.deepEqual([...h.matchAll(/<script[^>]*\ssrc=["']([^"']+)/g)].map((m) => m[1].replace(/^\.\.\//, '')), ['screen-v3.js', 'https://static.cloudflareinsights.com/beacon.min.js'], d);
+    for (const f of [`${d}/${d}.js`, `${d}/${d}.css`, 'live.js', 'live.css']) assert.ok(!existsSync(join(ROOT, f)), f);
+    assert.match(main, new RegExp(`^<main id="main">\\s*<section class="t3-band t3-${d} gp-head"`), `${d}: 頭は総合のトップの帯と同じ組`);
+  }
 });
 
-test('data/genre-more.json: 1 行足すとそのジャンルだけに出る。行はどれもジャンルの頁に入っていて、公開前の行を書く欄は無い', () => {
-  const rows = [{ genre: 'kazoku', url: 'https://metal.yorozu-craft.com/x/', name: '甲<', note: '説明' }, { genre: 'hoshi', url: '/hoshizora-sanpo/' }];
-  assert.deepEqual(moreRows('kazoku', '../', rows), [{ a: '<a href="https://metal.yorozu-craft.com/x/">甲&lt;</a>', note: '説明' }]);
-  assert.match(moreLi('hoshi', '../', true, rows), /^<li><a href="\.\.\/hoshizora-sanpo\/">[^<]+<\/a>/);
-  assert.equal(moreList('ongaku', '../', rows), '');
-  assert.match(moreList('ongaku', '../', [{ ...rows[0], genre: 'ongaku' }]), /<ul class="g-more"><li>/);
-  assert.throws(() => moreRows('kazoku', '../', [{ genre: 'kazoku', url: '/nai/' }]), /pages\.json に無い/);
+test('ジャンルの頁には、そのジャンルの道具が全部、まとまりごとに 1 回ずつ並ぶ（pages.json の節の頁と genre-more.json の行）', () => {
+  const SECTION = { tamesu: 'tamesu', atsumari: 'atsumari', ongaku: 'oto', gakko: 'gakko', hoshi: 'hoshi' }, { pages } = loadPages(ROOT), more = JSON.parse(read('data/genre-more.json')).rows;
+  assert.deepEqual(Object.keys(GROUPS).sort(), [...GENRE_DIRS].sort());
+  for (const d of GENRE_DIRS) {
+    const gs = groupsOf(d, '../'), h = read(`${d}/index.html`), own = gs.filter((g) => !g.under).flatMap((g) => g.rows.map((r) => r.path));
+    assert.deepEqual([...own].sort(), [...pages.filter((p) => p.section === SECTION[d]).map((p) => p.path), ...more.filter((r) => r.genre === d && !pages.some((p) => p.path === r.url && p.section === SECTION[d])).map((r) => r.url)].sort(), d);
+    assert.equal(new Set(own).size, own.length, `${d}: 同じ道具が 2 つのまとまりに在る`);
+    for (const g of gs) { assert.ok(g.rows.length > 0, `${d}: 「${g.name}」が空`); for (const r of g.rows) assert.equal(h.split(`<li><a href="${r.href}">`).length - 1, 1, `${d}: ${r.href}`); }
+    assert.equal((h.match(/<section class="gp-sec/g) || []).length, gs.length, d);
+    for (const g of gs.flatMap((x) => x.rows)) assert.ok([...g.note].length <= 18, `${g.name}: 添え書きが長い（${g.note}）`);
+  }
+  assert.throws(() => groupsOf('ongaku', '../', [...pages, { path: '/x/', section: 'oto', title: 'x' }]), /GROUPS）に無い頁: \/x\//);
+  assert.throws(() => groupsOf('tamesu', '../', pages, [{ genre: 'tamesu', group: '無い', url: 'https://lab.yorozu-craft.com/x/', name: 'x' }]), /まとまり「無い」/);
+});
+
+test('学びの頁の「星空」は /hoshi/ と同じ道具を並べ、見出しが /hoshi/ へ行く。/hoshi/ の頭から学びへ戻れる', () => {
+  const g = groupsOf('gakko', '../').find((x) => x.under === 'hoshi');
+  assert.deepEqual(g.rows.map((r) => r.path), groupsOf('hoshi', '../').flatMap((x) => x.rows.map((r) => r.path)));
+  assert.match(read('gakko/index.html'), /<section class="gp-sec gp-hoshi"[^>]*><div class="gp-in"><h2 id="gp-\d"><a href="\.\.\/hoshi\/">星空<\/a><\/h2>/);
+  assert.match(read('hoshi/index.html'), /<p class="gp-up"><a href="\.\.\/gakko\/">学び<\/a><\/p><h1 id="gp-h">星空<\/h1>/);
+});
+
+test('あそぶ・ためす: ファイアーエムブレムの 2 本は最後の独立したまとまりで、ほかの遊びに混ざらない。総合のトップの帯には出さない', () => {
+  const gs = groupsOf('tamesu', '../'), fe = gs[gs.length - 1];
+  assert.equal(fe.name, 'ファイアーエムブレム');
+  assert.deepEqual(fe.rows.map((r) => r.path), ['https://lab.yorozu-craft.com/growth/', 'https://lab.yorozu-craft.com/growth-table/']);
+  for (const g of gs.slice(0, -1)) for (const r of g.rows) assert.doesNotMatch(r.name + r.path, /FE|growth/, g.name);
+  assert.doesNotMatch(read('index.html').match(/<!-- top:live:begin -->[\s\S]*?<!-- top:live:end -->/)[0], /lab\.yorozu-craft\.com\/growth|FE /);
+});
+
+test('data/genre-more.json: 行はどれもジャンルの頁に入っていて、まとまり（group）はそのジャンルに在る。公開前の行を書く欄は無い', () => {
+  assert.throws(() => groupsOf('ongaku', '../', loadPages(ROOT).pages, [{ genre: 'ongaku', url: '/nai/' }]), /pages\.json に無い/);
   for (const r of JSON.parse(read('data/genre-more.json')).rows) {
     assert.ok(GENRE_DIRS.includes(r.genre), r.genre);
-    assert.deepEqual(Object.keys(r).filter((k) => !['genre', 'url', 'name', 'note', 'aliases'].includes(k)), []);
+    assert.deepEqual(Object.keys(r).filter((k) => !['genre', 'group', 'url', 'name', 'note', 'aliases'].includes(k)), []);
     assert.ok(/^\/[^/].*\/$/.test(r.url) || (/^https:\/\//.test(r.url) && r.name), r.url);
-    assert.ok(read(`${r.genre}/index.html`).includes(moreRows(r.genre, '../', [r])[0].a), `${r.url} が ${r.genre}/index.html に無い（node tools/top/genre.mjs）`);
+    if (r.group) assert.ok(GROUPS[r.genre].some((g) => g[0] === r.group && Array.isArray(g[1])), `${r.url}: まとまり「${r.group}」`);
+    assert.ok(read(`${r.genre}/index.html`).includes(`<li><a href="${r.url.startsWith('/') ? '..' + r.url : r.url}">`), `${r.url} が ${r.genre}/index.html に無い（node tools/top/genre.mjs）`);
   }
 });

@@ -23,5 +23,5 @@ test('Q-1219: /for/teachers/ の「授業」の末尾に星座早見盤と天文
 test('Q-1219: /en/ の description・og:description から断りの句を消した', () => {
   const en = read('en/index.html');
   assert.equal(en.split('Made by one person. No sign-up.').length - 1, 0);
-  assert.equal(en.split('and a web planetarium with a sky calendar. Made by one person.">').length - 1, 2);
+  assert.equal(en.split("and tonight's night sky over Japan. Also Japan tax calculators.\">").length - 1, 2);
 });
