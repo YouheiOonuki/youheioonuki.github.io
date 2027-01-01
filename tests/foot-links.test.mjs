@@ -1,4 +1,4 @@
-// 脚のリンク: lab の隣にストップボード（yorozu-plans ROADMAP 続き 51 の答え D813・Q-1045）、その隣にエンドボード（D1002・Q-1206。英語の頁には足さない: D858）
+// 別のサイトへ移った板（エンドボード・ストップボード・脆弱性かわら版）へのリンクと名前を、画面とデータに置かない（yorozu-plans 企画書 163 の 3.2）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -7,45 +7,19 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LAB = '<a href="https://lab.yorozu-craft.com/">lab（ゲーム・シミュレーション）</a>';
-const SB = '<a href="https://stopboard.yorozu-craft.com/">ストップボード（サービスの障害と予定）</a>';
-const EB = '<a href="https://endboard.yorozu-craft.com/">エンドボード</a>';
 
-function htmlFiles(dir, out = []) {
+function files(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
+    if (['node_modules', 'tests', 'tools'].includes(e.name) || e.name.startsWith('.') || e.name.startsWith('CLAUDE-SECURITY')) continue;
     const p = join(dir, e.name);
-    if (e.isDirectory()) htmlFiles(p, out);
-    else if (e.name.endsWith('.html')) out.push(p);
+    if (e.isDirectory()) files(p, out);
+    else if (/\.(?:html|js|json|css|xml|txt)$/.test(e.name)) out.push(p);
   }
   return out;
 }
 
-test('lab のリンクが在るページの数 ＝ ストップボードのリンクが在るページの数', () => {
-  const files = htmlFiles(ROOT);
-  const lab = files.filter((f) => readFileSync(f, 'utf8').includes(LAB));
-  const sb = files.filter((f) => readFileSync(f, 'utf8').includes(SB));
-  assert.ok(lab.length > 0);
-  assert.deepEqual(sb.map((f) => relative(ROOT, f)), lab.map((f) => relative(ROOT, f)));
-});
-
-test('ストップボードのリンクは lab のリンクの次の行に、同じ形で', () => {
-  for (const f of htmlFiles(ROOT)) {
-    const lines = readFileSync(f, 'utf8').split(/\r?\n/);
-    const i = lines.findIndex((l) => l.includes(LAB));
-    if (i < 0) continue;
-    assert.equal(lines[i + 1], lines[i].replace(LAB, SB), relative(ROOT, f));
-  }
-});
-
-test('ストップボードのリンクが在るページ ＝ エンドボードのリンクが在るページ。エンドボードはストップボードの次の行に、同じ形で（Q-1206）', () => {
-  const files = htmlFiles(ROOT);
-  const sb = files.filter((f) => readFileSync(f, 'utf8').includes(SB));
-  const eb = files.filter((f) => readFileSync(f, 'utf8').includes(EB));
-  assert.ok(sb.length > 0);
-  assert.deepEqual(eb.map((f) => relative(ROOT, f)), sb.map((f) => relative(ROOT, f)));
-  for (const f of sb) {
-    const lines = readFileSync(f, 'utf8').split(/\r?\n/);
-    const i = lines.findIndex((l) => l.includes(SB));
-    assert.equal(lines[i + 1], lines[i].replace(SB, EB), relative(ROOT, f));
-  }
+test('画面とデータに、移った板のリンクと名前が無い。脚の lab は残る', () => {
+  const all = files(ROOT);
+  assert.ok(all.filter((f) => readFileSync(f, 'utf8').includes(LAB)).length > 10);
+  for (const f of all) assert.doesNotMatch(readFileSync(f, 'utf8'), /endboard|stopboard|vulnews|エンドボード|ストップボード|かわら版/i, relative(ROOT, f));
 });

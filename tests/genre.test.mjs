@@ -80,8 +80,8 @@ test('音楽: web-metronome の drum-core.js・drum-synth.js の口（makeKit・
 });
 
 test('data/genre-more.json: 1 行足すとそのジャンルだけに出る。行はどれもジャンルの頁に入っていて、公開前の行を書く欄は無い', () => {
-  const rows = [{ genre: 'it', url: 'https://endboard.yorozu-craft.com/x/', name: '甲<', note: '説明' }, { genre: 'hoshi', url: '/hoshizora-sanpo/' }];
-  assert.deepEqual(moreRows('it', '../', rows), [{ a: '<a href="https://endboard.yorozu-craft.com/x/">甲&lt;</a>', note: '説明' }]);
+  const rows = [{ genre: 'it', url: 'https://metal.yorozu-craft.com/x/', name: '甲<', note: '説明' }, { genre: 'hoshi', url: '/hoshizora-sanpo/' }];
+  assert.deepEqual(moreRows('it', '../', rows), [{ a: '<a href="https://metal.yorozu-craft.com/x/">甲&lt;</a>', note: '説明' }]);
   assert.match(moreLi('hoshi', '../', true, rows), /^<li><a href="\.\.\/hoshizora-sanpo\/">[^<]+<\/a>/);
   assert.equal(moreList('ongaku', '../', rows), '');
   assert.match(moreList('ongaku', '../', [{ ...rows[0], genre: 'ongaku' }]), /<ul class="g-more"><li>/);

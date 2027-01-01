@@ -114,7 +114,7 @@ export function sectionsJa(data) {
   checkPages(data);
   const pages = data.pages.map((p, i) => ({ ...p, i }));
   return data.sections.map((s) => ({
-    id: s.id, name: s.name, layer: s.layer, kanban: !!s.kanban, pillar: !!s.pillar, topics: s.topics, lead: s.lead, annex: s.annex, foot: s.foot, tagFromLead: !!s.tagFromLead,
+    id: s.id, name: s.name, layer: s.layer, kanban: !!s.kanban, pillar: !!s.pillar, topics: s.topics, lead: s.lead, foot: s.foot, tagFromLead: !!s.tagFromLead,
     rows: pages.filter((p) => p.section === s.id).sort(order).map((p) => ({ path: p.path, name: rowName(p), note: p.note, date: p.date, priority: p.priority, pin: !!p.pin, i: p.i, ...(p.topic ? { topic: p.topic } : {}) })),
   }));
 }
@@ -219,8 +219,7 @@ function tocHtml(data) {
 function allHtml(data, base = '../') {
   return byGenre(allRows(data)).map((s) => {
     const sec = data.sections.find((x) => x.id === s.id);
-    const annex = (sec.annex || []).map((x) => `        <li><a class="yt-name is-annex" href="${esc(x.href)}">${esc(x.name)}（${esc(x.note)}）</a></li>\n`).join('');
-    const li = annex + s.items.map(({ page, kids }) => {
+    const li = s.items.map(({ page, kids }) => {
       const sub = kids.length ? `\n          <ul>${kids.map((k) => `<li><a href="${base}${k.path.slice(1)}">${esc(k.title)}</a></li>`).join('')}</ul>` : '';
       return `        <li><a class="yt-name" href="${base}${page.path.slice(1)}">${YT.iconHtml(page.path, base, true)}${esc(page.title)}</a>${sub}</li>`;
     }).join('\n');
@@ -236,11 +235,9 @@ export function searchRows(data, lang = 'ja') {
     return data.en.pages.map((p) => ({ p: p.path, t: p.title, g: g.get(p.path) || '', n: p.note, ...(p.aliases ? { a: p.aliases } : {}) }));
   }
   const names = new Map(data.sections.map((s) => [s.id, s.name]));
-  // 別館（節の annex）は、別の host の頁なので p が https:// から始まる
-  const annex = data.sections.flatMap((s) => (s.annex || []).map((x) => ({ p: x.href, t: x.name, g: s.name, n: x.note, a: x.aliases })));
-  // ジャンルのトップの一覧に足した別の host の行（data/genre-more.json）
+  // ジャンルのトップの一覧に足した別の host の行（data/genre-more.json）は、p が https:// から始まる
   const more = MORE.filter((x) => x.url.startsWith('https://')).map((x) => ({ p: x.url, t: x.name, g: names.get(data.sections.find((s) => s.id === x.genre || (s.id === 'oto' && x.genre === 'ongaku')).id), n: x.note, a: x.aliases }));
-  return data.pages.map((p) => ({ p: p.path, t: p.title, ...(p.short ? { s: p.short } : {}), g: names.get(p.section), ...(p.note != null ? { n: p.note } : {}), ...(p.aliases && p.aliases.length ? { a: p.aliases } : {}) })).concat(annex, more);
+  return data.pages.map((p) => ({ p: p.path, t: p.title, ...(p.short ? { s: p.short } : {}), g: names.get(p.section), ...(p.note != null ? { n: p.note } : {}), ...(p.aliases && p.aliases.length ? { a: p.aliases } : {}) })).concat(more);
 }
 // list: 候補の一覧の aria-label。英文は yorozu-plans ROADMAP 続き 43 の答えの文案（関門を通したもの。Q-822）
 const TEXT = {

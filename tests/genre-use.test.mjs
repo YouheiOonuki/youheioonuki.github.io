@@ -10,7 +10,6 @@ import { join, dirname, extname } from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { projectsOf } from '../tools/sync-common.mjs';
-import { stopShown } from '../tools/top/board.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SIB = process.env.SIBLINGS_DIR || projectsOf(ROOT);
@@ -163,17 +162,6 @@ test('星空: 天文カレンダーの流星群は、極大の時刻でなく日
   assert.equal((await rows('2027-01-04T03:00:00'))[0], `今日${q}`);
   assert.ok(!(await rows('2027-01-04T06:30:00')).join().includes('しぶんぎ座'));
   assert.ok((await rows('2029-12-20T12:00:00')).some((x) => x.includes('皆既月食（日本では欠けたまま沈む）|12月21日')));
-}));
-
-test('情シス・PC: 開いた時に、過ぎた予定は消え、同じ名前は次の 1 つだけが始まりの順に 8 行まで並ぶ', { skip }, () => site(async (open, base) => {
-  const stops = JSON.parse(readFileSync(join(ROOT, 'data', 'top-board.json'), 'utf8')).stop, last = stops.map((x) => x.end).sort().at(-1);
-  const burnt = new Set([...readFileSync(join(ROOT, 'it', 'index.html'), 'utf8').matchAll(/<tr data-end="([^"]+)"(?: hidden)?><th scope="row">([^<]+)<td>\d\d-\d\d /g)].map((m) => m[2] + m[1]));
-  const left = stops.filter((x) => burnt.has(x.name + x.end));
-  for (const now of [left[0].start, left[Math.floor(left.length / 2)].end, last]) {
-    const p = await open(); await p.clock.setFixedTime(new Date(`${now}:00+09:00`)); await p.goto(`${base}/it/`);
-    assert.deepEqual(await p.locator('.it-stop tr:not([hidden]) th').allTextContents(), stopShown(left, now).map((x) => x.name), now);
-    await p.close();
-  }
 }));
 
 test('総合の星空: 狭い画面でも、星座の名前は題の字に重ならない', { skip }, () => site(async (open, base) => {

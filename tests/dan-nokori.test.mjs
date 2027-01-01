@@ -1,4 +1,4 @@
-// Q-1235: 残った断りを消す（先生向け・介護向け・/en/）。check-site は広告なしの定型文を「要る」としない。エンドボードの一言は「サポート終了日」（D1062）
+// Q-1235: 残った断りを消す（先生向け・介護向け・/en/）。check-site は広告なしの定型文を「要る」としない
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -34,13 +34,4 @@ test('Q-1235: check-site は広告なしのページに定型文を要るとし�
   assert.ok(!src.includes('AD_FREE_EXCEPT'));
   assert.ok(src.includes('高齢者向けのページ（ELDERLY_PAGES）なのに META_ONLY に無い'));
   assert.ok(src.includes('があるのに META_ONLY_PAGES・META_ONLY_PREFIXES に無い'));
-});
-
-test('Q-1235: エンドボードの一言は「サポート終了日」で、情シス・PC のトップ・/all/・/for/it/ も同じ字', () => {
-  const annex = data.sections.find((s) => s.id === 'it').annex;
-  assert.equal(annex.find((a) => a.name === 'エンドボード').note, 'サポート終了日');
-  assert.ok(read('it/index.html').includes('エンドボード</a><small>サポート終了日</small>'));
-  assert.ok(read('all/index.html').includes('エンドボード（サポート終了日）'));
-  assert.ok(read('for/it/index.html').includes('<strong>エンドボード</strong><span>サポート終了日。</span>'));
-  for (const f of ['index.html', 'it/index.html', 'all/index.html', 'for/it/index.html', 'data/pages.json']) assert.ok(!read(f).includes('サポートが切れる日'), f);
 });
