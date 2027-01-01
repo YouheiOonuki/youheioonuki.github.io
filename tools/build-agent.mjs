@@ -426,6 +426,9 @@ export function buildApiJson(ds, api) {
   }, null, 2) + '\n';
 }
 
+// 埋め込み（iframe）の例を出すページ。広告を他のページの枠の中に出す事は AdSense のポリシーで禁止なので、広告の script を持たないページだけ
+export const EMBED = [['seido-keisan/kogaku-ryoyohi/', '高額療養費の計算'], ['seido-keisan/nenkin-kuriage/', '年金の繰上げ・繰下げの計算']];
+
 export function buildApiHtml(ds, api) {
   const MAX_BODY = api.maxBody;
   const rows = ds.map((d) => `        <tr>
@@ -480,6 +483,7 @@ export function buildApiHtml(ds, api) {
     .src { margin: 0.3rem 0 0; padding-left: 1rem; }
     .src li { overflow-wrap: anywhere; font-size: 15px; }
     code { overflow-wrap: anywhere; }
+    pre { white-space: pre-wrap; margin: 0.3rem 0 1rem; font-size: 15px; }
     @media (max-width: 1240px) {   /* 6 列が入らない幅: 名を上の段に、値を下に並べる */
       thead { display: none; }
       table, tbody, tr, th, td { display: block; width: auto; }
@@ -532,12 +536,23 @@ ${rows}
       </section>
 
       <section class="card">
+        <h2 id="cite">リンク・引用・埋め込みのしかた</h2>
+        <p>リンクや引用に連絡は要りません。</p>
+        <p>リンクの HTML の例:</p>
+        <pre><code>${esc(`<a href="${SITE}seido-keisan/nenmatsu/">年末調整の計算</a>`)}</code></pre>
+        <p>出典として書くときの例（閲覧日は見た日に）:</p>
+        <pre><code>yorozu-craft「年末調整の計算」${SITE}seido-keisan/nenmatsu/（○年○月○日閲覧）</code></pre>
+        <p>制度の数字を引くときは、使い方のページの「根拠と確認日」に在る原文（法令・省庁の資料）も並べてください。</p>
+        <p>ページに埋め込めるのは、広告の無い次の 2 つです。計算は見る人の端末の中で行い、入力は貼った側のサイトにも送られません。</p>
+${EMBED.map(([p, name]) => `        <pre><code>${esc(`<iframe src="${SITE}${p}" title="${name}" width="100%" height="900" loading="lazy" style="border:1px solid #ccc"></iframe>`)}</code></pre>`).join('\n')}
+      </section>
+
+      <section class="card">
         <h2 id="use">利用上の注意</h2>
         <ul>
           <li>確認日は出典の原文を確かめた日、生成日はファイルの中身が変わった日です。制度の値は改正で変わるので、判断には出典の原文を確かめてください。</li>
           <li>表示の義務はありませんが、「出典: yorozu-craft（各ページの URL）」と書いてもらえると、どこで使われているかが分かって助かります。</li>
           <li>機械で読むための一覧: <a href="./index.json">index.json</a>。ツールの一覧（agent 向け）: <a href="../llms.txt">llms.txt</a>。カレンダーの登録のしかた: <a href="../calendar-help.html">カレンダーに登録する</a>。</li>
-          <li>このページと index.json は、各ファイルの中の値から機械で書き出しています（tools/build-agent.mjs）。</li>
         </ul>
       </section>
   </main>

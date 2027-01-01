@@ -18,7 +18,7 @@ const input = JSON.parse(read('data/priority-input.json'));
 const weekly = JSON.parse(read('data/weekly-tools.json'));
 const entry = (p) => (/^\/[^/]+\/$/.test(p.path) ? 1 : 0);
 const order = (a, b) => (!!b.pin - !!a.pin) || (b.priority - a.priority) || (entry(b) - entry(a)) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-test('pages.json: 全行に section・priority・aliases、related は無い（7.98 D368。近い道具は data/near.json）', () => {
+test('pages.json: 全行に section・priority・aliases、related は無い（7.98 D368。関連するツールは data/near.json）', () => {
   const ids = new Set(data.sections.map((s) => s.id));
   for (const p of data.pages) {
     assert.ok(ids.has(p.section), `${p.path} section`);

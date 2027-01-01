@@ -1,10 +1,10 @@
-// 道具のページの「関連するツール」（yorozu-plans ROADMAP 7.98 D368 の改）: 0 個は欄なし・置き場・2 度差し込まない・near_click は道と event だけ
+// 道具のページの「関連するツール」: 手で選んだ、結果を次に使う道具だけ・2 本まで・書いていないページは欄なし・置き場・2 度差し込まない・near_click は道と event だけ
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { nearBlock, injectNear, injectScreen, NEAR_STYLE, GUIDE_ANCHORS, isGuideFile, sectionFallback, buildNear, NO_SECTION_FALLBACK, jaPairOf } from '../tools/build-near.mjs';
+import { nearBlock, injectNear, injectScreen, NEAR_STYLE, GUIDE_ANCHORS, isGuideFile, nearItems, buildNear, MAX_ITEMS } from '../tools/build-near.mjs';
 
 const items = [{ url: '/seido-keisan/iryohi/', title: '医療費控除の計算', note: 'いくら戻るかの目安' }, { url: '/otasuke/tejun/', title: '手順カード<b>', note: '' }];
 
@@ -81,13 +81,16 @@ test('near.js は data-near-link を押したときだけ、行き先の道と n
   assert.doesNotMatch(js, /\.value|localStorage|document\.cookie/);
 });
 
-test('data/near.json は 90 ページ分より多く、各 3 つまで・自分を含まない', () => {
-  const near = JSON.parse(readFileSync(new URL('../data/near.json', import.meta.url), 'utf8')).near;
-  assert.ok(Object.keys(near).length >= 90);
+test('data/near.json: 1 ページ 2 本まで、どれにも use（結果をどう使うか）が在り、行き先は pages.json の同じ言語に在る。空の行は置かない', () => {
+  const read = (f) => JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url), 'utf8'));
+  const { near } = read('near.json'), pages = read('pages.json');
+  assert.equal(MAX_ITEMS, 2);
   for (const [p, list] of Object.entries(near)) {
-    assert.ok(list.length <= 3, p);
-    assert.ok(!list.some((n) => n.url === p), p);
+    assert.ok(nearItems(p, list, pages).length >= 1, p);
+    assert.deepEqual(list.map((n) => Object.keys(n).sort()), list.map(() => ['url', 'use']), p);
   }
+  // 入口（一覧のページ）には置かない: 同じ画面の一覧に在る物の繰り返しになる
+  for (const p of ['/seido-keisan/', '/quiz-hiroba/', '/gakko-keisan/', '/tameshite/', '/seido-keisan/en/']) assert.ok(!Object.hasOwn(near, p), p);
 });
 
 test('見た目の <style> は <section> の中でなく </head> の直前に 1 回だけ入る（HTML の妥当性、Q-088）。<head> が無ければ差し込まない', () => {
@@ -100,111 +103,46 @@ test('見た目の <style> は <section> の中でなく </head> の直前に 1 
   assert.equal(injectNear('<main><p>x</p></main>', items), '<main><p>x</p></main>', '<head> が無いページはそのまま');
 });
 
-// D897・Q-1139: 同じフォルダの guide-*.html にも入れる。0 個の行だけ、同じ節・同じ言語から 2 つまで
-// D905・Q-1144: 同じ repo（path の最初の区切り）の道具が在れば同じ repo だけから。名前で外す 3 行。キーの無い道具。英語は日本語の対の節と priority を借りる
 const PAGES = {
   pages: [
-    { path: '/a/', title: 'A', section: 'kazoku', priority: 5, note: 'a の道具' },
-    { path: '/b/', title: 'B', section: 'kazoku', priority: 7 },
-    { path: '/d/', title: 'D', section: 'kazoku', priority: 5, note: 'd' },
-    { path: '/c/', title: 'C', section: 'kazoku', priority: 5, note: 'c' },
-    { path: '/easy-split/quick/', title: 'Q', section: 'kazoku', priority: 9 },
-    { path: '/z/', title: 'Z', section: 'oya', priority: 9 },
-    { path: '/k/', title: 'K', section: 'kurashi', priority: 3 },
-    { path: '/r/', title: 'R', section: 'kazoku', priority: 1 },
-    { path: '/r/x/', title: 'RX', section: 'kazoku', priority: 2 },
-    { path: '/r/y/', title: 'RY', section: 'kazoku', priority: 4 },
-    { path: '/r/w/', title: 'RW', section: 'kazoku', priority: 4 },
-    { path: '/r/other/', title: 'RO', section: 'kodomo', priority: 9 },
-    { path: '/s/', title: 'S', section: 'kurashi', priority: 1 },
-    { path: '/s/one/', title: 'S1', section: 'kurashi', priority: 2 },
-    { path: '/post/', title: 'P', section: 'kazoku', priority: 3 },
-    { path: '/todofuken-quiz/', title: 'TQ', section: 'kazoku', priority: 3 },
-    { path: '/shaho-check/', title: 'SC', section: 'kurashi', priority: 3 },
+    { path: '/a/', title: 'A', section: 'okane', priority: 5, note: 'a の道具' },
+    { path: '/b/', title: 'B', section: 'okane', priority: 7 },
+    { path: '/c/', title: 'C', section: 'okane', priority: 7 },
+    { path: '/d/', title: 'D', section: 'okane', priority: 7 },
+    { path: '/a/x/', title: 'AX', section: 'okane', priority: 7 },
   ],
-  en: { pages: [
-    { path: '/a/en/', title: 'A en' },
-    { path: '/b/en/', title: 'B en', note: 'b en' },
-    { path: '/r/en/', title: 'R en' },
-    { path: '/r/en/x/', title: 'RX en' },
-    { path: '/r/en/y/', title: 'RY en' },
-    { path: '/solo/en/', title: 'Solo en' },
-  ] },
+  en: { pages: [{ path: '/a/en/', title: 'A en' }, { path: '/b/en/', title: 'B en' }] },
 };
-const urls = (l) => l.map((n) => n.url);
+const to = (...urls) => urls.map((url) => ({ url, use: '結果を入れる' }));
 
 test('使い方のファイルは同じフォルダの guide.html と guide-*.html', () => {
   for (const f of ['guide.html', 'guide-hasuu.html', 'guide-keisha.html']) assert.ok(isGuideFile(f), f);
   for (const f of ['index.html', 'guidebook.html', 'guide-.html', 'my-guide.html', 'guide.htm']) assert.ok(!isGuideFile(f), f);
 });
 
-test('同じ repo の道具が無ければ、同じ節・同じ言語の道具を priority の高い順に 2 つ（同点は path の順）。自分と NOINDEX_ON_TOP は入れない', () => {
-  assert.deepEqual(sectionFallback('/a/', PAGES), [{ url: '/b/', title: 'B', note: '' }, { url: '/c/', title: 'C', note: 'c' }]);
-  assert.deepEqual(urls(sectionFallback('/b/', PAGES)), ['/a/', '/c/']);
+test('名前と一言は pages.json から。決まりに外れた行（3 本・空・use なし・自分・一覧に無い・言語違い）は止める', () => {
+  assert.deepEqual(nearItems('/b/', to('/a/'), PAGES), [{ url: '/a/', title: 'A', note: 'a の道具' }]);
+  assert.deepEqual(nearItems('/a/en/', to('/b/en/'), PAGES), [{ url: '/b/en/', title: 'B en', note: '' }]);
+  for (const [p, list] of [
+    ['/a/', to('/b/', '/c/', '/d/')], ['/a/', []], ['/a/', [{ url: '/b/' }]], ['/a/', to('/a/')], ['/a/', to('/nai/')], ['/a/', to('/b/en/')], ['/nai/', to('/a/')],
+  ]) assert.throws(() => nearItems(p, list, PAGES), /near\.json/, p + JSON.stringify(list));
 });
 
-test('同じ repo の道具が同じ節に在れば、同じ repo だけから priority の順に 2 つまで（節の上の道具より先）。別の節の同じ repo は入れない', () => {
-  assert.deepEqual(urls(sectionFallback('/r/', PAGES)), ['/r/w/', '/r/y/']);
-  assert.deepEqual(urls(sectionFallback('/r/y/', PAGES)), ['/r/w/', '/r/x/']);
-});
-
-test('同じ repo の道具が 1 つしか無ければ 1 つだけ（節の道具で埋めない）', () => {
-  assert.deepEqual(urls(sectionFallback('/s/', PAGES)), ['/s/one/']);
-  assert.deepEqual(urls(sectionFallback('/s/one/', PAGES)), ['/s/']);
-});
-
-test('名前で外す 3 行は、同じ節に道具が在っても欄なし（D905）', () => {
-  assert.deepEqual(NO_SECTION_FALLBACK, ['/post/', '/todofuken-quiz/', '/shaho-check/', '/yomeru-hondana/']);
-  for (const p of NO_SECTION_FALLBACK) assert.deepEqual(sectionFallback(p, PAGES), [], p);
-});
-
-test('英語は日本語の対（/en/ を 1 つ除いた path）の節と priority を借り、en.pages の中で同じ決まり。対の無い英語は欄なし', () => {
-  assert.equal(jaPairOf('/hoshizora-sanpo/en/calendar/'), '/hoshizora-sanpo/calendar/');
-  assert.equal(jaPairOf('/bingo/en/'), '/bingo/');
-  assert.deepEqual(sectionFallback('/r/en/', PAGES), [{ url: '/r/en/y/', title: 'RY en', note: '' }, { url: '/r/en/x/', title: 'RX en', note: '' }]);
-  assert.deepEqual(urls(sectionFallback('/a/en/', PAGES)), ['/b/en/', '/r/en/y/']);
-  assert.deepEqual(sectionFallback('/b/en/', PAGES)[0], { url: '/a/en/', title: 'A en', note: '' });
-  assert.deepEqual(sectionFallback('/solo/en/', PAGES), []);
-});
-
-test('同じ節に当たる道具が無い・一覧に無い道具は 0 個のまま', () => {
-  assert.deepEqual(sectionFallback('/z/', PAGES), []);
-  assert.deepEqual(sectionFallback('/nai/', PAGES), []);
-  assert.deepEqual(sectionFallback('/nai/en/', PAGES), []);
-});
-
-test('配信フォルダに差し込む: guide-*.html にも入り、0 個の行は同じ節から、near.json にキーの無い道具も同じ、1 個以上の行は near.json のまま、当たらなければ欄を出さない', () => {
+test('配信フォルダに差し込む: near.json に在るページと、その guide-*.html にだけ入る。書いていないページは、同じ節に道具が在っても何も変わらない', () => {
   const site = mkdtempSync(join(tmpdir(), 'near-'));
-  const BN = {
-    pages: [
-      { path: '/a/', title: 'A', section: 'kazoku', priority: 5 },
-      { path: '/b/', title: 'B', section: 'kazoku', priority: 7 },
-      { path: '/c/', title: 'C', section: 'kazoku', priority: 5, note: 'c' },
-      { path: '/z/', title: 'Z', section: 'oya', priority: 9 },
-      { path: '/loan/', title: 'L', section: 'kurashi', priority: 6 },
-      { path: '/loan/x/', title: 'LX', section: 'kurashi', priority: 3 },
-    ],
-    en: { pages: [{ path: '/b/en/', title: 'B en' }] },
-  };
   try {
     const page = (t) => `<html><head></head><body><main><p>${t}</p></main></body></html>`;
-    for (const d of ['a', 'b', 'z', 'loan']) mkdirSync(join(site, d));
+    for (const d of ['a', 'b']) mkdirSync(join(site, d));
     for (const f of ['index.html', 'guide.html', 'guide-hasuu.html', 'other.html']) writeFileSync(join(site, 'a', f), page(f));
     writeFileSync(join(site, 'b', 'index.html'), page('b'));
-    writeFileSync(join(site, 'z', 'index.html'), page('z'));
-    writeFileSync(join(site, 'z', 'guide.html'), page('zg'));
-    writeFileSync(join(site, 'loan', 'index.html'), page('loan'));
-    const near = { '/a/': [], '/b/': [{ url: '/k/', title: 'K', note: '' }], '/z/': [] };   // /c/・/loan/・/loan/x/・/b/en/ はキーが無い
-    const r = buildNear(site, near, BN);
+    writeFileSync(join(site, 'b', 'guide.html'), page('bg'));
+    const r = buildNear(site, { '/a/': to('/b/', '/c/'), '/d/': to('/a/') }, PAGES);
     const read = (...f) => readFileSync(join(site, ...f), 'utf8');
     const links = (h) => [...h.matchAll(/<a href="([^"]+)" data-near-link>/g)].map((m) => m[1]);
     for (const f of ['index.html', 'guide.html', 'guide-hasuu.html']) assert.deepEqual(links(read('a', f)), ['/b/', '/c/'], f);
-    assert.ok(!read('a', 'other.html').includes('data-near-block'), 'guide 以外の名前には入れない');
-    assert.equal(read('b', 'index.html'), injectNear(page('b'), near['/b/']), '1 個以上の行は near.json のまま');
-    assert.ok(!read('z', 'index.html').includes('data-near-block'));
-    assert.ok(!read('z', 'guide.html').includes('data-near-block'));
-    assert.deepEqual(links(read('loan', 'index.html')), ['/loan/x/'], 'キーの無い道具にも入る（同じ repo の 1 つ）');
-    // done: a・b・loan / filled: a・c・loan・loan/x（c と loan/x はファイルが無い）/ empty: z・/b/en/（en.pages に同じ節の対が無い）
-    assert.deepEqual([r.done, r.guides, r.filled, r.empty, r.missing], [3, 2, 4, 2, 2]);
+    assert.equal(read('a', 'other.html'), page('other.html'), 'guide 以外の名前には入れない');
+    assert.equal(read('b', 'index.html'), page('b'));
+    assert.equal(read('b', 'guide.html'), page('bg'));
+    assert.deepEqual(r, { done: 1, guides: 2, missing: 1, full: 0, noPlace: 0 });
   } finally { rmSync(site, { recursive: true, force: true }); }
 });

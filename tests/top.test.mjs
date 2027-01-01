@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTop, loadPages, buildAll, searchRows, sectionsJa, topicRows, allRows, newest } from '../tools/build-top.mjs';
+import { loadTop, loadPages, buildAll, searchRows, sectionsJa, topicRows, allRows, newest, FOOT_ONLY } from '../tools/build-top.mjs';
 import { updatesSection, UPDATES_ROWS } from '../tools/build-updates.mjs';
 import { GENRES } from '../tools/top/genres.mjs';
 
@@ -208,12 +208,16 @@ test('デザイン: 動きなし・強調色の面は無い・字は 14px 以上
   assert.doesNotMatch(css, /box-shadow/);
 });
 
-test('すべての道具（/all/）: pages.json の全行が 1 回ずつ', () => {
+test('すべての道具（/all/）: pages.json の全行が 1 回ずつ。道具でない要望の受付は足もとだけ', () => {
   const rows = allRows(data).flatMap((s) => s.items.flatMap((i) => [i.page.path, ...i.kids.map((k) => k.path)]));
-  assert.equal(rows.length, data.pages.length);
-  assert.equal(new Set(rows).size, data.pages.length);
-  const html = read('all/index.html');
-  for (const p of data.pages) assert.ok(html.includes(`href="../${p.path.slice(1)}"`), p.path);
+  const want = data.pages.map((p) => p.path).filter((p) => !FOOT_ONLY.includes(p));
+  assert.deepEqual([...rows].sort(), [...want].sort());
+  const [body, foot] = read('all/index.html').split('<footer');
+  for (const p of want) assert.ok(body.includes(`href="../${p.slice(1)}"`), p);
+  for (const p of FOOT_ONLY) {
+    assert.ok(!body.includes(`href="../${p.slice(1)}"`), p);
+    assert.equal(foot.split(`href="../${p.slice(1)}"`).length - 1, 1, p);
+  }
 });
 
 test('英語トップ: 日本語のトップと同じ組み（頭の帯・題・形の並び 4・帯 4）。帯は en.sections の順で、英語の道具を全部 1 回ずつ出す（畳まない）', () => {
