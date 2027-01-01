@@ -1,7 +1,7 @@
 """総合のトップ（日本語と英語）の題・形の並び・帯と、ジャンルの頁の字を、使う字だけの Noto Sans JP にして font/ と top3-font.css に書く: python tools/top/fonts.py <NotoSansJP-VF.ttf>
 
 元は Noto Sans JP の可変書体（SIL OFL 1.1。Windows 11 では C:/Windows/Fonts/NotoSansJP-VF.ttf）。fontTools と brotli が要る。許諾の字は font/OFL.txt（手で置いた物）。
-入れる字は、index.html と en/index.html の「題（h1）・top:live の区間・top:sections の区間・税とお金の 1 行」と、ジャンルの頁（帯・main・隣のジャンル）に在る字と、数字（作り方は infra-dashboard の tools/fonts.py と同じ）。
+入れる字は、index.html と en/index.html の「題（h1）・top:live の区間・top:sections の区間」と、ジャンルの頁（帯・main・隣のジャンル）に在る字と、数字（作り方は infra-dashboard の tools/fonts.py と同じ）。
 ここに無い字（検索の候補・更新情報のように配信の時に変わる所）は端末の字で出る。題や帯の道具を変えたら node tools/build-top.mjs の後に作り直す（足りないと tests/top-font.test.mjs が落ちる）。
 詰め組み（palt）と、英字と数字の kern を残す。
 """
@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SRC, OUT, WEIGHTS = pathlib.Path(sys.argv[1]), ROOT / "font", (900, 700, 500)
 GENRE = (r'<nav class="g-nav".*?</nav>', r"<main.*?</main>")
 # 先の組（top）は総合のトップの字、後の組（genre）はジャンルの頁にだけ在る字。総合のトップは先の組だけを読む
-TOP = (("index.html", (r"<h1>.*?</h1>", r"<!-- top:live:begin -->.*?<!-- top:live:end -->", r'<p class="t3-zei">.*?</p>')), ("en/index.html", (r"<h1>.*?</h1>", r"<!-- top:sections:begin -->.*?<!-- top:sections:end -->", r'<p class="en-more">.*?</p>')))
+TOP = (("index.html", (r"<h1>.*?</h1>", r"<!-- top:live:begin -->.*?<!-- top:live:end -->")), ("en/index.html", (r"<h1>.*?</h1>", r"<!-- top:sections:begin -->.*?<!-- top:sections:end -->", r'<p class="en-more">.*?</p>')))
 PAGES = tuple((f"{d}/index.html", GENRE) for d in ("tamesu", "atsumari", "ongaku", "gakko", "hoshi"))
 
 

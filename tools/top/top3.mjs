@@ -18,6 +18,8 @@ export const TOOLS = {
   ongaku: ['/web-metronome/', '/web-metronome/piano/', '/web-metronome/drum/', '/web-metronome/capo/', ['メタルの系図', 'https://metal.yorozu-craft.com/']],
   gakko: ['/hoshizora-sanpo/', '/quiz-hiroba/kokki/', '/gakushu-print/', '/todofuken-quiz/', '/hoshizora-night/', '/gakushu-print/kuku/', '/hoshizora-sanpo/zukan/', '/gakushu-print/anki/'],
 };
+/** 4 つの帯の下の「税とお金」の低い帯に出す道具（[名前, 道]。オーナー 2027-01-01。絵は付けず、形の並びと題には入れない） */
+export const ZEI = [['手取りと源泉徴収票', '/seido-keisan/gensen/'], ['年末調整', '/seido-keisan/nenmatsu/'], ['医療費控除', '/seido-keisan/iryohi/'], ['住民税', '/seido-keisan/juminzei/'], ['高額療養費', '/seido-keisan/kogaku-ryoyohi/'], ['年金の繰上げ・繰下げ', '/seido-keisan/nenkin-kuriage/']];
 /** 英語のトップの節（data/pages.json の en.sections の id）に当てる形 */
 export const EN_FIG = { learn: 'gakko', events: 'atsumari', sky: 'hoshi', life: 'okane' };
 
@@ -119,7 +121,7 @@ export function figs() {
 
 const pages = () => JSON.parse(readFileSync(join(ROOT, 'data/pages.json'), 'utf8')).pages;
 const nameOf = (list, path) => { const p = list.find((x) => x.path === path); if (!p) throw new Error(`${path} が data/pages.json に無い`); return p.name || p.short || p.title.replace(/（[^）]*）/g, '').trim(); };
-/** トップに出すジャンル（税とお金は下の 1 行だけ）。GENRES の順 */
+/** トップに出すジャンル（税とお金は下の低い帯）。GENRES の順 */
 export const topGenres = (genres = GENRES) => genres.filter((g) => g[0] !== 'okane').map(([id, name, href]) => {
   if (!TOOLS[id] || !figs()[id]) throw new Error(`ジャンル ${id} の形か道具が tools/top/top3.mjs に無い`);
   return { id, name, href };
@@ -139,6 +141,14 @@ export const bandHtml = ({ id, fig = id, name, rows, more, extra = '' }) => `   
       </div>
     </section>`;
 
+const zeiHtml = (base, list) => `    <section class="t3-band t3-zei" id="g-okane" aria-labelledby="g-okane-h">
+      <div class="t3-in">
+        <h2 id="g-okane-h">税とお金</h2>
+        <ul class="t3-tools">${ZEI.map(([name, path]) => { nameOf(list, path); return `<li><a href="${base + path.slice(1)}">${esc(name)}</a></li>`; }).join('')}</ul>
+        <p class="t3-more"><a href="${base}seido-keisan/">税とお金の計算をすべて見る</a></p>
+      </div>
+    </section>`;
+
 /** 日本語のトップ: 最初の画面と、ジャンルの帯 */
 export function topHtml(base = './', genres = GENRES) {
   const list = pages(), G = topGenres(genres);
@@ -146,5 +156,6 @@ export function topHtml(base = './', genres = GENRES) {
     rows: TOOLS[g.id].map((t) => (typeof t === 'string' ? { href: base + t.slice(1), name: nameOf(list, t) } : { href: t[1], name: t[0] })) }));
   return `${picksHtml(G.map((g) => ({ ...g, href: base + g.href })), 'ジャンル')}
 ${bands.join('\n')}
+${zeiHtml(base, list)}
     `;
 }

@@ -15,8 +15,8 @@ test('書体は 900・700・500 の 3 つの太さで、太さごとに総合の
   assert.deepEqual(readdirSync(new URL('../font/', import.meta.url)).sort(), ['OFL.txt', ...faces.map((f) => f.file.slice(5))].sort());
 });
 
-test('題・形の並び・帯・税とお金の 1 行（日本語）と、英語の帯の字は、どの太さにも入っている（足りなければ python tools/top/fonts.py）', () => {
-  const ja = text(read('index.html'), [/<h1>[\s\S]*?<\/h1>/, /<!-- top:live:begin -->[\s\S]*?<!-- top:live:end -->/, /<p class="t3-zei">[\s\S]*?<\/p>/]);
+test('題・形の並び・帯（日本語）と、英語の帯の字は、どの太さにも入っている（足りなければ python tools/top/fonts.py）', () => {
+  const ja = text(read('index.html'), [/<h1>[\s\S]*?<\/h1>/, /<!-- top:live:begin -->[\s\S]*?<!-- top:live:end -->/]);
   const en = text(read('en/index.html'), [/<!-- top:sections:begin -->[\s\S]*?<!-- top:sections:end -->/]);
   const chars = [...new Set([...ja + en + '0123456789'])].filter((c) => c.codePointAt(0) > 0x20);
   assert.ok(chars.length > 100);
