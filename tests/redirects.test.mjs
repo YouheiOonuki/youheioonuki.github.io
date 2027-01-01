@@ -46,6 +46,18 @@ test('本館を離れた道具の sw.js は、登録を消す sw-off.js の中�
   }));
 });
 
+test('top.js は、本館を離れた 3 つの道具の登録だけに更新を確かめさせる。失敗は捨て、登録も serviceWorker も無い端末では何もしない', async () => {
+  const js = readFileSync(new URL('../top.js', import.meta.url), 'utf8');
+  const run = async (navigator) => { vm.runInNewContext(js, { URL, navigator }); await new Promise((ok) => setTimeout(ok, 0)); };
+  const hit = [], reg = (p) => ({ scope: 'https://yorozu-craft.com' + p, update: async () => { hit.push(p); throw new Error('届かない'); } });
+  await run({ serviceWorker: { getRegistrations: async () => ['/', '/bingo/', '/henkan/', '/henkan/csv/', '/ai-log/', '/ai-log-x/', '/fitbit-export/'].map(reg) } });
+  assert.deepEqual(hit, ['/henkan/', '/ai-log/', '/fitbit-export/']);
+  await run({ serviceWorker: { getRegistrations: async () => [] } });
+  await run({ serviceWorker: { getRegistrations: async () => { throw new Error('使えない'); } } });
+  await run({});
+  assert.equal(hit.length, 3);
+});
+
 test('同じ道の行は 1 つ。このサイトの中の行き先は、もう 1 回送られない', () => {
   assert.equal(new Set(RULES.map((r) => r[0])).size, RULES.length);
   for (const [from, to] of RULES) if (to.startsWith('/')) assert.equal(go(to.split('#')[0]), null, `${from} → ${to}`);
