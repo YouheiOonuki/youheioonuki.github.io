@@ -36,11 +36,6 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://yorozu-craft.com/print/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://yorozu-craft.com/api/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>

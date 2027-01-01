@@ -343,7 +343,7 @@ export function buildAll(data, season, date = new Date()) {
       h = replaceRegion(h, 'all', '\n' + allHtml(data, '../') + '\n    ', 'all/index.html');
       return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), 'all/index.html');
     },
-    ...Object.fromEntries(['teachers', 'kaigo'].map((f) => [`for/${f}/index.html`, (h) => {
+    ...Object.fromEntries(['teachers'].map((f) => [`for/${f}/index.html`, (h) => {
       h = replaceRegion(h, 'search', searchHtml('ja', '../../'), `for/${f}/index.html`);
       return replaceRegion(h, 'data', dataHtml(data, null, 'ja'), `for/${f}/index.html`);
     }])),

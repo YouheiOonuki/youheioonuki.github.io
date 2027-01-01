@@ -80,7 +80,7 @@ test('1 つだけで置くリンクとチップは、高さも幅も押せる大
 });
 
 test('案内と規約の枠（v3 の皮の読み物。yorozu-plans Q-2391）: 頭・main.v3-read・脚、皮は legal.css か style.css の後、言語の切り替えは頭の v3-lang', () => {
-  for (const f of ['about.html', 'privacy-policy.html', 'en/about.html', 'en/privacy-policy.html', 'line/index.html', 'post/index.html', 'print/index.html', 'updates/index.html', 'calendar-help.html', 'print-help.html']) {
+  for (const f of ['about.html', 'privacy-policy.html', 'en/about.html', 'en/privacy-policy.html', 'line/index.html', 'post/index.html', 'updates/index.html', 'calendar-help.html', 'print-help.html']) {
     const html = readFileSync(new URL('../' + f, import.meta.url), 'utf8');
     const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
     assert.match(html, /<header class="v3-head">\s*<a class="v3-logo"/, f);

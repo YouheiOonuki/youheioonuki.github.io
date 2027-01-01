@@ -67,7 +67,7 @@ test('検索（英語）: 英語の全行が題名と別名で引ける', () => 
 test('検索は送信しない: top.js に通信が無く、ページに <form> が無い', () => {
   const js = read('top.js');
   assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.submit\(|new Image/);
-  for (const f of ['index.html', 'en/index.html', 'all/index.html', 'for/teachers/index.html', 'for/kaigo/index.html']) {
+  for (const f of ['index.html', 'en/index.html', 'all/index.html', 'for/teachers/index.html']) {
     assert.doesNotMatch(read(f), /<form\b/i, f);
   }
 });

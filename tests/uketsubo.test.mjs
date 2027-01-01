@@ -1,4 +1,4 @@
-// Q-1219: 受け皿（/for/teachers/・/for/kaigo/・/en/）の字。先生の「授業」から星座早見盤と天文カレンダーに届く。
+// Q-1219: 受け皿（/for/teachers/・/en/）の字。先生の「授業」から星座早見盤と天文カレンダーに届く。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,8 +20,7 @@ test('Q-1219: /for/teachers/ の「授業」の末尾に星座早見盤と天文
   assert.ok(!html.includes('登録なしで、印刷の手順つき'));
 });
 
-test('Q-1219: /for/kaigo/ の description と /en/ の description・og:description から断りの句を消した', () => {
-  assert.ok(!read('for/kaigo/index.html').includes('広告なし・登録なし、'));
+test('Q-1219: /en/ の description・og:description から断りの句を消した', () => {
   const en = read('en/index.html');
   assert.equal(en.split('Made by one person. No sign-up.').length - 1, 0);
   assert.equal(en.split('and a web planetarium with a sky calendar. Made by one person.">').length - 1, 2);

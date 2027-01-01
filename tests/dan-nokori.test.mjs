@@ -14,14 +14,6 @@ test('Q-1235: /for/teachers/ の lead と og:description から「登録なし�
   assert.ok(html.includes('<title>先生向けの無料のツール（席替え・当番表・ビンゴ・学習プリント）登録なし｜yorozu-craft</title>'));
 });
 
-test('Q-1235: /for/kaigo/ の lead の段落が無く、og:title から「広告なし」を外した。title は変えない', () => {
-  const html = read('for/kaigo/index.html');
-  assert.ok(!html.includes('class="lead"'));
-  assert.ok(!html.includes('端末の外'));
-  assert.ok(html.includes('<meta property="og:title" content="介護・デイサービス向けの印刷物｜yorozu-craft">'));
-  assert.ok(html.includes('<title>介護・デイサービスのレクに使える印刷物（脳トレ・昭和クイズ・写経）広告なし｜yorozu-craft</title>'));
-});
-
 test('Q-1235: /en/ の lead から "No sign-up. " を消しただけ', () => {
   const en = read('en/index.html');
   assert.ok(en.includes('<p class="lead">Small, free tools. The browser tools keep what you enter in your browser.</p>'));

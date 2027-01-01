@@ -3,7 +3,7 @@
 // 集合は 2 つで、意味が違う（yorozu-plans D898）。どちらのページも広告スクリプトを入れず所有確認の meta だけ（README「ツールを追加するとき」5）
 //   META_ONLY_PAGES・META_ONLY_PREFIXES … 約束。広告を置かないと決めている画面（全画面の本体・子ども・高齢者・親と家族向け・ド派手版）。ページが「広告なし」と名乗れる。承認の後も変わらない
 //   REVIEW_HOLD_PAGES・REVIEW_HOLD_PREFIXES … 待ち。今は script を外しているだけ（道具の画面・文の薄いページ・審査員の目で外したページ・入口と案内）。「広告なし」と名乗れない（check-site が止める）。
-//                                          承認の後に戻すかは、その時に決める。入口・案内・/print/ は戻さない
+//                                          承認の後に戻すかは、その時に決める。入口・案内は戻さない
 const NO_AD_SCREENS = [
   '/hoshizora-sanpo/',     // プラネタリウムの全画面の本体
   '/todofuken-quiz/',      // こどもが遊ぶ画面（決定 D18: 広告は保護者向けの guide.html だけ）
@@ -33,8 +33,7 @@ const NO_AD_SCREENS = [
   '/seido-keisan/nenkin-kuriage/guide.html',
   '/seido-keisan/kogaku-ryoyohi/',
   '/seido-keisan/kogaku-ryoyohi/guide.html',
-  '/for/kaigo/',           // 介護・デイサービス向けの入口（高齢者向け D118・GROWTH 10 章: 広告なし）
-  '/line/',                // LINE 版の案内（節「このサイト」。元は「親・家族のために」。/for/kaigo/ と同じ扱い: yorozu-plans 企画書 76）
+  '/line/',                // LINE 版の案内（節「このサイト」。広告なし: yorozu-plans 企画書 76）
   '/post/',                // 要望の投書箱（yorozu-plans 企画書 77）
   '/updates/',             // 更新情報（案内のページ。about と同じ扱いで道具の 4 つは求めない: yorozu-plans D411）
 ];
@@ -80,7 +79,6 @@ export const REVIEW_HOLD_PAGES = new Set([
   '/hoshizora-sanpo/calendar/new-moon.html', '/hoshizora-sanpo/en/calendar/new-moon.html',
   '/web-roulette/odai/',
   '/hakken-data/', '/hakken-data/semmelweis/', '/hakken-data/snow-cholera/', '/hakken-data/nightingale/', '/hakken-data/darwin-1876/', '/hakken-data/michelson-1879/', '/hakken-data/galton-1886/', '/hakken-data/michelson-morley-1887/', '/hakken-data/leavitt-1912/', '/hakken-data/nisshoku-1919/', '/hakken-data/hubble-1929/', '/hakken-data/keeling-1958/', '/hakken-data/challenger/', // 発見の元データ。画面いっぱいの図を動かすページで、人が亡くなった記録も扱う
-  '/print/',               // 無料の印刷物のセット（K173）。介護施設に配る案内のページで、広告を置かない
   // ナビゲーション・運営情報の画面（Google のポリシー「ナビゲーション・アラート目的の画面には広告を置かない」に合わせる。2026-10-04）
   '/hoshi/', '/ongaku/', '/atsumari/', '/tamesu/', '/gakko/',   // ジャンルのトップ
   '/', '/all/', '/en/', '/about.html', '/privacy-policy.html', '/en/about.html', '/en/privacy-policy.html',
