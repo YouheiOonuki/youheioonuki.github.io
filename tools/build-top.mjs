@@ -12,7 +12,7 @@ import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { navHtml, nextHtml, GENRES, UNDER } from './top/genre.mjs';
+import { navHtml, GENRES, UNDER } from './top/genre.mjs';
 import { topHtml, bandHtml, EN_FIG } from './top/top3.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -357,7 +357,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const zei = process.argv.indexOf('--zei');
   if (zei > 0) {
     const file = join(process.argv[zei + 1], 'index.html');
-    writeFileSync(file, replaceRegion(replaceRegion(replaceRegion(readFileSync(file, 'utf8'), 'nav', navHtml('okane', '../'), file), 'zei', zeiHtml(data, process.argv[zei + 1]), file), 'next', nextHtml('okane', '../'), file));
+    writeFileSync(file, replaceRegion(replaceRegion(readFileSync(file, 'utf8'), 'nav', navHtml('okane', '../'), file), 'zei', zeiHtml(data, process.argv[zei + 1]), file));
     console.log('書き換え:', file); process.exit(0);
   }
   const check = process.argv.includes('--check');

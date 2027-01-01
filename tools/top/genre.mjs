@@ -46,9 +46,6 @@ const BIT = {
 const BREAK = { atsumari: 'イベント・<wbr>幹事', tamesu: 'あそぶ・<wbr>ためす' };   // 帯の幅が足りない時に折る所
 export const navHtml = (cur, base) => `<nav class="g-nav" aria-label="ジャンル">${GENRES.map(([id, n, href]) => `<a class="g-${id}" href="${base}${href}"${id === cur ? ' aria-current="page"' : ''}><span><b>${BREAK[id] || n}</b></span><i aria-hidden="true">${BIT[id]}</i></a>`).join('')}</nav>`;
 
-// ジャンルのトップの終わりに置く、場面が続く隣（2 つまで）。[ジャンル, 道具]
-const NEXT = { hoshi: [['gakko', '/hoshizora-sanpo/hayamiban/']], ongaku: [['tamesu', '/tameshite/hansha/']], atsumari: [['tamesu', '/tameshite/hansha/']], gakko: [['atsumari', '/quiz-hiroba/hayaoshi/']], okane: [['gakko', '/gakko-keisan/naishin/']] };
-export const nextHtml = (id, base) => `<nav class="g-next" aria-label="隣のジャンル">${NEXT[id].map(([g, p]) => { const [, n, href] = GENRES.find((x) => x[0] === g); return `<div class="g-${g}"><a class="g-to" href="${base}${href}"><i aria-hidden="true">${BIT[g]}</i>${n}</a>${link(base, p)}</div>`; }).join('')}</nav>`;
 
 // ---- 頁の型（頭・帯・脚は同じ） ----
 const top = readFileSync(join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
@@ -92,8 +89,7 @@ ${head}
   ${navHtml((UNDER.find((u) => u[0] === id) || [])[3] || id, base)}
   <main id="main">
 ${main}
-  </main>${NEXT[id] ? `
-  ${nextHtml(id, base)}` : ''}
+  </main>
 ${foot}
   <script src="${base}screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
